@@ -19,6 +19,17 @@ HANDOFF = (SKILL / "reports" / "creation-handoff.md").read_text(encoding="utf-8"
 README = (SKILL / "README.md").read_text(encoding="utf-8")
 SKILL_TEXT = (SKILL / "SKILL.md").read_text(encoding="utf-8")
 LIVE_FIELDS = ("date", "cli_version", "fixture", "model", "effort", "hit_target")
+SUITE_RULES = (SKILL.parent / "AGENTS.md").read_text(encoding="utf-8")
+# Each neighbour-boundary row of the suite AGENTS.md and the description phrase that excludes it.
+NEIGHBOURS = {
+    "Ticket and spec audits": "tickets-review",
+    "Trellis planning artifacts": "trellis-plan-review",
+    "Fresh-session implementation prompts": "implementation prompts",
+    "PR creation, merge, release, PR comments": "creating a PR",
+    "Commits": "commits",
+    "PR descriptions, applying fixes": "PR descriptions",
+    "Standards + Spec conformance review against the originating issue": "Standards + Spec",
+}
 
 
 def description():
@@ -152,6 +163,15 @@ class RoutingTest(unittest.TestCase):
                        "trellis-plan-review", "Standards + Spec", "PR description", "applying fixes",
                        "posting PR comments", "merging or releasing"):
             self.assertIn(phrase, text)
+
+    def test_description_stays_in_step_with_the_suite_neighbour_table(self):
+        table = SUITE_RULES.split("Neighbour boundaries:", 1)[1].split("\n\n", 2)[1]
+        rows = [line.split("|")[1].strip() for line in table.splitlines()
+                if line.startswith("| ") and not line.startswith("| Request") and not line.startswith("| ---")]
+        self.assertEqual(sorted(rows), sorted(NEIGHBOURS))
+        text = description()
+        for row, phrase in NEIGHBOURS.items():
+            self.assertIn(phrase, text, row)
 
     def test_skill_states_ambiguity_roster_and_precedence(self):
         rules = re.search(r"^## Router Rules.*?(?=^## )", SKILL_TEXT, re.S | re.M).group(0)
