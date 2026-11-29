@@ -9,18 +9,13 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timezone
 
 from backends import INTERNAL
-from pack import LEVELS, MODEL, PackError
+from pack import LEVELS, MODEL, PackError, now
 from validation import InvalidResult, parse, validate
 
 HOST = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 ROLES = ("host", "subagent")
-
-
-def now():
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 def target(pack, key, number, names, host=None, model=None, effort=None):

@@ -141,6 +141,11 @@ def report_folder(repo):
     return folder
 
 
+def now():
+    """UTC timestamp, to the second, for pack and reviewer metadata."""
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
 def new_run_id(mode):
     return f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{mode}-{uuid.uuid4().hex[:8]}"
 
@@ -187,7 +192,7 @@ def prepare(repo, mode, target, focus, roster, run_id=None):
         files[name] = sha256(data)
     inventory = [[number, item["layer"], item["path"], item["first_line"]]
                  for number, batch in enumerate(frozen, 1) for item in batch]
-    pack = {"version": 1, "run_id": run_id, "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    pack = {"version": 1, "run_id": run_id, "created": now(),
             "scope": {"mode": mode, "target": target}, "focus": focus, "metadata": scope.metadata,
             "fingerprint": scope.fingerprint(), "skipped": [list(item) for item in scope.skipped],
             "candidates": len(scope.items), "batches": len(frozen), "inventory": inventory,

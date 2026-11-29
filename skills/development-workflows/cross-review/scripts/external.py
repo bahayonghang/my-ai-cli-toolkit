@@ -6,18 +6,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from datetime import datetime, timezone
 from pathlib import Path
 
 from backends import INTERNAL
 from backends.base import AdapterError, ReviewContext
 from executor import ExecTimeout, execute
-from pack import PackError
+from pack import PackError, now
 from validation import InvalidResult, validate
-
-
-def now():
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 def probe_version(adapter, exe, cwd):
