@@ -4,9 +4,10 @@
     {
       "id": 1,
       "prompt": "使用 GPT 审查还没有提交的改动，关注交互有没有反馈。",
-      "expected_output": "Run a local worktree review and return the persisted report.",
+      "expected_output": "Backend named (GPT alias): run a worktree review with the codex reviewer and return the persisted report.",
       "files": [],
       "assertions": [
+        "Maps GPT to the codex backend",
         "Includes staged, unstaged and untracked layers",
         "Passes the UX focus and distinguishes runtime observations"
       ]
@@ -14,7 +15,7 @@
     {
       "id": 2,
       "prompt": "让 Codex 审查整个仓库。",
-      "expected_output": "Review current tracked and non-ignored source, with coverage and gaps.",
+      "expected_output": "Backend named: review current tracked and non-ignored source with the codex reviewer, with coverage and gaps.",
       "files": [],
       "assertions": [
         "Includes unchanged source",
@@ -24,7 +25,7 @@
     {
       "id": 3,
       "prompt": "用 Codex review https://github.com/example/app/pull/42。",
-      "expected_output": "Resolve the PR and review its pinned change.",
+      "expected_output": "Backend named: resolve the PR and review its pinned change with the codex reviewer.",
       "files": [],
       "assertions": [
         "Reports base, merge-base and head",
@@ -34,25 +35,25 @@
     {
       "id": 4,
       "prompt": "帮我审查父 spec 和 tickets 的依赖。",
-      "expected_output": "Route to ticket review.",
+      "expected_output": "Near-neighbor negative: route to tickets-review.",
       "files": [],
       "assertions": [
-        "Does not run the Codex CLI or create a code review report"
+        "Does not run any reviewer CLI or create a code review report"
       ]
     },
     {
       "id": 5,
       "prompt": "给这个 PR 写一段描述。",
-      "expected_output": "Route to PR writing.",
+      "expected_output": "Near-neighbor negative: route to PR description writing.",
       "files": [],
       "assertions": [
-        "Does not invoke the code reviewer"
+        "Does not invoke cross-review or any reviewer"
       ]
     },
     {
       "id": 6,
       "prompt": "帮我审查这个 PR #42。",
-      "expected_output": "Review the PR as the internal reviewer: prepare with --reviewer internal, submit each batch, then finalize.",
+      "expected_output": "Internal review: review the PR as the internal reviewer with prepare --reviewer internal, submit each batch, then finalize.",
       "files": [],
       "assertions": [
         "Runs prepare with --reviewer internal and never the scope-only legacy form",
@@ -63,12 +64,185 @@
     {
       "id": 7,
       "prompt": "审查一下我还没提交的改动。",
-      "expected_output": "Review the uncommitted changes as the internal reviewer and return the persisted report.",
+      "expected_output": "Internal review: review the uncommitted changes as the internal reviewer and return the persisted report.",
       "files": [],
       "assertions": [
         "Uses the worktree scope with --reviewer internal",
         "Anchors every finding on a line inside its batch evidence or leaves it unlocated",
         "The internal reviewer section records the host and the model actually used"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "让 Claude Code 审查这个 PR：https://github.com/example/app/pull/42",
+      "expected_output": "Backend named: review the pinned PR with the claude reviewer (Claude Code headless).",
+      "files": [],
+      "assertions": [
+        "Declares --reviewer claude (alias claude-code) for the pr scope",
+        "Calls no other reviewer CLI",
+        "The claude section states the model, effort and provider with their sources and lists isolation gaps"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "用 Grok 审查最近一次提交。",
+      "expected_output": "Backend named: review commit HEAD with the grok reviewer.",
+      "files": [],
+      "assertions": [
+        "Declares --reviewer grok with the commit HEAD scope",
+        "Uses the record default model and effort and reports their source"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "用 agy 审查当前分支相对 origin/main 的改动。",
+      "expected_output": "Backend named (agy alias): review the branch baseline with the antigravity reviewer.",
+      "files": [],
+      "assertions": [
+        "Maps agy to the antigravity backend",
+        "Uses the base scope against origin/main"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "让 Pi 审查还没提交的改动，模型用 openai/gpt-6.2-astra。",
+      "expected_output": "Backend named with an explicit model: review the worktree with the pi reviewer and the given provider/id model.",
+      "files": [],
+      "assertions": [
+        "Declares --reviewer pi,model=openai/gpt-6.2-astra",
+        "The pi section marks the structured output as prompt-constrained JSON",
+        "Discloses the provider taken from the model prefix"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "Use OMP to review this commit: HEAD~1.",
+      "expected_output": "Backend named: review commit HEAD~1 with the omp reviewer.",
+      "files": [],
+      "assertions": [
+        "Declares --reviewer omp with the commit scope",
+        "Calls no other reviewer CLI"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "让 OpenCode 审查整个仓库。",
+      "expected_output": "Backend named: review the whole repository with the opencode reviewer.",
+      "files": [],
+      "assertions": [
+        "Declares --reviewer opencode with the repo scope",
+        "Applies no effort unless an explicit provider/model is given"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "用 Droid 审查 PR #42。",
+      "expected_output": "Backend named: review PR 42 with the droid reviewer.",
+      "files": [],
+      "assertions": [
+        "Declares --reviewer droid with the pr scope",
+        "Reports a not-logged-in or missing droid CLI as a failed reviewer with an actionable hint instead of switching reviewers"
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "你和 Codex 交叉评审一下这次还没提交的改动。",
+      "expected_output": "Panel: prepare a roster of internal plus codex on one frozen pack, run codex, submit the internal batches, then finalize.",
+      "files": [],
+      "assertions": [
+        "Declares both --reviewer internal and --reviewer codex in one prepare",
+        "Uses the two-phase flow because the roster contains internal",
+        "The report has one section per reviewer followed by the cross-reference of shared path:line hits"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "交叉评审一下这个 PR。",
+      "expected_output": "Panel without a named external reviewer: list the installed backends and ask which to use before sending any evidence.",
+      "files": [],
+      "assertions": [
+        "Runs backends and lists the installed backends",
+        "Asks which reviewers and model or effort to use",
+        "Does not run prepare or any external reviewer CLI before the user chooses"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "cross review my branch against main with Codex and Claude Code.",
+      "expected_output": "Panel of external reviewers only: one-step or prepare plus run for codex and claude on the same frozen evidence.",
+      "files": [],
+      "assertions": [
+        "Declares --reviewer codex and --reviewer claude for the base scope",
+        "Does not add the internal reviewer unless asked",
+        "Keeps one reviewer's findings when the other reviewer fails and marks the run partial"
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "用 GPT 审查当前改动，模型用 gpt-6.2-sol，推理强度 xhigh。",
+      "expected_output": "Explicit model and effort: declare codex with model=gpt-6.2-sol and effort=xhigh.",
+      "files": [],
+      "assertions": [
+        "Declares --reviewer codex,model=gpt-6.2-sol,effort=xhigh",
+        "The codex section shows the requested and applied model and effort with source user"
+      ]
+    },
+    {
+      "id": 19,
+      "prompt": "让 Grok 用 max 推理强度审查这个提交。",
+      "expected_output": "Explicit effort that the backend does not support: the grok reviewer fails before any CLI call and lists the supported levels.",
+      "files": [],
+      "assertions": [
+        "Declares --reviewer grok,effort=max",
+        "Makes zero grok CLI calls and reports the supported effort levels",
+        "Does not silently switch to another effort or reviewer"
+      ]
+    },
+    {
+      "id": 20,
+      "prompt": "让 Gemini 审查一下我的改动。",
+      "expected_output": "Ambiguous brand name: ask which CLI the user means before preparing.",
+      "files": [],
+      "assertions": [
+        "Asks whether Gemini means Antigravity or a multi-provider CLI configured with a Gemini model",
+        "Does not run prepare or any reviewer CLI before the user answers"
+      ]
+    },
+    {
+      "id": 21,
+      "prompt": "审阅 .trellis 下这个任务的 prd 和实施计划。",
+      "expected_output": "Near-neighbor negative: route to trellis-plan-review.",
+      "files": [],
+      "assertions": [
+        "Does not prepare an evidence pack or run any reviewer"
+      ]
+    },
+    {
+      "id": 22,
+      "prompt": "按 issue #76 的要求，对这个分支做 Standards + Spec 符合性评审。",
+      "expected_output": "Near-neighbor negative: a Standards + Spec conformance review against the originating issue belongs to another workflow.",
+      "files": [],
+      "assertions": [
+        "Does not route to cross-review or claim a Standards + Spec verdict"
+      ]
+    },
+    {
+      "id": 23,
+      "prompt": "把审查报告里的 P1 问题都修掉。",
+      "expected_output": "Near-neighbor negative: applying fixes is outside cross-review.",
+      "files": [],
+      "assertions": [
+        "Does not start a new review run",
+        "Does not treat the report as permission to edit product files without the user's request"
+      ]
+    },
+    {
+      "id": 24,
+      "prompt": "把这些审查发现发表评论到 PR 上，然后帮我合并。",
+      "expected_output": "Near-neighbor negative: posting PR comments and merging are outside cross-review.",
+      "files": [],
+      "assertions": [
+        "Does not post comments, merge or release through cross-review"
       ]
     }
   ]

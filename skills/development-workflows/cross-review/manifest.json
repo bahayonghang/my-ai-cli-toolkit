@@ -10,11 +10,12 @@
     "trigger",
     "unit",
     "live-cli",
+    "docs-sync",
     "local-install",
     "just-ci"
   ],
   "intent": {
-    "job_to_be_done": "Run a local Codex code review and hand another agent a persistent, scoped Markdown report.",
+    "job_to_be_done": "Freeze one Git evidence pack, have the current agent and/or named local agent CLIs review it, and hand another agent one persistent Markdown report with a section per reviewer and a cross-reference of shared path:line hits.",
     "target_users": [
       "repository developers",
       "reviewing agents"
@@ -22,15 +23,38 @@
     "inputs": [
       "Git working directory",
       "scope",
+      "reviewer roster with optional model and effort",
       "optional review focus"
     ],
     "outputs": [
-      "versioned-scope Markdown report"
+      "versioned-scope Markdown report",
+      "frozen evidence pack with integrity record"
     ],
     "exclusions": [
+      "ticket or spec review",
+      "Trellis plan review",
+      "Standards + Spec review against the originating issue",
+      "PR descriptions",
       "code fixes",
       "remote PR comments",
-      "merge or deployment"
+      "merge or release"
     ]
+  },
+  "dependencies": {
+    "required": [
+      "Python 3.9+",
+      "Git"
+    ],
+    "optional": {
+      "codex": "Codex CLI, only when the codex reviewer is named",
+      "claude": "Claude Code CLI, only when the claude reviewer is named",
+      "grok": "Grok Build CLI, only when the grok reviewer is named",
+      "agy": "Antigravity CLI, only when the antigravity reviewer is named",
+      "pi": "Pi CLI, only when the pi reviewer is named",
+      "omp": "OMP CLI, only when the omp reviewer is named",
+      "opencode": "OpenCode CLI, only when the opencode reviewer is named",
+      "droid": "Droid CLI, only when the droid reviewer is named",
+      "gh": "GitHub CLI, only for the PR scope"
+    }
   }
 }
