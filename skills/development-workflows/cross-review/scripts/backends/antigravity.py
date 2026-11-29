@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import re
 
-from backends.base import COMMON_HINTS, Adapter, base_invocation, host_in
+from backends.base import MODEL_REJECTED, Adapter, base_invocation, host_in, phrases
 from validation import InvalidResult, parse
 
 # Session-only settings (``--settings``); never written to the user's settings.json.
@@ -126,8 +126,19 @@ def _events(payload):
             yield line, event
 
 
+AGY_HINTS = (
+    (phrases("authentication required"),
+     "未登录：Antigravity headless 只使用缓存凭据，先在交互式 `agy` 会话中完成登录"
+     "（或配置 Gemini API key / ADC），再重跑该评审者"),
+    (phrases("not recognized as a known model", "invalid model selection"),
+     MODEL_REJECTED + "；可用模型见 `agy models`"),
+    (phrases("resource_exhausted", "exhausted your"), "额度用尽或达到用量上限，补充额度或等待重置后重跑该评审者"),
+)
+
+
 class AntigravityAdapter(Adapter):
     record = RECORD
+    hints = AGY_HINTS
 
     def invocation(self, exe, ctx):
         (ctx.temp / "settings.json").write_text(json.dumps(SESSION_SETTINGS, indent=2) + "\n",
@@ -180,24 +191,15 @@ class AntigravityAdapter(Adapter):
             note += "；所选为合作方模型（如 Anthropic Claude、OpenAI GPT-OSS），经 Antigravity 服务提供"
         return {"value": "Google", "source": "adapter-fixed", "note": note}
 
-    def failure_hint(self, outcome):
-        text = (outcome.diagnostics + "\n" + (outcome.payload or "")[-4096:]).lower()
-        hint = None
-        if "authentication required" in text:
-            hint = ("未登录：Antigravity headless 只使用缓存凭据，先在交互式 `agy` 会话中完成登录"
-                    "（或配置 Gemini API key / ADC），再重跑该评审者")
-        elif NO_EFFORT.search(text) or "isn't adjustable" in text or "invalid effort" in text:
-            found = NO_EFFORT.search(text)
+    def hint_for(self, text):
+        # The effort hint names the rejected level, so it is built here instead of kept in AGY_HINTS.
+        lowered = text.lower()
+        found = NO_EFFORT.search(lowered)
+        if found or "isn't adjustable" in lowered or "invalid effort" in lowered:
             level = f" effort={found.group(1)}" if found else "所请求的 effort"
-            hint = (f"所选模型不提供{level}：按 CLI 列出的可选级别改用 effort=，或用 model= 换用支持该级别的"
+            return (f"所选模型不提供{level}：按 CLI 列出的可选级别改用 effort=，或用 model= 换用支持该级别的"
                     "模型（固定预算模型去掉 effort=）；不会自动降级")
-        elif "not recognized as a known model" in text or "invalid model selection" in text:
-            hint = COMMON_HINTS[0][1] + "；可用模型见 `agy models`"
-        elif "resource_exhausted" in text or "exhausted your" in text:
-            hint = "额度用尽或达到用量上限，补充额度或等待重置后重跑该评审者"
-        if hint is None:
-            return super().failure_hint(outcome)
-        return f"{self.display} 退出码 {outcome.returncode}，{hint}。"
+        return super().hint_for(text)
 
     def missing_hint(self):
         return ("PATH 中找不到本地 agy。安装 Antigravity CLI 后在同一终端运行 `agy --version` 确认，"

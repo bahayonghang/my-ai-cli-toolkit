@@ -64,6 +64,21 @@ def extract_object(text):
     return parse(body)
 
 
+def loose_objects(text):
+    """Every line of ``text`` that parses as a JSON object, skipping all other lines.
+
+    Lenient on purpose: for observation and failure hints only, never for the answer itself
+    (``jsonl_events`` is the strict reader).
+    """
+    for line in (text or "").split("\n"):
+        try:
+            record = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(record, dict):
+            yield record
+
+
 def jsonl_events(text):
     """Return every record of a JSON Lines stream; each non-blank LF-separated line is an object.
 

@@ -21,6 +21,8 @@ Static record fields (one dict per adapter, read by ``backends`` and the docs ge
 """
 from __future__ import annotations
 
+import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -29,7 +31,6 @@ import prompt_json
 from executor import Invocation
 from validation import InvalidResult, parse
 
-LEVELS = ("low", "medium", "high", "xhigh", "max")
 SOURCE_LABELS = {
     "user": "用户指定",
     "skill-default": "技能默认",
@@ -40,24 +41,33 @@ SOURCE_LABELS = {
     "env": "环境变量",
     "unknown": "无法核实",
 }
-FORBIDDEN_FLAGS = (
-    "--dangerously-bypass-approvals-and-sandbox", "--dangerously-skip-permissions",
-    "--dangerously-bypass-hook-trust", "--approve-for-me", "--full-auto", "--yolo",
-    "--auto-approve", "--skip-permissions", "--skip-permissions-unsafe", "--allow-all",
-    "--allow-all-tools", "bypassPermissions", "danger-full-access", "--trust",
-)
+MODEL_REJECTED = "模型被拒：用名单中的 model= 指定该 CLI 可用的模型，或更新后端记录中的默认值；不会自动换用其他模型"
+
+
+def phrases(*terms):
+    """One pattern matching any of the literal, lower-case ``terms`` (hint tables match lowered text)."""
+    return re.compile("|".join(re.escape(term) for term in terms))
+
+
+def match_hint(hints, text):
+    """The message of the first ``(pattern, message)`` whose pattern occurs in lowered ``text``."""
+    lowered = text.lower()
+    return next((message for pattern, message in hints if pattern.search(lowered)), None)
+
+
+# Hint tables are ``(compiled pattern, message)`` pairs searched in lower-cased CLI text. An
+# adapter's own ``hints`` are tried before these.
 COMMON_HINTS = (
-    (("model_not_found", "model not found", "unknown model", "does not exist", "invalid model",
-      "unsupported model", "model is not supported", "not a valid model"),
-     "模型被拒：用名单中的 model= 指定该 CLI 可用的模型，或更新后端记录中的默认值；不会自动换用其他模型"),
-    (("insufficient_quota", "quota", "402", "payment required", "out of credits"),
+    (phrases("model_not_found", "model not found", "unknown model", "does not exist", "invalid model",
+             "unsupported model", "model is not supported", "not a valid model"), MODEL_REJECTED),
+    (phrases("insufficient_quota", "quota", "402", "payment required", "out of credits"),
      "额度用尽或需要付费，补充额度后重跑该评审者"),
-    (("rate limit", "429", "too many requests"), "达到用量限制，稍后重跑该评审者"),
-    (("unauthorized", "401", "not logged in", "authentication required", "please log in",
-      "login required"), "登录失效或未登录"),
-    (("unexpected argument", "unknown option", "unrecognized option", "unknown flag",
-      "unknown feature flag"), "CLI 不支持所需参数，检查版本与帮助"),
-    (("context window", "context length", "maximum context"), "超过上下文窗口"),
+    (phrases("rate limit", "429", "too many requests"), "达到用量限制，稍后重跑该评审者"),
+    (phrases("unauthorized", "401", "not logged in", "authentication required", "please log in",
+             "login required"), "登录失效或未登录"),
+    (phrases("unexpected argument", "unknown option", "unrecognized option", "unknown flag",
+             "unknown feature flag"), "CLI 不支持所需参数，检查版本与帮助"),
+    (phrases("context window", "context length", "maximum context"), "超过上下文窗口"),
 )
 
 
@@ -76,6 +86,7 @@ class ReviewContext:
 
 class Adapter:
     record: dict = {}
+    hints: tuple = ()  # adapter-specific ``(pattern, message)`` pairs, tried before COMMON_HINTS
 
     @property
     def name(self):
@@ -148,10 +159,11 @@ class Adapter:
                                "未调用 CLI。")
 
     def hint_for(self, text):
-        """Map CLI error text to an actionable hint; adapters may try their own wording first."""
-        lowered = text.lower()
-        hint = next((message for terms, message in COMMON_HINTS if any(t in lowered for t in terms)), None)
-        return hint or f"检查 {self.record['login_check']} 和 {self.record['help_check']}"
+        """Map CLI error text to an actionable hint: ``hints``, then COMMON_HINTS, then the checks."""
+        return match_hint(self.hints, text) or match_hint(COMMON_HINTS, text) or self.default_hint()
+
+    def default_hint(self):
+        return f"检查 {self.record['login_check']} 和 {self.record['help_check']}"
 
     def failure_hint(self, outcome):
         text = outcome.diagnostics + "\n" + (outcome.payload or "")[-4096:]
@@ -211,6 +223,17 @@ def model_switched(requested, reported):
     if not wanted or any(char in wanted for char in "*?["):
         return None
     return None if wanted in reported.lower() else reported
+
+
+def inline_schema(text, safe, refusal):
+    """Minify a JSON schema for an argv value; refuse text a Windows ``.cmd`` shim could alter.
+
+    ``safe`` is the adapter's allowed-character pattern and ``refusal`` its error message.
+    """
+    compact = json.dumps(json.loads(text), separators=(",", ":"), ensure_ascii=True)
+    if not safe.fullmatch(compact):
+        raise AdapterError(refusal)
+    return compact
 
 
 def host_in(url, domains):

@@ -19,8 +19,8 @@ from __future__ import annotations
 import json
 import re
 
-from backends.base import COMMON_HINTS, AdapterError, PromptConstrainedAdapter, base_invocation
-from prompt_json import jsonl_events
+from backends.base import MODEL_REJECTED, AdapterError, PromptConstrainedAdapter, base_invocation
+from prompt_json import jsonl_events, loose_objects
 from validation import InvalidResult
 
 DENY_ALL = {"action": "*", "resource": "*", "effect": "deny"}
@@ -130,7 +130,7 @@ RECORD = {
 LOGIN_HINT = ("登录失效或未登录：用 `opencode auth login <provider>` 登录或设置该服务商的 API key 环境变量，"
               "再用 `opencode auth list` 确认")
 OPENCODE_HINTS = (
-    (re.compile(r"model unavailable: "), COMMON_HINTS[0][1] + "；`opencode models` 列出本机可用模型"),
+    (re.compile(r"model unavailable: "), MODEL_REJECTED + "；`opencode models` 列出本机可用模型"),
     (re.compile(r"variant unavailable for "),
      "模型被拒：该模型没有 effort= 对应的 `#variant`，换用该模型支持的级别或去掉 effort=；不会自动换用其他模型或 variant"),
     (re.compile(r"no model is available for session"),
@@ -146,15 +146,7 @@ OPENCODE_HINTS = (
 
 def scan_errors(payload):
     """Messages of ``error`` events on stdout; lenient, for hints after a non-zero exit."""
-    messages = []
-    for line in (payload or "").split("\n"):
-        try:
-            record = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(record, dict) and record.get("type") == "error":
-            messages.append(error_message(record))
-    return messages
+    return [error_message(record) for record in loose_objects(payload) if record.get("type") == "error"]
 
 
 def error_message(record):
@@ -178,6 +170,7 @@ def message_of(record):
 
 class OpenCodeAdapter(PromptConstrainedAdapter):
     record = RECORD
+    hints = OPENCODE_HINTS
     # external.run_external resolves model before effort; the effort exists only as a model variant.
     _model = None
 
@@ -247,13 +240,6 @@ class OpenCodeAdapter(PromptConstrainedAdapter):
                     "note": "取自 model= 的 provider/model 前缀"}
         return {"value": "unknown", "source": "unknown",
                 "note": "未指定 model=：OpenCode 按其配置选择模型，`--format json` 事件不报告实际模型或提供方"}
-
-    def hint_for(self, text):
-        lowered = text.lower()
-        for pattern, message in OPENCODE_HINTS:
-            if pattern.search(lowered):
-                return message
-        return super().hint_for(text)
 
     def failure_hint(self, outcome):
         # Model text may repeat evidence words; only stderr and reported error events are matched.

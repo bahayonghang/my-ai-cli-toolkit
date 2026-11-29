@@ -9,17 +9,13 @@ message reports ``provider`` and ``model`` but no thinking level.
 """
 from __future__ import annotations
 
-import json
 import re
 
-from backends.base import (COMMON_HINTS, AdapterError, PromptConstrainedAdapter, base_invocation,
-                           model_switched, observed_provider)
-from prompt_json import jsonl_events
-from validation import InvalidResult
+from backends._pi_family import SAFE_VALUE, PiFamilyAdapter
+from backends.base import MODEL_REJECTED
 
 ISOLATION_FLAGS = ("--no-session", "--no-tools", "--no-extensions", "--no-skills", "--no-rules",
                    "--no-context-files", "--no-lsp", "--no-title", "--offline")
-SAFE_VALUE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,99}")
 COST_CAP_EXIT = 3
 
 
@@ -120,126 +116,40 @@ OMP_HINTS = (
      "未登录或缺少 API key：运行 `omp login <provider>` 或设置该服务商的 API key 环境变量，"
      "再用 `omp models` 确认可用模型"),
     (re.compile(r'model "[^"\n]*" not found|model [^\s"]+/[^\s"]+ not found'),
-     COMMON_HINTS[0][1] + "；`omp models` 列出本机可用模型"),
+     MODEL_REJECTED + "；`omp models` 列出本机可用模型"),
     (re.compile(r"no models? (?:available|selected)"),
      "OMP 没有可用模型：先用 `omp login <provider>` 登录，或在名单中用 `model=<provider>/<id>` 指定"),
 )
 
 
-def is_assistant_end(record):
-    message = record.get("message")
-    return (record.get("type") == "message_end" and isinstance(message, dict)
-            and message.get("role") == "assistant")
-
-
-def final_assistant(records):
-    """The last completed assistant message of an OMP event stream, or None."""
-    found = None
-    for record in records:
-        if is_assistant_end(record):
-            found = record["message"]
-    return found
-
-
-def scan_final(payload):
-    """Lenient variant for observation and hints: skip lines that are not JSON objects."""
-    records = []
-    for line in (payload or "").split("\n"):
-        try:
-            record = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(record, dict):
-            records.append(record)
-    return final_assistant(records)
-
-
-def answer_blocks(message):
-    """Text OMP presents as the answer: text blocks and narration thinking blocks, in order."""
-    for block in message.get("content") or []:
-        if not isinstance(block, dict):
-            continue
-        if block.get("type") == "text":
-            yield block.get("text")
-        elif block.get("type") == "thinking" and block.get("narration") is True:
-            yield block.get("thinking")
-
-
-def safe(value):
-    return value.strip() if isinstance(value, str) and SAFE_VALUE.fullmatch(value.strip()) else None
-
-
-class OmpAdapter(PromptConstrainedAdapter):
+class OmpAdapter(PiFamilyAdapter):
     record = RECORD
-
-    def invocation(self, exe, ctx):
-        argv = [exe, "-p", "--mode", "json", *ISOLATION_FLAGS]
-        if ctx.model:
-            argv += ["--model", ctx.model]
-        if ctx.effort:
-            argv += ["--thinking", ctx.effort]
-        return base_invocation(argv, ctx.prompt, self.record)
+    isolation_flags = ISOLATION_FLAGS
+    hints = OMP_HINTS
+    event_label = "OMP"
 
     def isolation(self, ctx):
         isolation = super().isolation(ctx)
         isolation["gaps"][0] = profile_gap(ctx.env)
         return isolation
 
-    def final_text(self, outcome, ctx):
-        records = jsonl_events(outcome.payload)
-        for number, record in enumerate(records, 1):
-            if not isinstance(record.get("type"), str):
-                raise InvalidResult(f"事件流第 {number} 条记录不是 OMP 事件（缺少 type）")
-        message = final_assistant(records)
-        if message is None:
-            raise InvalidResult("事件流中没有最终助手消息")
-        reason = message.get("stopReason")
-        if reason in ("error", "aborted"):
-            text = f"{message.get('errorMessage') or ''}\n{outcome.diagnostics}"
-            raise AdapterError(f"{self.display} 答复报错（stopReason={reason}），{self.hint_for(text)}。")
-        if reason == "length":
-            raise InvalidResult("答复被截断（模型达到输出 token 上限）")
-        if reason != "stop":
-            raise InvalidResult(f"最终助手消息未正常结束（stopReason={reason}）")
-        parts = list(answer_blocks(message))
-        if not all(isinstance(part, str) for part in parts):
-            raise InvalidResult("最终助手消息的文本块不是字符串")
-        return "\n".join(parts)
-
-    def observe(self, outcome):
-        message = scan_final(outcome.payload)
-        if message is None:
-            return {}
-        return {"model": safe(message.get("model")), "provider": safe(message.get("provider"))}
-
-    def provider(self, ctx, model):
-        if model and "/" in model:
-            return {"value": model.split("/", 1)[0], "source": "explicit",
-                    "note": "取自 model= 的 provider/id 前缀"}
-        return {"value": "unknown", "source": "unknown",
-                "note": "未显式指定提供方；OMP 按本机配置选择，事件流未报告提供方"}
-
-    def final_provider(self, disclosure, observed):
-        return observed_provider(disclosure, observed)
-
-    def switched_model(self, requested, observed):
-        return model_switched(requested, observed.get("model"))
-
-    def hint_for(self, text):
-        lowered = text.lower()
-        for pattern, message in OMP_HINTS:
-            if pattern.search(lowered):
-                return message
-        return super().hint_for(text)
+    def answer_parts(self, message):
+        """Text OMP presents as the answer: text blocks and narration thinking blocks, in order."""
+        parts = []
+        for block in message.get("content") or []:
+            if not isinstance(block, dict):
+                continue
+            if block.get("type") == "text":
+                parts.append(block.get("text"))
+            elif block.get("type") == "thinking" and block.get("narration") is True:
+                parts.append(block.get("thinking"))
+        return parts
 
     def failure_hint(self, outcome):
         if outcome.returncode == COST_CAP_EXIT:
             return (f"{self.display} 退出码 {COST_CAP_EXIT}，达到 OMP 的花费上限（`--max-cost` / "
                     "`session.maxCost` 设置），调整上限后重跑该评审者。")
-        # The event stream echoes the prompt, so only stderr and the reported error are matched.
-        message = scan_final(outcome.payload) or {}
-        text = f"{outcome.diagnostics}\n{message.get('errorMessage') or ''}"
-        return f"{self.display} 退出码 {outcome.returncode}，{self.hint_for(text)}。"
+        return super().failure_hint(outcome)
 
 
 ADAPTER = OmpAdapter()

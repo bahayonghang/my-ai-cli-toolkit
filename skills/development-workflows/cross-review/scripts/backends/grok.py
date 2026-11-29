@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import re
 
-from backends.base import Adapter, AdapterError, base_invocation, host_in
+from backends.base import Adapter, AdapterError, base_invocation, host_in, inline_schema, phrases
 from validation import InvalidResult, parse
 
 PROMPT_FILE = "prompt.md"
@@ -23,11 +23,11 @@ URL_VARS = ("GROK_MODELS_BASE_URL", "GROK_MODELS_LIST_URL", "GROK_CLI_CHAT_PROXY
             "GROK_XAI_API_BASE_URL")
 FALLBACK = ("falling back to current default", "falling back to the default model")
 GROK_HINTS = (
-    (("402", "out of credits", "run out of credits", "credit limit", "spending limit", "weekly limit",
+    (phrases("402", "out of credits", "run out of credits", "credit limit", "spending limit", "weekly limit",
       "free usage limit", "usage limit", "payment required", "insufficient_quota", "quota"),
      "额度用尽（如 HTTP 402 或套餐用量上限），这是可用性失败，不会自动换用更弱的模型；"
      "用 `grok usage` 查看额度，补充或等待重置后重跑该评审者"),
-    (("not signed in", "not authenticated", "authentication required", "authentication failed",
+    (phrases("not signed in", "not authenticated", "authentication required", "authentication failed",
       "session has expired", "invalid or expired", "requires a grok.com session", "not logged in",
       "unauthorized", "401"),
      "未登录或登录失效：运行 `grok login`（无浏览器时 `grok login --device-auth`）后重跑该评审者"),
@@ -123,12 +123,11 @@ def models_used(envelope):
 
 class GrokAdapter(Adapter):
     record = RECORD
+    hints = GROK_HINTS
 
     def invocation(self, exe, ctx):
-        schema = json.dumps(json.loads((ctx.temp / "schema.json").read_text(encoding="utf-8")),
-                            separators=(",", ":"), ensure_ascii=True)
-        if not SAFE_SCHEMA.fullmatch(schema):
-            raise AdapterError("结果 schema 含无法安全放入 argv 的字符（空白或 shell 元字符），未调用 Grok Build。")
+        schema = inline_schema((ctx.temp / "schema.json").read_text(encoding="utf-8"), SAFE_SCHEMA,
+                               "结果 schema 含无法安全放入 argv 的字符（空白或 shell 元字符），未调用 Grok Build。")
         argv = [exe, "--prompt-file", PROMPT_FILE, "--output-format", "json", "--json-schema", schema,
                 "--permission-mode", "dontAsk", "--sandbox", "strict",
                 "--tools", ",".join(ALLOWED_TOOLS), "--disallowed-tools", ",".join(REMOVED_TOOLS)]
@@ -200,13 +199,6 @@ class GrokAdapter(Adapter):
                             "CLI 输出不含服务端点"}
         return {"value": "xAI", "source": "adapter-fixed",
                 "note": "Grok 自带的 grok-* 模型由 xAI 托管；未检查 config.toml 对同名模型的端点覆盖"}
-
-    def failure_hint(self, outcome):
-        text = (outcome.diagnostics + "\n" + (outcome.payload or "")[-4096:]).lower()
-        for terms, message in GROK_HINTS:
-            if any(term in text for term in terms):
-                return f"{self.display} 退出码 {outcome.returncode}，{message}。"
-        return super().failure_hint(outcome)
 
 
 ADAPTER = GrokAdapter()

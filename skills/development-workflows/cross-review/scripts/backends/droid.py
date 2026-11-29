@@ -8,9 +8,9 @@ no model, so the provider is disclosed from the requested model ID.
 from __future__ import annotations
 
 import json
-import re
 
-from backends.base import COMMON_HINTS, AdapterError, PromptConstrainedAdapter, base_invocation, host_in
+from backends.base import (MODEL_REJECTED, AdapterError, PromptConstrainedAdapter, base_invocation, host_in,
+                           phrases)
 from validation import InvalidResult, parse
 
 PROMPT_FILE = "prompt.md"
@@ -24,25 +24,25 @@ DISABLED_TOOLS = ("Read", "LS", "Grep", "Glob", "Execute", "WebSearch", "FetchUr
 FACTORY_HOSTS = ("factory.ai", "factory.com")
 FALLBACK = ("falling back", "fell back", "fall back to")
 HELP = "droid exec --help"
-MODEL_HINT = COMMON_HINTS[0][1] + "；`droid exec --help` 列出本机可用的模型 ID，BYOK 自定义模型用其中的 `custom:` ID"
+MODEL_HINT = MODEL_REJECTED + "；`droid exec --help` 列出本机可用的模型 ID，BYOK 自定义模型用其中的 `custom:` ID"
 DROID_HINTS = (
-    (("unsupported reasoning effort",),
+    (phrases("unsupported reasoning effort",),
      "该模型不支持所请求的 effort：`droid exec --help` 的 Model details 列出各模型可选级别；"
      "用名单中的 effort= 改选，不会自动改用其他级别"),
-    (("unknown tool identifier",),
+    (phrases("unknown tool identifier",),
      "该 droid 版本不认识适配器停用的某个工具 ID（`--disabled-tools`）：用 `droid --version` 与 "
      "`droid exec --help` 核对版本后更新后端记录"),
-    (("unknown option", "unexpected argument", "unknown command", "missing value for --settings",
-      "invalid runtime settings"),
+    (phrases("unknown option", "unexpected argument", "unknown command", "missing value for --settings",
+             "invalid runtime settings"),
      "CLI 不支持所需参数（`--settings`、`exec -f`、`-o json` 或 `--disabled-tools`）：用 `droid --version` "
      "与 `droid exec --help` 核对版本与参数"),
-    (("authentication failed", "please log in", "factory_api_key", "not logged in", "unauthorized",
-      "error authenticating", "401"),
+    (phrases("authentication failed", "please log in", "factory_api_key", "not logged in", "unauthorized",
+             "error authenticating", "401"),
      "未登录或登录失效：在终端运行 `droid` 并用 /login 登录，或设置 FACTORY_API_KEY"
      "（在 https://app.factory.ai/settings/api-keys 创建）后重跑该评审者"),
-    (("invalid model", "model not found", "not available due to your organization",
-      "not allowed by your organization policy"), MODEL_HINT),
-    (("insufficient credits", "out of credits", "credits", "quota", "402", "payment required", "billing"),
+    (phrases("invalid model", "model not found", "not available due to your organization",
+             "not allowed by your organization policy"), MODEL_HINT),
+    (phrases("insufficient credits", "out of credits", "credits", "quota", "402", "payment required", "billing"),
      "Factory 额度用尽或需要付费：补充额度或等待重置后重跑该评审者；不会自动换用其他模型"),
 )
 
@@ -155,6 +155,7 @@ def loose_message(payload):
 
 class DroidAdapter(PromptConstrainedAdapter):
     record = RECORD
+    hints = DROID_HINTS
 
     def invocation(self, exe, ctx):
         (ctx.temp / SETTINGS_FILE).write_text(json.dumps(SETTINGS), encoding="utf-8", newline="\n")
@@ -199,15 +200,8 @@ class DroidAdapter(PromptConstrainedAdapter):
         return {"value": f"Factory（模型：{model}）", "source": "adapter-fixed",
                 "note": "Factory 托管推理，由 Factory 路由到模型厂商"}
 
-    def hint_for(self, text):
-        lowered = text.lower()
-        for terms, message in DROID_HINTS:
-            if any(term in lowered for term in terms):
-                return message
-        hint = super().hint_for(text)
-        if hint.startswith("检查 "):
-            return f"检查登录（在终端运行 `droid` 后用 /login，或设置 FACTORY_API_KEY）和 `{HELP}`"
-        return hint
+    def default_hint(self):
+        return f"检查登录（在终端运行 `droid` 后用 /login，或设置 FACTORY_API_KEY）和 `{HELP}`"
 
     def failure_hint(self, outcome):
         text = f"{outcome.diagnostics}\n{loose_message(outcome.payload)}"

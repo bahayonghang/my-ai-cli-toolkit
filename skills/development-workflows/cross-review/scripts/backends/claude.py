@@ -6,7 +6,8 @@ import os
 from pathlib import Path
 import re
 
-from backends.base import COMMON_HINTS, AdapterError, Adapter, base_invocation, host_in
+from backends import base
+from backends.base import MODEL_REJECTED, AdapterError, Adapter, base_invocation, host_in, match_hint
 from validation import InvalidResult, parse
 
 # ``--json-schema`` takes inline JSON only (2.1.332 help). The minified schema may hold letters,
@@ -32,7 +33,6 @@ PROVIDER_KEYS = ("ANTHROPIC_BASE_URL",) + tuple(
 EFFORT_NOTE = "请求值，CLI 可能降级（模型不支持或受 maxEffortLevel / 组织上限约束时降到可用的最高级别；JSON 输出不报告实际级别）"
 LOGIN_HINT = ("未登录或登录失效：运行 `claude auth status --text` 检查；用 `claude auth login` 登录，"
               "或设置 ANTHROPIC_API_KEY，第三方提供方检查其自身凭据")
-MODEL_HINT = COMMON_HINTS[0][1]
 # Credentials that outrank the saved OAuth login (authentication precedence in the Claude Code docs).
 ENV_CREDENTIALS = (
     ("ANTHROPIC_AUTH_TOKEN", "；调用方环境设置了 ANTHROPIC_AUTH_TOKEN，它优先于本机登录（从 Claude Code "
@@ -41,14 +41,14 @@ ENV_CREDENTIALS = (
 )
 # Wording from the Claude Code error reference (https://code.claude.com/docs/en/errors).
 CLAUDE_HINTS = (
-    ((r"issue with the selected model", r"not a recognized model", r"model '[^']*' not found",
-      r"restricted by your organization", r"organization restricts model selection"), MODEL_HINT),
-    ((r"does not support this model",), "Claude Code 版本过低，运行 `claude update` 后重跑；不会自动换用其他模型"),
-    ((r"you've hit your", r"spend limit", r"credit balance", r"usage credits required"),
+    (re.compile(r"issue with the selected model|not a recognized model|model '[^']*' not found|"
+                r"restricted by your organization|organization restricts model selection"), MODEL_REJECTED),
+    (re.compile(r"does not support this model"), "Claude Code 版本过低，运行 `claude update` 后重跑；不会自动换用其他模型"),
+    (re.compile(r"you've hit your|spend limit|credit balance|usage credits required"),
      "额度用尽或达到用量上限，等待重置或补充额度后重跑该评审者"),
-    ((r"not logged in", r"please run /login", r"login expired", r"oauth token", r"invalid api key",
-      r"failed to authenticate", r"authentication method", r"authentication_failed",
-      r"authentication failed", r"authentication required"), LOGIN_HINT),
+    (re.compile(r"not logged in|please run /login|login expired|oauth token|invalid api key|"
+                r"failed to authenticate|authentication method|authentication_failed|"
+                r"authentication failed|authentication required"), LOGIN_HINT),
 )
 
 RECORD = {
@@ -128,11 +128,9 @@ RECORD = {
 
 
 def inline_schema(text):
-    """Minify the result schema for ``--json-schema``; refuse text a ``.cmd`` shim could alter."""
-    compact = json.dumps(json.loads(text), separators=(",", ":"), ensure_ascii=True)
-    if not SAFE_SCHEMA.fullmatch(compact):
-        raise AdapterError("结果 schema 含空白或 cmd 元字符，无法经 `--json-schema` 安全传入 Claude Code；未调用 CLI。")
-    return compact
+    """Minify the result schema for ``--json-schema`` with Claude Code's character guard."""
+    return base.inline_schema(text, SAFE_SCHEMA, "结果 schema 含空白或 cmd 元字符，无法经 `--json-schema` "
+                              "安全传入 Claude Code；未调用 CLI。")
 
 
 def truthy(value):
@@ -191,8 +189,7 @@ def message_of(envelope):
 
 def known_hint(text):
     """Claude-specific hint for CLI output; a login hint names credentials that outrank the login."""
-    text = text.lower()
-    hint = next((hint for patterns, hint in CLAUDE_HINTS if any(re.search(p, text) for p in patterns)), None)
+    hint = match_hint(CLAUDE_HINTS, text)
     if hint == LOGIN_HINT:
         hint += "".join(note for name, note in ENV_CREDENTIALS if (os.environ.get(name) or "").strip())
     return hint
