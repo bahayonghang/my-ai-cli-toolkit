@@ -87,3 +87,8 @@ python "<skill-dir>/scripts/review.py" run <run-id> --reviewer codex
 - `claude` 后端沿用本机认证，支持：`claude auth login` 登录的 Claude 账户（OAuth / keychain）；API key（`ANTHROPIC_API_KEY`、设置中的 `apiKeyHelper` 或 `claude setup-token` 生成的 `CLAUDE_CODE_OAUTH_TOKEN`）；Bedrock / Vertex / Foundry 等第三方提供方自身凭据。
 - 调用方环境里的 `ANTHROPIC_AUTH_TOKEN` / `ANTHROPIC_API_KEY` 优先于本机登录。从 Claude Code 宿主内调用时，继承的令牌可能被拒（401），在未设置这些变量的终端重跑。
 - 未登录或登录失效时运行 `claude auth status --text` 检查，再用 `claude auth login` 登录后重跑该评审者。
+
+## OMP 评审者
+
+- 点名 OMP 时用 `--reviewer omp[,model=<provider>/<id>][,effort=<level>]`：未指定 model 时沿用 OMP 配置的默认模型，effort 默认 high（映射 `--thinking`）。登录用 `omp login <provider>`，`omp models` 列出可用模型。结构化输出为提示约束 JSON，服务商取 `model=` 的 provider 前缀或事件流报告值，否则为 unknown。
+- 适配器不传 `--profile`：空的隔离 profile 会同时隔离认证并断开现有登录。设置了 `OMP_PROFILE` 时沿用该 profile 的登录与设置，报告的隔离缺口会写明。OMP 19.0.1 的 `--no-tools` 只禁内置工具，用户配置的 MCP 服务器仍会启动，报告同样列为缺口。
