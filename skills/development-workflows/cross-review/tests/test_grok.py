@@ -152,13 +152,15 @@ class GrokAdapterTest(Harness):
         self.assertIn("Grok Build 不支持 effort=max；可选级别：low、medium、high、xhigh。未调用 CLI。", report)
 
     # -- answers -----------------------------------------------------------------------
-    def test_fenced_json_in_text_is_used_when_structured_output_is_absent(self):
+    def test_json_in_text_is_never_used_when_structured_output_is_absent(self):
+        # Without structured_output the native schema was not enforced: no guessing from text.
         self.change()
         self.payload("grok", {"findings": [FINDING], "limits": ["只看到了一处改动"]})
         self.env["FAKE_GROK_MODE"] = "text-only"
-        report = self.one_step("--reviewer", "grok", "worktree")
-        self.assertIn("- 运行状态：complete", report)
-        self.assertIn("### grok-001 [P1] `app.py:2`", report)
+        report = self.one_step("--reviewer", "grok", "worktree", code=2)
+        self.assertIn("- 运行状态：failed", report)
+        self.assertIn("没有 structured_output（原生 JSON Schema 未生效）", report)
+        self.assertNotIn("### grok-001", report)
 
     def test_bad_answer_fails_only_that_batch(self):
         self.write("a.py", "# a\n" + "a = 1\n" * 7000)
@@ -177,7 +179,7 @@ class GrokAdapterTest(Harness):
 
     def test_unusable_envelopes_fail_the_batch(self):
         cases = {"error-object": "Couldn't start session", "max-tokens": "stopReason=max_tokens",
-                 "prose": "没有结构化结果"}
+                 "prose": "没有 structured_output"}
         for mode, message in cases.items():
             with self.subTest(mode):
                 self.setUp()

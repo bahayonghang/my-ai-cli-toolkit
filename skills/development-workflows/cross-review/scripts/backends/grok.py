@@ -18,7 +18,6 @@ DENY_RULES = ("Bash", "Edit", "Write", "Read", "Grep", "WebFetch", "WebSearch", 
 # --json-schema only takes schema text. The minified schema must stay free of whitespace and
 # shell metacharacters so the fixed argv survives Windows .cmd shims.
 SAFE_SCHEMA = re.compile(r'[A-Za-z0-9_{}\[\]":,.+\-/#$]+')
-FENCE = re.compile(r"```json[ \t]*\n(.*?)\n?```", re.DOTALL)
 XAI_HOSTS = ("x.ai", "grok.com")
 URL_VARS = ("GROK_MODELS_BASE_URL", "GROK_MODELS_LIST_URL", "GROK_CLI_CHAT_PROXY_BASE_URL",
             "GROK_XAI_API_BASE_URL")
@@ -42,7 +41,7 @@ RECORD = {
     "structured_output": "native-schema",
     "structured_output_detail": "原生 JSON Schema（`--json-schema`；1.0.94 只接受 schema 文本，适配器传入压缩后的"
                                 "固定 schema，不含空格与 shell 元字符），答复取自 stdout 上 `--output-format json` "
-                                "对象的 `structured_output`，缺失时取 `text` 中唯一的 JSON",
+                                "对象的 `structured_output`；缺少 `structured_output` 时该批失败，不从 `text` 中猜测或修复 JSON",
     "channel": "stdout",
     "prompt_via": "file",
     "isolation": {
@@ -177,16 +176,10 @@ class GrokAdapter(Adapter):
         stop = envelope.get("stopReason")
         if stop is not None and stop != "end_turn":
             raise InvalidResult(f"回合未正常结束（stopReason={stop}）")
-        if envelope.get("structured_output") is not None:
-            return envelope["structured_output"]
-        text = envelope.get("text")
-        text = text.strip() if isinstance(text, str) else ""
-        if text.startswith("{"):
-            return parse(text)
-        blocks = FENCE.findall(text)
-        if len(blocks) == 1 and text.endswith("```"):
-            return parse(blocks[0])
-        raise InvalidResult("没有结构化结果（无 structured_output，text 也不是单个 JSON）")
+        if envelope.get("structured_output") is None:
+            # Without structured_output the schema was not enforced; text is never mined for JSON.
+            raise InvalidResult("没有 structured_output（原生 JSON Schema 未生效），不从 text 中提取或修复 JSON")
+        return envelope["structured_output"]
 
     def provider(self, ctx, model):
         for var in URL_VARS:
