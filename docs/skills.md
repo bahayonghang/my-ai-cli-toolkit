@@ -43,7 +43,7 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill '<skill-name>
 
 `development-workflows` · 8 skills
 
-- [cross-review](/skills/development-workflows/cross-review) — Use when the user asks to review code: uncommitted changes, the whole repository, a commit, a branch baseline or a GitHub PR (审查一下我的改动、帮我审查这个 PR、review my changes).
+- [cross-review](/skills/development-workflows/cross-review) — Use when the user asks to review code: uncommitted changes, the whole repo, a commit, a branch baseline or a GitHub PR (审查一下我的改动、帮我审查这个 PR).
 - [design-atlas](/skills/development-workflows/design-atlas) — Offline UI catalog of 203 design languages (84 brands, 68 styles, 50 material themes, 1 business scene). Picks one automatically when none is set, writes it as DESIGN.md, implements or restyles production UI from it (web or GPUI), and checks the result against anti-AI-slop gates.
 - [html-artifact](/skills/development-workflows/html-artifact) — Create self-contained HTML artifacts (single-file by default, split bundles when oversized) for complex, reviewable, or shareable work outputs.
 - [in-your-own-words](/skills/development-workflows/in-your-own-words) — Restate in your own words what you think the user's goals are, what underlying problem they are trying to solve, what observable success looks like, and any high-leverage assumptions or open forks, then stop for confirmation before editing files or acting.
