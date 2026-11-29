@@ -545,16 +545,14 @@ def backend_row(record: dict[str, Any], labels: dict[str, Any]) -> str:
     evidence = record["evidence"]
     level = code(evidence["level"]) + (f" · {evidence['date']}" if evidence.get("date") else "")
     evidence_lines = [level]
+    if evidence["level"] == "live" or evidence.get("fixture"):
+        evidence_lines.append(
+            f"CLI {code(evidence.get('cli_version') or '-')} · {labels['fixture']} {code(evidence.get('fixture') or '-')}"
+        )
     if evidence["level"] == "live":
         live_model = code(evidence["model"]) if evidence.get("model") else labels["cli_default"]
         live_effort = code(evidence["effort"]) if evidence.get("effort") else labels["no_effort"]
-        evidence_lines.extend(
-            [
-                f"CLI {code(evidence.get('cli_version') or '-')} · {labels['fixture']} {code(evidence.get('fixture') or '-')}",
-                f"model {live_model} · effort {live_effort}",
-                labels["hit"][evidence.get("hit_target")],
-            ]
-        )
+        evidence_lines.extend([f"model {live_model} · effort {live_effort}", labels["hit"][evidence.get("hit_target")]])
     if evidence.get("reason"):
         evidence_lines.append(f"{labels['reason']}{colon}{table_cell(evidence['reason'])}")
 

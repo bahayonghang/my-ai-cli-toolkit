@@ -114,10 +114,14 @@ RECORD = {
     "help_check": "opencode run --help",
     "evidence": {
         "level": "help-only",
+        "date": "2026-11-29",
+        "cli_version": "opencode v2.4.2",
+        "fixture": "double-plus-two-v1",
         "reason": "2026-11-29 用共享夹具 double-plus-two-v1 实测一次（Windows，opencode v2.4.2，未指定 model / "
                   "effort，沿用 OpenCode 配置）：参数、私有服务与临时项目配置均被接受，提示经 stdin 送达，但 CLI 以退出码 1 "
                   "报告 OpenCode 免费额度已用尽（Free usage limit reached），本机未连接其他服务商，没有答复，不能计为 live。"
                   "运行后用户已有的后台服务（`opencode serve --service`）仍在运行，未残留本次的私有服务进程；"
+                  "这次运行以额度错误结束而不是超时，单批超时停止本次 run 只在替身 CLI 上验证，真实 CLI 的超时取消未观测；"
                   "参数依据 2.4.2 帮助与源码",
     },
     "unsupported": None,

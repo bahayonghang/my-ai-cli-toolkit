@@ -214,10 +214,13 @@ def cmd_backends(args, adapters):
         defaults = row["defaults"]
         evidence = row["evidence"]
         level = evidence["level"]
+        facts = [evidence.get("date"), evidence.get("cli_version"),
+                 f"夹具 {evidence['fixture']}" if evidence.get("fixture") else None]
+        facts = "，".join(filter(None, facts))
         if level == "live":
-            level += f"（{evidence['date']}，{evidence['cli_version']}，夹具 {evidence['fixture']}）"
+            level += f"（{facts}）"
         elif evidence.get("reason"):
-            level += f"（{evidence['reason']}）"
+            level += f"（{facts + '；' if facts else ''}原因：{evidence['reason']}）"
         status = row["availability"] + (f"（{row['reason']}）" if row["reason"] else "")
         print(f"\n{row['name']}:")
         print(f"  availability: {status}")

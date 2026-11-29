@@ -15,7 +15,8 @@ Static record fields (one dict per adapter, read by ``backends`` and the docs ge
 - ``provider``: the disclosure rule
 - ``auth``, ``login_check``, ``help_check``
 - ``evidence``: ``level`` (live / help-only / none) with ``date``, ``cli_version``, ``fixture``,
-  ``model``, ``effort``, ``hit_target`` for live, or ``reason`` otherwise
+  ``model``, ``effort``, ``hit_target`` for live, or ``reason`` otherwise; help-only also carries
+  ``date`` and, when a fixture run was attempted, ``cli_version`` and ``fixture``
 - ``unsupported``: ``None`` or the reason this CLI cannot review unattended
 """
 from __future__ import annotations

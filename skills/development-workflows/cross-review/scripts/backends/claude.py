@@ -114,6 +114,9 @@ RECORD = {
     "help_check": "claude --help",
     "evidence": {
         "level": "help-only",
+        "date": "2026-11-29",
+        "cli_version": "2.1.332 (Claude Code)",
+        "fixture": "double-plus-two-v1",
         "reason": "2026-11-29 用共享夹具 double-plus-two-v1 实测两次（Windows，2.1.332，opus / high），"
                   "两次 CLI 都未报参数错误并发出了请求，但都没有答复：一次在 Claude Code 桌面宿主内运行，子进程"
                   "继承宿主的 ANTHROPIC_AUTH_TOKEN 被拒（401 Invalid bearer token）；一次去掉宿主注入的 "

@@ -42,6 +42,11 @@ class RecordDefinitionsTest(unittest.TestCase):
                 self.assertIsInstance(evidence["hit_target"], bool, name)
             else:
                 self.assertTrue(evidence.get("reason"), f"{name} needs a not-measured reason")
+            if evidence["level"] == "help-only":
+                self.assertTrue(evidence.get("date"), f"{name}: help-only needs its date")
+            if evidence["level"] != "live" and evidence.get("fixture"):
+                self.assertEqual(evidence["fixture"], FIXTURE["id"], name)
+                self.assertTrue(evidence.get("cli_version"), f"{name}: an attempted fixture run names its CLI")
             defaults = record["defaults"]
             self.assertTrue(defaults.get("retrieved"), name)
             self.assertTrue(defaults.get("sources"), name)

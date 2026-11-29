@@ -114,6 +114,9 @@ RECORD = {
     "help_check": HELP,
     "evidence": {
         "level": "help-only",
+        "date": "2026-11-29",
+        "cli_version": "0.101.0",
+        "fixture": "double-plus-two-v1",
         "reason": "本机 droid 未登录：2026-11-29 在 Windows 上用共享夹具 double-plus-two-v1 实跑 0.101.0 两次，"
                   "默认别名 openai-latest-balanced 被拒（退出码 1）；改用 CLI 默认模型后以认证失败退出（退出码 1，"
                   "未登录且未设置 FACTORY_API_KEY），没有取得评审答复。参数依据 `droid --help` / `droid exec --help`，"

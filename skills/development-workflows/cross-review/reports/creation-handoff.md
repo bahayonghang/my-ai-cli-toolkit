@@ -68,7 +68,7 @@
 | --- | --- | --- |
 | `claude` | `help-only` | 2026-11-29 用共享夹具 double-plus-two-v1 实测两次（Windows，2.1.332，opus / high），两次 CLI 都未报参数错误并发出了请求，但都没有答复：一次在 Claude Code 桌面宿主内运行，子进程继承宿主的 ANTHROPIC_AUTH_TOKEN 被拒（401 Invalid bearer token）；一次去掉宿主注入的 ANTHROPIC_* / CLAUDE* 变量后重跑，用户 settings.json 中配置的网关返回 HTTP 429（服务不可用）。不能计为 live；参数依据 2.1.332 帮助 |
 | `droid` | `help-only` | 本机 droid 未登录：2026-11-29 在 Windows 上用共享夹具 double-plus-two-v1 实跑 0.101.0 两次，默认别名 openai-latest-balanced 被拒（退出码 1）；改用 CLI 默认模型后以认证失败退出（退出码 1，未登录且未设置 FACTORY_API_KEY），没有取得评审答复。参数依据 `droid --help` / `droid exec --help`，`-o json` 结果对象字段与停用的工具名依据 Factory 文档与 0.101.0 程序内文本核对，未经实跑验证 |
-| `opencode` | `help-only` | 2026-11-29 用共享夹具 double-plus-two-v1 实测一次（Windows，opencode v2.4.2，未指定 model / effort，沿用 OpenCode 配置）：参数、私有服务与临时项目配置均被接受，提示经 stdin 送达，但 CLI 以退出码 1 报告 OpenCode 免费额度已用尽（Free usage limit reached），本机未连接其他服务商，没有答复，不能计为 live。运行后用户已有的后台服务（`opencode serve --service`）仍在运行，未残留本次的私有服务进程；参数依据 2.4.2 帮助与源码 |
+| `opencode` | `help-only` | 2026-11-29 用共享夹具 double-plus-two-v1 实测一次（Windows，opencode v2.4.2，未指定 model / effort，沿用 OpenCode 配置）：参数、私有服务与临时项目配置均被接受，提示经 stdin 送达，但 CLI 以退出码 1 报告 OpenCode 免费额度已用尽（Free usage limit reached），本机未连接其他服务商，没有答复，不能计为 live。运行后用户已有的后台服务（`opencode serve --service`）仍在运行，未残留本次的私有服务进程；这次运行以额度错误结束而不是超时，单批超时停止本次 run 只在替身 CLI 上验证，真实 CLI 的超时取消未观测；参数依据 2.4.2 帮助与源码 |
 
 ## 路由：触发样例与真实宿主命中率
 
