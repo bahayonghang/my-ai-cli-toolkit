@@ -93,17 +93,27 @@ def failed_report(repo, mode, target, focus, roster, error):
     return save(repo, run_id, render_failed(mode, target, focus, roster, error, run_id))
 
 
-def one_step(repo, mode, target, focus, specs, timeout, adapters, names):
-    roster = parse_roster(specs, names)
-    if any(entry["backend"] == registry.INTERNAL for entry in roster):
-        raise PackError("内部评审始终走两阶段：prepare → 逐批 submit → finalize。")
+def try_prepare(repo, mode, target, focus, roster):
+    """Freeze the pack; a collection failure writes a failed report and returns ``(None, error, path)``.
+
+    A ``PackError`` (bad roster or scope) still propagates: it is a usage error, not a failed run.
+    """
     try:
-        pack = prepare(repo, mode, target, focus, roster)
+        return prepare(repo, mode, target, focus, roster), None, None
     except PackError:
         raise
     except (ReviewError, OSError, ValueError, KeyError) as exc:
         error = str(exc) if isinstance(exc, ReviewError) else f"{type(exc).__name__}：请检查依赖与输入。"
-        print(failed_report(repo, mode, target, focus, roster, error))
+        return None, error, failed_report(repo, mode, target, focus, roster, error)
+
+
+def one_step(repo, mode, target, focus, specs, timeout, adapters, names):
+    roster = parse_roster(specs, names)
+    if any(entry["backend"] == registry.INTERNAL for entry in roster):
+        raise PackError("内部评审始终走两阶段：prepare → 逐批 submit → finalize。")
+    pack, _, failed = try_prepare(repo, mode, target, focus, roster)
+    if pack is None:
+        print(failed)
         return 2
     for warning in pack.data["warnings"]:
         print(f"warning: {warning}", file=sys.stderr)
@@ -119,14 +129,10 @@ def cmd_prepare(repo, args, adapters, names):
     target = getattr(args, "target", None)
     focus = args.prepare_focus if args.prepare_focus is not None else args.focus
     roster = parse_roster(args.specs + args.prepare_specs, names)
-    try:
-        pack = prepare(repo, mode, target, focus, roster)
-    except PackError:
-        raise
-    except (ReviewError, OSError, ValueError, KeyError) as exc:
-        error = str(exc) if isinstance(exc, ReviewError) else f"{type(exc).__name__}：请检查依赖与输入。"
+    pack, error, failed = try_prepare(repo, mode, target, focus, roster)
+    if pack is None:
         print(f"取证失败：{error}", file=sys.stderr)
-        print(f"report: {failed_report(repo, mode, target, focus, roster, error)}")
+        print(f"report: {failed}")
         return 2
     data = pack.data
     print(f"run-id: {pack.run_id}")
