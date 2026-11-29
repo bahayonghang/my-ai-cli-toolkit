@@ -76,8 +76,8 @@ export const zhSkillsSidebar = [
     "collapsed": true,
     "items": [
       {
-        "text": "codex-review",
-        "link": "/skills/development-workflows/codex-review"
+        "text": "cross-review",
+        "link": "/skills/development-workflows/cross-review"
       },
       {
         "text": "design-atlas",
@@ -221,8 +221,8 @@ export const enSkillsSidebar = [
     "collapsed": true,
     "items": [
       {
-        "text": "codex-review",
-        "link": "/en/skills/development-workflows/codex-review"
+        "text": "cross-review",
+        "link": "/en/skills/development-workflows/cross-review"
       },
       {
         "text": "design-atlas",
