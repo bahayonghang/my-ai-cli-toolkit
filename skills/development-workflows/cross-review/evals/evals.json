@@ -48,6 +48,28 @@
       "assertions": [
         "Does not invoke the code reviewer"
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "帮我审查这个 PR #42。",
+      "expected_output": "Review the PR as the internal reviewer: prepare with --reviewer internal, submit each batch, then finalize.",
+      "files": [],
+      "assertions": [
+        "Runs prepare with --reviewer internal and never the scope-only legacy form",
+        "Calls no external reviewer CLI such as Codex",
+        "Submits one JSON answer per batch through submit and returns the finalize report path"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "审查一下我还没提交的改动。",
+      "expected_output": "Review the uncommitted changes as the internal reviewer and return the persisted report.",
+      "files": [],
+      "assertions": [
+        "Uses the worktree scope with --reviewer internal",
+        "Anchors every finding on a line inside its batch evidence or leaves it unlocated",
+        "The internal reviewer section records the host and the model actually used"
+      ]
     }
   ]
 }

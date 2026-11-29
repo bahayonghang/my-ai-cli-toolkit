@@ -4,13 +4,14 @@
 
 ## Purpose overview
 
-Use when the user asks for GPT or Codex to review code with the local Codex CLI (使用 GPT 审查、让 Codex 审查、codex review).
+Use when the user asks to review code: uncommitted changes, the whole repository, a commit, a branch baseline or a GitHub PR (审查一下我的改动、帮我审查这个 PR、review my changes).
 
 ## Trigger scenarios
 
-- the user asks for GPT or Codex to review code with the local Codex CLI (使用 GPT 审查、让 Codex 审查、codex review)
-- Covers the whole repository, uncommitted changes, a commit, branch baseline or GitHub PR and saves a Markdown report
-- Generic code review without a named reviewer, writing a PR description, and ticket review use their own workflows
+- the user asks to review code: uncommitted changes, the whole repository, a commit, a branch baseline or a GitHub PR (审查一下我的改动、帮我审查这个 PR、review my changes)
+- Without a named reviewer the current agent reviews the frozen evidence itself as the internal reviewer and calls no external CLI
+- A named GPT or Codex reviewer runs the local Codex CLI (使用 GPT 审查、让 Codex 审查、codex review)
+- model and effort can be set per reviewer
 
 ## Metadata
 
@@ -37,8 +38,8 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill cross-review
 | `skills/development-workflows/cross-review/planning` | directory | 5 | Top-level directory |
 | `skills/development-workflows/cross-review/README.md` | file | 1 | Top-level file |
 | `skills/development-workflows/cross-review/reports` | directory | 6 | Top-level directory |
-| `skills/development-workflows/cross-review/scripts` | directory | 14 | Executable scripts |
-| `skills/development-workflows/cross-review/tests` | directory | 6 | Automated tests |
+| `skills/development-workflows/cross-review/scripts` | directory | 17 | Executable scripts |
+| `skills/development-workflows/cross-review/tests` | directory | 9 | Automated tests |
 
 ## Scripts, references, and test resources
 

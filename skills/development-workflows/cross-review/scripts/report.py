@@ -11,6 +11,7 @@ from validation import unlocated_note
 HEADINGS = {"complete": "已完成", "partial": "部分完成", "failed": "失败", "empty": "范围为空"}
 OUTPUT_LABELS = {"native-schema": "原生 JSON Schema", "prompt-constrained": "提示约束 JSON（schema 内嵌在提示中，结果经严格提取与共享校验）",
                  "internal-submit": "内部提交（stdin JSON，经共享校验）"}
+ROLE_LABELS = {"host": "宿主自身", "subagent": "子代理"}
 
 
 def reviewer_status(total, outcomes):
@@ -47,6 +48,49 @@ def describe(value, adapter=None):
     if value.get("note"):
         text += f"；{value['note']}"
     return text
+
+
+def describe_internal(entry, outcomes, kind):
+    """Requested roster value against what each submit recorded (host model is recorded as is)."""
+    requested = entry.get(kind)
+    wanted = f"请求 `{requested}`" if requested else "请求 未指定"
+    groups = {}
+    for number, outcome in sorted(outcomes.items()):
+        record = outcome.get("submitted") or {}
+        groups.setdefault((record.get(kind), record.get("by", "host")), []).append(number)
+    if not groups:
+        return f"未提交任何批次，无实际值；{wanted}"
+    parts = []
+    for (value, by), numbers in groups.items():
+        where = "全部已提交批次" if len(groups) == 1 else "批次 " + "、".join(map(str, numbers))
+        if value:
+            shown = f"`{value}`"
+        else:
+            shown = "子代理未能指定或未报告" if by == "subagent" else "未记录（宿主未报告）"
+        parts.append(f"{where}：{shown}（{ROLE_LABELS.get(by, by)}）")
+    text = "实际（submit 记录）" + "；".join(parts) + f"；{wanted}"
+    missed = {by for value, by in groups if value != requested} if requested else set()
+    if missed:
+        reasons = [reason for by, reason in (("host", "宿主自身的值无法按名单更换"),
+                                             ("subagent", "宿主无法为子代理指定或子代理未报告"))
+                   if by in missed]
+        text += f"；未按请求施加（{'；'.join(reasons)}），按实际记录"
+    return text
+
+
+def internal_lines(entry, outcomes, status, valid, total):
+    hosts = sorted({(o.get("submitted") or {}).get("host") for o in outcomes.values()} - {None})
+    reason = ""
+    if status == "failed":
+        reason = "；原因：未提交" if not outcomes else "；原因：已提交批次均未通过校验"
+    return [f"- 宿主：{'、'.join(hosts) if hosts else '未记录（submit 未带 --host）'}",
+            f"- 状态：{status}（{HEADINGS[status]}{reason}）",
+            f"- 已提交批次：{len(outcomes)} / {total}",
+            f"- 完成批次：{valid} / {total}",
+            f"- model：{describe_internal(entry, outcomes, 'model')}",
+            f"- effort：{describe_internal(entry, outcomes, 'effort')}",
+            "- 服务商：随宿主会话（本技能无法核实；内部评审不调用外部 CLI）",
+            f"- 结构化输出：{OUTPUT_LABELS['internal-submit']}", ""]
 
 
 def roster_line(entry):
@@ -106,8 +150,9 @@ def render(pack, adapters, frozen_files):
 
 def render_reviewer(entry, meta, outcomes, status, total, adapter, all_ids):
     key = entry["key"]
+    internal = entry["backend"] == INTERNAL
     lines = [f"## 评审者 `{key}`", ""]
-    if entry["backend"] == INTERNAL:
+    if internal:
         lines.append("- 后端：internal（当前 agent，必要时分批交给子代理）")
     else:
         name = adapter.display if adapter else entry["backend"]
@@ -118,8 +163,40 @@ def render_reviewer(entry, meta, outcomes, status, total, adapter, all_ids):
         lines += ["- 状态：未调用（零批次）", ""]
         return lines
     valid = sum(1 for outcome in outcomes.values() if outcome.get("status") == "valid")
-    if entry["backend"] != INTERNAL:
-        lines.append(f"- CLI 版本：{meta.get('cli_version') or '未调用'}")
+    if internal:
+        lines += internal_lines(entry, outcomes, status, valid, total)
+    else:
+        lines += external_lines(entry, meta, status, valid, total, adapter)
+    lines += findings_lines(key, outcomes, valid, all_ids)
+    notes = []
+    if meta.get("error"):
+        notes.append(f"运行错误：{meta['error']}")
+    if internal and not outcomes:
+        notes.append("未提交任何批次（原因：未提交）。")
+    elif not meta and not internal:
+        notes.append("名单中已声明，但从未运行。")
+    for number in range(1, total + 1):
+        outcome = outcomes.get(number)
+        if outcome is None:
+            continue
+        if outcome.get("status") != "valid":
+            notes.append(f"批次 {number} 失败：{outcome.get('error', '未知原因')}")
+            continue
+        notes += [f"批次 {number}：{note}" for note in outcome["limits"]]
+        notes += [unlocated_note(item) for item in outcome["unlocated"]]
+    missing = [number for number in range(1, total + 1) if number not in outcomes]
+    if missing and internal and outcomes:
+        notes.append("未提交批次：" + "、".join(map(str, missing)))
+    elif missing and meta and not internal:
+        notes.append(f"自第 {missing[0]} 批起未完成审查。" if missing == list(range(missing[0], total + 1))
+                     else "未完成批次：" + "、".join(map(str, missing)))
+    if notes:
+        lines += [f"### `{key}` 的待定位与限制", ""] + [f"- {note}" for note in notes] + [""]
+    return lines
+
+
+def external_lines(entry, meta, status, valid, total, adapter):
+    lines = [f"- CLI 版本：{meta.get('cli_version') or '未调用'}"]
     lines.append(f"- 状态：{status}（{HEADINGS[status]}）")
     lines.append(f"- 完成批次：{valid} / {total}")
     lines.append(f"- model：{describe(meta.get('model') or resolve_entry(entry, 'model'), adapter)}")
@@ -131,7 +208,7 @@ def render_reviewer(entry, meta, outcomes, status, total, adapter, all_ids):
     if provider:
         note = f"；{provider['note']}" if provider.get("note") else ""
         lines.append(f"- 服务商：{provider['value']}（来源：{SOURCE_LABELS.get(provider['source'], provider['source'])}{note}）")
-    elif entry["backend"] != INTERNAL:
+    else:
         lines.append("- 服务商：unknown（未调用 CLI）")
     output = meta.get("structured_output") or (adapter.record["structured_output"] if adapter else None)
     if output:
@@ -142,6 +219,11 @@ def render_reviewer(entry, meta, outcomes, status, total, adapter, all_ids):
         lines.append("- 已施加的隔离控制：" + "；".join(isolation["applied"]))
         lines.append("- 隔离缺口：" + ("；".join(isolation["gaps"]) or "无"))
     lines.append("")
+    return lines
+
+
+def findings_lines(key, outcomes, valid, all_ids):
+    lines = []
     findings = [(item, number) for number, outcome in sorted(outcomes.items())
                 if outcome.get("status") == "valid" for item in outcome["findings"]]
     prefix = finding_prefix(key)
@@ -156,28 +238,6 @@ def render_reviewer(entry, meta, outcomes, status, total, adapter, all_ids):
         lines += ["已评审批次中无可定位发现。", ""]
     else:
         lines += ["该评审者没有可用的审查结论。", ""]
-    notes = []
-    if meta.get("error"):
-        notes.append(f"运行错误：{meta['error']}")
-    if not meta and entry["backend"] == INTERNAL:
-        notes.append("未提交任何批次。")
-    elif not meta:
-        notes.append("名单中已声明，但从未运行。")
-    for number in range(1, total + 1):
-        outcome = outcomes.get(number)
-        if outcome is None:
-            continue
-        if outcome.get("status") != "valid":
-            notes.append(f"批次 {number} 失败：{outcome.get('error', '未知原因')}")
-            continue
-        notes += [f"批次 {number}：{note}" for note in outcome["limits"]]
-        notes += [unlocated_note(item) for item in outcome["unlocated"]]
-    missing = [number for number in range(1, total + 1) if number not in outcomes]
-    if missing and meta:
-        notes.append(f"自第 {missing[0]} 批起未完成审查。" if missing == list(range(missing[0], total + 1))
-                     else "未完成批次：" + "、".join(map(str, missing)))
-    if notes:
-        lines += [f"### `{key}` 的待定位与限制", ""] + [f"- {note}" for note in notes] + [""]
     return lines
 
 
