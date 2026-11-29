@@ -38,8 +38,8 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill cross-review
 | `skills/development-workflows/cross-review/planning` | 目录 | 5 | 顶层目录 |
 | `skills/development-workflows/cross-review/README.md` | 文件 | 1 | 顶层文件 |
 | `skills/development-workflows/cross-review/reports` | 目录 | 6 | 顶层目录 |
-| `skills/development-workflows/cross-review/scripts` | 目录 | 20 | 可执行脚本 |
-| `skills/development-workflows/cross-review/tests` | 目录 | 12 | 自动化测试 |
+| `skills/development-workflows/cross-review/scripts` | 目录 | 21 | 可执行脚本 |
+| `skills/development-workflows/cross-review/tests` | 目录 | 13 | 自动化测试 |
 
 ## 脚本、引用与测试资源
 
