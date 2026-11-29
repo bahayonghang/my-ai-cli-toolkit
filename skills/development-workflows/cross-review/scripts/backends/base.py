@@ -1,0 +1,144 @@
+"""Shared adapter behaviour. Concrete adapters override ``invocation`` and, when needed, the
+answer extraction, observation, provider and hint hooks.
+
+Static record fields (one dict per adapter, read by ``backends`` and the docs generator):
+
+- ``name``, ``display_name``, ``aliases``, ``executable``
+- ``structured_output`` (``native-schema`` or ``prompt-constrained``) and its detail text
+- ``channel`` (``file`` or ``stdout``) and ``prompt_via`` (``stdin`` or ``file``)
+- ``isolation``: ``applied`` and ``gaps`` lists
+- ``effort``: ``supported`` canonical levels and the ``mapping`` text
+- ``model_flag``: how ``model=`` reaches the CLI
+- ``defaults``: ``model`` / ``effort`` (``None`` keeps the CLI default), ``sources`` (url + claim),
+  ``retrieved`` date and an optional ``note``
+- ``provider``: the disclosure rule
+- ``auth``, ``login_check``, ``help_check``
+- ``evidence``: ``level`` (live / help-only / none) with ``date``, ``cli_version``, ``fixture``,
+  ``model``, ``effort``, ``hit_target`` for live, or ``reason`` otherwise
+- ``unsupported``: ``None`` or the reason this CLI cannot review unattended
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from executor import Invocation
+from validation import InvalidResult, parse
+
+LEVELS = ("low", "medium", "high", "xhigh", "max")
+SOURCE_LABELS = {
+    "user": "用户指定",
+    "skill-default": "技能默认",
+    "cli-default": "CLI 默认",
+    "observed": "CLI 输出",
+    "adapter-fixed": "适配器固定",
+    "explicit": "显式指定",
+    "env": "环境变量",
+    "unknown": "无法核实",
+}
+FORBIDDEN_FLAGS = (
+    "--dangerously-bypass-approvals-and-sandbox", "--dangerously-skip-permissions",
+    "--dangerously-bypass-hook-trust", "--approve-for-me", "--full-auto", "--yolo",
+    "--auto-approve", "--skip-permissions", "--skip-permissions-unsafe", "--allow-all",
+    "--allow-all-tools", "bypassPermissions", "danger-full-access", "--trust",
+)
+COMMON_HINTS = (
+    (("model_not_found", "model not found", "unknown model", "does not exist", "invalid model",
+      "unsupported model", "model is not supported", "not a valid model"),
+     "模型被拒：用名单中的 model= 指定该 CLI 可用的模型，或更新后端记录中的默认值；不会自动换用其他模型"),
+    (("insufficient_quota", "quota", "402", "payment required", "out of credits"),
+     "额度用尽或需要付费，补充额度后重跑该评审者"),
+    (("rate limit", "429", "too many requests"), "达到用量限制，稍后重跑该评审者"),
+    (("unauthorized", "401", "not logged in", "authentication required", "please log in",
+      "login required"), "登录失效或未登录"),
+    (("unexpected argument", "unknown option", "unrecognized option", "unknown flag",
+      "unknown feature flag"), "CLI 不支持所需参数，检查版本与帮助"),
+    (("context window", "context length", "maximum context"), "超过上下文窗口"),
+)
+
+
+class AdapterError(Exception):
+    """A reviewer-level failure with an actionable hint (missing CLI, bad effort, CLI error)."""
+
+
+@dataclass
+class ReviewContext:
+    temp: Path
+    model: str | None
+    effort: str | None
+    prompt: str = ""
+    env: dict = field(default_factory=dict)
+
+
+class Adapter:
+    record: dict = {}
+
+    @property
+    def name(self):
+        return self.record["name"]
+
+    @property
+    def display(self):
+        return self.record["display_name"]
+
+    def supported_efforts(self):
+        return tuple(self.record["effort"]["supported"])
+
+    def version_argv(self, exe):
+        return [exe, "--version"]
+
+    def compose_prompt(self, prompt, schema_text, batch_text):
+        return prompt + batch_text
+
+    def invocation(self, exe, ctx):  # pragma: no cover - every adapter overrides it
+        raise NotImplementedError
+
+    def extract(self, outcome, ctx):
+        """Return the parsed answer object; raise ``InvalidResult`` for a bad answer."""
+        if outcome.payload is None:
+            raise InvalidResult(f"{self.display} 未生成最终答复")
+        return parse(outcome.payload)
+
+    def observe(self, outcome):
+        """Values the CLI reported about itself: ``{"model", "effort", "provider"}`` or empty."""
+        return {}
+
+    def provider(self, ctx, model):
+        return {"value": "unknown", "source": "unknown"}
+
+    def isolation(self, ctx):
+        return {"applied": list(self.record["isolation"]["applied"]),
+                "gaps": list(self.record["isolation"]["gaps"])}
+
+    def resolve(self, requested, kind):
+        """Pick the applied value: roster value > record default > CLI default."""
+        defaults = self.record["defaults"]
+        if requested:
+            return {"requested": requested, "applied": requested, "source": "user"}
+        if defaults.get(kind):
+            return {"requested": None, "applied": defaults[kind], "source": "skill-default",
+                    "retrieved": defaults.get("retrieved")}
+        return {"requested": None, "applied": None, "source": "cli-default"}
+
+    def check_effort(self, effort):
+        if effort and effort not in self.supported_efforts():
+            choices = "、".join(self.supported_efforts()) or "无（该 CLI 不接受 effort）"
+            raise AdapterError(f"{self.display} 不支持 effort={effort}；可选级别：{choices}。"
+                               "未调用 CLI。")
+
+    def failure_hint(self, outcome):
+        text = (outcome.diagnostics + "\n" + (outcome.payload or "")[-4096:]).lower()
+        hint = next((message for terms, message in COMMON_HINTS if any(t in text for t in terms)), None)
+        if hint is None:
+            hint = f"检查 {self.record['login_check']} 和 {self.record['help_check']}"
+        return f"{self.display} 退出码 {outcome.returncode}，{hint}。"
+
+    def missing_hint(self):
+        exe = self.record["executable"]
+        return (f"PATH 中找不到本地 {exe}。安装后在同一终端运行 `{exe} --version` 确认，"
+                f"再用 `{self.record['login_check']}` 检查登录，然后重跑该评审者。")
+
+
+def base_invocation(argv, prompt, record, **extra):
+    return Invocation(argv=argv, prompt=prompt, prompt_via=record["prompt_via"],
+                      channel=record["channel"], **extra)

@@ -7,6 +7,13 @@
 - 新增零批次回归：无候选为 `empty`、退出 0；只有被跳过的文件为 `partial`、退出 2，两者都不调用 CLI。
 - 旧安装链接：本地安装器（`scripts/install_projects.py --skill cross-review`）只为新名称创建链接，不清理指向已删目录的 `codex-review` 链接。旧目录删除后，项目内 `.agents/skills/codex-review`、`.claude/skills/codex-review` 等旧链接会悬空，需要手动删除链接本身（不要删除链接目标）。重跑安装器不能证明旧链接已清除，请直接检查这些路径。
 
+## 0.2.0：冻结证据包与 Codex 适配器（#78）
+
+- 新增 `prepare` / `run` / `finalize` / `backends` 子命令与一步式 `--reviewer`；旧的五种调用等价于 `--reviewer codex`。
+- 共享校验区分结构无效（该批失败）、位置不匹配（待定位）与有效三种结果；与 0.1.0 的两处有意差异：顶层额外键令该批失败，批外路径进入待定位而不再整批失败。样例见 `tests/fixtures/validation-samples.json`。
+- 公共执行器提供输出文件与 stdout 两条回包通路；Codex 走文件通路，stdout 通路由执行器级测试覆盖。
+- 本版 Codex 实测（2026-11-29，Windows，codex-cli 0.172.0）：共享夹具 `double-plus-two-v1`，一步式 `commit HEAD`，默认 `gpt-6.2-sol` / high，状态 complete，命中 `mathutil.py:3`；CLI 横幅显示 model、provider 与 reasoning effort，证实 `-c model_reasoning_effort=…` 在 `--ignore-user-config` 下生效。
+
 ## 0.1.0 历史基线（codex-review）
 
 第一方源码位于 `skills/development-workflows/codex-review`。已移除项目安装的第三方同名技能，通过项目安装器链接新版本。另在一个空目录完成安装并从链接运行 CLI 帮助。

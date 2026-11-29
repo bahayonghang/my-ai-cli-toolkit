@@ -1,0 +1,212 @@
+"""Status rules and Markdown rendering for one run."""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+
+from backends import INTERNAL
+from backends.base import SOURCE_LABELS
+from pack import finding_prefix, report_folder, write_bytes
+from validation import unlocated_note
+
+HEADINGS = {"complete": "已完成", "partial": "部分完成", "failed": "失败", "empty": "范围为空"}
+OUTPUT_LABELS = {"native-schema": "原生 JSON Schema", "prompt-constrained": "提示约束 JSON（schema 内嵌在提示中，结果经严格提取与共享校验）",
+                 "internal-submit": "内部提交（stdin JSON，经共享校验）"}
+
+
+def reviewer_status(total, outcomes):
+    valid = [outcome for outcome in outcomes.values() if outcome.get("status") == "valid"]
+    if not valid:
+        return "failed"
+    if len(valid) == total and not any(outcome["unlocated"] for outcome in valid):
+        return "complete"
+    return "partial"
+
+
+def overall_status(pack, statuses):
+    if pack["batches"] == 0:
+        return "partial" if pack["skipped"] else "empty"
+    values = list(statuses.values())
+    if values and all(value == "complete" for value in values) and not pack["skipped"]:
+        return "complete"
+    if values and all(value == "failed" for value in values):
+        return "failed"
+    return "partial"
+
+
+def describe(value, adapter=None):
+    """Render a requested/applied/source triple for model or effort."""
+    if not value:
+        return "未记录"
+    source = SOURCE_LABELS.get(value.get("source"), value.get("source"))
+    applied = f"`{value['applied']}`" if value.get("applied") else "未施加（沿用 CLI 自身默认）"
+    if value.get("source") == "skill-default" and adapter is not None:
+        refs = "；".join(item["url"] for item in adapter.record["defaults"].get("sources", []))
+        source += f"，检索 {value.get('retrieved')}" + (f"，依据 {refs}" if refs else "")
+    requested = f"`{value['requested']}`" if value.get("requested") else "未指定"
+    text = f"实际施加 {applied}（来源：{source}）；请求 {requested}"
+    if value.get("note"):
+        text += f"；{value['note']}"
+    return text
+
+
+def roster_line(entry):
+    extras = [f"{key}={entry[key]}" for key in ("model", "effort") if entry.get(key)]
+    return f"`{entry['key']}`" + (f"（{'，'.join(extras)}）" if extras else "")
+
+
+class Rendered:
+    def __init__(self, text, status):
+        self.text = text
+        self.status = status
+
+
+def render(pack, adapters, frozen_files):
+    data = pack.data
+    statuses, sections, all_ids = {}, [], []
+    for entry in data["roster"]:
+        meta, outcomes = pack.load_results(entry["key"])
+        status = reviewer_status(data["batches"], outcomes) if data["batches"] else None
+        if status:
+            statuses[entry["key"]] = status
+        sections.append((entry, meta, outcomes, status))
+    status = overall_status(data, statuses)
+    scope = data["scope"]
+    lines = [f"# Cross Review 代码审查 · {scope['mode']}", "",
+             f"- 运行 ID：`{data['run_id']}`",
+             f"- 运行状态：{status}（{HEADINGS[status]}）",
+             f"- UTC：{datetime.now(timezone.utc).isoformat(timespec='seconds')}",
+             f"- 范围：{scope['mode']} {scope['target'] or ''}".rstrip(),
+             f"- 重点：{data['focus'] or '代码正确性与回归'}",
+             f"- 证据 SHA-256：`{data['fingerprint']}`",
+             f"- 完整性校验：通过（{frozen_files} 个冻结文件；关注点、名单均与清单一致）"]
+    lines += [f"- {key}：`{value}`" for key, value in data["metadata"].items()]
+    lines.append("- 评审者名单：" + "、".join(roster_line(entry) for entry in data["roster"]))
+    lines.append("")
+    if data["batches"] == 0:
+        reason = "全部候选均被跳过" if data["skipped"] else "范围内没有可送审的改动"
+        lines += [f"{reason}，未调用任何评审者。", ""]
+    for entry, meta, outcomes, reviewer in sections:
+        adapter = adapters.get(entry["backend"])
+        lines += render_reviewer(entry, meta, outcomes, reviewer, data["batches"], adapter, all_ids)
+    lines += ["## 覆盖与限制", ""]
+    lines += [f"- {warning}" for warning in data["warnings"]]
+    if data["batches"] > 1:
+        lines.append("- 各批独立审查，跨批文件之间的行为需要结合调用链复核。")
+    lines.append("- 依据静态源码或差异；运行时行为、视觉与动效需要实测。")
+    for path, layer, reason in data["skipped"]:
+        lines.append(f"- 跳过 `{path}`（{layer}）：{reason}")
+    lines += ["", "### 输入清单", ""]
+    for number, layer, path, first in data["inventory"]:
+        lines.append(f"- 批次 {number} · {layer} · `{path}`（输入起始行 {first}）")
+    if not data["inventory"]:
+        lines.append("无可送审文本。")
+    lines += ["", "## 复核记录", "", "待接手 agent 按发现 ID 记录已确认、已排除或待实测，并附证据。", ""]
+    return Rendered("\n".join(lines), status)
+
+
+def render_reviewer(entry, meta, outcomes, status, total, adapter, all_ids):
+    key = entry["key"]
+    lines = [f"## 评审者 `{key}`", ""]
+    if entry["backend"] == INTERNAL:
+        lines.append("- 后端：internal（当前 agent，必要时分批交给子代理）")
+    else:
+        name = adapter.display if adapter else entry["backend"]
+        lines.append(f"- 后端：{entry['backend']}（{name} CLI）")
+    if entry.get("label"):
+        lines.append(f"- 标签：{entry['label']}")
+    if total == 0:
+        lines += ["- 状态：未调用（零批次）", ""]
+        return lines
+    valid = sum(1 for outcome in outcomes.values() if outcome.get("status") == "valid")
+    if entry["backend"] != INTERNAL:
+        lines.append(f"- CLI 版本：{meta.get('cli_version') or '未调用'}")
+    lines.append(f"- 状态：{status}（{HEADINGS[status]}）")
+    lines.append(f"- 完成批次：{valid} / {total}")
+    lines.append(f"- model：{describe(meta.get('model') or resolve_entry(entry, 'model'), adapter)}")
+    lines.append(f"- effort：{describe(meta.get('effort') or resolve_entry(entry, 'effort'), adapter)}")
+    observed = meta.get("observed") or {}
+    if observed:
+        lines.append("- CLI 输出中观测到：" + "，".join(f"{k}=`{v}`" for k, v in sorted(observed.items())))
+    provider = meta.get("provider")
+    if provider:
+        note = f"；{provider['note']}" if provider.get("note") else ""
+        lines.append(f"- 服务商：{provider['value']}（来源：{SOURCE_LABELS.get(provider['source'], provider['source'])}{note}）")
+    elif entry["backend"] != INTERNAL:
+        lines.append("- 服务商：unknown（未调用 CLI）")
+    output = meta.get("structured_output") or (adapter.record["structured_output"] if adapter else None)
+    if output:
+        detail = adapter.record.get("structured_output_detail") if adapter and output == adapter.record["structured_output"] else None
+        lines.append(f"- 结构化输出：{detail or OUTPUT_LABELS.get(output, output)}")
+    isolation = meta.get("isolation")
+    if isolation:
+        lines.append("- 已施加的隔离控制：" + "；".join(isolation["applied"]))
+        lines.append("- 隔离缺口：" + ("；".join(isolation["gaps"]) or "无"))
+    lines.append("")
+    findings = [(item, number) for number, outcome in sorted(outcomes.items())
+                if outcome.get("status") == "valid" for item in outcome["findings"]]
+    prefix = finding_prefix(key)
+    if findings:
+        ordered = sorted(findings, key=lambda pair: pair[0]["priority"])
+        for index, (item, number) in enumerate(ordered, 1):
+            ident = f"{prefix}-{index:03d}"
+            all_ids.append((ident, item["path"], item["line"]))
+            lines += [f"### {ident} [{item['priority']}] `{item['path']}:{item['line']}`", "",
+                      item["problem"], "", f"复核（{item['layer']}，批次 {number}）：{item['verify']}", ""]
+    elif valid:
+        lines += ["已评审批次中无可定位发现。", ""]
+    else:
+        lines += ["该评审者没有可用的审查结论。", ""]
+    notes = []
+    if meta.get("error"):
+        notes.append(f"运行错误：{meta['error']}")
+    if not meta and entry["backend"] == INTERNAL:
+        notes.append("未提交任何批次。")
+    elif not meta:
+        notes.append("名单中已声明，但从未运行。")
+    for number in range(1, total + 1):
+        outcome = outcomes.get(number)
+        if outcome is None:
+            continue
+        if outcome.get("status") != "valid":
+            notes.append(f"批次 {number} 失败：{outcome.get('error', '未知原因')}")
+            continue
+        notes += [f"批次 {number}：{note}" for note in outcome["limits"]]
+        notes += [unlocated_note(item) for item in outcome["unlocated"]]
+    missing = [number for number in range(1, total + 1) if number not in outcomes]
+    if missing and meta:
+        notes.append(f"自第 {missing[0]} 批起未完成审查。" if missing == list(range(missing[0], total + 1))
+                     else "未完成批次：" + "、".join(map(str, missing)))
+    if notes:
+        lines += [f"### `{key}` 的待定位与限制", ""] + [f"- {note}" for note in notes] + [""]
+    return lines
+
+
+def resolve_entry(entry, kind):
+    value = entry.get(kind)
+    return {"requested": value, "applied": value, "source": "user"} if value else None
+
+
+def save(pack_or_repo, run_id, text):
+    repo = pack_or_repo
+    folder = report_folder(repo)
+    folder.mkdir(parents=True, exist_ok=True)
+    name, counter = f"{run_id}.md", 1
+    while (folder / name).exists():
+        counter += 1
+        name = f"{run_id}.{counter}.md"
+    write_bytes(folder / name, text.encode("utf-8"))
+    return folder / name
+
+
+def render_failed(mode, target, focus, roster, error, run_id):
+    lines = [f"# Cross Review 代码审查 · {mode}", "",
+             f"- 运行 ID：`{run_id}`",
+             "- 运行状态：failed（失败）",
+             f"- UTC：{datetime.now(timezone.utc).isoformat(timespec='seconds')}",
+             f"- 范围：{mode} {target or ''}".rstrip(),
+             f"- 重点：{focus or '代码正确性与回归'}",
+             "- 评审者名单：" + "、".join(roster_line(entry) for entry in roster), "",
+             "取证失败，未调用任何评审者。", "",
+             "## 覆盖与限制", "", f"- 运行错误：{error}", "",
+             "## 复核记录", "", "取证失败，没有可复核的发现。", ""]
+    return "\n".join(lines)

@@ -135,7 +135,7 @@ if mode != 'empty':
                 self.env["FAKE_MODE"] = value
                 _, report = self.run_review("worktree", code=2)
                 self.assertIn("failed", report)
-                self.assertNotIn("未报告可定位的问题", report)
+                self.assertNotIn("已评审批次中无可定位发现", report)
 
     def test_pinned_commit_branch_and_pr(self):
         self.write("shared", "base\n")
@@ -250,7 +250,7 @@ sys.exit(subprocess.call([{git!r}, *args]))
         _, report = self.run_review("repo", code=2)
         self.assertIn("partial", report)
         self.assertIn("待定位", report)
-        self.assertNotIn("### CR-", report)
+        self.assertNotIn("### codex-0", report)
         self.env["FAKE_MODE"] = "slow"
         _, report = self.run_review("--timeout", "2", "repo", code=2)
         self.assertIn("超过 2 秒", report)
@@ -281,7 +281,7 @@ sys.exit(subprocess.call([{git!r}, *args]))
         self.env["FAKE_MODE"] = "old_context"
         _, report = self.run_review("worktree", code=2)
         self.assertIn("待定位（app:1", report)
-        self.assertNotIn("### CR-", report)
+        self.assertNotIn("### codex-0", report)
 
     def test_zero_batches_without_candidates_is_empty(self):
         self.write("app.py", "stable\n")
@@ -326,11 +326,12 @@ import subprocess, sys
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0, sys.argv[1])
-from review import invoke_cli, ReviewError
+from executor import ExecTimeout, Invocation, execute
 with patch('subprocess.run', side_effect=subprocess.CalledProcessError(1, 'taskkill')):
     try:
-        invoke_cli([sys.executable, '-c', 'import time; time.sleep(30)'], Path.cwd(), '', 1)
-    except ReviewError as exc:
+        execute(Invocation([sys.executable, '-c', 'import time; time.sleep(30)'], '', channel='stdout'),
+                Path.cwd(), 1, 'Fixture')
+    except ExecTimeout as exc:
         print(exc)
 """
         result = subprocess.run([sys.executable, "-c", program, str(SCRIPT.parent)], cwd=self.root,

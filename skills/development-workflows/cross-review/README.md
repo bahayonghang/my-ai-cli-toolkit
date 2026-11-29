@@ -16,6 +16,12 @@
 
 未指定范围时默认为未提交改动。命令、参数位置和 `--focus` 示例见 [SKILL.md](SKILL.md)。
 
+## 评审者名单与分步运行
+
+一次运行先用 `prepare` 冻结证据包与评审者名单，再由名单中的评审者各自 `run`，最后 `finalize` 渲染一份报告。名单写法为 `<backend>[:<label>][,model=<id>][,effort=<level>]`；不写 model / effort 时取后端记录中按厂商文档检索的默认值（`backends` 显示来源与检索日期）。证据包位于 `reports/cross-review/.runs/<run-id>/`，并为每个冻结文件、关注点和名单记录 SHA-256；任何改动都会让 `run` / `finalize` 拒绝继续。一步式 `--reviewer <spec> <scope>` 与只给范围的旧调用仍是单条命令。
+
+共享回归夹具 `double-plus-two-v1`（`scripts/regression_fixture.py`）用于各后端的真实运行：它只包含一个合成的 `mathutil.py`，最后一次提交把 `double(n)` 改成 `n + 2`，目标行为 `mathutil.py:3`。
+
 ## 安装与运行
 
 在本工具集根目录运行 `python scripts/install_projects.py --skill cross-review --project .`。从未发布的本地 checkout 也可用 `npx skills add . --skill cross-review`。运行需要 Python 3.9+、Git、本机已登录的 Codex CLI；审查 PR 还需要可读目标 PR 的 `gh` 和 Git 网络访问。用 `codex login status` 确认登录，`codex exec --help` 检查结构化输出参数。验证过的版本见[交付记录](reports/creation-handoff.md)。

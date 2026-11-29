@@ -1,0 +1,229 @@
+{
+  "description": "Shared result-validation samples. Every reviewer input path (native schema, prompt-constrained JSON, internal submit) must classify each sample the same way. Prepare the repository below with scope `repo`; it produces one batch whose only record is app.py (layer file, lines 1-2).",
+  "repository": {
+    "app.py": "def double(n):\n    return n * 2\n"
+  },
+  "scope": [
+    "repo"
+  ],
+  "samples": [
+    {
+      "id": "valid-finding",
+      "expect": "valid",
+      "located": 1,
+      "answer": {
+        "findings": [
+          {
+            "priority": "P1",
+            "path": "app.py",
+            "layer": "file",
+            "line": 2,
+            "problem": "sample problem",
+            "verify": "sample check"
+          }
+        ],
+        "limits": []
+      }
+    },
+    {
+      "id": "valid-empty-with-limit",
+      "expect": "valid",
+      "located": 0,
+      "answer": {
+        "findings": [],
+        "limits": [
+          "sample limit"
+        ]
+      }
+    },
+    {
+      "id": "extra-top-level-key",
+      "expect": "invalid",
+      "answer": {
+        "findings": [],
+        "limits": [],
+        "summary": "extra"
+      }
+    },
+    {
+      "id": "extra-finding-key",
+      "expect": "invalid",
+      "answer": {
+        "findings": [
+          {
+            "priority": "P1",
+            "path": "app.py",
+            "layer": "file",
+            "line": 2,
+            "problem": "sample problem",
+            "verify": "sample check",
+            "confidence": "high"
+          }
+        ],
+        "limits": []
+      }
+    },
+    {
+      "id": "missing-limits",
+      "expect": "invalid",
+      "answer": {
+        "findings": []
+      }
+    },
+    {
+      "id": "priority-outside-enum",
+      "expect": "invalid",
+      "answer": {
+        "findings": [
+          {
+            "priority": "P5",
+            "path": "app.py",
+            "layer": "file",
+            "line": 2,
+            "problem": "sample problem",
+            "verify": "sample check"
+          }
+        ],
+        "limits": []
+      }
+    },
+    {
+      "id": "line-as-string",
+      "expect": "invalid",
+      "answer": {
+        "findings": [
+          {
+            "priority": "P1",
+            "path": "app.py",
+            "layer": "file",
+            "line": "2",
+            "problem": "sample problem",
+            "verify": "sample check"
+          }
+        ],
+        "limits": []
+      }
+    },
+    {
+      "id": "empty-verify",
+      "expect": "invalid",
+      "answer": {
+        "findings": [
+          {
+            "priority": "P1",
+            "path": "app.py",
+            "layer": "file",
+            "line": 2,
+            "problem": "sample problem",
+            "verify": "  "
+          }
+        ],
+        "limits": []
+      }
+    },
+    {
+      "id": "top-level-array",
+      "expect": "invalid",
+      "answer": [
+        {
+          "priority": "P1",
+          "path": "app.py",
+          "layer": "file",
+          "line": 2,
+          "problem": "sample problem",
+          "verify": "sample check"
+        }
+      ]
+    },
+    {
+      "id": "not-json",
+      "expect": "invalid",
+      "raw": "bad"
+    },
+    {
+      "id": "duplicate-key",
+      "expect": "invalid",
+      "raw": "{\"findings\": [], \"findings\": [], \"limits\": []}"
+    },
+    {
+      "id": "foreign-path",
+      "expect": "unlocated",
+      "located": 0,
+      "answer": {
+        "findings": [
+          {
+            "priority": "P1",
+            "path": "elsewhere.py",
+            "layer": "file",
+            "line": 2,
+            "problem": "sample problem",
+            "verify": "sample check"
+          }
+        ],
+        "limits": []
+      }
+    },
+    {
+      "id": "foreign-layer",
+      "expect": "unlocated",
+      "located": 0,
+      "answer": {
+        "findings": [
+          {
+            "priority": "P1",
+            "path": "app.py",
+            "layer": "staged",
+            "line": 2,
+            "problem": "sample problem",
+            "verify": "sample check"
+          }
+        ],
+        "limits": []
+      }
+    },
+    {
+      "id": "line-out-of-range",
+      "expect": "unlocated",
+      "located": 0,
+      "answer": {
+        "findings": [
+          {
+            "priority": "P1",
+            "path": "app.py",
+            "layer": "file",
+            "line": 999,
+            "problem": "sample problem",
+            "verify": "sample check"
+          }
+        ],
+        "limits": []
+      }
+    },
+    {
+      "id": "valid-and-unlocated",
+      "expect": "unlocated",
+      "located": 1,
+      "answer": {
+        "findings": [
+          {
+            "priority": "P1",
+            "path": "app.py",
+            "layer": "file",
+            "line": 2,
+            "problem": "sample problem",
+            "verify": "sample check"
+          },
+          {
+            "priority": "P1",
+            "path": "app.py",
+            "layer": "file",
+            "line": 999,
+            "problem": "second problem",
+            "verify": "sample check"
+          }
+        ],
+        "limits": []
+      }
+    }
+  ]
+}
