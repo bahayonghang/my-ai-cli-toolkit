@@ -142,8 +142,11 @@ class Adapter:
         return {"applied": list(self.record["isolation"]["applied"]),
                 "gaps": list(self.record["isolation"]["gaps"])}
 
-    def resolve(self, requested, kind):
-        """Pick the applied value: roster value > record default > CLI default."""
+    def resolve(self, requested, kind, model=None):
+        """Pick the applied value: roster value > record default > CLI default.
+
+        ``model`` is the already-resolved applied model, passed when ``kind`` is ``effort``.
+        """
         defaults = self.record["defaults"]
         if requested:
             return {"requested": requested, "applied": requested, "source": "user"}
@@ -152,7 +155,8 @@ class Adapter:
                     "retrieved": defaults.get("retrieved")}
         return {"requested": None, "applied": None, "source": "cli-default"}
 
-    def check_effort(self, effort):
+    def check_effort(self, effort, model=None):
+        """Refuse an effort (or, for some CLIs, an effort/model pair) before any CLI call."""
         if effort and effort not in self.supported_efforts():
             choices = "、".join(self.supported_efforts()) or "无（该 CLI 不接受 effort）"
             raise AdapterError(f"{self.display} 不支持 effort={effort}；可选级别：{choices}。"

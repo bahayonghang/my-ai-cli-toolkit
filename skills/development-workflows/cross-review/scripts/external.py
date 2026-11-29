@@ -42,10 +42,11 @@ def run_external(pack, key, timeout, adapters, names):
     key = entry["key"]
     pack.clear_results(key)
     record = adapter.record
+    model = adapter.resolve(entry["model"], "model")
     meta = {"reviewer": key, "backend": entry["backend"], "label": entry["label"], "kind": "external",
             "started": now(), "cli_version": None, "attempted": 0, "error": None,
-            "model": adapter.resolve(entry["model"], "model"),
-            "effort": adapter.resolve(entry["effort"], "effort"),
+            "model": model,
+            "effort": adapter.resolve(entry["effort"], "effort", model["applied"]),
             "provider": None, "observed": {}, "isolation": None,
             "structured_output": record["structured_output"]}
     if pack.total == 0:
@@ -55,7 +56,7 @@ def run_external(pack, key, timeout, adapters, names):
         return meta
     env = dict(os.environ)
     try:
-        adapter.check_effort(meta["effort"]["applied"])
+        adapter.check_effort(meta["effort"]["applied"], model["applied"])
         exe = shutil.which(record["executable"])
         if not exe:
             raise AdapterError(adapter.missing_hint())

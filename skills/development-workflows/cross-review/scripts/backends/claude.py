@@ -198,8 +198,8 @@ def known_hint(text):
 class ClaudeAdapter(Adapter):
     record = RECORD
 
-    def resolve(self, requested, kind):
-        value = super().resolve(requested, kind)
+    def resolve(self, requested, kind, model=None):
+        value = super().resolve(requested, kind, model)
         if kind == "effort" and value["applied"]:
             value["note"] = EFFORT_NOTE
         return value

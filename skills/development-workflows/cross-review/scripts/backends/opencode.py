@@ -171,23 +171,18 @@ def message_of(record):
 class OpenCodeAdapter(PromptConstrainedAdapter):
     record = RECORD
     hints = OPENCODE_HINTS
-    # external.run_external resolves model before effort; the effort exists only as a model variant.
-    _model = None
-
-    def resolve(self, requested, kind):
-        value = super().resolve(requested, kind)
-        if kind == "model":
-            self._model = value["applied"]
-        elif value["applied"]:
-            if not self._model:
+    def resolve(self, requested, kind, model=None):
+        # The effort exists only as a variant of an explicit model.
+        value = super().resolve(requested, kind, model)
+        if kind == "effort" and value["applied"]:
+            if not model:
                 value = {**value, "applied": None, "source": "cli-default", "note": NO_MODEL_NOTE}
-            elif "#" not in self._model:
-                value["note"] = f"以 `#{value['applied']}` 附在模型上（`-m {self._model}#{value['applied']}`）"
+            elif "#" not in model:
+                value["note"] = f"以 `#{value['applied']}` 附在模型上（`-m {model}#{value['applied']}`）"
         return value
 
-    def check_effort(self, effort):
-        super().check_effort(effort)
-        model = self._model
+    def check_effort(self, effort, model=None):
+        super().check_effort(effort, model)
         if model and not MODEL_REF.fullmatch(model):
             raise AdapterError(f"OpenCode 的 model= 须为 `provider/model`（可选 `#variant`），收到 `{model}`；"
                                "`opencode models` 列出可用模型。未调用 CLI。")
