@@ -60,3 +60,8 @@ python "<skill-dir>/scripts/review.py" finalize <run-id>
 - 状态：complete / empty 退出 0，partial / failed 退出 2。只有被跳过的输入（凭据类文件名、二进制、过大）时为 partial，且不调用评审者。
 - 用 `reports/cross-review/*.md` 查找报告，证据包在 `reports/cross-review/.runs/<run-id>/`；目标仓库未忽略该目录时会警告，技能不修改 `.gitignore`。0.1.0（原 `codex-review`）的旧报告仍在 `reports/codex-review/`，两处都不会被送审。
 - 修复、提交、合并及远程评论需由用户另外指定。
+
+## Pi 评审者
+
+- 点名 Pi 时用 `--reviewer pi[,model=<provider>/<id>][,effort=<level>]`：未指定 model 时沿用 Pi 配置的默认模型，effort 默认 high（映射 `--thinking`）。登录用 `pi auth login <provider>`，检查用 `pi auth check --provider <provider>`。
+- Pi 没有原生 schema，结构化输出为提示约束 JSON：最终答复必须是唯一的裸 JSON 对象，多余文本、代码围栏或多个对象都令该批失败。服务商取 `model=` 的 provider 前缀或事件流报告值，否则为 unknown。
