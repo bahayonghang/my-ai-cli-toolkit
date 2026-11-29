@@ -6,41 +6,14 @@ import subprocess
 import sys
 import unittest
 
-from support import SKILL, Harness, load_samples
+from support import CLAUDE_BODY, SKILL, Harness, load_samples
+from support import CLAUDE_VERSION as VERSION
 
 sys.path.insert(0, str(SKILL / "scripts"))
 
 FIXTURE_SCRIPT = SKILL / "scripts" / "regression_fixture.py"
-VERSION = "2.1.332 (Claude Code)"
 # Characters a Windows npm/scoop ``.cmd`` shim would interpret instead of passing through.
 CMD_META = set("%^&|<>!\r\n\t ")
-
-CLAUDE_BODY = r'''
-def flag(name, default=None):
-    return argv[argv.index(name) + 1] if name in argv else default
-
-
-with open(os.path.join(os.environ["RECEIPTS"], NAME + ".env.jsonl"), "a", encoding="utf-8") as handle:
-    handle.write(json.dumps({"CLAUDE_CODE_EFFORT_LEVEL": os.environ.get("CLAUDE_CODE_EFFORT_LEVEL")}) + "\n")
-calls = len(Path(os.environ["RECEIPTS"], NAME + ".jsonl").read_text(encoding="utf-8").splitlines())
-model = flag("--model", "fixture-default")
-served = {"opus": "claude-opus-5-5"}.get(model, model)
-usage = '"modelUsage":{"' + served + '":{"inputTokens":10,"outputTokens":5}}'
-head = '{"type":"result","subtype":"success","num_turns":2,"session_id":"fixture",' + usage
-message = os.environ.get("FAKE_CLAUDE_RESULT", "Not logged in · Please run /login")
-if MODE == "bad" or (MODE == "bad-first" and calls == 1):
-    print("this is not a JSON envelope")
-elif MODE == "missing":
-    print(head + ',"is_error":false,"result":"I would rather not answer."}')
-elif MODE == "retries":
-    print('{"type":"result","subtype":"error_max_structured_output_retries","is_error":true,'
-          '"errors":["schema validation failed 5 times"],' + usage + '}')
-elif MODE in ("envelope-error", "error0"):
-    print(head + ',"is_error":true,"result":' + json.dumps(message) + '}')
-    sys.exit(0 if MODE == "error0" else int(os.environ.get("FAKE_CLAUDE_EXIT", "1")))
-else:
-    print(head + ',"is_error":false,"result":"done","structured_output":' + payload() + '}')
-'''
 
 FINDING = {"priority": "P1", "path": "app.py", "layer": "unstaged", "line": 2,
            "problem": "加 2 不是翻倍", "verify": "断言 double(3) == 6"}

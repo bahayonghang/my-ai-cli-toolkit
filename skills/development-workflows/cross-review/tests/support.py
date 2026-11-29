@@ -83,6 +83,36 @@ elif MODE != "missing":
 '''
 
 
+# Stand-in for `claude -p --output-format json`, shared by the Claude Code and panel tests.
+CLAUDE_VERSION = "2.1.332 (Claude Code)"
+CLAUDE_BODY = r'''
+def flag(name, default=None):
+    return argv[argv.index(name) + 1] if name in argv else default
+
+
+with open(os.path.join(os.environ["RECEIPTS"], NAME + ".env.jsonl"), "a", encoding="utf-8") as handle:
+    handle.write(json.dumps({"CLAUDE_CODE_EFFORT_LEVEL": os.environ.get("CLAUDE_CODE_EFFORT_LEVEL")}) + "\n")
+calls = len(Path(os.environ["RECEIPTS"], NAME + ".jsonl").read_text(encoding="utf-8").splitlines())
+model = flag("--model", "fixture-default")
+served = {"opus": "claude-opus-5-5"}.get(model, model)
+usage = '"modelUsage":{"' + served + '":{"inputTokens":10,"outputTokens":5}}'
+head = '{"type":"result","subtype":"success","num_turns":2,"session_id":"fixture",' + usage
+message = os.environ.get("FAKE_CLAUDE_RESULT", "Not logged in · Please run /login")
+if MODE == "bad" or (MODE == "bad-first" and calls == 1):
+    print("this is not a JSON envelope")
+elif MODE == "missing":
+    print(head + ',"is_error":false,"result":"I would rather not answer."}')
+elif MODE == "retries":
+    print('{"type":"result","subtype":"error_max_structured_output_retries","is_error":true,'
+          '"errors":["schema validation failed 5 times"],' + usage + '}')
+elif MODE in ("envelope-error", "error0"):
+    print(head + ',"is_error":true,"result":' + json.dumps(message) + '}')
+    sys.exit(0 if MODE == "error0" else int(os.environ.get("FAKE_CLAUDE_EXIT", "1")))
+else:
+    print(head + ',"is_error":false,"result":"done","structured_output":' + payload() + '}')
+'''
+
+
 def minimal_path(bin_dir):
     dirs = [str(bin_dir)]
     for tool in ("git", "python"):
@@ -98,6 +128,22 @@ def minimal_path(bin_dir):
     return os.pathsep.join(dict.fromkeys(dirs))
 
 
+def isolated_env(bin_dir, receipts):
+    """Environment for stand-in runs: PATH is ``bin_dir`` plus git, Python and the OS shell, and
+    no FAKE_ knobs or provider credentials and endpoints (OPENAI_, ANTHROPIC_, CLAUDE_CODE_) are
+    inherited from the caller. Fails when a real reviewer CLI is still reachable."""
+    path = minimal_path(bin_dir)
+    outside = os.pathsep.join(part for part in path.split(os.pathsep) if part != str(bin_dir))
+    leaked = [name for name in REAL_CLIS if shutil.which(name, path=outside)]
+    if leaked:
+        raise AssertionError(f"real reviewer CLIs reachable from the test PATH: {leaked}")
+    env = {key: value for key, value in os.environ.items()
+           if not key.startswith(("FAKE_", "OPENAI_", "ANTHROPIC_", "CLAUDE_CODE_"))}
+    env.update(PATH=path, PYTHONIOENCODING="utf-8", RECEIPTS=str(receipts),
+               GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+    return env
+
+
 class Harness(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -108,15 +154,7 @@ class Harness(unittest.TestCase):
         self.receipts_dir = self.root / "receipts"
         for folder in (self.repo, self.bin, self.receipts_dir):
             folder.mkdir()
-        path = minimal_path(self.bin)
-        outside = os.pathsep.join(part for part in path.split(os.pathsep) if part != str(self.bin))
-        leaked = [name for name in REAL_CLIS if shutil.which(name, path=outside)]
-        if leaked:
-            self.fail(f"real reviewer CLIs reachable from the test PATH: {leaked}")
-        self.env = {key: value for key, value in os.environ.items()
-                    if not key.startswith(("FAKE_", "OPENAI_", "ANTHROPIC_", "CLAUDE_CODE_"))}
-        self.env.update(PATH=path, PYTHONIOENCODING="utf-8", RECEIPTS=str(self.receipts_dir),
-                        GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+        self.env = isolated_env(self.bin, self.receipts_dir)
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.email", "fixture@example.test")
         self.git("config", "user.name", "Fixture")

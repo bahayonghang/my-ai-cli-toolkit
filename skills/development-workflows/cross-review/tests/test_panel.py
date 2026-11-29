@@ -3,8 +3,7 @@ import json
 import re
 import unittest
 
-from support import REAL_CLIS, SKILL, Harness
-from test_claude import CLAUDE_BODY, VERSION as CLAUDE_VERSION
+from support import CLAUDE_BODY, CLAUDE_VERSION, REAL_CLIS, SKILL, Harness
 
 MARKER = "Return the requested JSON structure.\n"
 BEFORE = "def double(n):\n    return n * 2\n\n\ndef triple(n):\n    return n * 3\n"
