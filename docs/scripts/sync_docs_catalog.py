@@ -289,8 +289,7 @@ LOAD_REGISTRY = (
     "import json, sys\n"
     "sys.path.insert(0, sys.argv[1])\n"
     "import backends\n"
-    "definitions = getattr(backends, 'definitions', dict)()\n"
-    "print(json.dumps({'records': backends.records(), 'definitions': definitions}))\n"
+    "print(json.dumps({'records': backends.records(), 'definitions': backends.definitions()}))\n"
 )
 
 

@@ -165,7 +165,9 @@ class BackendSectionTests(unittest.TestCase):
             package = skill_dir / "scripts" / "backends"
             package.mkdir(parents=True)
             (package / "__init__.py").write_text(
-                "def records():\n    return [{'name': 'alpha', 'note': '中文'}]\n", encoding="utf-8"
+                "def records():\n    return [{'name': 'alpha', 'note': '中文'}]\n\n\n"
+                "def definitions():\n    return {}\n",
+                encoding="utf-8",
             )
             self.assertEqual(
                 load_backend_registry(skill_dir),
