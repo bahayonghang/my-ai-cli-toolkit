@@ -39,7 +39,7 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill cross-review
 | `skills/development-workflows/cross-review/README.md` | file | 1 | Top-level file |
 | `skills/development-workflows/cross-review/reports` | directory | 6 | Top-level directory |
 | `skills/development-workflows/cross-review/scripts` | directory | 20 | Executable scripts |
-| `skills/development-workflows/cross-review/tests` | directory | 11 | Automated tests |
+| `skills/development-workflows/cross-review/tests` | directory | 12 | Automated tests |
 
 ## Scripts, references, and test resources
 
