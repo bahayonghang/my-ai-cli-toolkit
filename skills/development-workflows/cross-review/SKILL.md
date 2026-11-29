@@ -40,3 +40,9 @@ python "<skill-dir>/scripts/review.py" backends
 - 状态：complete / empty 退出 0，partial / failed 退出 2。只有被跳过的输入（凭据类文件名、二进制、过大）时为 partial，且不调用评审者。
 - 用 `reports/cross-review/*.md` 查找报告，证据包在 `reports/cross-review/.runs/<run-id>/`；目标仓库未忽略该目录时会警告，技能不修改 `.gitignore`。0.1.0（原 `codex-review`）的旧报告仍在 `reports/codex-review/`，两处都不会被送审。
 - 修复、提交、合并及远程评论需由用户另外指定。
+
+## Claude Code 认证
+
+- `claude` 后端沿用本机认证，支持：`claude auth login` 登录的 Claude 账户（OAuth / keychain）；API key（`ANTHROPIC_API_KEY`、设置中的 `apiKeyHelper` 或 `claude setup-token` 生成的 `CLAUDE_CODE_OAUTH_TOKEN`）；Bedrock / Vertex / Foundry 等第三方提供方自身凭据。
+- 调用方环境里的 `ANTHROPIC_AUTH_TOKEN` / `ANTHROPIC_API_KEY` 优先于本机登录。从 Claude Code 宿主内调用时，继承的令牌可能被拒（401），在未设置这些变量的终端重跑。
+- 未登录或登录失效时运行 `claude auth status --text` 检查，再用 `claude auth login` 登录后重跑该评审者。
