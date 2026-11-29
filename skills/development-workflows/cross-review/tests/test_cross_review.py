@@ -11,7 +11,7 @@ import unittest
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "review.py"
 
 
-class CodexReviewTest(unittest.TestCase):
+class CrossReviewLegacyTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -82,7 +82,7 @@ if mode != 'empty':
                                 env=self.env, capture_output=True, encoding="utf-8")
         self.assertEqual(result.returncode, code, result.stderr + result.stdout)
         path = Path(result.stdout.strip())
-        self.assertEqual(path.parent, self.repo / "reports" / "codex-review")
+        self.assertEqual(path.parent, self.repo / "reports" / "cross-review")
         return path, path.read_text(encoding="utf-8")
 
     def evidence(self):
@@ -282,6 +282,42 @@ sys.exit(subprocess.call([{git!r}, *args]))
         _, report = self.run_review("worktree", code=2)
         self.assertIn("待定位（app:1", report)
         self.assertNotIn("### CR-", report)
+
+    def test_zero_batches_without_candidates_is_empty(self):
+        self.write("app.py", "stable\n")
+        self.commit()
+        _, report = self.run_review("worktree")
+        self.assertIn("empty", report)
+        self.assertFalse((self.root / "calls").exists())
+
+    def test_zero_batches_with_only_skipped_files_is_partial(self):
+        self.write("app.py", "stable\n")
+        self.commit()
+        self.write(".env", "TOKEN=synthetic-fixture-value\n")
+        _, report = self.run_review("worktree", code=2)
+        self.assertIn("partial", report)
+        self.assertIn("跳过 `.env`", report)
+        self.assertIn("凭据类文件名", report)
+        self.assertFalse((self.root / "calls").exists())
+
+    def test_old_and_new_report_directories_are_never_evidence(self):
+        self.write("app.py", "base\n")
+        (self.repo / "reports" / "codex-review").mkdir(parents=True)
+        self.write("reports/codex-review/old.md", "historical finding text\n")
+        self.commit()
+        (self.repo / "reports" / "cross-review").mkdir(parents=True)
+        self.write("reports/cross-review/new.md", "unignored new report\n")
+        self.write("app.py", "changed\n")
+        self.write("reports/codex-review/old.md", "edited historical finding\n")
+        self.run_review("repo")
+        self.assertEqual({x["path"] for x in self.evidence()}, {"app.py"})
+        (self.root / "calls").unlink()
+        self.run_review("worktree")
+        self.assertEqual({x["path"] for x in self.evidence()}, {"app.py"})
+        (self.root / "calls").unlink()
+        self.commit()
+        self.run_review("commit", "HEAD")
+        self.assertEqual({x["path"] for x in self.evidence()}, {"app.py"})
 
     @unittest.skipUnless(os.name == "nt", "Windows process-tree fallback")
     def test_timeout_report_survives_taskkill_failure(self):

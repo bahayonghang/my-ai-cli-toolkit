@@ -1,9 +1,9 @@
 ---
-name: codex-review
+name: cross-review
 description: "Use when the user asks for GPT or Codex to review code with the local Codex CLI (使用 GPT 审查、让 Codex 审查、codex review). Covers the whole repository, uncommitted changes, a commit, branch baseline or GitHub PR and saves a Markdown report. Generic code review without a named reviewer, writing a PR description, and ticket review use their own workflows."
 category: development-workflows
 tags: [codex, code-review, git, pull-request]
-version: 0.1.0
+version: 0.2.0
 ---
 
 # 用 Codex 审查代码
@@ -29,5 +29,5 @@ python "<skill-dir>/scripts/review.py" pr 42
 
 ## Output Contract
 
-- 返回本次报告的路径、主要发现和覆盖限制。用 `reports/codex-review/*.md` 查找历史报告。
+- 返回本次报告的路径、主要发现和覆盖限制。用 `reports/cross-review/*.md` 查找本技能的报告；0.1.0（原 `codex-review`）的旧报告仍在 `reports/codex-review/`，两处都不会被送审。
 - 修复、提交、合并及远程评论需由用户另外指定。

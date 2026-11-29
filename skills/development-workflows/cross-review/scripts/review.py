@@ -222,7 +222,7 @@ def run(repo, mode, target, focus, timeout):
     status, version, error = "failed", "未调用", ""
     results, total = [], 0
     try:
-        with tempfile.TemporaryDirectory(prefix="codex-review-") as directory:
+        with tempfile.TemporaryDirectory(prefix="cross-review-") as directory:
             temp = Path(directory)
             collect(repo, scope, mode, target, temp)
             total = sum(1 for _ in batches(scope.items))

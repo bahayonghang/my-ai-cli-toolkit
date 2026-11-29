@@ -1,8 +1,8 @@
 {
-  "name": "codex-review",
-  "version": "0.1.0",
+  "name": "cross-review",
+  "version": "0.2.0",
   "owner": "bahayonghang/my-ai-cli-toolkit",
-  "updated_at": "2026-11-28",
+  "updated_at": "2026-11-29",
   "status": "local",
   "maturity_tier": "Production",
   "context_budget_tier": "production",

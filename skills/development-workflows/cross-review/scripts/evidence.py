@@ -13,7 +13,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 SCRIPT_INTERFACE = "internal-module"
-REPORT_DIR = "reports/codex-review"
+REPORT_DIR = "reports/cross-review"
+# Report folders never become evidence, whatever the target repository ignores or tracks.
+EXCLUDED_DIRS = (REPORT_DIR, "reports/codex-review")
 FILE_LIMIT = 1024 * 1024
 DIFF = ["diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--no-color", "--ignore-submodules=none",
         "--submodule=short", "--src-prefix=a/", "--dst-prefix=b/", "--unified=12"]
@@ -79,7 +81,7 @@ class Scope:
         self.items.append({"path": name, "layer": layer, "content": content})
 
     def eligible(self, name, layer):
-        if name == REPORT_DIR or name.startswith(REPORT_DIR + "/"):
+        if any(name == folder or name.startswith(folder + "/") for folder in EXCLUDED_DIRS):
             return False
         p = Path(name)
         leaf = p.name.lower()

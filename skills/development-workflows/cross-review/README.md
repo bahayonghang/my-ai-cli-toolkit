@@ -1,8 +1,8 @@
-# codex-review
+# cross-review
 
-让本机 Codex CLI 对指定代码做一次独立审查。每次运行都在目标仓库的 `reports/codex-review/` 留下一份 UTF-8 Markdown。另一位 agent 拿到路径即可查看比较版本、输入清单、发现和待复核事项。
+让本机 Codex CLI 对指定代码做一次独立审查。每次运行都在目标仓库的 `reports/cross-review/` 留下一份 UTF-8 Markdown。本技能 0.2.0 由 `codex-review`（[#70](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/70)）改名而来，行为不变；旧报告留在 `reports/codex-review/`。另一位 agent 拿到路径即可查看比较版本、输入清单、发现和待复核事项。
 
-[查看真实 CLI 生成、已复核的示例报告](reports/example-review.md)
+[查看 0.1.0 真实 CLI 生成、已复核的示例报告](reports/example-review.md)
 
 ## 你可以直接这样说
 
@@ -18,7 +18,7 @@
 
 ## 安装与运行
 
-在本工具集根目录运行 `python scripts/install_projects.py --skill codex-review --project .`。从未发布的本地 checkout 也可用 `npx skills add . --skill codex-review`。运行需要 Python 3.9+、Git、本机已登录的 Codex CLI；审查 PR 还需要可读目标 PR 的 `gh` 和 Git 网络访问。用 `codex login status` 确认登录，`codex exec --help` 检查结构化输出参数。验证过的版本见[交付记录](reports/creation-handoff.md)。
+在本工具集根目录运行 `python scripts/install_projects.py --skill cross-review --project .`。从未发布的本地 checkout 也可用 `npx skills add . --skill cross-review`。运行需要 Python 3.9+、Git、本机已登录的 Codex CLI；审查 PR 还需要可读目标 PR 的 `gh` 和 Git 网络访问。用 `codex login status` 确认登录，`codex exec --help` 检查结构化输出参数。验证过的版本见[交付记录](reports/creation-handoff.md)。
 
 脚本把已选证据通过 stdin 交给本机 CLI，由模型服务处理。审查进程在临时目录运行，使用只读沙箱、临时会话、禁用 shell 和扩展，并忽略用户的 Codex 配置文件。只依赖自定义配置文件的模型服务需要单独验证。运行时间主要由批次数和模型响应决定，小改动通常一批，全仓按约 60,000 字符分批串行；每批可按几十秒至数分钟预留，终端会显示进度。
 
@@ -30,7 +30,7 @@
 - `empty` 表示范围内没有改动。二进制、非 UTF-8、凭据类文件名、重定向、过大或不可读输入会列为跳过，对应 `partial`。
 - `failed` 表示这次没有得到有效审查。中途失败会保留已完成批次并标记 `partial`。这两种状态都返回退出码 2。
 - 报告内的 SHA-256 标识实际收集的证据。工作区继续变化后应重跑。文件名过滤只覆盖常见凭据名；提交给模型的内容适用该仓库平时的代码访问约定。
-- 工作区里的历史报告保留到显式清理为止，审查输入会排除这个目录。本工具集已忽略该输出路径；在其他仓库，是否把报告纳入版本控制由该仓库决定。
+- 工作区里的历史报告保留到显式清理为止。`reports/cross-review/` 与旧的 `reports/codex-review/` 无论是否被忽略、是否受 Git 跟踪，都不会进入送审证据。本工具集已忽略这两个输出路径；在其他仓库，是否把报告纳入版本控制由该仓库决定。
 
 小改动通常只需一次模型调用。全仓文本和较大 diff 按约 64 KB 分批串行处理，耗时随批次数增长，每批预留几十秒到数分钟。单批默认超时 900 秒，可在子命令前给 `--timeout 秒数`。单文件或单份补丁超过 1 MiB、物理行编码后超过 48 KB 时记入跳过清单。模型引用超出本批证据的行号会进入“待定位”。审查使用 Codex 的 `--ignore-user-config`，不加载用户配置中的模型覆盖、MCP 或插件，沿用本机登录。
 
