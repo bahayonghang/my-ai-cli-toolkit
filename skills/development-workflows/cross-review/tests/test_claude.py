@@ -302,6 +302,9 @@ class ClaudeAdapterTest(Harness):
             ({"CLAUDE_CODE_USE_VERTEX": "true"}, "Google Cloud Agent Platform（Vertex AI）（来源：环境变量"),
             ({"CLAUDE_CODE_USE_FOUNDRY": "1"}, "Microsoft Foundry（来源：环境变量"),
             ({"ANTHROPIC_BASE_URL": "https://gateway.example.test/v1"}, "unknown（来源：环境变量"),
+            # Only the parsed hostname counts: lookalike prefixes are a gateway, not Anthropic.
+            ({"ANTHROPIC_BASE_URL": "https://api.anthropic.com.gateway.example.test"}, "unknown（来源：环境变量"),
+            ({"ANTHROPIC_BASE_URL": "https://api.anthropic.com@gateway.example.test/v1"}, "unknown（来源：环境变量"),
             ({"CLAUDE_CODE_USE_BEDROCK": "1", "ANTHROPIC_BEDROCK_BASE_URL": "https://gateway.example.test"},
              "unknown（来源：环境变量"),
             ({"CLAUDE_CODE_USE_BEDROCK": "1", "CLAUDE_CODE_USE_VERTEX": "1"}, "unknown（来源：环境变量"),

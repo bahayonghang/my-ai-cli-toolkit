@@ -9,9 +9,8 @@ from __future__ import annotations
 
 import json
 import re
-from urllib.parse import urlsplit
 
-from backends.base import COMMON_HINTS, AdapterError, PromptConstrainedAdapter, base_invocation
+from backends.base import COMMON_HINTS, AdapterError, PromptConstrainedAdapter, base_invocation, host_in
 from validation import InvalidResult, parse
 
 PROMPT_FILE = "prompt.md"
@@ -124,11 +123,6 @@ RECORD = {
 }
 
 
-def factory_host(url):
-    host = (urlsplit(url).hostname or "").lower()
-    return any(host == name or host.endswith("." + name) for name in FACTORY_HOSTS)
-
-
 def is_custom(model):
     return bool(model) and model.lower().startswith("custom:")
 
@@ -189,7 +183,7 @@ class DroidAdapter(PromptConstrainedAdapter):
 
     def provider(self, ctx, model):
         base = (ctx.env.get("FACTORY_API_BASE_URL") or "").strip()
-        if base and not factory_host(base):
+        if base and not host_in(base, FACTORY_HOSTS):
             return {"value": "unknown", "source": "env",
                     "note": "FACTORY_API_BASE_URL 指向非 Factory 地址，无法核实实际服务商"}
         if is_custom(model):

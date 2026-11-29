@@ -3,12 +3,12 @@ from __future__ import annotations
 
 import re
 
-from backends.base import Adapter, base_invocation
+from backends.base import Adapter, base_invocation, host_in
 
 DISABLED_FEATURES = ("apps", "plugins", "hooks", "shell_tool", "multi_agent", "memories",
                      "skill_search", "browser_use", "computer_use", "in_app_browser",
                      "image_generation", "tool_suggest")
-OPENAI_HOSTS = ("https://api.openai.com", "http://api.openai.com")
+OPENAI_HOSTS = ("api.openai.com",)
 
 RECORD = {
     "name": "codex",
@@ -99,7 +99,7 @@ class CodexAdapter(Adapter):
 
     def provider(self, ctx, model):
         base = (ctx.env.get("OPENAI_BASE_URL") or "").strip()
-        if base and not base.lower().startswith(OPENAI_HOSTS):
+        if base and not host_in(base, OPENAI_HOSTS):
             return {"value": "unknown", "source": "env",
                     "note": "OPENAI_BASE_URL 指向其他地址，无法核实实际服务商"}
         return {"value": "OpenAI", "source": "adapter-fixed",

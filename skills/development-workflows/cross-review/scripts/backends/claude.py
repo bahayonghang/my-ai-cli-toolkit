@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import re
 
-from backends.base import COMMON_HINTS, AdapterError, Adapter, base_invocation
+from backends.base import COMMON_HINTS, AdapterError, Adapter, base_invocation, host_in
 from validation import InvalidResult, parse
 
 # ``--json-schema`` takes inline JSON only (2.1.332 help). The minified schema may hold letters,
@@ -15,7 +15,7 @@ from validation import InvalidResult, parse
 # appear.
 SAFE_SCHEMA = re.compile(r'[A-Za-z0-9{}\[\]":,._-]+')
 TRUTHY = ("1", "true", "yes", "on")
-ANTHROPIC_HOSTS = ("https://api.anthropic.com", "http://api.anthropic.com")
+ANTHROPIC_HOSTS = ("api.anthropic.com",)
 # Provider toggle, disclosed name, endpoint override that may point at a gateway (or None).
 THIRD_PARTY = (
     ("CLAUDE_CODE_USE_BEDROCK", "Amazon Bedrock", "ANTHROPIC_BEDROCK_BASE_URL"),
@@ -277,7 +277,7 @@ class ClaudeAdapter(Adapter):
                         "note": f"{where(toggle)}已开启，但 {where(endpoint)}指向自定义端点或网关，无法核实实际服务商"}
             return {"value": name, "source": "env", "note": f"{where(toggle)}已开启"}
         base = (env.get("ANTHROPIC_BASE_URL") or "").strip()
-        if base and not base.lower().startswith(ANTHROPIC_HOSTS):
+        if base and not host_in(base, ANTHROPIC_HOSTS):
             return {"value": "unknown", "source": "env",
                     "note": f"{where('ANTHROPIC_BASE_URL')}指向其他地址，无法核实实际服务商"}
         return {"value": "Anthropic", "source": "adapter-fixed",

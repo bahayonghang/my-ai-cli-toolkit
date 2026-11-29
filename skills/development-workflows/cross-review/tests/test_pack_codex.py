@@ -231,9 +231,19 @@ class PackAndCodexTest(Harness):
 
     def test_custom_base_url_makes_provider_unknown(self):
         self.change()
-        self.env["OPENAI_BASE_URL"] = "https://gateway.example.test/v1"
-        report = self.one_step("--reviewer", "codex", "worktree")
-        self.assertIn("- 服务商：unknown（来源：环境变量", report)
+        base = dict(self.env)
+        cases = [
+            ("https://api.openai.com/v1", "- 服务商：OpenAI（来源：适配器固定"),
+            ("https://gateway.example.test/v1", "- 服务商：unknown（来源：环境变量"),
+            # Only the parsed hostname counts: lookalike prefixes are a gateway, not OpenAI.
+            ("https://api.openai.com.gateway.example.test/v1", "- 服务商：unknown（来源：环境变量"),
+            ("https://api.openai.com@gateway.example.test/v1", "- 服务商：unknown（来源：环境变量"),
+        ]
+        for url, expected in cases:
+            with self.subTest(url):
+                self.env = {**base, "OPENAI_BASE_URL": url}
+                report = self.one_step("--reviewer", "codex", "worktree")
+                self.assertIn(expected, report)
 
     def test_backends_lists_availability_and_evidence_separately(self):
         result = self.cli("backends", "--json", code=0)

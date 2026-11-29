@@ -3,9 +3,8 @@ from __future__ import annotations
 
 import json
 import re
-from urllib.parse import urlsplit
 
-from backends.base import Adapter, AdapterError, base_invocation
+from backends.base import Adapter, AdapterError, base_invocation, host_in
 from validation import InvalidResult, parse
 
 PROMPT_FILE = "prompt.md"
@@ -108,11 +107,6 @@ RECORD = {
 }
 
 
-def xai_host(url):
-    host = (urlsplit(url).hostname or "").lower()
-    return any(host == name or host.endswith("." + name) for name in XAI_HOSTS)
-
-
 def load_envelope(payload):
     """Strictly parse the single ``--output-format json`` object Grok prints on stdout."""
     if payload is None or not payload.strip():
@@ -197,7 +191,7 @@ class GrokAdapter(Adapter):
     def provider(self, ctx, model):
         for var in URL_VARS:
             value = (ctx.env.get(var) or "").strip()
-            if value and not xai_host(value):
+            if value and not host_in(value, XAI_HOSTS):
                 return {"value": "unknown", "source": "env",
                         "note": f"{var} 指向非 xAI 地址，无法核实实际服务商"}
         overlay = ctx.env.get("GROK_CONFIG") or ""

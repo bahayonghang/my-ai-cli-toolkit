@@ -11,9 +11,8 @@ from __future__ import annotations
 
 import json
 import re
-from urllib.parse import urlsplit
 
-from backends.base import COMMON_HINTS, Adapter, base_invocation
+from backends.base import COMMON_HINTS, Adapter, base_invocation, host_in
 from validation import InvalidResult, parse
 
 # Session-only settings (``--settings``); never written to the user's settings.json.
@@ -127,11 +126,6 @@ def _events(payload):
             yield line, event
 
 
-def _google_host(url):
-    host = (urlsplit(url).hostname or "").lower()
-    return host == "googleapis.com" or host.endswith(".googleapis.com")
-
-
 class AntigravityAdapter(Adapter):
     record = RECORD
 
@@ -177,7 +171,7 @@ class AntigravityAdapter(Adapter):
 
     def provider(self, ctx, model):
         base = (ctx.env.get("GOOGLE_GEMINI_BASE_URL") or "").strip()
-        if base and not _google_host(base):
+        if base and not host_in(base, ("googleapis.com",)):
             return {"value": "unknown", "source": "env",
                     "note": "GOOGLE_GEMINI_BASE_URL 指向非 Google 地址；使用 Gemini API key 时请求发往该地址，"
                             "无法核实实际服务商"}

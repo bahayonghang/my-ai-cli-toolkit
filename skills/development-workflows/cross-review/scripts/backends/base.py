@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import prompt_json
 from executor import Invocation
@@ -186,6 +187,19 @@ def observed_provider(disclosure, observed):
         note = f"CLI 输出报告的提供方为 `{reported}`，与该值不一致"
         return {**disclosure, "note": "；".join(filter(None, (disclosure.get("note"), note)))}
     return disclosure
+
+
+def host_in(url, domains):
+    """True when the hostname of ``url`` is one of ``domains`` or a subdomain of one.
+
+    A prefix match on the URL text would accept ``https://api.openai.com.example``; only the
+    parsed hostname counts. A value without a scheme or with a malformed host is never a match.
+    """
+    try:
+        host = (urlsplit(url).hostname or "").lower()
+    except ValueError:
+        return False
+    return any(host == name or host.endswith("." + name) for name in domains)
 
 
 def base_invocation(argv, prompt, record, **extra):
