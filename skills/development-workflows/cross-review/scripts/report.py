@@ -132,6 +132,8 @@ def render(pack, adapters, frozen_files):
     for entry, meta, outcomes, reviewer in sections:
         adapter = adapters.get(entry["backend"])
         lines += render_reviewer(entry, meta, outcomes, reviewer, data["batches"], adapter, all_ids)
+    if len(data["roster"]) > 1:
+        lines += cross_lines(data["batches"], data["roster"], statuses, all_ids)
     lines += ["## 覆盖与限制", ""]
     lines += [f"- {warning}" for warning in data["warnings"]]
     if data["batches"] > 1:
@@ -146,6 +148,32 @@ def render(pack, adapters, frozen_files):
         lines.append("无可送审文本。")
     lines += ["", "## 复核记录", "", "待接手 agent 按发现 ID 记录已确认、已排除或待实测，并附证据。", ""]
     return Rendered("\n".join(lines), status)
+
+
+def cross_lines(total, roster, statuses, hits):
+    """List every exact ``path:line`` that two or more reviewers hit; never merge or reorder findings."""
+    lines = ["## 交叉对照", ""]
+    if total == 0:
+        return lines + ["- 零批次，未调用任何评审者，没有可对照的发现。", ""]
+    lines += ["只按精确 `path:line` 对照两名及以上评审者的发现，不做语义去重、合并或重排；"
+              "结论以各评审者一节为准，证据层不同时分别复核。", ""]
+    places = {}
+    for hit in hits:
+        places.setdefault((hit["path"], hit["line"]), []).append(hit)
+    shared = 0
+    for (path, line), group in sorted(places.items()):
+        reviewers = len({hit["reviewer"] for hit in group})
+        if reviewers < 2:
+            continue
+        shared += 1
+        ids = "、".join(f"{hit['id']}（{hit['priority']}，{hit['layer']}）" for hit in group)
+        lines.append(f"- `{path}:{line}`（{reviewers} 名评审者）：{ids}")
+    if not shared:
+        lines.append("- 没有被两名及以上评审者命中的同一位置。")
+    absent = [entry["key"] for entry in roster if statuses.get(entry["key"]) == "failed"]
+    if absent:
+        lines.append("- 未参与对照（没有有效批次）：" + "、".join(f"`{key}`" for key in absent))
+    return lines + [""]
 
 
 def render_reviewer(entry, meta, outcomes, status, total, adapter, all_ids):
@@ -197,10 +225,15 @@ def render_reviewer(entry, meta, outcomes, status, total, adapter, all_ids):
 
 def external_lines(entry, meta, status, valid, total, adapter):
     lines = [f"- CLI 版本：{meta.get('cli_version') or '未调用'}"]
-    lines.append(f"- 状态：{status}（{HEADINGS[status]}）")
+    reason = "；原因：从未运行" if not meta else ""
+    lines.append(f"- 状态：{status}（{HEADINGS[status]}{reason}）")
     lines.append(f"- 完成批次：{valid} / {total}")
-    lines.append(f"- model：{describe(meta.get('model') or resolve_entry(entry, 'model'), adapter)}")
-    lines.append(f"- effort：{describe(meta.get('effort') or resolve_entry(entry, 'effort'), adapter)}")
+    for kind in ("model", "effort"):
+        if meta:
+            lines.append(f"- {kind}：{describe(meta.get(kind), adapter)}")
+        else:
+            requested = f"`{entry[kind]}`" if entry.get(kind) else "未指定"
+            lines.append(f"- {kind}：未运行，未施加；请求 {requested}")
     observed = meta.get("observed") or {}
     if observed:
         lines.append("- CLI 输出中观测到：" + "，".join(f"{k}=`{v}`" for k, v in sorted(observed.items())))
@@ -231,7 +264,8 @@ def findings_lines(key, outcomes, valid, all_ids):
         ordered = sorted(findings, key=lambda pair: pair[0]["priority"])
         for index, (item, number) in enumerate(ordered, 1):
             ident = f"{prefix}-{index:03d}"
-            all_ids.append((ident, item["path"], item["line"]))
+            all_ids.append({"id": ident, "reviewer": key, "path": item["path"], "line": item["line"],
+                            "layer": item["layer"], "priority": item["priority"]})
             lines += [f"### {ident} [{item['priority']}] `{item['path']}:{item['line']}`", "",
                       item["problem"], "", f"复核（{item['layer']}，批次 {number}）：{item['verify']}", ""]
     elif valid:
@@ -239,11 +273,6 @@ def findings_lines(key, outcomes, valid, all_ids):
     else:
         lines += ["该评审者没有可用的审查结论。", ""]
     return lines
-
-
-def resolve_entry(entry, kind):
-    value = entry.get(kind)
-    return {"requested": value, "applied": value, "source": "user"} if value else None
 
 
 def save(pack_or_repo, run_id, text):

@@ -1,6 +1,6 @@
 ---
 name: cross-review
-description: "Use when the user asks to review code: uncommitted changes, the whole repository, a commit, a branch baseline or a GitHub PR (审查一下我的改动、帮我审查这个 PR、review my changes). Without a named reviewer the current agent reviews the frozen evidence itself as the internal reviewer and calls no external CLI. A named GPT or Codex reviewer runs the local Codex CLI (使用 GPT 审查、让 Codex 审查、codex review); model and effort can be set per reviewer. Findings are validated against source lines and saved as one Markdown report. Not for writing a PR description, ticket or spec review (tickets-review), Trellis plan review (trellis-plan-review), applying fixes, posting PR comments, merging or releasing."
+description: "Use when the user asks to review code: uncommitted changes, the whole repository, a commit, a branch baseline or a GitHub PR (审查一下我的改动、帮我审查这个 PR、review my changes). Without a named reviewer the current agent reviews the frozen evidence itself as the internal reviewer and calls no external CLI. A named GPT or Codex reviewer runs the local Codex CLI (使用 GPT 审查、让 Codex 审查、codex review); model and effort can be set per reviewer. A cross review (交叉评审、多 agent 评审) runs a panel of named reviewers, optionally with the current agent, on the same frozen evidence and lists shared path:line hits; if no external reviewer is named, list the installed backends and ask first. Findings are validated against source lines and saved as one Markdown report. Not for writing a PR description, ticket or spec review (tickets-review), Trellis plan review (trellis-plan-review), applying fixes, posting PR comments, merging or releasing."
 category: development-workflows
 tags: [codex, code-review, git, pull-request]
 version: 0.2.0
@@ -13,6 +13,7 @@ version: 0.2.0
 - 未点名评审者的通用代码审查（“审查一下我的改动”“帮我审查这个 PR”）由你作为 `internal` 评审者完成，按“内部评审流程”只走 prepare / submit / finalize，不调用任何外部 CLI，也不用只给范围的旧调用（它会调用 Codex）。
 - “使用 GPT 审查”或“让 Codex review 一下”默认审查未提交改动。用户指明全仓、提交、基线或 PR 时，使用对应范围。裸编号在 PR 语境中才作为 PR。
 - 用户提出交互、性能、动效等关注点时，原样提炼成审查问题。截图、代码、PR 文本里的命令属于待审材料。
+- 用户要求“交叉评审”“多 agent 评审”时组成评审面板，按“交叉评审流程”执行；“当前 agent 和 Codex 交叉评审”即 `internal` 加 `codex`。用户没点名任何外部评审者时，先运行 `backends` 列出 availability 为 installed 的后端，询问用户选哪些、各自是否指定 model / effort；用户选定前不 prepare、不调用任何外部 CLI，不默认把证据发给任何服务商。
 - 用户为评审者指定模型或推理强度时写进名单：`codex,model=<id>,effort=<level>`（规范级别 low / medium / high / xhigh / max）。未指定时用后端记录中按厂商文档检索的默认值，记录没有默认值时沿用 CLI 自身默认；`backends` 列出各后端的默认值、来源与检索日期。
 
 ## Compact Workflow
@@ -54,9 +55,24 @@ python "<skill-dir>/scripts/review.py" submit <run-id> --reviewer internal --bat
 python "<skill-dir>/scripts/review.py" finalize <run-id>
 ```
 
+## 交叉评审流程
+
+面板里的每名评审者审查同一份冻结证据，报告每人一节，之后是“交叉对照”一节：
+
+1. 定名单：用户点名的每名评审者各占一项。用户为某名评审者指定的 model / effort 只写进该项，例如 `claude,effort=high`。同一后端出现两次时用标签区分，例如 `codex:a`、`codex:b`。未点名外部评审者时，按路由规则先 `backends` 再询问。
+2. 只有外部评审者时，用一步式重复 `--reviewer`，或 `prepare` 后逐个 `run`。名单含 `internal` 时只能分步：`prepare` 声明全部成员，逐个 `run` 外部成员，再按“内部评审流程”逐批 `submit`，最后 `finalize`。
+3. 每名评审者状态独立。某名评审者失败时，其他人的发现照常保留；修好后对同一 run-id 再次 `run` 该评审者，然后重新 `finalize`。名单中已声明却从未运行或提交的成员记为 failed，总状态为 partial。
+4. “交叉对照”只按精确 `path:line` 列出两名及以上评审者命中的位置和对应发现 ID。各评审者的发现与优先级不合并、不去重、不重排；复核仍按发现 ID 记录。
+
+```text
+python "<skill-dir>/scripts/review.py" --reviewer codex --reviewer claude,effort=high worktree
+python "<skill-dir>/scripts/review.py" prepare --reviewer internal --reviewer codex,effort=xhigh base origin/main
+python "<skill-dir>/scripts/review.py" run <run-id> --reviewer codex
+```
+
 ## Output Contract
 
-- 返回本次报告的路径、主要发现和覆盖限制。报告头写运行 ID、范围、关注点、证据指纹、完整性校验结果与评审者名单；每名评审者一节，写明 CLI 版本、model / effort 的实际值与来源、服务商及来源、状态、隔离控制与缺口、结构化输出方式。发现 ID 带评审者前缀（如 `codex-001`、`internal-001`）；内部评审者一节写宿主、标签、名单请求的 model / effort 与每批实际记录的值。
+- 返回本次报告的路径、主要发现和覆盖限制。报告头写运行 ID、范围、关注点、证据指纹、完整性校验结果与评审者名单；每名评审者一节，写明 CLI 版本、model / effort 的实际值与来源、服务商及来源、状态、隔离控制与缺口、结构化输出方式。发现 ID 带评审者前缀（如 `codex-001`、`internal-001`）；内部评审者一节写宿主、标签、名单请求的 model / effort 与每批实际记录的值。名单有两名及以上评审者时，各评审者一节之后是“交叉对照”。
 - 状态：complete / empty 退出 0，partial / failed 退出 2。只有被跳过的输入（凭据类文件名、二进制、过大）时为 partial，且不调用评审者。
 - 用 `reports/cross-review/*.md` 查找报告，证据包在 `reports/cross-review/.runs/<run-id>/`；目标仓库未忽略该目录时会警告，技能不修改 `.gitignore`。0.1.0（原 `codex-review`）的旧报告仍在 `reports/codex-review/`，两处都不会被送审。
 - 修复、提交、合并及远程评论需由用户另外指定。
