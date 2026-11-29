@@ -89,7 +89,7 @@ def internal_lines(entry, outcomes, status, valid, total):
             f"- 完成批次：{valid} / {total}",
             f"- model：{describe_internal(entry, outcomes, 'model')}",
             f"- effort：{describe_internal(entry, outcomes, 'effort')}",
-            "- 服务商：随宿主会话（本技能无法核实；内部评审不调用外部 CLI）",
+            "- 服务商：unknown（来源：无法核实；证据由宿主会话处理，本技能不调用外部 CLI）",
             f"- 结构化输出：{OUTPUT_LABELS['internal-submit']}", ""]
 
 

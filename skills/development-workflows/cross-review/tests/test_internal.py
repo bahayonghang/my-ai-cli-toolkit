@@ -270,6 +270,7 @@ class InternalReviewerTest(Harness):
         self.assertIn("请求 `high`", effort)
         self.assertIn("批次 1：`high`（宿主自身）", effort)
         self.assertIn("`internal:deep`（model=opus-x，effort=high）", report)
+        self.assertIn("- 服务商：unknown（来源：无法核实；", section)
         self.assertIn("### internal-deep-001 [P0] `b.txt:6`", section)
         self.assertIn("### internal-deep-002 [P2] `a.txt:4`", section)
         self.assert_no_external_calls()
