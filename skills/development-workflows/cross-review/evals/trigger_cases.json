@@ -11,11 +11,38 @@
       "审查",
       "review",
       "reviewing"
+    ],
+    "target": [
+      "PR",
+      "pull request",
+      "改动",
+      "提交",
+      "仓库",
+      "分支",
+      "代码",
+      "diff",
+      "commit",
+      "changes",
+      "branch",
+      "repo",
+      "repository",
+      "code"
     ]
   },
   "description_required_concepts": [
     "reviewer",
-    "action"
+    "action",
+    "target"
+  ],
+  "negative_patterns": [
+    "tickets",
+    "ticket",
+    "spec",
+    "trellis",
+    "描述",
+    "写 pr",
+    "pr description",
+    "发布说明"
   ],
   "recommended_threshold": 0.65,
   "should_trigger": [
@@ -23,12 +50,16 @@
     "让 Codex 审查整个仓库",
     "Codex review PR #42",
     "使用Codex审查这个提交",
-    "GPT review my uncommitted changes"
+    "GPT review my uncommitted changes",
+    "帮我审查这个 PR",
+    "审查一下我的改动",
+    "review my uncommitted changes"
   ],
   "near_neighbor": [
     "帮我审查这些 tickets",
-    "帮我审查这个 PR",
-    "Configure Codex CLI"
+    "Configure Codex CLI",
+    "帮我审查这个 PR 的描述写得好不好",
+    "审阅 trellis 计划的 prd md"
   ],
   "should_not_trigger": [
     "写 PR 描述",
