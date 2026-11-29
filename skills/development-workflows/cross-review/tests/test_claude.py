@@ -50,6 +50,20 @@ class ClaudeAdapterTest(Harness):
     def setUp(self):
         super().setUp()
         self.fake("claude", CLAUDE_BODY, VERSION)
+        # Keep the host's real Claude Code settings out of every test.
+        self.claude_config = self.root / "claude-config"
+        self.home = self.root / "home"
+        for folder in (self.claude_config, self.home):
+            folder.mkdir()
+        self.env.pop("CLAUDE_CONFIG_DIR", None)
+        self.env.update(CLAUDE_CONFIG_DIR=str(self.claude_config), HOME=str(self.home),
+                        USERPROFILE=str(self.home))
+
+    def user_settings(self, value, folder=None):
+        path = (folder or self.claude_config) / "settings.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(value if isinstance(value, str) else json.dumps(value), encoding="utf-8")
+        return path
 
     def change(self):
         self.write("app.py", "def double(n):\n    return n * 2\n")
@@ -299,6 +313,51 @@ class ClaudeAdapterTest(Harness):
                 self.env = {**base, **extra}
                 report = self.one_step("--reviewer", "claude", "worktree")
                 self.assertIn(f"- 服务商：{expected}", self.section(report))
+
+    def test_provider_reads_user_settings_env_without_leaking_values(self):
+        self.change()
+        gateway, token = "gateway-host.example.test", "settings-secret-token"
+        cases = [
+            (None, {}, "Anthropic（来源：适配器固定"),
+            ({"env": {"ANTHROPIC_BASE_URL": f"https://{gateway}/v1", "ANTHROPIC_AUTH_TOKEN": token}}, {},
+             "unknown（来源：环境变量；ANTHROPIC_BASE_URL（用户 settings.json 的 env）指向其他地址"),
+            ({"env": {"CLAUDE_CODE_USE_BEDROCK": "1"}}, {},
+             "Amazon Bedrock（来源：环境变量；CLAUDE_CODE_USE_BEDROCK（用户 settings.json 的 env）已开启"),
+            ({"env": {"CLAUDE_CODE_USE_BEDROCK": "1", "ANTHROPIC_BEDROCK_BASE_URL": f"https://{gateway}"}}, {},
+             "unknown（来源：环境变量；CLAUDE_CODE_USE_BEDROCK（用户 settings.json 的 env）已开启，"
+             "但 ANTHROPIC_BEDROCK_BASE_URL（用户 settings.json 的 env）指向自定义端点"),
+            ({"env": {"CLAUDE_CODE_USE_VERTEX": "1"}}, {"CLAUDE_CODE_USE_BEDROCK": "1"},
+             "unknown（来源：环境变量；同时设置了 CLAUDE_CODE_USE_BEDROCK、CLAUDE_CODE_USE_VERTEX"),
+            ({"env": {"CLAUDE_CODE_USE_BEDROCK": ""}}, {"CLAUDE_CODE_USE_BEDROCK": "1"},
+             "unknown（来源：环境变量；进程环境与用户 settings.json 的 env 对 CLAUDE_CODE_USE_BEDROCK 取值不同"),
+            ({"env": {"ANTHROPIC_BASE_URL": "https://api.anthropic.com"}}, {}, "Anthropic（来源：适配器固定"),
+            ("{not json", {}, "Anthropic（来源：适配器固定"),
+            ({"env": ["CLAUDE_CODE_USE_BEDROCK"]}, {}, "Anthropic（来源：适配器固定"),
+            ({"env": {"CLAUDE_CODE_USE_BEDROCK": 1}}, {}, "Anthropic（来源：适配器固定"),
+        ]
+        base = dict(self.env)
+        settings = self.claude_config / "settings.json"
+        for value, extra, expected in cases:
+            with self.subTest(value=value, extra=extra):
+                settings.unlink(missing_ok=True)
+                if value is not None:
+                    self.user_settings(value)
+                self.env = {**base, **extra}
+                report = self.one_step("--reviewer", "claude", "worktree")
+                self.assertIn(f"- 服务商：{expected}", self.section(report))
+        for path in (self.repo / "reports" / "cross-review").rglob("*"):
+            if path.is_file():
+                text = path.read_text(encoding="utf-8", errors="replace")
+                self.assertNotIn(gateway, text, path)
+                self.assertNotIn(token, text, path)
+
+    def test_provider_falls_back_to_home_settings_without_config_dir(self):
+        self.change()
+        del self.env["CLAUDE_CONFIG_DIR"]
+        self.user_settings({"env": {"CLAUDE_CODE_USE_VERTEX": "1"}}, self.home / ".claude")
+        report = self.one_step("--reviewer", "claude", "worktree")
+        self.assertIn("- 服务商：Google Cloud Agent Platform（Vertex AI）（来源：环境变量；CLAUDE_CODE_USE_VERTEX"
+                      "（用户 settings.json 的 env）已开启", self.section(report))
 
     # -- backends listing and regression fixture ---------------------------------------
     def test_backends_lists_claude_record(self):

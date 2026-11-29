@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+from pathlib import Path
 import re
 
 from backends.base import COMMON_HINTS, AdapterError, Adapter, base_invocation
@@ -25,6 +26,9 @@ THIRD_PARTY = (
     ("CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD", "Claude Models on Google Cloud（Anthropic 托管）",
      "ANTHROPIC_GOOGLE_CLOUD_BASE_URL"),
 )
+SETTINGS_ENV = "用户 settings.json 的 env"
+PROVIDER_KEYS = ("ANTHROPIC_BASE_URL",) + tuple(
+    name for toggle, _, endpoint in THIRD_PARTY for name in (toggle, endpoint) if name)
 EFFORT_NOTE = "请求值，CLI 可能降级（模型不支持或受 maxEffortLevel / 组织上限约束时降到可用的最高级别；JSON 输出不报告实际级别）"
 LOGIN_HINT = ("未登录或登录失效：运行 `claude auth status --text` 检查；用 `claude auth login` 登录，"
               "或设置 ANTHROPIC_API_KEY，第三方提供方检查其自身凭据")
@@ -71,7 +75,8 @@ RECORD = {
         "gaps": [
             "管理员托管（policy）设置与受管插件的 hooks 在 `--safe-mode` 下仍会生效",
             "用户 settings.json 仍会加载（认证、env、权限、模型设置），未用 `--restricted` / `--setting-sources`，"
-            "以免丢失其中的认证与提供方配置，其 env 块对服务商的改动不在适配器检测范围内",
+            "以免丢失其中的认证与提供方配置，服务商检测只读其 env 块且只报告变量名，管理员托管设置与项目设置的 env "
+            "不在检测范围内",
             "结构化输出依赖 Claude Code 自动加入的 StructuredOutput 工具，`--tools \"\"` 不移除它",
             "安全分类器触发或管理员模型限制时，CLI 可能自行改用其他模型，以 CLI 输出中观测到的 model 为准",
             "子进程继承调用方环境（含 ANTHROPIC_* / CLAUDE_CODE_* 网关、认证与宿主会话变量），适配器不清除",
@@ -94,8 +99,10 @@ RECORD = {
         ],
         "retrieved": "2026-11-29",
     },
-    "provider": "Anthropic（适配器固定）；CLAUDE_CODE_USE_BEDROCK / VERTEX / FOUNDRY 等第三方提供方开关记为对应提供方"
-                "（环境变量）；ANTHROPIC_BASE_URL 等端点指向其他地址、多个开关并存或宿主托管路由时记为 unknown",
+    "provider": "Anthropic（适配器固定）；进程环境或用户 settings.json（CLAUDE_CONFIG_DIR 或 ~/.claude）的 env 块中"
+                "开启 CLAUDE_CODE_USE_BEDROCK / VERTEX / FOUNDRY 等第三方开关时记为对应提供方（环境变量）；"
+                "ANTHROPIC_BASE_URL 等端点指向其他地址、多个开关并存、两处取值不同或宿主托管路由时记为 unknown；"
+                "settings 只读取不改写，报告只写变量名",
     "auth": [
         "已登录的 Claude 账户（`claude auth login` 的 OAuth 凭据，存于 keychain 或凭据文件；`--safe-mode` 保留认证）",
         "API key：ANTHROPIC_API_KEY、设置中的 apiKeyHelper，或 `claude setup-token` 生成的 CLAUDE_CODE_OAUTH_TOKEN",
@@ -107,10 +114,11 @@ RECORD = {
     "help_check": "claude --help",
     "evidence": {
         "level": "help-only",
-        "reason": "2026-11-29 在 Claude Code 桌面宿主内用共享夹具 double-plus-two-v1 实测一次（Windows，"
-                  "2.1.332，opus / high）：CLI 未报参数错误并发出了 API 请求，但继承自宿主的 "
-                  "ANTHROPIC_AUTH_TOKEN 被拒（401 Invalid bearer token），没有答复，不能计为 live；"
-                  "参数依据 2.1.332 帮助",
+        "reason": "2026-11-29 用共享夹具 double-plus-two-v1 实测两次（Windows，2.1.332，opus / high），"
+                  "两次 CLI 都未报参数错误并发出了请求，但都没有答复：一次在 Claude Code 桌面宿主内运行，子进程"
+                  "继承宿主的 ANTHROPIC_AUTH_TOKEN 被拒（401 Invalid bearer token）；一次去掉宿主注入的 "
+                  "ANTHROPIC_* / CLAUDE* 变量后重跑，用户 settings.json 中配置的网关返回 HTTP 429（服务不可用）。"
+                  "不能计为 live；参数依据 2.1.332 帮助",
     },
     "unsupported": None,
 }
@@ -126,6 +134,27 @@ def inline_schema(text):
 
 def truthy(value):
     return (value or "").strip().lower() in TRUTHY
+
+
+def user_settings_env(env):
+    """Read (never write) the string entries of the user settings ``env`` block; ``{}`` when unreadable."""
+    folder = (env.get("CLAUDE_CONFIG_DIR") or "").strip()
+    if folder:
+        path = Path(folder) / "settings.json"
+    else:
+        order = ("USERPROFILE", "HOME") if os.name == "nt" else ("HOME", "USERPROFILE")
+        home = next((env[key].strip() for key in order if (env.get(key) or "").strip()), None)
+        if not home:
+            return {}
+        path = Path(home) / ".claude" / "settings.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return {}
+    block = data.get("env") if isinstance(data, dict) else None
+    if not isinstance(block, dict):
+        return {}
+    return {key: value for key, value in block.items() if isinstance(key, str) and isinstance(value, str)}
 
 
 def envelope_of(payload):
@@ -222,26 +251,37 @@ class ClaudeAdapter(Adapter):
         return f"{self.display} 退出码 {outcome.returncode}，{hint}{detail}。"
 
     def provider(self, ctx, model):
-        env = ctx.env
-        if truthy(env.get("CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST")):
+        process = ctx.env
+        if truthy(process.get("CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST")):
             return {"value": "unknown", "source": "env",
                     "note": "CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST：服务商由宿主平台路由，无法核实"}
+        settings = user_settings_env(process)
+        clashes = [name for name in PROVIDER_KEYS if name in settings and name in process
+                   and settings[name].strip() != process[name].strip()]
+        if clashes:
+            return {"value": "unknown", "source": "env",
+                    "note": f"进程环境与{SETTINGS_ENV} 对 {'、'.join(clashes)} 取值不同，无法核实实际服务商"}
+        env = {**process, **settings}
+
+        def where(name):
+            return f"{name}（{SETTINGS_ENV}）" if name in settings else f"{name} "
+
         active = [(toggle, name, endpoint) for toggle, name, endpoint in THIRD_PARTY if truthy(env.get(toggle))]
         if len(active) > 1:
             return {"value": "unknown", "source": "env",
-                    "note": "同时设置了 " + "、".join(item[0] for item in active) + "，无法判断实际提供方"}
+                    "note": "同时设置了 " + "、".join(where(item[0]).strip() for item in active) + "，无法判断实际提供方"}
         if active:
             toggle, name, endpoint = active[0]
             if endpoint and (env.get(endpoint) or "").strip():
                 return {"value": "unknown", "source": "env",
-                        "note": f"{toggle} 已开启，但 {endpoint} 指向自定义端点或网关，无法核实实际服务商"}
-            return {"value": name, "source": "env", "note": f"{toggle} 已开启"}
+                        "note": f"{where(toggle)}已开启，但 {where(endpoint)}指向自定义端点或网关，无法核实实际服务商"}
+            return {"value": name, "source": "env", "note": f"{where(toggle)}已开启"}
         base = (env.get("ANTHROPIC_BASE_URL") or "").strip()
         if base and not base.lower().startswith(ANTHROPIC_HOSTS):
             return {"value": "unknown", "source": "env",
-                    "note": "ANTHROPIC_BASE_URL 指向其他地址，无法核实实际服务商"}
+                    "note": f"{where('ANTHROPIC_BASE_URL')}指向其他地址，无法核实实际服务商"}
         return {"value": "Anthropic", "source": "adapter-fixed",
-                "note": "未设置第三方提供方、网关或宿主托管环境变量"}
+                "note": f"进程环境与{SETTINGS_ENV} 中未发现第三方提供方、网关或宿主托管变量"}
 
 
 ADAPTER = ClaudeAdapter()
