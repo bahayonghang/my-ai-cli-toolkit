@@ -41,6 +41,8 @@ assistant = {"role": "assistant",
              "timestamp": 2}
 if provider:
     assistant["provider"] = provider
+if MODE == "fallback":
+    assistant.update(model="fallback-model", provider="otherhost")
 if MODE == "two-texts":
     assistant["content"].append({"type": "text", "text": text})
 if MODE == "length":
@@ -184,6 +186,17 @@ class PiTest(Harness):
         self.assertEqual(self.calls("pi"), 0)
         rows = {row["name"]: row for row in json.loads(self.cli("backends", "--json", code=0).stdout)}
         self.assertEqual(rows["pi"]["effort"]["supported"], ["low", "medium", "high", "xhigh", "max"])
+
+    def test_reported_model_other_than_the_requested_one_fails_the_reviewer(self):
+        self.change()
+        self.env["FAKE_PI_MODE"] = "fallback"
+        report = self.one_step("--reviewer", "pi,model=openai/gpt-a", "worktree", code=2)
+        self.assertIn("- 运行状态：failed", report)
+        self.assertNotIn("### pi-0", report)
+        self.assertIn("模型被拒：Pi 没有使用请求的模型 `openai/gpt-a`（CLI 输出报告 `fallback-model`）", section(report))
+        report = self.one_step("--reviewer", "pi", "worktree")
+        self.assertIn("- 运行状态：complete", report)
+        self.assertIn("model=`fallback-model`", section(report))
 
     def test_provider_is_disclosed_from_model_prefix_output_or_unknown(self):
         self.change()

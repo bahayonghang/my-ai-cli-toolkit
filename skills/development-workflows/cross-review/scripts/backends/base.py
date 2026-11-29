@@ -109,6 +109,15 @@ class Adapter:
     def provider(self, ctx, model):
         return {"value": "unknown", "source": "unknown"}
 
+    def switched_model(self, requested, observed):
+        """The model the CLI reports answering with when it is not ``requested``, else ``None``.
+
+        The caller fails the reviewer instead of reporting a model that did not run. The default
+        never reports a switch: adapters whose CLI output names the answering model opt in (see
+        ``model_switched``), and adapters that detect a fallback themselves raise in ``extract``.
+        """
+        return None
+
     def final_provider(self, disclosure, observed):
         """Disclosure to keep once the batches ran; ``observed`` merges every ``observe`` result.
 
@@ -187,6 +196,20 @@ def observed_provider(disclosure, observed):
         note = f"CLI 输出报告的提供方为 `{reported}`，与该值不一致"
         return {**disclosure, "note": "；".join(filter(None, (disclosure.get("note"), note)))}
     return disclosure
+
+
+def model_switched(requested, reported):
+    """The reported model name when it does not contain the requested one, else ``None``.
+
+    ``requested`` may carry a ``provider/`` prefix or a ``:thinking`` suffix; an alias the CLI
+    expands (``sonnet`` reported as ``claude-sonnet-…``) still matches. Glob patterns are not checked.
+    """
+    if not requested or not reported:
+        return None
+    wanted = requested.rsplit("/", 1)[-1].split(":", 1)[0].strip().lower()
+    if not wanted or any(char in wanted for char in "*?["):
+        return None
+    return None if wanted in reported.lower() else reported
 
 
 def host_in(url, domains):

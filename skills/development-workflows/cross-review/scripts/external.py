@@ -83,6 +83,13 @@ def run_external(pack, key, timeout, adapters, names):
                     message = adapter.failure_hint(outcome)
                     pack.save_batch(key, number, {"status": "error", "error": message})
                     raise AdapterError(message)
+                switched = adapter.switched_model(ctx.model, observed)
+                if switched:
+                    message = (f"模型被拒：{adapter.display} 没有使用请求的模型 `{ctx.model}`（CLI 输出报告 "
+                               f"`{switched}`）；用名单中的 model= 指定该 CLI 可用的模型，或更新后端记录中的"
+                               "默认值；不会自动换用其他模型。")
+                    pack.save_batch(key, number, {"status": "error", "error": message})
+                    raise AdapterError(message)
                 try:
                     result = validate(adapter.extract(outcome, ctx), pack.batch(number))
                     result["status"] = "valid"

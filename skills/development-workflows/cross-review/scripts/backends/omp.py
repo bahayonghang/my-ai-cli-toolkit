@@ -13,7 +13,7 @@ import json
 import re
 
 from backends.base import (COMMON_HINTS, AdapterError, PromptConstrainedAdapter, base_invocation,
-                           observed_provider)
+                           model_switched, observed_provider)
 from prompt_json import jsonl_events
 from validation import InvalidResult
 
@@ -66,7 +66,8 @@ RECORD = {
             "agent 配置中发现）的 MCP 服务器仍会启动，其工具可能对模型可用；`--offline` 也不拦 MCP 外连"
             "（上游 CHANGELOG 记载 19.2.0 起 `--no-tools` 同时停用 MCP）",
             "无法用参数忽略用户设置：默认模型、`retry.fallbackChains`（默认为空，配置后可能在报错时换用其他模型）、"
-            "advisor 与记忆后端等仍按用户设置生效；实际 model / provider 按事件流最终助手消息记录（来源：CLI 输出）",
+            "advisor 与记忆后端等仍按用户设置生效；实际 model / provider 按事件流最终助手消息记录（来源：CLI 输出）；"
+            "名单指定 model= 而事件流报告的模型名不含所请求的模型时，该评审者失败（模型被拒），不采用回落模型的答复",
         ],
     },
     "effort": {
@@ -74,7 +75,8 @@ RECORD = {
         "mapping": "`--thinking <level>`（同名级别；OMP 按模型能力调整不支持的级别，CLI 输出不报告实际级别；"
                    "`--thinking` 覆盖 `model=` 中的 `:<level>` 后缀）",
     },
-    "model_flag": "`--model <pattern>`（模糊匹配，或 `provider/id` 精确匹配；未指定时沿用 OMP 配置的默认模型）",
+    "model_flag": "`--model <pattern>`（模糊匹配，或 `provider/id` 精确匹配；未指定时沿用 OMP 配置的默认模型；"
+                  "指定时事件流报告的模型名须包含所请求的名称，否则该评审者失败，宜写完整的 `provider/id`）",
     "defaults": {
         "model": None,
         "effort": "high",
@@ -219,6 +221,9 @@ class OmpAdapter(PromptConstrainedAdapter):
 
     def final_provider(self, disclosure, observed):
         return observed_provider(disclosure, observed)
+
+    def switched_model(self, requested, observed):
+        return model_switched(requested, observed.get("model"))
 
     def hint_for(self, text):
         lowered = text.lower()

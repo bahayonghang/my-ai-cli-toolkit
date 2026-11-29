@@ -242,16 +242,29 @@ class OmpTest(Harness):
                     self.env["FAKE_OMP_PROVIDER"] = reported
                 self.assertIn(expected, section(self.one_step("--reviewer", spec, "worktree")))
 
-    def test_model_fallback_by_omp_settings_is_disclosed_not_hidden(self):
+    def test_model_fallback_by_omp_settings_fails_the_reviewer_instead_of_switching(self):
         self.change()
         self.env["FAKE_OMP_MODE"] = "fallback"
-        part = section(self.one_step("--reviewer", "omp,model=openai/gpt-a", "worktree"))
+        report = self.one_step("--reviewer", "omp,model=openai/gpt-a", "worktree", code=2)
+        part = section(report)
+        self.assertIn("- 运行状态：failed", report)
+        self.assertNotIn("### omp-0", report)
+        self.assertIn("模型被拒：OMP 没有使用请求的模型 `openai/gpt-a`（CLI 输出报告 `fallback-model`）", part)
+        self.assertIn("不会自动换用其他模型", part)
         line = next(item for item in part.splitlines() if item.startswith("- 服务商："))
         self.assertTrue(line.startswith("- 服务商：openai（来源：显式指定"), line)
         self.assertIn("`otherhost`", line)
-        self.assertIn("model=`fallback-model`", part)
-        self.assertIn("实际施加 `openai/gpt-a`（来源：用户指定）", part)
         self.assertIn("retry.fallbackChains", field(part, "隔离缺口"))
+
+    def test_reported_model_is_only_checked_when_a_model_was_requested(self):
+        self.change()
+        self.env["FAKE_OMP_MODE"] = "fallback"
+        report = self.one_step("--reviewer", "omp", "worktree")
+        self.assertIn("- 运行状态：complete", report)
+        self.assertIn("model=`fallback-model`", section(report))
+        del self.env["FAKE_OMP_MODE"]
+        report = self.one_step("--reviewer", "omp,model=sonnet", "worktree")
+        self.assertIn("- 运行状态：complete", report)
 
     # -- strict extraction and shared validation ----------------------------------------
     def test_shared_validation_samples_through_prompt_constrained_json(self):

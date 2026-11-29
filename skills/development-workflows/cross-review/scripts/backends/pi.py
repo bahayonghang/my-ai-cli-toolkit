@@ -11,7 +11,7 @@ import json
 import re
 
 from backends.base import (COMMON_HINTS, AdapterError, PromptConstrainedAdapter, base_invocation,
-                           observed_provider)
+                           model_switched, observed_provider)
 from prompt_json import jsonl_events
 from validation import InvalidResult
 
@@ -53,7 +53,8 @@ RECORD = {
         "mapping": "`--thinking <level>`（同名级别；Pi 按模型能力钳制，CLI 输出中观测到的 effort 为实际级别；"
                    "`--thinking` 覆盖 `model=` 中的 `:<thinking>` 后缀）",
     },
-    "model_flag": "`--model <pattern>`（支持 `provider/id`；未指定时沿用 Pi 配置的默认模型）",
+    "model_flag": "`--model <pattern>`（支持 `provider/id`；未指定时沿用 Pi 配置的默认模型；指定时事件流报告的"
+                  "模型名须包含所请求的名称，否则该评审者失败，宜写完整的 `provider/id`）",
     "defaults": {
         "model": None,
         "effort": "high",
@@ -182,6 +183,9 @@ class PiAdapter(PromptConstrainedAdapter):
 
     def final_provider(self, disclosure, observed):
         return observed_provider(disclosure, observed)
+
+    def switched_model(self, requested, observed):
+        return model_switched(requested, observed.get("model"))
 
     def hint_for(self, text):
         lowered = text.lower()
