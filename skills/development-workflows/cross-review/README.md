@@ -1,53 +1,96 @@
 # cross-review
 
-让本机 Codex CLI 对指定代码做一次独立审查。每次运行都在目标仓库的 `reports/cross-review/` 留下一份 UTF-8 Markdown。本技能 0.2.0 由 `codex-review`（[#70](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/70)）改名而来，行为不变；旧报告留在 `reports/codex-review/`。另一位 agent 拿到路径即可查看比较版本、输入清单、发现和待复核事项。
+让当前 agent 或本机已安装的外部 agent CLI 审查同一份冻结的 Git 证据。每次运行都在目标仓库的 `reports/cross-review/` 留下一份 UTF-8 Markdown：每名评审者一节，并排列出，不合并、不重排；两名及以上评审者命中同一 `path:line` 时另列“交叉对照”。另一位 agent 拿到路径即可查看比较版本、输入清单、发现和待复核事项。
+
+评审者可以是当前 agent 自己（`internal`），也可以是八个外部后端：Codex、Claude Code、Grok Build、Antigravity、Pi、OMP、OpenCode、Droid。外部 CLI 只在用户点名后调用。本技能 0.2.0 由 `codex-review`（[#70](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/70)）改名扩展而来（[#76](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/76)）；旧报告留在 `reports/codex-review/`，只给范围的旧调用仍等同 Codex 评审。
 
 [查看 0.1.0 真实 CLI 生成、已复核的示例报告](reports/example-review.md)
 
 ## 你可以直接这样说
 
-| 请求 | 实际输入 |
-| --- | --- |
-| 使用 GPT 审查还没提交的改动 | 分别读取暂存 diff、未暂存 diff 和未被忽略的新文件 |
-| 让 Codex 审查整个仓库，关注交互反馈 | 当前磁盘上 Git 已跟踪和未忽略的新文件，含未修改的源码 |
-| 用 Codex review 这个 commit | 该提交与第一父提交的差异，根提交与空树比较 |
-| 用 GPT 审查当前分支相对 origin/main 的改动 | 本地基线与 HEAD 的 merge-base 到 HEAD |
-| 用 Codex 审查 PR #42 或给定的 GitHub PR URL | GitHub 返回的固定版本，支持 fork PR |
+| 请求 | 评审者 | 做法 |
+| --- | --- | --- |
+| 审查一下我还没提交的改动 / 帮我审查这个 PR | 当前 agent（`internal`） | prepare → 逐批 submit → finalize，不调用任何外部 CLI |
+| 使用 GPT 审查整个仓库 / 让 Codex 审查这个 commit | `codex` | 本机 Codex CLI |
+| 让 Claude Code 审查 PR #42 | `claude` | 本机 Claude Code，headless |
+| 用 agy 审查当前分支相对 origin/main 的改动 | `antigravity` | 本机 Antigravity CLI |
+| 用 Grok 审查这个提交，推理强度 xhigh | `grok,effort=xhigh` | 名单里写明 effort |
+| 你和 Codex 交叉评审这次改动 | `internal` + `codex` | 同一份证据，报告末尾列交叉对照 |
+| 交叉评审一下（没有点名外部评审者） | 先询问 | 运行 `backends` 列出已安装的后端，用户选定后才发送证据 |
+| 让 Gemini 审查 | 先询问 | 品牌名可能对应多个 CLI，不猜 |
 
-未指定范围时默认为未提交改动。命令、参数位置和 `--focus` 示例见 [SKILL.md](SKILL.md)。
+Pi、OMP、OpenCode、Droid 同样按名字点名。审查范围在请求中说明，未说明时为未提交改动：
+
+| 范围 | 实际输入 |
+| --- | --- |
+| 未提交改动（默认） | 分别读取暂存 diff、未暂存 diff 和未被忽略的新文件 |
+| 整个仓库 | 当前磁盘上 Git 已跟踪和未忽略的新文件，含未修改的源码 |
+| 单个 commit | 该提交与第一父提交的差异，根提交与空树比较 |
+| 分支基线 | 本地基线与 HEAD 的 merge-base 到 HEAD |
+| GitHub PR 编号或 URL | GitHub 返回的固定版本，支持 fork PR |
+
+命令、参数位置和 `--focus` 示例见 [SKILL.md](SKILL.md)。
 
 ## 评审者名单与分步运行
 
-一次运行先用 `prepare` 冻结证据包与评审者名单，再由名单中的评审者各自 `run`，最后 `finalize` 渲染一份报告。名单写法为 `<backend>[:<label>][,model=<id>][,effort=<level>]`；不写 model / effort 时取后端记录中按厂商文档检索的默认值（`backends` 显示来源与检索日期）。证据包位于 `reports/cross-review/.runs/<run-id>/`，并为每个冻结文件、关注点和名单记录 SHA-256；任何改动都会让 `run` / `finalize` 拒绝继续。一步式 `--reviewer <spec> <scope>` 与只给范围的旧调用仍是单条命令。
+一次运行先用 `prepare` 冻结证据包与评审者名单，再由名单中的外部评审者各自 `run`、内部评审者逐批 `submit`，最后 `finalize` 渲染一份报告。名单写法为 `<backend>[:<label>][,model=<id>][,effort=<level>]`，别名 `gpt`、`claude-code`、`agy` 分别指 `codex`、`claude`、`antigravity`。证据包位于 `reports/cross-review/.runs/<run-id>/`，并为每个冻结文件、关注点和名单记录 SHA-256；任何改动都会让 `run` / `submit` / `finalize` 拒绝继续。一步式 `--reviewer <spec> <scope>` 只接受外部后端；名单含 `internal` 时只能分步。
 
 共享回归夹具 `double-plus-two-v1`（`scripts/regression_fixture.py`）用于各后端的真实运行：它只包含一个合成的 `mathutil.py`，最后一次提交把 `double(n)` 改成 `n + 2`，目标行为 `mathutil.py:3`。
 
+## 后端能力
+
+各后端的结构化输出方式、隔离控制缺口、默认 model / effort 及来源与检索日期、证据级别及日期，连同可用性与证据级别的定义，见文档页的后端能力表：[中文](../../../docs/skills/development-workflows/cross-review.md#后端能力表) · [English](../../../docs/en/skills/development-workflows/cross-review.md#backend-capability-table)。这张表由 `docs/scripts/sync_docs_catalog.py` 从 `scripts/backends/` 的后端记录生成，与 `backends` 命令读取同一份记录，本文不另抄一份。本机是否安装、CLI 版本只在运行时探测：
+
+```text
+python "<skill-dir>/scripts/review.py" backends
+python "<skill-dir>/scripts/review.py" backends --json
+```
+
+### model / effort 与服务商
+
+- **取值优先级**：名单中用户指定的值 > 后端记录中按厂商文档检索的默认值（带来源与检索日期）> CLI 自身默认
+- **复核默认值**：厂商更新模型后默认值会过时：打开记录中的来源链接复核声明，过时则用名单的 `model=` / `effort=` 覆盖，并更新后端记录的默认值、来源与检索日期；CLI 拒绝模型时该评审者失败，不会换用其他模型
+- **服务商披露**：报告写明每名评审者的证据发往哪个服务商及来源（适配器固定、显式指定、环境变量或 CLI 输出）；后端名不等于服务商，服务商只披露，不拦截发送
+- **unknown**：适配器规则、显式 model、环境变量与 CLI 输出都无法核实服务商；用户已点名该后端，unknown 不阻止发送
+
 ## 安装与运行
 
-在本工具集根目录运行 `python scripts/install_projects.py --skill cross-review --project .`。从未发布的本地 checkout 也可用 `npx skills add . --skill cross-review`。运行需要 Python 3.9+、Git、本机已登录的 Codex CLI；审查 PR 还需要可读目标 PR 的 `gh` 和 Git 网络访问。用 `codex login status` 确认登录，`codex exec --help` 检查结构化输出参数。验证过的版本见[交付记录](reports/creation-handoff.md)。
+在本工具集根目录运行 `python scripts/install_projects.py --skill cross-review --project .`。从未发布的本地 checkout 也可用 `npx skills add . --skill cross-review`。
 
-脚本把已选证据通过 stdin 交给本机 CLI，由模型服务处理。审查进程在临时目录运行，使用只读沙箱、临时会话、禁用 shell 和扩展，并忽略用户的 Codex 配置文件。只依赖自定义配置文件的模型服务需要单独验证。运行时间主要由批次数和模型响应决定，小改动通常一批，全仓按约 60,000 字符分批串行；每批可按几十秒至数分钟预留，终端会显示进度。
+- 必需：Python 3.9+ 与 Git。内部评审只需要这两项。
+- 可选：每个外部 CLI 都是可选依赖，只有点名该后端时才需要它在 PATH 中并已登录。缺少时该评审者失败并提示要检查的命令，其他评审者不受影响。
+- 审查 GitHub PR 还需要可读目标 PR 的 `gh` 和 Git 网络访问。
+
+脚本把已选证据经 stdin 或临时文件交给点名的 CLI，由其模型服务处理。审查进程在只含提示与 schema 的临时目录运行，施加该 CLI 提供的最强只读控制（只读沙箱、禁用工具、禁用插件与技能、临时会话、忽略用户配置），从不传自动批准、跳过权限或 yolo 类参数；CLI 做不到的控制写入报告的隔离缺口。用户文本不进入命令行参数。
+
+小改动通常只需一批。全仓文本和较大 diff 按约 64 KB 分批，每名外部评审者串行处理，耗时随批次数增长，每批预留几十秒到数分钟。单批默认超时 900 秒，可在子命令前给 `--timeout 秒数`；超时只终止本次运行启动的进程树。单文件或单份补丁超过 1 MiB、物理行编码后超过 48 KB 时记入跳过清单。评审者引用超出本批证据的行号会进入“待定位”。
 
 ## 如何复核
 
-打开命令输出的绝对路径。在“Codex 发现”中按优先级阅读问题、位置和验证方法。对照 Git 端点或相同工作区快照复核，再把 CR 编号、结论和依据追加到“复核记录”。界面动画、帧率与可访问性按实际运行结果判断。
+打开命令输出的路径。在每名评审者一节中按优先级阅读问题、位置和验证方法，并留意该节的 model、服务商与隔离缺口。对照 Git 端点或相同工作区快照复核，再把发现 ID、结论和依据追加到“复核记录”。界面动画、帧率与可访问性按实际运行结果判断。
 
-- `complete` 表示所有可送审批次都收到有效结果；问题数可为零，也可大于零。
-- `empty` 表示范围内没有改动。二进制、非 UTF-8、凭据类文件名、重定向、过大或不可读输入会列为跳过，对应 `partial`。
-- `failed` 表示这次没有得到有效审查。中途失败会保留已完成批次并标记 `partial`。这两种状态都返回退出码 2。
-- 报告内的 SHA-256 标识实际收集的证据。工作区继续变化后应重跑。文件名过滤只覆盖常见凭据名；提交给模型的内容适用该仓库平时的代码访问约定。
-- 工作区里的历史报告保留到显式清理为止。`reports/cross-review/` 与旧的 `reports/codex-review/` 无论是否被忽略、是否受 Git 跟踪，都不会进入送审证据。本工具集已忽略这两个输出路径；在其他仓库，是否把报告纳入版本控制由该仓库决定。
-
-小改动通常只需一次模型调用。全仓文本和较大 diff 按约 64 KB 分批串行处理，耗时随批次数增长，每批预留几十秒到数分钟。单批默认超时 900 秒，可在子命令前给 `--timeout 秒数`。单文件或单份补丁超过 1 MiB、物理行编码后超过 48 KB 时记入跳过清单。模型引用超出本批证据的行号会进入“待定位”。审查使用 Codex 的 `--ignore-user-config`，不加载用户配置中的模型覆盖、MCP 或插件，沿用本机登录。
+- `complete`：每名评审者的所有批次都收到有效结果、全部定位，且没有跳过项；问题数可为零，也可大于零。
+- `empty`：范围内没有改动，不调用评审者。
+- `partial`：部分批次无效、有待定位、某名评审者失败或从未运行，或只有被跳过的输入（二进制、非 UTF-8、凭据类文件名、重定向、过大或不可读）。
+- `failed`：取证失败，或全部评审者都没有得到有效结果。partial 与 failed 都返回退出码 2。
+- 报告内的 SHA-256 标识实际收集的证据，工作区继续变化后应重跑。文件名过滤只覆盖常见凭据名；提交给模型的内容适用该仓库平时的代码访问约定。
+- `reports/cross-review/` 与旧的 `reports/codex-review/` 无论是否被忽略、是否受 Git 跟踪，都不会进入送审证据。本工具集已忽略这两个输出路径；在其他仓库，证据包目录未被忽略时 `prepare` 会警告，技能不修改 `.gitignore`。
 
 ## Troubleshooting
 
 | 现象 | 检查 |
 | --- | --- |
-| 找不到 CLI 或报告显示运行错误 | 用同一终端检查 `codex --version`、登录状态和 `codex exec --help`，修正后重跑 |
+| 某名评审者显示找不到 CLI | 在同一终端运行 `<exe> --version`；`backends` 显示 availability 为 not-installed 时把 CLI 加入 PATH 后重跑该评审者 |
+| 登录失效、额度用尽或达到用量限制 | 按该节的失败提示运行登录检查命令（例如 `codex login status`、`claude auth status --text`），处理后对同一 run-id 再次 `run` |
+| 模型被拒或 effort 不受支持 | 用名单的 `model=` 指定该 CLI 可用的模型；不支持的 effort 在调用前就会列出可选级别 |
+| 服务商为 unknown | 按该节写明的来源检查环境变量或显式 model；unknown 只是披露，不会阻止发送 |
 | PR 读取失败 | 核对 URL、`gh auth status` 和 Git 读取权限；基线参数用本地已存在的引用 |
 | 报告中的行号已变化 | 按报告记录的 SHA 查看提交；工作区报告对照当时内容，或重新审查 |
 
-项目验收运行 `just ci`；作者工具的 `validate_skill.py` 用于检查技能包。开发范围及依赖见[规格与 tickets](planning/spec.md)。方法参考和取舍见[调研记录](reports/prior-art-research.md)。
+## 验证与证据
+
+- 各后端的验证级别、真实运行记录与未实测原因见[交付记录](reports/creation-handoff.md)。
+- `python -m unittest discover -s skills/development-workflows/cross-review/tests -v` 用真实 Git 与替身 CLI 检查送审输入、每个后端的参数、失败、分批及状态。
+- 项目验收运行 `just ci`；作者工具的 `validate_skill.py` 用于检查技能包。0.1.0 的开发范围见[规格与 tickets](planning/spec.md)，0.2.0 的规格是 [#76](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/76)。方法参考和取舍见[调研记录](reports/prior-art-research.md)。
 
 创作方法来源：qiaomu-meta-skill，Copyright (c) 向阳乔木。[X](https://x.com/vista8) · [GitHub](https://github.com/joeseesun/)

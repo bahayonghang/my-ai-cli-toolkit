@@ -92,9 +92,33 @@ where they agree, those files are the older reference.
 
 `cross-review` owns code review in this suite: review of uncommitted changes, the whole
 repository, a commit, a branch baseline or a GitHub PR, with a persisted Markdown report.
-Ticket and spec audits stay with `tickets-review`, Trellis planning artifacts with
-`trellis-plan-review`. The full boundary list (PR descriptions, applying fixes, posting
-comments, merging and releasing) is maintained in the `cross-review` description.
+
+- A review request that names no reviewer goes to `cross-review` as an internal review by the
+  current agent; it calls no external CLI.
+- A named reviewer (GPT / Codex, Claude Code, Grok Build, Antigravity / agy, Pi, OMP,
+  OpenCode, Droid) runs that local CLI through `cross-review`. A brand name that could mean
+  several CLIs is asked about, not guessed. External CLIs are optional and never called
+  without being named.
+- A cross review (交叉评审) is a `cross-review` panel on one frozen evidence pack; without a
+  named external reviewer it lists the installed backends and asks first.
+- Model and effort requests travel in the `cross-review` roster. Backend facts (isolation
+  gaps, defaults and their sources, evidence levels) live in the backend records under
+  `cross-review/scripts/backends/`; docs pages render them, so do not copy them by hand.
+
+Neighbour boundaries:
+
+| Request | Owner |
+| --- | --- |
+| Ticket and spec audits | `tickets-review` |
+| Trellis planning artifacts | `trellis-plan-review` |
+| Fresh-session implementation prompts | `matt-implement-prompt` |
+| PR creation, merge, release, PR comments | `../git-github-collaboration/gh-pr-release` |
+| Commits | `../git-github-collaboration/git-commit` |
+| PR descriptions, applying fixes | the user's writing or implementation workflow, outside `cross-review` |
+| Standards + Spec conformance review against the originating issue | a separate Standards + Spec review workflow, if available; `cross-review` does not hard-depend on it |
+
+The always-loaded boundary list is the `cross-review` description; keep this table and that
+description in step.
 
 ## Frontmatter
 

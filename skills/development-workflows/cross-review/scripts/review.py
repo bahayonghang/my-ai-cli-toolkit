@@ -196,7 +196,9 @@ def cmd_backends(args, adapters):
     rows = []
     for name, adapter in adapters.items():
         record = adapter.record
-        rows.append({"name": name, **availability(adapter),
+        rows.append({"name": name, "display_name": record["display_name"],
+                     "executable": record["executable"], **availability(adapter),
+                     "unsupported": record.get("unsupported"),
                      "structured_output": record["structured_output"],
                      "channel": record["channel"], "isolation": record["isolation"],
                      "effort": record["effort"], "defaults": record["defaults"],
@@ -204,7 +206,10 @@ def cmd_backends(args, adapters):
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=2))
         return 0
-    print("internal: 当前 agent，始终可用，不调用外部 CLI（prepare → submit → finalize）")
+    for title, table in (("availability（运行时探测）", registry.AVAILABILITY),
+                         ("evidence（后端记录）", registry.EVIDENCE)):
+        print(f"{title}：" + "；".join(f"{key} = {text['zh']}" for key, text in table.items()))
+    print("\ninternal: 当前 agent，始终可用，不调用外部 CLI（prepare → submit → finalize）")
     for row in rows:
         defaults = row["defaults"]
         evidence = row["evidence"]

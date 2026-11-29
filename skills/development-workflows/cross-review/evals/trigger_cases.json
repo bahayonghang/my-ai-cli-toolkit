@@ -5,12 +5,30 @@
       "Codex",
       "使用GPT",
       "使用Codex",
-      "让Codex"
+      "让Codex",
+      "Claude",
+      "Claude Code",
+      "claude-code",
+      "让Claude",
+      "Grok",
+      "Grok Build",
+      "Antigravity",
+      "agy",
+      "Pi",
+      "OMP",
+      "OpenCode",
+      "Droid",
+      "internal",
+      "current agent",
+      "当前 agent"
     ],
     "action": [
       "审查",
+      "评审",
+      "交叉评审",
       "review",
-      "reviewing"
+      "reviewing",
+      "cross review"
     ],
     "target": [
       "PR",
@@ -42,28 +60,59 @@
     "描述",
     "写 pr",
     "pr description",
-    "发布说明"
+    "发布说明",
+    "standards",
+    "符合性",
+    "修掉",
+    "apply the fixes",
+    "发表评论",
+    "post comments",
+    "帮我合并",
+    "configure"
   ],
   "recommended_threshold": 0.65,
   "should_trigger": [
-    "使用 GPT 审查",
-    "让 Codex 审查整个仓库",
-    "Codex review PR #42",
-    "使用Codex审查这个提交",
-    "GPT review my uncommitted changes",
-    "帮我审查这个 PR",
-    "审查一下我的改动",
-    "review my uncommitted changes"
+    {"text": "使用 GPT 审查", "family": "backend-codex"},
+    {"text": "让 Codex 审查整个仓库", "family": "backend-codex"},
+    {"text": "Codex review PR #42", "family": "backend-codex"},
+    {"text": "使用Codex审查这个提交", "family": "backend-codex"},
+    {"text": "GPT review my uncommitted changes", "family": "backend-codex"},
+    {"text": "让 Claude Code 审查这个 PR", "family": "backend-claude"},
+    {"text": "claude-code review my branch", "family": "backend-claude"},
+    {"text": "用 Grok 审查最近一次提交", "family": "backend-grok"},
+    {"text": "用 agy 审查当前分支的改动", "family": "backend-antigravity"},
+    {"text": "Antigravity review this pull request", "family": "backend-antigravity"},
+    {"text": "让 Pi 审查还没提交的改动", "family": "backend-pi"},
+    {"text": "Use OMP to review this commit", "family": "backend-omp"},
+    {"text": "让 OpenCode 审查整个仓库", "family": "backend-opencode"},
+    {"text": "用 Droid 审查 PR #42", "family": "backend-droid"},
+    {"text": "帮我审查这个 PR", "family": "internal"},
+    {"text": "审查一下我的改动", "family": "internal"},
+    {"text": "review my uncommitted changes", "family": "internal"},
+    {"text": "交叉评审这个 PR", "family": "panel"},
+    {"text": "你和 Codex 交叉评审我的改动", "family": "panel"},
+    {"text": "cross review my changes with Codex and Claude Code", "family": "panel"},
+    {"text": "多 agent 评审这个分支", "family": "panel"},
+    {"text": "用 GPT 审查，模型用 gpt-6.2-sol，推理强度 xhigh", "family": "model-effort"},
+    {"text": "让 Claude 用 high effort 审查这个提交", "family": "model-effort"},
+    {"text": "review this PR with Grok at xhigh effort", "family": "model-effort"}
   ],
   "near_neighbor": [
-    "帮我审查这些 tickets",
-    "Configure Codex CLI",
-    "帮我审查这个 PR 的描述写得好不好",
-    "审阅 trellis 计划的 prd md"
+    {"text": "帮我审查这些 tickets", "family": "neighbor-tickets"},
+    {"text": "Configure Codex CLI", "family": "neighbor-config"},
+    {"text": "Configure Claude Code CLI", "family": "neighbor-config"},
+    {"text": "帮我审查这个 PR 的描述写得好不好", "family": "neighbor-pr-description"},
+    {"text": "审阅 trellis 计划的 prd md", "family": "neighbor-trellis"},
+    {"text": "按 issue 做 Standards 和 Spec 符合性评审", "family": "neighbor-standards-spec"},
+    {"text": "把审查报告里的 P1 问题修掉", "family": "neighbor-fix"},
+    {"text": "apply the fixes from the Codex review", "family": "neighbor-fix"},
+    {"text": "把审查发现发表评论到 PR 上", "family": "neighbor-comment"},
+    {"text": "审查通过了，帮我合并这个 PR", "family": "neighbor-merge"}
   ],
   "should_not_trigger": [
-    "写 PR 描述",
-    "解释 GPT 的输出",
-    "运行单元测试"
+    {"text": "写 PR 描述", "family": "unrelated"},
+    {"text": "解释 GPT 的输出", "family": "unrelated"},
+    {"text": "运行单元测试", "family": "unrelated"},
+    {"text": "安装 OpenCode", "family": "unrelated"}
   ]
 }
