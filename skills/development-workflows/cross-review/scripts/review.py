@@ -228,6 +228,7 @@ def cmd_backends(args, adapters):
               f"{defaults.get('effort') or '不施加'}（检索 {defaults.get('retrieved')}）")
         for source in defaults.get("sources", []):
             print(f"    source: {source['url']}")
+        print(f"  isolation-applied: {'；'.join(row['isolation']['applied']) or '无'}")
         print(f"  isolation-gaps: {'；'.join(row['isolation']['gaps']) or '无'}")
         print(f"  evidence: {level}")
     return 0

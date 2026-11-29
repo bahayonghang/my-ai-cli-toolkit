@@ -390,7 +390,10 @@ class ClaudeAdapterTest(Harness):
         self.assertEqual(json.dumps(rows["claude"]["evidence"], sort_keys=True), before)
         text = self.cli("backends", code=0).stdout
         self.assertIn("\nclaude:\n", text)
-        self.assertIn("isolation-gaps: ", text)
+        block = text.split("\nclaude:\n", 1)[1].split("\n\n", 1)[0]
+        applied = next(line for line in block.splitlines() if line.startswith("  isolation-applied: "))
+        self.assertIn("`--strict-mcp-config`", applied)
+        self.assertIn("  isolation-gaps: ", block)
 
     def test_regression_fixture_through_stand_in(self):
         fixture = self.root / "fixture"
