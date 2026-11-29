@@ -65,3 +65,9 @@ python "<skill-dir>/scripts/review.py" finalize <run-id>
 
 - 点名 Pi 时用 `--reviewer pi[,model=<provider>/<id>][,effort=<level>]`：未指定 model 时沿用 Pi 配置的默认模型，effort 默认 high（映射 `--thinking`）。登录用 `pi auth login <provider>`，检查用 `pi auth check --provider <provider>`。
 - Pi 没有原生 schema，结构化输出为提示约束 JSON：最终答复必须是唯一的裸 JSON 对象，多余文本、代码围栏或多个对象都令该批失败。服务商取 `model=` 的 provider 前缀或事件流报告值，否则为 unknown。
+
+## Claude Code 认证
+
+- `claude` 后端沿用本机认证，支持：`claude auth login` 登录的 Claude 账户（OAuth / keychain）；API key（`ANTHROPIC_API_KEY`、设置中的 `apiKeyHelper` 或 `claude setup-token` 生成的 `CLAUDE_CODE_OAUTH_TOKEN`）；Bedrock / Vertex / Foundry 等第三方提供方自身凭据。
+- 调用方环境里的 `ANTHROPIC_AUTH_TOKEN` / `ANTHROPIC_API_KEY` 优先于本机登录。从 Claude Code 宿主内调用时，继承的令牌可能被拒（401），在未设置这些变量的终端重跑。
+- 未登录或登录失效时运行 `claude auth status --text` 检查，再用 `claude auth login` 登录后重跑该评审者。
