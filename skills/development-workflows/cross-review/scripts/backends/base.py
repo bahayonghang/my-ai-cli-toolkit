@@ -1,5 +1,6 @@
 """Shared adapter behaviour. Concrete adapters override ``invocation`` and, when needed, the
-answer extraction, observation, provider and hint hooks.
+answer extraction, observation, provider and hint hooks. CLIs without a native JSON Schema
+derive from ``PromptConstrainedAdapter`` (see ``prompt_json``).
 
 Static record fields (one dict per adapter, read by ``backends`` and the docs generator):
 
@@ -22,6 +23,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import prompt_json
 from executor import Invocation
 from validation import InvalidResult, parse
 
@@ -106,6 +108,14 @@ class Adapter:
     def provider(self, ctx, model):
         return {"value": "unknown", "source": "unknown"}
 
+    def final_provider(self, disclosure, observed):
+        """Disclosure to keep once the batches ran; ``observed`` merges every ``observe`` result.
+
+        The default keeps the pre-run disclosure. Adapters whose provider is only verifiable from
+        CLI output return ``observed_provider(disclosure, observed)``.
+        """
+        return disclosure
+
     def isolation(self, ctx):
         return {"applied": list(self.record["isolation"]["applied"]),
                 "gaps": list(self.record["isolation"]["gaps"])}
@@ -126,17 +136,56 @@ class Adapter:
             raise AdapterError(f"{self.display} 不支持 effort={effort}；可选级别：{choices}。"
                                "未调用 CLI。")
 
+    def hint_for(self, text):
+        """Map CLI error text to an actionable hint; adapters may try their own wording first."""
+        lowered = text.lower()
+        hint = next((message for terms, message in COMMON_HINTS if any(t in lowered for t in terms)), None)
+        return hint or f"检查 {self.record['login_check']} 和 {self.record['help_check']}"
+
     def failure_hint(self, outcome):
-        text = (outcome.diagnostics + "\n" + (outcome.payload or "")[-4096:]).lower()
-        hint = next((message for terms, message in COMMON_HINTS if any(t in text for t in terms)), None)
-        if hint is None:
-            hint = f"检查 {self.record['login_check']} 和 {self.record['help_check']}"
-        return f"{self.display} 退出码 {outcome.returncode}，{hint}。"
+        text = outcome.diagnostics + "\n" + (outcome.payload or "")[-4096:]
+        return f"{self.display} 退出码 {outcome.returncode}，{self.hint_for(text)}。"
 
     def missing_hint(self):
         exe = self.record["executable"]
         return (f"PATH 中找不到本地 {exe}。安装后在同一终端运行 `{exe} --version` 确认，"
                 f"再用 `{self.record['login_check']}` 检查登录，然后重跑该评审者。")
+
+
+class PromptConstrainedAdapter(Adapter):
+    """Base for CLIs without native schema output (``structured_output: prompt-constrained``).
+
+    ``compose_prompt`` embeds the result schema and the one-object contract after the batch, and
+    ``extract`` strictly takes the single JSON value from ``final_text``; the caller then runs the
+    shared ``validation.validate``. Override ``final_text`` to unwrap the CLI's envelope or event
+    stream: raise ``InvalidResult`` for a bad answer (that batch fails) and ``AdapterError`` for an
+    error the CLI reported in its output (the reviewer stops). The default reads plain text.
+    """
+
+    def compose_prompt(self, prompt, schema_text, batch_text):
+        return prompt_json.compose(prompt, schema_text, batch_text)
+
+    def final_text(self, outcome, ctx):
+        if outcome.payload is None:
+            raise InvalidResult(f"{self.display} 未生成最终答复")
+        return outcome.payload
+
+    def extract(self, outcome, ctx):
+        return prompt_json.extract_object(self.final_text(outcome, ctx))
+
+
+def observed_provider(disclosure, observed):
+    """Disclose the provider the CLI output reported: it replaces ``unknown`` (source observed),
+    and a different value is noted beside an explicit or fixed one. Disclosure never blocks."""
+    reported = observed.get("provider")
+    if not reported:
+        return disclosure
+    if disclosure.get("source") == "unknown":
+        return {"value": reported, "source": "observed", "note": "CLI 输出报告的实际提供方"}
+    if str(disclosure.get("value", "")).lower() != str(reported).lower():
+        note = f"CLI 输出报告的提供方为 `{reported}`，与该值不一致"
+        return {**disclosure, "note": "；".join(filter(None, (disclosure.get("note"), note)))}
+    return disclosure
 
 
 def base_invocation(argv, prompt, record, **extra):

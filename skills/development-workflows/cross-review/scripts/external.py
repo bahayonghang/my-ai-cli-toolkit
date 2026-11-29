@@ -94,6 +94,8 @@ def run_external(pack, key, timeout, adapters, names):
         meta["error"] = str(exc)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
         meta["error"] = f"{type(exc).__name__}：请检查 CLI、输入和最终答复。"
+    if meta["provider"]:
+        meta["provider"] = adapter.final_provider(meta["provider"], meta["observed"])
     meta["finished"] = now()
     pack.save_meta(key, meta)
     return meta
