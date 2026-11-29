@@ -3,12 +3,13 @@
   "threshold": 0.65,
   "description_concepts": [
     "action",
-    "reviewer"
+    "reviewer",
+    "target"
   ],
   "missing_description_concepts": [],
   "summary": {
-    "total": 11,
-    "passed": 11,
+    "total": 15,
+    "passed": 15,
     "false_positive": 0,
     "false_negative": 0,
     "pass_rate": 1.0
@@ -35,10 +36,11 @@
         "expected_trigger": true,
         "predicted_trigger": true,
         "passed": true,
-        "score": 0.667,
+        "score": 1.0,
         "matched_concepts": [
           "action",
-          "reviewer"
+          "reviewer",
+          "target"
         ],
         "negative_pattern": null
       },
@@ -48,10 +50,11 @@
         "expected_trigger": true,
         "predicted_trigger": true,
         "passed": true,
-        "score": 0.667,
+        "score": 1.0,
         "matched_concepts": [
           "action",
-          "reviewer"
+          "reviewer",
+          "target"
         ],
         "negative_pattern": null
       },
@@ -61,10 +64,11 @@
         "expected_trigger": true,
         "predicted_trigger": true,
         "passed": true,
-        "score": 0.667,
+        "score": 1.0,
         "matched_concepts": [
           "action",
-          "reviewer"
+          "reviewer",
+          "target"
         ],
         "negative_pattern": null
       },
@@ -74,10 +78,50 @@
         "expected_trigger": true,
         "predicted_trigger": true,
         "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "action",
+          "reviewer",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "帮我审查这个 PR",
+        "family": "default",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
         "score": 0.667,
         "matched_concepts": [
           "action",
-          "reviewer"
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "审查一下我的改动",
+        "family": "default",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "action",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "review my uncommitted changes",
+        "family": "default",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "action",
+          "target"
         ],
         "negative_pattern": null
       }
@@ -89,9 +133,11 @@
         "expected_trigger": false,
         "predicted_trigger": false,
         "passed": true,
-        "score": 0.0,
-        "matched_concepts": [],
-        "negative_pattern": null
+        "score": 0.333,
+        "matched_concepts": [
+          "target"
+        ],
+        "negative_pattern": "描述"
       },
       {
         "prompt": "解释 GPT 的输出",
@@ -127,19 +173,7 @@
         "matched_concepts": [
           "action"
         ],
-        "negative_pattern": null
-      },
-      {
-        "prompt": "帮我审查这个 PR",
-        "family": "default",
-        "expected_trigger": false,
-        "predicted_trigger": false,
-        "passed": true,
-        "score": 0.333,
-        "matched_concepts": [
-          "action"
-        ],
-        "negative_pattern": null
+        "negative_pattern": "tickets"
       },
       {
         "prompt": "Configure Codex CLI",
@@ -152,6 +186,29 @@
           "reviewer"
         ],
         "negative_pattern": null
+      },
+      {
+        "prompt": "帮我审查这个 PR 的描述写得好不好",
+        "family": "default",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "action",
+          "target"
+        ],
+        "negative_pattern": "描述"
+      },
+      {
+        "prompt": "审阅 trellis 计划的 prd md",
+        "family": "default",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "trellis"
       }
     ]
   }
