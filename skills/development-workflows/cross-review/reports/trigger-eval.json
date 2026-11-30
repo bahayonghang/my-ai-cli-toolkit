@@ -1,0 +1,524 @@
+{
+  "ok": true,
+  "threshold": 0.65,
+  "description_concepts": [
+    "action",
+    "reviewer",
+    "target"
+  ],
+  "missing_description_concepts": [],
+  "summary": {
+    "total": 38,
+    "passed": 38,
+    "false_positive": 0,
+    "false_negative": 0,
+    "pass_rate": 1.0
+  },
+  "failures": [],
+  "results": {
+    "should_trigger": [
+      {
+        "prompt": "使用 GPT 审查",
+        "family": "backend-codex",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "action",
+          "reviewer"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "让 Codex 审查整个仓库",
+        "family": "backend-codex",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "action",
+          "reviewer",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Codex review PR #42",
+        "family": "backend-codex",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "action",
+          "reviewer",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "使用Codex审查这个提交",
+        "family": "backend-codex",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "action",
+          "reviewer",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "GPT review my uncommitted changes",
+        "family": "backend-codex",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "action",
+          "reviewer",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "让 Claude Code 审查这个 PR",
+        "family": "backend-claude",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "action",
+          "reviewer",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "claude-code review my branch",
+        "family": "backend-claude",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "action",
+          "reviewer",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "用 Grok 审查最近一次提交",
+        "family": "backend-grok",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "action",
+          "reviewer",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "用 agy 审查当前分支的改动",
+        "family": "backend-antigravity",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "action",
+          "reviewer",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Antigravity review this pull request",
+        "family": "backend-antigravity",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "action",
+          "reviewer",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "让 Pi 审查还没提交的改动",
+        "family": "backend-pi",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "action",
+          "reviewer",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Use OMP to review this commit",
+        "family": "backend-omp",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "action",
+          "reviewer",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "让 OpenCode 审查整个仓库",
+        "family": "backend-opencode",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "action",
+          "reviewer",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "用 Droid 审查 PR #42",
+        "family": "backend-droid",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "action",
+          "reviewer",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "帮我审查这个 PR",
+        "family": "internal",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "action",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "审查一下我的改动",
+        "family": "internal",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "action",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "review my uncommitted changes",
+        "family": "internal",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "action",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "交叉评审这个 PR",
+        "family": "panel",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "action",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "你和 Codex 交叉评审我的改动",
+        "family": "panel",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "action",
+          "reviewer",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "cross review my changes with Codex and Claude Code",
+        "family": "panel",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "action",
+          "reviewer",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "多 agent 评审这个分支",
+        "family": "panel",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "action",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "用 GPT 审查，模型用 gpt-6.2-sol，推理强度 xhigh",
+        "family": "model-effort",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "action",
+          "reviewer"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "让 Claude 用 high effort 审查这个提交",
+        "family": "model-effort",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "action",
+          "reviewer",
+          "target"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "review this PR with Grok at xhigh effort",
+        "family": "model-effort",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "action",
+          "reviewer",
+          "target"
+        ],
+        "negative_pattern": null
+      }
+    ],
+    "should_not_trigger": [
+      {
+        "prompt": "写 PR 描述",
+        "family": "unrelated",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.333,
+        "matched_concepts": [
+          "target"
+        ],
+        "negative_pattern": "描述"
+      },
+      {
+        "prompt": "解释 GPT 的输出",
+        "family": "unrelated",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.333,
+        "matched_concepts": [
+          "reviewer"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "运行单元测试",
+        "family": "unrelated",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "安装 OpenCode",
+        "family": "unrelated",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.333,
+        "matched_concepts": [
+          "reviewer"
+        ],
+        "negative_pattern": null
+      }
+    ],
+    "near_neighbor": [
+      {
+        "prompt": "帮我审查这些 tickets",
+        "family": "neighbor-tickets",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.333,
+        "matched_concepts": [
+          "action"
+        ],
+        "negative_pattern": "tickets"
+      },
+      {
+        "prompt": "Configure Codex CLI",
+        "family": "neighbor-config",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.333,
+        "matched_concepts": [
+          "reviewer"
+        ],
+        "negative_pattern": "configure"
+      },
+      {
+        "prompt": "Configure Claude Code CLI",
+        "family": "neighbor-config",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "reviewer",
+          "target"
+        ],
+        "negative_pattern": "configure"
+      },
+      {
+        "prompt": "帮我审查这个 PR 的描述写得好不好",
+        "family": "neighbor-pr-description",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "action",
+          "target"
+        ],
+        "negative_pattern": "描述"
+      },
+      {
+        "prompt": "审阅 trellis 计划的 prd md",
+        "family": "neighbor-trellis",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "trellis"
+      },
+      {
+        "prompt": "按 issue 做 Standards 和 Spec 符合性评审",
+        "family": "neighbor-standards-spec",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.333,
+        "matched_concepts": [
+          "action"
+        ],
+        "negative_pattern": "spec"
+      },
+      {
+        "prompt": "把审查报告里的 P1 问题修掉",
+        "family": "neighbor-fix",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.333,
+        "matched_concepts": [
+          "action"
+        ],
+        "negative_pattern": "修掉"
+      },
+      {
+        "prompt": "apply the fixes from the Codex review",
+        "family": "neighbor-fix",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "action",
+          "reviewer"
+        ],
+        "negative_pattern": "apply the fixes"
+      },
+      {
+        "prompt": "把审查发现发表评论到 PR 上",
+        "family": "neighbor-comment",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "action",
+          "target"
+        ],
+        "negative_pattern": "发表评论"
+      },
+      {
+        "prompt": "审查通过了，帮我合并这个 PR",
+        "family": "neighbor-merge",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "action",
+          "target"
+        ],
+        "negative_pattern": "帮我合并"
+      }
+    ]
+  }
+}
