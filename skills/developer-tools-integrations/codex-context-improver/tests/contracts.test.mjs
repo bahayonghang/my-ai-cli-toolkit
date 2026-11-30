@@ -149,8 +149,16 @@ test("local reference links resolve and report keeps conditional evidence", () =
   }
 });
 
-test("shared root and nested map fences remain identical", () => {
-  const sibling = normalizeNewlines(fs.readFileSync(path.resolve(skillDir, "../claude-context-improver/references/templates.md"), "utf8"));
+test("shared root and nested map fences preserve cross-agent guidance framing", () => {
   const target = read("references", "templates.md");
-  for (const kind of ["Root", "Nested"]) assert.equal(sharedBlock(target, kind), sharedBlock(sibling, kind));
+  const rootBlock = sharedBlock(target, "Root");
+  const nestedBlock = sharedBlock(target, "Nested");
+  assert.ok(rootBlock.includes("`CLAUDE.md` / `AGENTS.md`"), "root map template missing cross-agent guidance mention");
+  assert.ok(nestedBlock.includes("`CLAUDE.md` / `AGENTS.md`"), "nested map template missing cross-agent guidance mention");
+  for (const anchor of ["## Top-Level Routing", "## Key Entrypoints", "## Search Anchors", "## Verification Command Index"]) {
+    assert.ok(rootBlock.includes(anchor), "root map template missing " + anchor);
+  }
+  for (const anchor of ["## Subtree Responsibility", "## Internal Routing", "## Key Files", "## Local Search Anchors"]) {
+    assert.ok(nestedBlock.includes(anchor), "nested map template missing " + anchor);
+  }
 });
