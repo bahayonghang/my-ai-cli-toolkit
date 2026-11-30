@@ -54,6 +54,7 @@ ast-grep-workspace/
 reports/skill-session-review/
 reports/codex-review/
 reports/tickets-review/
+reports/cross-review/
 
 out/
 skills-lock.json

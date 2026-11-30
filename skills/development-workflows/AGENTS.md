@@ -1,9 +1,10 @@
 # development-workflows — suite conventions
 
-House standard for the skills in this directory: `code-auditor`, `code-quality-review`,
-`code-refactor`, `codex-review`, `design-atlas`, `html-artifact`, `repo-test-audit`,
-`rust-build-optimization`, `trellis-plan-review`.
-These skills cover code review, refactoring, Trellis plan review, design-system UI implementation, and artifact
+House standard for the skills in this directory: `cross-review`, `design-atlas`,
+`html-artifact`, `in-your-own-words`, `matt-implement-prompt`, `rust-build-optimization`,
+`tickets-review`, `trellis-plan-review`.
+These skills cover code review, ticket and Trellis plan review, implementation-prompt
+compilation, design-system UI implementation, explanation, Rust build tuning, and artifact
 generation. They drifted apart on script paths, eval schemas, and interface files; new or
 edited skills here should match the conventions below so the suite does not drift again.
 
@@ -13,9 +14,10 @@ where they agree, those files are the older reference.
 
 ## Reference exemplars
 
-- **`code-auditor`** — exemplar for script/reference path resolution (`<skill-dir>`
+- **`trellis-plan-review`** — exemplar for script/reference path resolution (`<skill-dir>`
   placeholder + the substitution note) and a `references/`-split, rules-driven workflow.
-- **`code-refactor`** — exemplar for the eval schema (`evals/evals.json` using `assertions`).
+- **`tickets-review`** — exemplar for the eval schema (`evals/evals.json` using `assertions`)
+  with near-neighbor routing negatives.
 - Cross-category, `../git-github-collaboration/git-commit` remains the repo reference for
   the evals schema and `agents/interface.yaml`.
 
@@ -23,7 +25,7 @@ where they agree, those files are the older reference.
 
 - Refer to the skill's own directory as `` `<skill-dir>` `` and instruct the agent to
   substitute the literal path announced when the skill loads. Add a one-line note where
-  paths/commands first appear (see the blockquote in `code-auditor`).
+  paths/commands first appear (see the blockquote in `trellis-plan-review`).
 - **Do not** use a bare `$SKILL_DIR` — it is not set at runtime and expands to a broken
   path. Do **not** use a cwd-relative path like `python scripts/foo.py`; the working
   directory is normally the repo root, not the skill directory.
@@ -32,14 +34,14 @@ where they agree, those files are the older reference.
 - Bundled scripts self-locate via `Path(__file__)`, so only the script _path_ must
   resolve. Keep a Windows-friendly interpreter fallback (`python` / `py -3`); do not
   assume a single interpreter name.
-- Several skills ship scripts (`code-auditor`, `html-artifact`, `trellis-plan-review`).
+- Several skills ship scripts (`cross-review`, `html-artifact`, `trellis-plan-review`).
   A chat-only skill may omit scripts. Every first-party skill still has at least one test collected by `just node-test` or `just python-test`.
 
 ## `allowed-tools`
 
 - Declare it as a comma-separated string, not a YAML sequence, so external skill-review
-  tools can validate it (also required by `../AGENTS.md`). Exemplars: `code-auditor`
-  (`Read, Write, Glob, Grep, Bash`), `html-artifact` (`Read, Write, Edit, Bash`).
+  tools can validate it (also required by `../AGENTS.md`). Exemplars: `rust-build-optimization`
+  (`Read, Write, Edit, Glob, Grep, Bash`), `html-artifact` (`Read, Write, Edit, Bash`).
 - Declare exactly the real Claude Code tools the skill uses — no invalid tokens (`python`
   is not a tool; use `Bash(python *)`), no missing tools a step needs, no unused
   over-declarations.
@@ -52,13 +54,13 @@ where they agree, those files are the older reference.
 - One format and location: `evals/evals.json` using the git-commit schema
   (`{ skill_name, evals: [ { id, prompt, expected_output, files, assertions[] } ] }`).
   Use the key **`assertions`**, not `expectations`, and do not add stray per-item keys
-  such as `name` (the `id` is the stable identifier). `code-refactor` is the in-suite
+  such as `name` (the `id` is the stable identifier). `tickets-review` is the in-suite
   exemplar.
 - Keep prompts in their natural language (中文/English as written); write
   `expected_output` and `assertions` in English.
 - Include at least two near-neighbor **routing-negative** cases asserting the request
-  should route elsewhere (e.g. `code-refactor` → `code-quality-review` for review-only;
-  `trellis-plan-review` → `code-auditor` for a code-diff review, not a planning-artifact review).
+  should route elsewhere (e.g. `cross-review` → `tickets-review` for a spec/ticket audit;
+  `trellis-plan-review` → `cross-review` for a code-diff review, not a planning-artifact review).
 - `just evals-check` checks this schema only. Model scoring is not in CI.
   `scripts/check_skill_frontmatter.py` still validates only SKILL.md frontmatter.
 
@@ -70,13 +72,13 @@ where they agree, those files are the older reference.
   blocks are allowed but optional.
 - Skill instruction text should be host-neutral. Do not hardcode a specific runner (e.g.
   "Codex") as the acting agent in a skill that installs for any agent; say "the agent",
-  "the model", or address the reader as "you". Codex-named skills (`codex-review`) may
-  name that runner because the trigger is that runner.
+  "the model", or address the reader as "you". `cross-review` may name each external
+  reviewer CLI (Codex, Claude Code, …) because the user names that reviewer in the trigger.
 
 ## Self-containment
 
 - A first-party skill must not hard-depend on a skill that does not ship in this repo.
-  Routing to in-repo skills by name is fine (`code-quality-review`, `code-auditor`,
+  Routing to in-repo skills by name is fine (`cross-review`, `tickets-review`,
   `git-commit`). For capabilities with
   no in-repo skill, use generic phrasing ("a planning workflow", "your environment's
   testing workflow", "if available"). Naming a non-bundled skill is
@@ -86,40 +88,37 @@ where they agree, those files are the older reference.
 - When a skill is removed, grep the suite for references to it and repoint or genericize
   them in the same change.
 
-## Routing: code-auditor vs code-quality-review
+## Code review ownership
 
-These two review skills are deliberately complementary, not duplicates — do not merge them.
-They differ on purpose, trigger surface, stance, and output contract:
+`cross-review` owns code review in this suite: review of uncommitted changes, the whole
+repository, a commit, a branch baseline or a GitHub PR, with a persisted Markdown report.
 
-- **Purpose.** `code-auditor` is the independent pre-merge gate for a git diff, PR, or
-  named files (`pr` / `dir`), plus the full-spectrum six-dimension project audit
-  (`project`: correctness, security, performance, readability, testing, architecture).
-  `code-quality-review` is the single maintainability/structure lens: abstraction
-  quality, branching complexity, file growth, boundary and canonical ownership,
-  duplication, layering and ownership of the change (`改动的分层与归属`), and
-  behavior-preserving refactoring opportunities.
-- **Triggers / routing.** Independent git-diff / PR review, or a hunt for functional
-  regression, missed scenarios, wrong assumptions, concurrency, or test gaps
-  (`功能回归` / `并发` / `测试盲区`) → `code-auditor` `pr` / `dir`. Full-spectrum /
-  `全维度代码审计` → `code-auditor` `project`. Maintainability / structure / abstraction
-  / `代码质量审查` / `可维护性审查` / `改动的分层与归属` → `code-quality-review`. Apply
-  the refactor → `code-refactor`. Half-applied state and non-atomic related updates
-  are correctness findings for `code-auditor`, not CQR. Neither `description` should
-  capture the other's turf; each ships near-neighbor routing-negative evals that lock
-  the hand-off (code-auditor #5 defers maintainability-only reviews to
-  code-quality-review; code-auditor #9 defers non-code health reports;
-  code-quality-review #7 defers full-spectrum audits; code-quality-review #9 defers
-  the independent-diff prompt).
-- **Stance (`pr` / `dir`).** Treat the diff as untrusted work. Do not rebuild the
-  author's plan to excuse missing handling. Hunt the five behavioral classes first.
-  Report security and performance when the diff introduces them. Report readability /
-  structure / architecture in `pr` / `dir` only when they create a merge risk.
-  Product code is read-only.
-- **Output contract.** `code-auditor` maps an internal severity model
-  (`critical`/`high`/`medium`/`low`/`info`) to human labels (`[必须修复]` / `[建议修改]` /
-  `[仅供参考]`). `code-quality-review` returns a `Verdict` line plus findings with stable
-  `CQ-IDs` and a per-finding `Confidence`. The two severity vocabularies stay separate by
-  design; do not unify them.
+- A review request that names no reviewer goes to `cross-review` as an internal review by the
+  current agent; it calls no external CLI.
+- A named reviewer (GPT / Codex, Claude Code, Grok Build, Antigravity / agy, Pi, OMP,
+  OpenCode, Droid) runs that local CLI through `cross-review`. A brand name that could mean
+  several CLIs is asked about, not guessed. External CLIs are optional and never called
+  without being named.
+- A cross review (交叉评审) is a `cross-review` panel on one frozen evidence pack; without a
+  named external reviewer it lists the installed backends and asks first.
+- Model and effort requests travel in the `cross-review` roster. Backend facts (isolation
+  gaps, defaults and their sources, evidence levels) live in the backend records under
+  `cross-review/scripts/backends/`; docs pages render them, so do not copy them by hand.
+
+Neighbour boundaries:
+
+| Request | Owner |
+| --- | --- |
+| Ticket and spec audits | `tickets-review` |
+| Trellis planning artifacts | `trellis-plan-review` |
+| Fresh-session implementation prompts | `matt-implement-prompt` |
+| PR creation, merge, release, PR comments | `../git-github-collaboration/gh-pr-release` |
+| Commits | `../git-github-collaboration/git-commit` |
+| PR descriptions, applying fixes | the user's writing or implementation workflow, outside `cross-review` |
+| Standards + Spec conformance review against the originating issue | a separate Standards + Spec review workflow, if available; `cross-review` does not hard-depend on it |
+
+The always-loaded boundary list is the `cross-review` description; keep this table and that
+description in step.
 
 ## Frontmatter
 

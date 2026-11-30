@@ -1,0 +1,18 @@
+interface:
+  display_name: "Cross Review"
+  short_description: "当前 agent 或点名的本机 agent CLI 审查同一份冻结的 Git 证据（未提交改动、全仓、提交、基线或 PR），每名评审者一节，留存一份 Markdown。"
+  default_prompt: "使用 $cross-review 审查指定范围：未点名评审者时由当前 agent 作为 internal 评审者走 prepare / submit / finalize；点名后端（Codex、Claude Code、Grok Build、Antigravity、Pi、OMP、OpenCode、Droid）时把它写进名单，并照原样带上用户指定的 model / effort；交叉评审时组成面板，未点名外部评审者就先列出已安装后端并询问。返回报告路径、各评审者的主要发现、交叉对照与覆盖限制。"
+compatibility:
+  canonical_format: agent-skills-v1
+  adapter_targets: [openai, claude, generic, agent-skills-compatible]
+  execution:
+    entrypoint: scripts/review.py
+    dependencies: [Python, Git]
+    optional_dependencies: [Codex CLI, Claude Code CLI, Grok Build CLI, Antigravity CLI, Pi CLI, OMP CLI, OpenCode CLI, Droid CLI]
+    pr: GitHub CLI
+  permissions:
+    filesystem: Read target evidence; write only the evidence pack and a new report under reports/cross-review in the target repository. Product files, the index, branches and remote state are never modified.
+    network: Only the named reviewer CLIs reach their configured model providers (disclosed per reviewer, never blocked), plus GitHub reads for the PR scope. The internal reviewer sends nothing out.
+    shell: External reviewer CLIs run in a temporary directory with the strongest read-only controls each CLI offers and never with auto-approve, skip-permission or yolo flags; missing controls are listed as isolation gaps.
+  degradation: Every external CLI is optional. A missing, logged-out, quota-exhausted or failing CLI fails only that reviewer with an actionable hint while the other reviewers' findings stay in the report (partial, exit 2). Without any external CLI the internal reviewer still works. Evidence failures end as failed; fully skipped scopes end as partial without calling any reviewer.
+  evidence: Stand-in CLI unittests cover every backend; live runs on the shared fixture double-plus-two-v1 are recorded per backend in reports/creation-handoff.md, and backends without one are marked help-only with the reason.
