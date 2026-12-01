@@ -1,0 +1,1497 @@
+<!doctype html>
+<html lang="zh-CN" data-color-preset="flexoki">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>纸墨工作台参考样张 · Ink &amp; Paper（占位内容）</title>
+<style>
+/* Offline reference page for style:ink-paper (6 curated presets x light/dark).
+   All 6x2 token blocks match assets/catalog/overlays/palettes.json verbatim.
+   Zero external requests. All copy and figures are placeholder content. */
+:root {
+  color-scheme: light;
+  --color-canvas: #FFFCF0;
+  --color-surface: #F2F0E5;
+  --color-surface-raised: #E6E4D9;
+  --color-border-subtle: #CECDC3;
+  --color-subtle: #B7B5AC;
+  --color-control-edge: #6F6E69;
+  --color-muted: #575653;
+  --color-ink: #100F0F;
+  --color-on-accent: #FFFCF0;
+  --color-accent-fill: #BC5215;
+  --color-accent-text: #9D4310;
+  --color-accent-wash: #FFE7CE;
+  --color-danger-fill: #AF3029;
+  --color-danger-text: #AF3029;
+  --color-danger-wash: #FFE1D5;
+  --color-warning-fill: #8E6B01;
+  --color-warning-text: #664D01;
+  --color-warning-wash: #FAEEC6;
+  --color-success-fill: #536907;
+  --color-success-text: #536907;
+  --color-success-wash: #EDEECF;
+  --color-info-fill: #205EA6;
+  --color-info-text: #205EA6;
+  --color-info-wash: #E1ECEB;
+  --color-code-fill: #1C6C66;
+  --color-code-text: #1C6C66;
+  --color-code-wash: #DDF1E4;
+  --color-syntax-fill: #5E409D;
+  --color-syntax-text: #5E409D;
+  --color-syntax-wash: #F0EAEC;
+  --color-series-fill: #A02F6F;
+  --color-series-text: #A02F6F;
+  --color-series-wash: #FEE4E5;
+  --font-display: Newsreader, "Source Han Serif SC", "Songti SC", Georgia, serif;
+  --font-body: "IBM Plex Sans", "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-code: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --radius-check: 4px;
+  --radius-control: 6px;
+  --radius-surface: 8px;
+  --radius-pill: 999px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+}
+:root[data-color-preset="stone-brass"] {
+  color-scheme: light;
+  --color-canvas: #F7F5F0;
+  --color-surface: #EEEAE2;
+  --color-surface-raised: #E4DFD4;
+  --color-border-subtle: #CCC6BA;
+  --color-subtle: #A9A295;
+  --color-control-edge: #68645C;
+  --color-muted: #514E48;
+  --color-ink: #1A1918;
+  --color-on-accent: #F7F5F0;
+  --color-accent-fill: #A63A2B;
+  --color-accent-text: #8F2F22;
+  --color-accent-wash: #F6E5E1;
+  --color-danger-fill: #A62D2D;
+  --color-danger-text: #942424;
+  --color-danger-wash: #F7E2E2;
+  --color-warning-fill: #855C10;
+  --color-warning-text: #6B480A;
+  --color-warning-wash: #F5ECD7;
+  --color-success-fill: #3C6944;
+  --color-success-text: #2F5736;
+  --color-success-wash: #E3EFE5;
+  --color-info-fill: #2B5B7D;
+  --color-info-text: #214A68;
+  --color-info-wash: #E1ECF3;
+  --color-code-fill: #226663;
+  --color-code-text: #1A5552;
+  --color-code-wash: #DFF0EE;
+  --color-syntax-fill: #5E4682;
+  --color-syntax-text: #4D376E;
+  --color-syntax-wash: #ECE8F3;
+  --color-series-fill: #8A3B5E;
+  --color-series-text: #752D4D;
+  --color-series-wash: #F4E5EC;
+}
+:root[data-color-preset="rose-pine"] {
+  color-scheme: light;
+  --color-canvas: #FAF4ED;
+  --color-surface: #F2E9DE;
+  --color-surface-raised: #E7DFD6;
+  --color-border-subtle: #CECACD;
+  --color-subtle: #9893A5;
+  --color-control-edge: #6E6984;
+  --color-muted: #575279;
+  --color-ink: #363252;
+  --color-on-accent: #FAF4ED;
+  --color-accent-fill: #9C4860;
+  --color-accent-text: #8B3B52;
+  --color-accent-wash: #F6E4EA;
+  --color-danger-fill: #A63A55;
+  --color-danger-text: #922E47;
+  --color-danger-wash: #F7E1E6;
+  --color-warning-fill: #8C5810;
+  --color-warning-text: #70450A;
+  --color-warning-wash: #F7ECD8;
+  --color-success-fill: #286983;
+  --color-success-text: #1E556B;
+  --color-success-wash: #E0EFF4;
+  --color-info-fill: #2E697A;
+  --color-info-text: #235564;
+  --color-info-wash: #E0EFF2;
+  --color-code-fill: #286974;
+  --color-code-text: #1F5660;
+  --color-code-wash: #DFF0F2;
+  --color-syntax-fill: #67508A;
+  --color-syntax-text: #574178;
+  --color-syntax-wash: #EDE8F4;
+  --color-series-fill: #914B4F;
+  --color-series-text: #7D3B3F;
+  --color-series-wash: #F6E6E6;
+}
+:root[data-color-preset="everforest"] {
+  color-scheme: light;
+  --color-canvas: #FDF6E3;
+  --color-surface: #F4F0D9;
+  --color-surface-raised: #EFEBD4;
+  --color-border-subtle: #BDC3AF;
+  --color-subtle: #939F91;
+  --color-control-edge: #67736A;
+  --color-muted: #5C6A72;
+  --color-ink: #2B3338;
+  --color-on-accent: #FDF6E3;
+  --color-accent-fill: #4F6912;
+  --color-accent-text: #41580D;
+  --color-accent-wash: #EAEDC8;
+  --color-danger-fill: #B03532;
+  --color-danger-text: #992A27;
+  --color-danger-wash: #FDE3DA;
+  --color-warning-fill: #8A5F00;
+  --color-warning-text: #6E4B00;
+  --color-warning-wash: #FAEDCD;
+  --color-success-fill: #4A6816;
+  --color-success-text: #3D5710;
+  --color-success-wash: #F0F1D2;
+  --color-info-fill: #23648A;
+  --color-info-text: #1A5273;
+  --color-info-wash: #E3EFF5;
+  --color-code-fill: #1F6D50;
+  --color-code-text: #165A41;
+  --color-code-wash: #E9F0E9;
+  --color-syntax-fill: #8C3B74;
+  --color-syntax-text: #762E60;
+  --color-syntax-wash: #F5E6F0;
+  --color-series-fill: #A64D14;
+  --color-series-text: #8C3E0D;
+  --color-series-wash: #FAE8E2;
+}
+:root[data-color-preset="kanagawa"] {
+  color-scheme: light;
+  --color-canvas: #F2ECBC;
+  --color-surface: #E5DDB0;
+  --color-surface-raised: #DCD5AC;
+  --color-border-subtle: #C7C19A;
+  --color-subtle: #8A8980;
+  --color-control-edge: #636258;
+  --color-muted: #4A4958;
+  --color-ink: #262633;
+  --color-on-accent: #F7F3D8;
+  --color-accent-fill: #3C5682;
+  --color-accent-text: #30476E;
+  --color-accent-wash: #D8E3EC;
+  --color-danger-fill: #A62D3E;
+  --color-danger-text: #8F2332;
+  --color-danger-wash: #F4DDD8;
+  --color-warning-fill: #7E5706;
+  --color-warning-text: #664503;
+  --color-warning-wash: #F5E7B8;
+  --color-success-fill: #476428;
+  --color-success-text: #3A531E;
+  --color-success-wash: #E0E8C8;
+  --color-info-fill: #2E6278;
+  --color-info-text: #235164;
+  --color-info-wash: #D6E6EB;
+  --color-code-fill: #30615B;
+  --color-code-text: #25504B;
+  --color-code-wash: #D7E3D8;
+  --color-syntax-fill: #5B467A;
+  --color-syntax-text: #4B3768;
+  --color-syntax-wash: #E4DFEC;
+  --color-series-fill: #8F3E5B;
+  --color-series-text: #7A314B;
+  --color-series-wash: #F2DCE2;
+}
+:root[data-color-preset="nord-slate"] {
+  color-scheme: light;
+  --color-canvas: #F7F9FB;
+  --color-surface: #ECEFF4;
+  --color-surface-raised: #E5E9F0;
+  --color-border-subtle: #D0D7E2;
+  --color-subtle: #8D98A9;
+  --color-control-edge: #616E84;
+  --color-muted: #4C566A;
+  --color-ink: #2E3440;
+  --color-on-accent: #F7F9FB;
+  --color-accent-fill: #355E8C;
+  --color-accent-text: #2A4E78;
+  --color-accent-wash: #E3ECF5;
+  --color-danger-fill: #A63A46;
+  --color-danger-text: #912E3A;
+  --color-danger-wash: #F7E4E6;
+  --color-warning-fill: #855C10;
+  --color-warning-text: #6B480A;
+  --color-warning-wash: #F7EED8;
+  --color-success-fill: #446A34;
+  --color-success-text: #365828;
+  --color-success-wash: #E6F0E2;
+  --color-info-fill: #2A637C;
+  --color-info-text: #205268;
+  --color-info-wash: #E0EFF5;
+  --color-code-fill: #236968;
+  --color-code-text: #1A5756;
+  --color-code-wash: #DFEFEF;
+  --color-syntax-fill: #6D4B70;
+  --color-syntax-text: #5B3D5E;
+  --color-syntax-wash: #F0E8F1;
+  --color-series-fill: #9E4B32;
+  --color-series-text: #853C26;
+  --color-series-wash: #F7E7E1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-canvas: #100F0F;
+    --color-surface: #1C1B1A;
+    --color-surface-raised: #282726;
+    --color-border-subtle: #403E3C;
+    --color-subtle: #575653;
+    --color-control-edge: #878580;
+    --color-muted: #9F9D96;
+    --color-ink: #CECDC3;
+    --color-on-accent: #100F0F;
+    --color-accent-fill: #DA702C;
+    --color-accent-text: #EC8B49;
+    --color-accent-wash: #40200D;
+    --color-danger-fill: #E8705F;
+    --color-danger-text: #E8705F;
+    --color-danger-wash: #3E1715;
+    --color-warning-fill: #D0A215;
+    --color-warning-text: #D0A215;
+    --color-warning-wash: #3A2D04;
+    --color-success-fill: #879A39;
+    --color-success-text: #879A39;
+    --color-success-wash: #252D09;
+    --color-info-fill: #4385BE;
+    --color-info-text: #66A0C8;
+    --color-info-wash: #12253B;
+    --color-code-fill: #3AA99F;
+    --color-code-text: #3AA99F;
+    --color-code-wash: #122F2C;
+    --color-syntax-fill: #8B7EC8;
+    --color-syntax-text: #A699D0;
+    --color-syntax-wash: #261C39;
+    --color-series-fill: #CE5D97;
+    --color-series-text: #E47DA8;
+    --color-series-wash: #39172B;
+  }
+  :root[data-color-preset="stone-brass"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-canvas: #121110;
+    --color-surface: #1D1C1A;
+    --color-surface-raised: #282623;
+    --color-border-subtle: #403D38;
+    --color-subtle: #5D5952;
+    --color-control-edge: #8B867D;
+    --color-muted: #A6A096;
+    --color-ink: #EBE7DF;
+    --color-on-accent: #121110;
+    --color-accent-fill: #C2A676;
+    --color-accent-text: #D2B98E;
+    --color-accent-wash: #383022;
+    --color-danger-fill: #DF7A73;
+    --color-danger-text: #EA938D;
+    --color-danger-wash: #3D1E1C;
+    --color-warning-fill: #D4A857;
+    --color-warning-text: #DFB970;
+    --color-warning-wash: #382D18;
+    --color-success-fill: #85AE89;
+    --color-success-text: #9AC09E;
+    --color-success-wash: #1F3021;
+    --color-info-fill: #79A5C7;
+    --color-info-text: #92B9D6;
+    --color-info-wash: #1A2A38;
+    --color-code-fill: #6BB0AC;
+    --color-code-text: #84C3BF;
+    --color-code-wash: #172E2D;
+    --color-syntax-fill: #A994CC;
+    --color-syntax-text: #BDAADB;
+    --color-syntax-wash: #292238;
+    --color-series-fill: #CE82A2;
+    --color-series-text: #DC99B5;
+    --color-series-wash: #381F2A;
+  }
+  :root[data-color-preset="rose-pine"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-canvas: #191724;
+    --color-surface: #1F1D2E;
+    --color-surface-raised: #26233A;
+    --color-border-subtle: #403D52;
+    --color-subtle: #6E6A86;
+    --color-control-edge: #908CAA;
+    --color-muted: #A6A2BE;
+    --color-ink: #E0DEF4;
+    --color-on-accent: #191724;
+    --color-accent-fill: #EBBCBA;
+    --color-accent-text: #EBBCBA;
+    --color-accent-wash: #3E2B35;
+    --color-danger-fill: #EB6F92;
+    --color-danger-text: #F18BA8;
+    --color-danger-wash: #3E2030;
+    --color-warning-fill: #F6C177;
+    --color-warning-text: #F6C177;
+    --color-warning-wash: #3B2F22;
+    --color-success-fill: #9CCFD8;
+    --color-success-text: #9CCFD8;
+    --color-success-wash: #1F333C;
+    --color-info-fill: #76B2CA;
+    --color-info-text: #9CCFD8;
+    --color-info-wash: #1D2F3B;
+    --color-code-fill: #85C4CF;
+    --color-code-text: #9CCFD8;
+    --color-code-wash: #1D333A;
+    --color-syntax-fill: #C4A7E7;
+    --color-syntax-text: #C4A7E7;
+    --color-syntax-wash: #2E2642;
+    --color-series-fill: #E29A97;
+    --color-series-text: #EBBCBA;
+    --color-series-wash: #3C282E;
+  }
+  :root[data-color-preset="everforest"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-canvas: #2D353B;
+    --color-surface: #343F44;
+    --color-surface-raised: #3D484D;
+    --color-border-subtle: #4F585E;
+    --color-subtle: #7A8478;
+    --color-control-edge: #9DA9A0;
+    --color-muted: #B4BEB0;
+    --color-ink: #D3C6AA;
+    --color-on-accent: #232A2E;
+    --color-accent-fill: #A7C080;
+    --color-accent-text: #B7CE94;
+    --color-accent-wash: #3B483F;
+    --color-danger-fill: #E67E80;
+    --color-danger-text: #F4A6A8;
+    --color-danger-wash: #4E3A40;
+    --color-warning-fill: #DBBC7F;
+    --color-warning-text: #E3C996;
+    --color-warning-wash: #49473D;
+    --color-success-fill: #98BA7A;
+    --color-success-text: #ADC994;
+    --color-success-wash: #39473E;
+    --color-info-fill: #7FBBB3;
+    --color-info-text: #96C9C2;
+    --color-info-wash: #324852;
+    --color-code-fill: #83C092;
+    --color-code-text: #9BCEAA;
+    --color-code-wash: #334942;
+    --color-syntax-fill: #D699B6;
+    --color-syntax-text: #E2B0C8;
+    --color-syntax-wash: #463E4A;
+    --color-series-fill: #E69875;
+    --color-series-text: #EEAE91;
+    --color-series-wash: #4D3D35;
+  }
+  :root[data-color-preset="kanagawa"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-canvas: #1F1F28;
+    --color-surface: #2A2A37;
+    --color-surface-raised: #363646;
+    --color-border-subtle: #54546D;
+    --color-subtle: #727169;
+    --color-control-edge: #9A98A8;
+    --color-muted: #B4B1A6;
+    --color-ink: #DCD7BA;
+    --color-on-accent: #16161D;
+    --color-accent-fill: #7E9CD8;
+    --color-accent-text: #9AB3E3;
+    --color-accent-wash: #253147;
+    --color-danger-fill: #E46876;
+    --color-danger-text: #EE8A95;
+    --color-danger-wash: #43242B;
+    --color-warning-fill: #DCA561;
+    --color-warning-text: #E6C384;
+    --color-warning-wash: #49443C;
+    --color-success-fill: #98BB6C;
+    --color-success-text: #AECB89;
+    --color-success-wash: #2B3328;
+    --color-info-fill: #7FB4CA;
+    --color-info-text: #9AC6D8;
+    --color-info-wash: #223249;
+    --color-code-fill: #7AA89F;
+    --color-code-text: #95BDB5;
+    --color-code-wash: #233638;
+    --color-syntax-fill: #A994CC;
+    --color-syntax-text: #BEB0DA;
+    --color-syntax-wash: #2E2842;
+    --color-series-fill: #D27E99;
+    --color-series-text: #DF9BB1;
+    --color-series-wash: #3F2735;
+  }
+  :root[data-color-preset="nord-slate"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-canvas: #2E3440;
+    --color-surface: #3B4252;
+    --color-surface-raised: #434C5E;
+    --color-border-subtle: #5B677F;
+    --color-subtle: #838FA6;
+    --color-control-edge: #A7B3C7;
+    --color-muted: #C3CDDE;
+    --color-ink: #ECEFF4;
+    --color-on-accent: #242933;
+    --color-accent-fill: #88C0D0;
+    --color-accent-text: #9ED0DE;
+    --color-accent-wash: #2E4350;
+    --color-danger-fill: #DF8790;
+    --color-danger-text: #F2B1B7;
+    --color-danger-wash: #4B323A;
+    --color-warning-fill: #EBCB8B;
+    --color-warning-text: #EBCB8B;
+    --color-warning-wash: #4C4332;
+    --color-success-fill: #A3BE8C;
+    --color-success-text: #B7CEA4;
+    --color-success-wash: #364438;
+    --color-info-fill: #8FB1D4;
+    --color-info-text: #A8C5E2;
+    --color-info-wash: #2F3F54;
+    --color-code-fill: #8FBCBB;
+    --color-code-text: #A6CDCC;
+    --color-code-wash: #2E4448;
+    --color-syntax-fill: #C6A3C0;
+    --color-syntax-text: #D5B8D0;
+    --color-syntax-wash: #44374A;
+    --color-series-fill: #E09C84;
+    --color-series-text: #EAB3A0;
+    --color-series-wash: #4C3933;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #100F0F;
+  --color-surface: #1C1B1A;
+  --color-surface-raised: #282726;
+  --color-border-subtle: #403E3C;
+  --color-subtle: #575653;
+  --color-control-edge: #878580;
+  --color-muted: #9F9D96;
+  --color-ink: #CECDC3;
+  --color-on-accent: #100F0F;
+  --color-accent-fill: #DA702C;
+  --color-accent-text: #EC8B49;
+  --color-accent-wash: #40200D;
+  --color-danger-fill: #E8705F;
+  --color-danger-text: #E8705F;
+  --color-danger-wash: #3E1715;
+  --color-warning-fill: #D0A215;
+  --color-warning-text: #D0A215;
+  --color-warning-wash: #3A2D04;
+  --color-success-fill: #879A39;
+  --color-success-text: #879A39;
+  --color-success-wash: #252D09;
+  --color-info-fill: #4385BE;
+  --color-info-text: #66A0C8;
+  --color-info-wash: #12253B;
+  --color-code-fill: #3AA99F;
+  --color-code-text: #3AA99F;
+  --color-code-wash: #122F2C;
+  --color-syntax-fill: #8B7EC8;
+  --color-syntax-text: #A699D0;
+  --color-syntax-wash: #261C39;
+  --color-series-fill: #CE5D97;
+  --color-series-text: #E47DA8;
+  --color-series-wash: #39172B;
+}
+:root[data-color-preset="stone-brass"][data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #121110;
+  --color-surface: #1D1C1A;
+  --color-surface-raised: #282623;
+  --color-border-subtle: #403D38;
+  --color-subtle: #5D5952;
+  --color-control-edge: #8B867D;
+  --color-muted: #A6A096;
+  --color-ink: #EBE7DF;
+  --color-on-accent: #121110;
+  --color-accent-fill: #C2A676;
+  --color-accent-text: #D2B98E;
+  --color-accent-wash: #383022;
+  --color-danger-fill: #DF7A73;
+  --color-danger-text: #EA938D;
+  --color-danger-wash: #3D1E1C;
+  --color-warning-fill: #D4A857;
+  --color-warning-text: #DFB970;
+  --color-warning-wash: #382D18;
+  --color-success-fill: #85AE89;
+  --color-success-text: #9AC09E;
+  --color-success-wash: #1F3021;
+  --color-info-fill: #79A5C7;
+  --color-info-text: #92B9D6;
+  --color-info-wash: #1A2A38;
+  --color-code-fill: #6BB0AC;
+  --color-code-text: #84C3BF;
+  --color-code-wash: #172E2D;
+  --color-syntax-fill: #A994CC;
+  --color-syntax-text: #BDAADB;
+  --color-syntax-wash: #292238;
+  --color-series-fill: #CE82A2;
+  --color-series-text: #DC99B5;
+  --color-series-wash: #381F2A;
+}
+:root[data-color-preset="rose-pine"][data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #191724;
+  --color-surface: #1F1D2E;
+  --color-surface-raised: #26233A;
+  --color-border-subtle: #403D52;
+  --color-subtle: #6E6A86;
+  --color-control-edge: #908CAA;
+  --color-muted: #A6A2BE;
+  --color-ink: #E0DEF4;
+  --color-on-accent: #191724;
+  --color-accent-fill: #EBBCBA;
+  --color-accent-text: #EBBCBA;
+  --color-accent-wash: #3E2B35;
+  --color-danger-fill: #EB6F92;
+  --color-danger-text: #F18BA8;
+  --color-danger-wash: #3E2030;
+  --color-warning-fill: #F6C177;
+  --color-warning-text: #F6C177;
+  --color-warning-wash: #3B2F22;
+  --color-success-fill: #9CCFD8;
+  --color-success-text: #9CCFD8;
+  --color-success-wash: #1F333C;
+  --color-info-fill: #76B2CA;
+  --color-info-text: #9CCFD8;
+  --color-info-wash: #1D2F3B;
+  --color-code-fill: #85C4CF;
+  --color-code-text: #9CCFD8;
+  --color-code-wash: #1D333A;
+  --color-syntax-fill: #C4A7E7;
+  --color-syntax-text: #C4A7E7;
+  --color-syntax-wash: #2E2642;
+  --color-series-fill: #E29A97;
+  --color-series-text: #EBBCBA;
+  --color-series-wash: #3C282E;
+}
+:root[data-color-preset="everforest"][data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #2D353B;
+  --color-surface: #343F44;
+  --color-surface-raised: #3D484D;
+  --color-border-subtle: #4F585E;
+  --color-subtle: #7A8478;
+  --color-control-edge: #9DA9A0;
+  --color-muted: #B4BEB0;
+  --color-ink: #D3C6AA;
+  --color-on-accent: #232A2E;
+  --color-accent-fill: #A7C080;
+  --color-accent-text: #B7CE94;
+  --color-accent-wash: #3B483F;
+  --color-danger-fill: #E67E80;
+  --color-danger-text: #F4A6A8;
+  --color-danger-wash: #4E3A40;
+  --color-warning-fill: #DBBC7F;
+  --color-warning-text: #E3C996;
+  --color-warning-wash: #49473D;
+  --color-success-fill: #98BA7A;
+  --color-success-text: #ADC994;
+  --color-success-wash: #39473E;
+  --color-info-fill: #7FBBB3;
+  --color-info-text: #96C9C2;
+  --color-info-wash: #324852;
+  --color-code-fill: #83C092;
+  --color-code-text: #9BCEAA;
+  --color-code-wash: #334942;
+  --color-syntax-fill: #D699B6;
+  --color-syntax-text: #E2B0C8;
+  --color-syntax-wash: #463E4A;
+  --color-series-fill: #E69875;
+  --color-series-text: #EEAE91;
+  --color-series-wash: #4D3D35;
+}
+:root[data-color-preset="kanagawa"][data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #1F1F28;
+  --color-surface: #2A2A37;
+  --color-surface-raised: #363646;
+  --color-border-subtle: #54546D;
+  --color-subtle: #727169;
+  --color-control-edge: #9A98A8;
+  --color-muted: #B4B1A6;
+  --color-ink: #DCD7BA;
+  --color-on-accent: #16161D;
+  --color-accent-fill: #7E9CD8;
+  --color-accent-text: #9AB3E3;
+  --color-accent-wash: #253147;
+  --color-danger-fill: #E46876;
+  --color-danger-text: #EE8A95;
+  --color-danger-wash: #43242B;
+  --color-warning-fill: #DCA561;
+  --color-warning-text: #E6C384;
+  --color-warning-wash: #49443C;
+  --color-success-fill: #98BB6C;
+  --color-success-text: #AECB89;
+  --color-success-wash: #2B3328;
+  --color-info-fill: #7FB4CA;
+  --color-info-text: #9AC6D8;
+  --color-info-wash: #223249;
+  --color-code-fill: #7AA89F;
+  --color-code-text: #95BDB5;
+  --color-code-wash: #233638;
+  --color-syntax-fill: #A994CC;
+  --color-syntax-text: #BEB0DA;
+  --color-syntax-wash: #2E2842;
+  --color-series-fill: #D27E99;
+  --color-series-text: #DF9BB1;
+  --color-series-wash: #3F2735;
+}
+:root[data-color-preset="nord-slate"][data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #2E3440;
+  --color-surface: #3B4252;
+  --color-surface-raised: #434C5E;
+  --color-border-subtle: #5B677F;
+  --color-subtle: #838FA6;
+  --color-control-edge: #A7B3C7;
+  --color-muted: #C3CDDE;
+  --color-ink: #ECEFF4;
+  --color-on-accent: #242933;
+  --color-accent-fill: #88C0D0;
+  --color-accent-text: #9ED0DE;
+  --color-accent-wash: #2E4350;
+  --color-danger-fill: #DF8790;
+  --color-danger-text: #F2B1B7;
+  --color-danger-wash: #4B323A;
+  --color-warning-fill: #EBCB8B;
+  --color-warning-text: #EBCB8B;
+  --color-warning-wash: #4C4332;
+  --color-success-fill: #A3BE8C;
+  --color-success-text: #B7CEA4;
+  --color-success-wash: #364438;
+  --color-info-fill: #8FB1D4;
+  --color-info-text: #A8C5E2;
+  --color-info-wash: #2F3F54;
+  --color-code-fill: #8FBCBB;
+  --color-code-text: #A6CDCC;
+  --color-code-wash: #2E4448;
+  --color-syntax-fill: #C6A3C0;
+  --color-syntax-text: #D5B8D0;
+  --color-syntax-wash: #44374A;
+  --color-series-fill: #E09C84;
+  --color-series-text: #EAB3A0;
+  --color-series-wash: #4C3933;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+h1, h2, h3, p { margin: 0; }
+h1 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+h2 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-ink);
+  margin-bottom: var(--space-sm);
+}
+a {
+  color: var(--color-info-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.mono {
+  font-family: var(--font-code);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.meta {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+/* Focus ring: immediate 2px accent-fill outline, never delayed */
+:focus-visible {
+  outline: 2px solid var(--color-accent-fill);
+  outline-offset: 2px;
+}
+
+.workbench {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
+}
+.sidebar,
+.main-pane,
+.main-pane > section,
+.page-head,
+.panel,
+.raised-panel,
+.metric-card,
+.table-wrap,
+.code-block {
+  min-width: 0;
+  max-width: 100%;
+}
+.sidebar {
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border-subtle);
+  padding: var(--space-lg) var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+.brand-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.brand-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.nav-link {
+  display: block;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  color: var(--color-ink);
+  text-decoration: none;
+  font-size: 14px;
+  transition: background-color 120ms;
+}
+.nav-link:hover,
+.nav-link[aria-current="page"] {
+  background: var(--color-surface-raised);
+  font-weight: 600;
+}
+
+.dial-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.dial-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip-btn {
+  appearance: none;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-control-edge);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 120ms, color 120ms, border-color 120ms;
+}
+.chip-btn:hover {
+  background: var(--color-surface-raised);
+}
+.chip-btn[aria-pressed="true"] {
+  background: var(--color-accent-fill);
+  border-color: var(--color-accent-fill);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+.main-pane {
+  padding: var(--space-xl) var(--space-lg);
+  max-width: 960px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+.page-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.placeholder-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-code-wash);
+  color: var(--color-code-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.metric-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-surface);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.metric-num {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+
+.badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-accent { background: var(--color-accent-wash); color: var(--color-accent-text); }
+.badge-danger { background: var(--color-danger-wash); color: var(--color-danger-text); }
+.badge-warning { background: var(--color-warning-wash); color: var(--color-warning-text); }
+.badge-success { background: var(--color-success-wash); color: var(--color-success-text); }
+.badge-info { background: var(--color-info-wash); color: var(--color-info-text); }
+.badge-code { background: var(--color-code-wash); color: var(--color-code-text); }
+.badge-syntax { background: var(--color-syntax-wash); color: var(--color-syntax-text); }
+.badge-series { background: var(--color-series-wash); color: var(--color-series-text); }
+
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-surface);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.raised-panel {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-surface);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.text-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-control-edge);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+.text-input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+.text-input:disabled {
+  border-style: dashed;
+  border-color: var(--color-border-subtle);
+  background: var(--color-surface);
+  color: var(--color-subtle);
+  cursor: not-allowed;
+}
+.text-input:disabled::placeholder {
+  color: var(--color-subtle);
+}
+.disabled-note {
+  font-size: 12px;
+  color: var(--color-subtle);
+}
+
+.check-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+.check-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.check-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-accent-fill);
+  border: 1px solid var(--color-control-edge);
+  border-radius: var(--radius-check);
+}
+.switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 10px 4px 6px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-control-edge);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: 13px;
+  cursor: pointer;
+}
+.switch-track {
+  width: 30px;
+  height: 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-control-edge);
+  background: var(--color-surface);
+  position: relative;
+  display: inline-block;
+}
+.switch-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-muted);
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: transform 120ms, background-color 120ms;
+}
+.switch-btn[aria-checked="true"] .switch-track {
+  background: var(--color-accent-fill);
+  border-color: var(--color-accent-fill);
+}
+.switch-btn[aria-checked="true"] .switch-thumb {
+  background: var(--color-on-accent);
+  transform: translateX(12px);
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.btn-primary {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-danger {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-danger-fill);
+  color: var(--color-on-accent);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-secondary {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-control-edge);
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  cursor: pointer;
+}
+.btn-secondary:hover {
+  background: var(--color-surface-raised);
+}
+.btn-primary:active,
+.btn-danger:active,
+.btn-secondary:active,
+.chip-btn:active {
+  transform: translateY(1px);
+}
+.btn-disabled {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px dashed var(--color-border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-subtle);
+  font-family: var(--font-body);
+  font-size: 14px;
+  cursor: not-allowed;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-surface);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th, td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+thead th {
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+tbody tr {
+  background: var(--color-canvas);
+  transition: background-color 120ms;
+}
+tbody tr:hover,
+tbody tr.row-hovered {
+  background: var(--color-surface-raised);
+}
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.code-block {
+  margin: 0;
+  padding: var(--space-md);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  overflow-x: auto;
+  font-family: var(--font-code);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.tok-kw { color: var(--color-syntax-text); font-weight: 600; }
+.tok-fn { color: var(--color-info-text); }
+.tok-str { color: var(--color-success-text); }
+.tok-tag { color: var(--color-code-text); }
+.tok-num { color: var(--color-series-text); }
+.tok-warn { color: var(--color-warning-text); }
+
+@media (max-width: 860px) {
+  .workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+    padding: var(--space-md);
+    gap: var(--space-md);
+  }
+  .main-pane {
+    padding: var(--space-md);
+  }
+  .metrics-grid,
+  .controls-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .chip-btn,
+  .btn-primary,
+  .btn-danger,
+  .btn-secondary,
+  .btn-disabled,
+  .switch-btn,
+  .text-input {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+  }
+  .btn-primary:active,
+  .btn-danger:active,
+  .btn-secondary:active,
+  .chip-btn:active {
+    transform: none;
+  }
+}
+</style>
+</head>
+<body>
+<div class="workbench">
+  <aside class="sidebar" aria-label="工作台导航与色系拨盘">
+    <div class="brand-block">
+      <div class="brand-title">纸墨工作台 · Ink &amp; Paper</div>
+      <p class="meta">离线参考样张（占位内容 · 零外链）</p>
+    </div>
+
+    <nav aria-label="章节导航">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="#overview" aria-current="page">概览与指标</a></li>
+        <li><a class="nav-link" href="#controls">表单边界与浮层</a></li>
+        <li><a class="nav-link" href="#records">数据表与语法块</a></li>
+        <li><a class="nav-link" href="#replacements">AI 默认色替换表</a></li>
+      </ul>
+    </nav>
+
+    <div class="dial-section">
+      <div class="dial-label">色系预设（6 套精选双模）</div>
+      <div class="chip-group" role="group" aria-label="色系预设切换">
+          <button type="button" class="chip-btn" data-select-preset="flexoki" aria-pressed="true">flexoki</button>
+          <button type="button" class="chip-btn" data-select-preset="stone-brass" aria-pressed="false">stone-brass</button>
+          <button type="button" class="chip-btn" data-select-preset="rose-pine" aria-pressed="false">rose-pine</button>
+          <button type="button" class="chip-btn" data-select-preset="everforest" aria-pressed="false">everforest</button>
+          <button type="button" class="chip-btn" data-select-preset="kanagawa" aria-pressed="false">kanagawa</button>
+          <button type="button" class="chip-btn" data-select-preset="nord-slate" aria-pressed="false">nord-slate</button>
+      </div>
+    </div>
+
+    <div class="dial-section">
+      <div class="dial-label">外观模式（Light / Dark）</div>
+      <div class="chip-group" role="group" aria-label="亮暗模式切换">
+        <button type="button" class="chip-btn" data-select-theme="light" aria-pressed="true">亮色 Light</button>
+        <button type="button" class="chip-btn" data-select-theme="dark" aria-pressed="false">暗色 Dark</button>
+        <button type="button" class="chip-btn" data-select-theme="system" aria-pressed="false">跟随系统</button>
+      </div>
+      <p class="meta" id="active-status">当前：flexoki · light</p>
+    </div>
+  </aside>
+
+  <main class="main-pane">
+    <header class="page-head" id="overview">
+      <div class="head-row">
+        <h1>文档与知识库工作台样张</h1>
+        <span class="placeholder-tag">占位内容 · Placeholder</span>
+      </div>
+      <p>
+        不透明三层纸墨材质（<span class="mono">canvas</span> / <span class="mono">surface</span> / <span class="mono">surface-raised</span>）搭配 8 支低饱和印墨。本页用于离线对比 6 套精选色系在亮色与暗色下的排版可读性、控件边界与语义对比度。
+      </p>
+    </header>
+
+    <section aria-labelledby="sec-metrics">
+      <h2 id="sec-metrics">核心状态指标（占位数据）</h2>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span class="meta">有门槛对比度对</span>
+          <span class="metric-num">146 / 146</span>
+          <span class="badge badge-success">AA 全量通过</span>
+        </div>
+        <div class="metric-card">
+          <span class="meta">当前精选预设</span>
+          <span class="metric-num mono" id="active-preset-name">flexoki</span>
+          <span class="meta" id="active-preset-label">暖纸印墨 · Flexoki</span>
+        </div>
+        <div class="metric-card">
+          <span class="meta">外部网络请求</span>
+          <span class="metric-num">0</span>
+          <span class="badge badge-code">完全离线单文件</span>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="sec-badges">
+      <h2 id="sec-badges">八支语义印墨徽章（wash + text）</h2>
+      <div class="badges-row">
+        <span class="badge badge-accent">主强调 accent</span>
+        <span class="badge badge-danger">报错 danger</span>
+        <span class="badge badge-warning">警告 warning</span>
+        <span class="badge badge-success">通过 success</span>
+        <span class="badge badge-info">链接 info</span>
+        <span class="badge badge-code">代码 code</span>
+        <span class="badge badge-syntax">语法 syntax</span>
+        <span class="badge badge-series">序列 series</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="controls">
+      <h2 id="controls">表单控件边界、禁用对照与 surface-raised 浮层</h2>
+      <div class="controls-grid">
+        <div class="panel">
+          <div class="field-group">
+            <label class="field-label" for="doc-query">启用输入框（边界 control-edge，占位字 muted）</label>
+            <input id="doc-query" class="text-input input-enabled" type="text" placeholder="占位提示：输入条目编号或关键词（muted >= 4.5:1）">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="doc-locked">禁用输入框对照（仅禁用态使用 subtle + 非颜色标识）</label>
+            <input id="doc-locked" class="text-input input-disabled" type="text" disabled aria-disabled="true" value="已禁用（Disabled）· 只读归档项">
+            <span class="disabled-note">已禁用状态：带 disabled / aria-disabled=&quot;true&quot; 与虚线边框提示，不单靠颜色区分。</span>
+          </div>
+          <div class="check-row">
+            <label class="check-item">
+              <input type="checkbox" checked>
+              <span>同步亮/暗双模式</span>
+            </label>
+            <button type="button" class="switch-btn" role="switch" id="toggle-strict" aria-checked="true">
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+              <span>严格 AA 门禁</span>
+            </button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-primary">导出 CSS 变量</button>
+            <button type="button" class="btn-danger">重置草稿</button>
+            <button type="button" class="btn-disabled" disabled aria-disabled="true">不可用操作（已禁用）</button>
+          </div>
+        </div>
+
+        <div class="raised-panel" id="raised-popover" aria-label="surface-raised 浮层演示">
+          <div class="head-row">
+            <h3>浮层与悬浮面板（surface-raised）</h3>
+            <span class="badge badge-info">三底同等 AA 门禁</span>
+          </div>
+          <p class="meta">
+            本面板背景为 <span class="mono">var(--color-surface-raised)</span>，直接承载正文 <span class="mono">ink</span>、次要文字 <span class="mono">muted</span>、控件边界 <span class="mono">control-edge</span>、语义小字与按钮填充。
+          </p>
+          <div class="field-group">
+            <label class="field-label" for="raised-input">浮层内筛选框</label>
+            <input id="raised-input" class="text-input" type="text" placeholder="在 surface-raised 上保持 3:1 边框与 4.5:1 占位字">
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-primary">确认筛选</button>
+            <button type="button" class="btn-secondary" id="toggle-popover-note" aria-expanded="false">查看门禁说明</button>
+          </div>
+          <p class="meta" id="popover-note" hidden>
+            未舍入 WCAG 2.x 比值判定：任何单对不达标即阻断写入，CSS 导出失败时 stdout 保持为空。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="records">
+      <h2 id="records">数据表与语法高亮代码块（占位示例）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>占位编号</th>
+              <th>条目名称</th>
+              <th>状态</th>
+              <th>耗时 (ms)</th>
+              <th>链接</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">DOC-101</td>
+              <td>纸墨材质双模规范（占位）</td>
+              <td><span class="badge badge-success">已校验</span></td>
+              <td class="mono">18.4</td>
+              <td><a href="#replacements">查看对照</a></td>
+            </tr>
+            <tr class="row-hovered">
+              <td class="mono">DOC-102</td>
+              <td>悬浮高亮行演示（surface-raised）</td>
+              <td><span class="badge badge-warning">待复核</span></td>
+              <td class="mono">42.0</td>
+              <td><a href="#controls">查看边界</a></td>
+            </tr>
+            <tr>
+              <td class="mono">DOC-103</td>
+              <td>门禁失败阻断示例（占位）</td>
+              <td><span class="badge badge-danger">已阻断</span></td>
+              <td class="mono">9.1</td>
+              <td><a href="#overview">返回概览</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <pre class="code-block"><code><span class="tok-kw">export</span> <span class="tok-kw">function</span> <span class="tok-fn">applyPalette</span>(preset: <span class="tok-tag">PresetId</span>) {
+  <span class="tok-kw">const</span> minText = <span class="tok-num">4.5</span>; <span class="tok-warn">// WCAG 2.2 AA unrounded threshold</span>
+  <span class="tok-kw">return</span> <span class="tok-str">`palette style:ink-paper --palette ${preset} --format css`</span>;
+}</code></pre>
+    </section>
+
+    <section aria-labelledby="replacements">
+      <h2 id="replacements">十项 AI 味默认色替换对照（随预设实时更新）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>AI 默认色</th>
+              <th>语义角色</th>
+              <th>亮色替换</th>
+              <th>暗色替换</th>
+              <th>用途说明</th>
+            </tr>
+          </thead>
+          <tbody id="replacement-body">
+              <tr><td><code class="mono">#FFFFFF</code></td><td><code class="mono">canvas</code></td><td><code class="mono">#FFFCF0</code></td><td><code class="mono">—</code></td><td>亮色主底（替纯白底）</td></tr>
+              <tr><td><code class="mono">#0F172A</code></td><td><code class="mono">canvas-dark</code></td><td><code class="mono">—</code></td><td><code class="mono">#100F0F</code></td><td>暗色主底（替蓝黑模板底）</td></tr>
+              <tr><td><code class="mono">#6366F1</code></td><td><code class="mono">accent</code></td><td><code class="mono">#BC5215 / #9D4310 / #FFE7CE</code></td><td><code class="mono">#DA702C / #EC8B49 / #40200D</code></td><td>主强调（替紫蓝模板主色）</td></tr>
+              <tr><td><code class="mono">#EF4444</code></td><td><code class="mono">danger</code></td><td><code class="mono">#AF3029 / #AF3029 / #FFE1D5</code></td><td><code class="mono">#E8705F / #E8705F / #3E1715</code></td><td>报错/危险（替霓虹红）</td></tr>
+              <tr><td><code class="mono">#FACC15</code></td><td><code class="mono">warning</code></td><td><code class="mono">#8E6B01 / #664D01 / #FAEEC6</code></td><td><code class="mono">#D0A215 / #D0A215 / #3A2D04</code></td><td>警告（替刺眼黄）</td></tr>
+              <tr><td><code class="mono">#22C55E</code></td><td><code class="mono">success</code></td><td><code class="mono">#536907 / #536907 / #EDEECF</code></td><td><code class="mono">#879A39 / #879A39 / #252D09</code></td><td>成功（替荧光绿）</td></tr>
+              <tr><td><code class="mono">#3B82F6</code></td><td><code class="mono">info</code></td><td><code class="mono">#205EA6 / #205EA6 / #E1ECEB</code></td><td><code class="mono">#4385BE / #66A0C8 / #12253B</code></td><td>信息/链接（替默认蓝）</td></tr>
+              <tr><td><code class="mono">#06B6D4</code></td><td><code class="mono">code</code></td><td><code class="mono">#1C6C66 / #1C6C66 / #DDF1E4</code></td><td><code class="mono">#3AA99F / #3AA99F / #122F2C</code></td><td>代码/标签（替霓虹青）</td></tr>
+              <tr><td><code class="mono">#A855F7</code></td><td><code class="mono">syntax</code></td><td><code class="mono">#5E409D / #5E409D / #F0EAEC</code></td><td><code class="mono">#8B7EC8 / #A699D0 / #261C39</code></td><td>语法/常量（替霓虹紫）</td></tr>
+              <tr><td><code class="mono">#EC4899</code></td><td><code class="mono">series</code></td><td><code class="mono">#A02F6F / #A02F6F / #FEE4E5</code></td><td><code class="mono">#CE5D97 / #E47DA8 / #39172B</code></td><td>辅助序列（替霓虹粉）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  const META = {"flexoki": {"zh": "暖纸印墨 · Flexoki", "en": "Flexoki warm paper & ink", "replacements": [{"from": "#FFFFFF", "role": "canvas", "use": "亮色主底（替纯白底）", "light": {"canvas": "#FFFCF0"}, "dark": null}, {"from": "#0F172A", "role": "canvas-dark", "use": "暗色主底（替蓝黑模板底）", "light": null, "dark": {"canvas": "#100F0F"}}, {"from": "#6366F1", "role": "accent", "use": "主强调（替紫蓝模板主色）", "light": {"fill": "#BC5215", "text": "#9D4310", "wash": "#FFE7CE"}, "dark": {"fill": "#DA702C", "text": "#EC8B49", "wash": "#40200D"}}, {"from": "#EF4444", "role": "danger", "use": "报错/危险（替霓虹红）", "light": {"fill": "#AF3029", "text": "#AF3029", "wash": "#FFE1D5"}, "dark": {"fill": "#E8705F", "text": "#E8705F", "wash": "#3E1715"}}, {"from": "#FACC15", "role": "warning", "use": "警告（替刺眼黄）", "light": {"fill": "#8E6B01", "text": "#664D01", "wash": "#FAEEC6"}, "dark": {"fill": "#D0A215", "text": "#D0A215", "wash": "#3A2D04"}}, {"from": "#22C55E", "role": "success", "use": "成功（替荧光绿）", "light": {"fill": "#536907", "text": "#536907", "wash": "#EDEECF"}, "dark": {"fill": "#879A39", "text": "#879A39", "wash": "#252D09"}}, {"from": "#3B82F6", "role": "info", "use": "信息/链接（替默认蓝）", "light": {"fill": "#205EA6", "text": "#205EA6", "wash": "#E1ECEB"}, "dark": {"fill": "#4385BE", "text": "#66A0C8", "wash": "#12253B"}}, {"from": "#06B6D4", "role": "code", "use": "代码/标签（替霓虹青）", "light": {"fill": "#1C6C66", "text": "#1C6C66", "wash": "#DDF1E4"}, "dark": {"fill": "#3AA99F", "text": "#3AA99F", "wash": "#122F2C"}}, {"from": "#A855F7", "role": "syntax", "use": "语法/常量（替霓虹紫）", "light": {"fill": "#5E409D", "text": "#5E409D", "wash": "#F0EAEC"}, "dark": {"fill": "#8B7EC8", "text": "#A699D0", "wash": "#261C39"}}, {"from": "#EC4899", "role": "series", "use": "辅助序列（替霓虹粉）", "light": {"fill": "#A02F6F", "text": "#A02F6F", "wash": "#FEE4E5"}, "dark": {"fill": "#CE5D97", "text": "#E47DA8", "wash": "#39172B"}}]}, "stone-brass": {"zh": "静奢石材与哑光黄铜", "en": "Stone & Matte Brass", "replacements": [{"from": "#FFFFFF", "role": "canvas", "use": "亮色主底（替纯白底）", "light": {"canvas": "#F7F5F0"}, "dark": null}, {"from": "#0F172A", "role": "canvas-dark", "use": "暗色主底（替蓝黑模板底）", "light": null, "dark": {"canvas": "#121110"}}, {"from": "#6366F1", "role": "accent", "use": "主强调（替紫蓝模板主色）", "light": {"fill": "#A63A2B", "text": "#8F2F22", "wash": "#F6E5E1"}, "dark": {"fill": "#C2A676", "text": "#D2B98E", "wash": "#383022"}}, {"from": "#EF4444", "role": "danger", "use": "报错/危险（替霓虹红）", "light": {"fill": "#A62D2D", "text": "#942424", "wash": "#F7E2E2"}, "dark": {"fill": "#DF7A73", "text": "#EA938D", "wash": "#3D1E1C"}}, {"from": "#FACC15", "role": "warning", "use": "警告（替刺眼黄）", "light": {"fill": "#855C10", "text": "#6B480A", "wash": "#F5ECD7"}, "dark": {"fill": "#D4A857", "text": "#DFB970", "wash": "#382D18"}}, {"from": "#22C55E", "role": "success", "use": "成功（替荧光绿）", "light": {"fill": "#3C6944", "text": "#2F5736", "wash": "#E3EFE5"}, "dark": {"fill": "#85AE89", "text": "#9AC09E", "wash": "#1F3021"}}, {"from": "#3B82F6", "role": "info", "use": "信息/链接（替默认蓝）", "light": {"fill": "#2B5B7D", "text": "#214A68", "wash": "#E1ECF3"}, "dark": {"fill": "#79A5C7", "text": "#92B9D6", "wash": "#1A2A38"}}, {"from": "#06B6D4", "role": "code", "use": "代码/标签（替霓虹青）", "light": {"fill": "#226663", "text": "#1A5552", "wash": "#DFF0EE"}, "dark": {"fill": "#6BB0AC", "text": "#84C3BF", "wash": "#172E2D"}}, {"from": "#A855F7", "role": "syntax", "use": "语法/常量（替霓虹紫）", "light": {"fill": "#5E4682", "text": "#4D376E", "wash": "#ECE8F3"}, "dark": {"fill": "#A994CC", "text": "#BDAADB", "wash": "#292238"}}, {"from": "#EC4899", "role": "series", "use": "辅助序列（替霓虹粉）", "light": {"fill": "#8A3B5E", "text": "#752D4D", "wash": "#F4E5EC"}, "dark": {"fill": "#CE82A2", "text": "#DC99B5", "wash": "#381F2A"}}]}, "rose-pine": {"zh": "松烟玫瑰 · Rosé Pine", "en": "Rosé Pine Dawn & Main", "replacements": [{"from": "#FFFFFF", "role": "canvas", "use": "亮色主底（替纯白底）", "light": {"canvas": "#FAF4ED"}, "dark": null}, {"from": "#0F172A", "role": "canvas-dark", "use": "暗色主底（替蓝黑模板底）", "light": null, "dark": {"canvas": "#191724"}}, {"from": "#6366F1", "role": "accent", "use": "主强调（替紫蓝模板主色）", "light": {"fill": "#9C4860", "text": "#8B3B52", "wash": "#F6E4EA"}, "dark": {"fill": "#EBBCBA", "text": "#EBBCBA", "wash": "#3E2B35"}}, {"from": "#EF4444", "role": "danger", "use": "报错/危险（替霓虹红）", "light": {"fill": "#A63A55", "text": "#922E47", "wash": "#F7E1E6"}, "dark": {"fill": "#EB6F92", "text": "#F18BA8", "wash": "#3E2030"}}, {"from": "#FACC15", "role": "warning", "use": "警告（替刺眼黄）", "light": {"fill": "#8C5810", "text": "#70450A", "wash": "#F7ECD8"}, "dark": {"fill": "#F6C177", "text": "#F6C177", "wash": "#3B2F22"}}, {"from": "#22C55E", "role": "success", "use": "成功（替荧光绿）", "light": {"fill": "#286983", "text": "#1E556B", "wash": "#E0EFF4"}, "dark": {"fill": "#9CCFD8", "text": "#9CCFD8", "wash": "#1F333C"}}, {"from": "#3B82F6", "role": "info", "use": "信息/链接（替默认蓝）", "light": {"fill": "#2E697A", "text": "#235564", "wash": "#E0EFF2"}, "dark": {"fill": "#76B2CA", "text": "#9CCFD8", "wash": "#1D2F3B"}}, {"from": "#06B6D4", "role": "code", "use": "代码/标签（替霓虹青）", "light": {"fill": "#286974", "text": "#1F5660", "wash": "#DFF0F2"}, "dark": {"fill": "#85C4CF", "text": "#9CCFD8", "wash": "#1D333A"}}, {"from": "#A855F7", "role": "syntax", "use": "语法/常量（替霓虹紫）", "light": {"fill": "#67508A", "text": "#574178", "wash": "#EDE8F4"}, "dark": {"fill": "#C4A7E7", "text": "#C4A7E7", "wash": "#2E2642"}}, {"from": "#EC4899", "role": "series", "use": "辅助序列（替霓虹粉）", "light": {"fill": "#914B4F", "text": "#7D3B3F", "wash": "#F6E6E6"}, "dark": {"fill": "#E29A97", "text": "#EBBCBA", "wash": "#3C282E"}}]}, "everforest": {"zh": "森系苔绿 · Everforest", "en": "Everforest Low-Fatigue Moss", "replacements": [{"from": "#FFFFFF", "role": "canvas", "use": "亮色主底（替纯白底）", "light": {"canvas": "#FDF6E3"}, "dark": null}, {"from": "#0F172A", "role": "canvas-dark", "use": "暗色主底（替蓝黑模板底）", "light": null, "dark": {"canvas": "#2D353B"}}, {"from": "#6366F1", "role": "accent", "use": "主强调（替紫蓝模板主色）", "light": {"fill": "#4F6912", "text": "#41580D", "wash": "#EAEDC8"}, "dark": {"fill": "#A7C080", "text": "#B7CE94", "wash": "#3B483F"}}, {"from": "#EF4444", "role": "danger", "use": "报错/危险（替霓虹红）", "light": {"fill": "#B03532", "text": "#992A27", "wash": "#FDE3DA"}, "dark": {"fill": "#E67E80", "text": "#F4A6A8", "wash": "#4E3A40"}}, {"from": "#FACC15", "role": "warning", "use": "警告（替刺眼黄）", "light": {"fill": "#8A5F00", "text": "#6E4B00", "wash": "#FAEDCD"}, "dark": {"fill": "#DBBC7F", "text": "#E3C996", "wash": "#49473D"}}, {"from": "#22C55E", "role": "success", "use": "成功（替荧光绿）", "light": {"fill": "#4A6816", "text": "#3D5710", "wash": "#F0F1D2"}, "dark": {"fill": "#98BA7A", "text": "#ADC994", "wash": "#39473E"}}, {"from": "#3B82F6", "role": "info", "use": "信息/链接（替默认蓝）", "light": {"fill": "#23648A", "text": "#1A5273", "wash": "#E3EFF5"}, "dark": {"fill": "#7FBBB3", "text": "#96C9C2", "wash": "#324852"}}, {"from": "#06B6D4", "role": "code", "use": "代码/标签（替霓虹青）", "light": {"fill": "#1F6D50", "text": "#165A41", "wash": "#E9F0E9"}, "dark": {"fill": "#83C092", "text": "#9BCEAA", "wash": "#334942"}}, {"from": "#A855F7", "role": "syntax", "use": "语法/常量（替霓虹紫）", "light": {"fill": "#8C3B74", "text": "#762E60", "wash": "#F5E6F0"}, "dark": {"fill": "#D699B6", "text": "#E2B0C8", "wash": "#463E4A"}}, {"from": "#EC4899", "role": "series", "use": "辅助序列（替霓虹粉）", "light": {"fill": "#A64D14", "text": "#8C3E0D", "wash": "#FAE8E2"}, "dark": {"fill": "#E69875", "text": "#EEAE91", "wash": "#4D3D35"}}]}, "kanagawa": {"zh": "浮世绘墨青与和纸 · Kanagawa", "en": "Kanagawa Wave & Lotus Washi", "replacements": [{"from": "#FFFFFF", "role": "canvas", "use": "亮色主底（替纯白底）", "light": {"canvas": "#F2ECBC"}, "dark": null}, {"from": "#0F172A", "role": "canvas-dark", "use": "暗色主底（替蓝黑模板底）", "light": null, "dark": {"canvas": "#1F1F28"}}, {"from": "#6366F1", "role": "accent", "use": "主强调（替紫蓝模板主色）", "light": {"fill": "#3C5682", "text": "#30476E", "wash": "#D8E3EC"}, "dark": {"fill": "#7E9CD8", "text": "#9AB3E3", "wash": "#253147"}}, {"from": "#EF4444", "role": "danger", "use": "报错/危险（替霓虹红）", "light": {"fill": "#A62D3E", "text": "#8F2332", "wash": "#F4DDD8"}, "dark": {"fill": "#E46876", "text": "#EE8A95", "wash": "#43242B"}}, {"from": "#FACC15", "role": "warning", "use": "警告（替刺眼黄）", "light": {"fill": "#7E5706", "text": "#664503", "wash": "#F5E7B8"}, "dark": {"fill": "#DCA561", "text": "#E6C384", "wash": "#49443C"}}, {"from": "#22C55E", "role": "success", "use": "成功（替荧光绿）", "light": {"fill": "#476428", "text": "#3A531E", "wash": "#E0E8C8"}, "dark": {"fill": "#98BB6C", "text": "#AECB89", "wash": "#2B3328"}}, {"from": "#3B82F6", "role": "info", "use": "信息/链接（替默认蓝）", "light": {"fill": "#2E6278", "text": "#235164", "wash": "#D6E6EB"}, "dark": {"fill": "#7FB4CA", "text": "#9AC6D8", "wash": "#223249"}}, {"from": "#06B6D4", "role": "code", "use": "代码/标签（替霓虹青）", "light": {"fill": "#30615B", "text": "#25504B", "wash": "#D7E3D8"}, "dark": {"fill": "#7AA89F", "text": "#95BDB5", "wash": "#233638"}}, {"from": "#A855F7", "role": "syntax", "use": "语法/常量（替霓虹紫）", "light": {"fill": "#5B467A", "text": "#4B3768", "wash": "#E4DFEC"}, "dark": {"fill": "#A994CC", "text": "#BEB0DA", "wash": "#2E2842"}}, {"from": "#EC4899", "role": "series", "use": "辅助序列（替霓虹粉）", "light": {"fill": "#8F3E5B", "text": "#7A314B", "wash": "#F2DCE2"}, "dark": {"fill": "#D27E99", "text": "#DF9BB1", "wash": "#3F2735"}}]}, "nord-slate": {"zh": "冷调极地石板 · Nord Slate", "en": "Nord Polar Night & Snow Storm", "replacements": [{"from": "#FFFFFF", "role": "canvas", "use": "亮色主底（替纯白底）", "light": {"canvas": "#F7F9FB"}, "dark": null}, {"from": "#0F172A", "role": "canvas-dark", "use": "暗色主底（替蓝黑模板底）", "light": null, "dark": {"canvas": "#2E3440"}}, {"from": "#6366F1", "role": "accent", "use": "主强调（替紫蓝模板主色）", "light": {"fill": "#355E8C", "text": "#2A4E78", "wash": "#E3ECF5"}, "dark": {"fill": "#88C0D0", "text": "#9ED0DE", "wash": "#2E4350"}}, {"from": "#EF4444", "role": "danger", "use": "报错/危险（替霓虹红）", "light": {"fill": "#A63A46", "text": "#912E3A", "wash": "#F7E4E6"}, "dark": {"fill": "#DF8790", "text": "#F2B1B7", "wash": "#4B323A"}}, {"from": "#FACC15", "role": "warning", "use": "警告（替刺眼黄）", "light": {"fill": "#855C10", "text": "#6B480A", "wash": "#F7EED8"}, "dark": {"fill": "#EBCB8B", "text": "#EBCB8B", "wash": "#4C4332"}}, {"from": "#22C55E", "role": "success", "use": "成功（替荧光绿）", "light": {"fill": "#446A34", "text": "#365828", "wash": "#E6F0E2"}, "dark": {"fill": "#A3BE8C", "text": "#B7CEA4", "wash": "#364438"}}, {"from": "#3B82F6", "role": "info", "use": "信息/链接（替默认蓝）", "light": {"fill": "#2A637C", "text": "#205268", "wash": "#E0EFF5"}, "dark": {"fill": "#8FB1D4", "text": "#A8C5E2", "wash": "#2F3F54"}}, {"from": "#06B6D4", "role": "code", "use": "代码/标签（替霓虹青）", "light": {"fill": "#236968", "text": "#1A5756", "wash": "#DFEFEF"}, "dark": {"fill": "#8FBCBB", "text": "#A6CDCC", "wash": "#2E4448"}}, {"from": "#A855F7", "role": "syntax", "use": "语法/常量（替霓虹紫）", "light": {"fill": "#6D4B70", "text": "#5B3D5E", "wash": "#F0E8F1"}, "dark": {"fill": "#C6A3C0", "text": "#D5B8D0", "wash": "#44374A"}}, {"from": "#EC4899", "role": "series", "use": "辅助序列（替霓虹粉）", "light": {"fill": "#9E4B32", "text": "#853C26", "wash": "#F7E7E1"}, "dark": {"fill": "#E09C84", "text": "#EAB3A0", "wash": "#4C3933"}}]}};
+  const root = document.documentElement;
+  const presetButtons = Array.from(document.querySelectorAll('[data-select-preset]'));
+  const themeButtons = Array.from(document.querySelectorAll('[data-select-theme]'));
+  const statusEl = document.getElementById('active-status');
+  const presetNameEl = document.getElementById('active-preset-name');
+  const presetLabelEl = document.getElementById('active-preset-label');
+  const replBody = document.getElementById('replacement-body');
+  const switchBtn = document.getElementById('toggle-strict');
+  const popBtn = document.getElementById('toggle-popover-note');
+  const popNote = document.getElementById('popover-note');
+
+  let currentPreset = 'flexoki';
+  let currentTheme = 'light';
+
+  function renderReplacements(name) {
+    const info = META[name];
+    if (!info) return;
+    presetNameEl.textContent = name;
+    presetLabelEl.textContent = info.zh;
+    replBody.replaceChildren();
+    for (const item of info.replacements) {
+      const tr = document.createElement('tr');
+      const lTxt = item.light
+        ? (item.light.canvas || `${item.light.fill} / ${item.light.text} / ${item.light.wash}`)
+        : '—';
+      const dTxt = item.dark
+        ? (item.dark.canvas || `${item.dark.fill} / ${item.dark.text} / ${item.dark.wash}`)
+        : '—';
+      const cells = [
+        [item.from, 'mono'],
+        [item.role, 'mono'],
+        [lTxt, 'mono'],
+        [dTxt, 'mono'],
+        [item.use, ''],
+      ];
+      for (const [text, cls] of cells) {
+        const td = document.createElement('td');
+        if (cls) {
+          const code = document.createElement('code');
+          code.className = cls;
+          code.textContent = text;
+          td.appendChild(code);
+        } else {
+          td.textContent = text;
+        }
+        tr.appendChild(td);
+      }
+      replBody.appendChild(tr);
+    }
+  }
+
+  function syncUI() {
+    root.setAttribute('data-color-preset', currentPreset);
+    if (currentTheme === 'system') {
+      root.removeAttribute('data-theme');
+    } else {
+      root.setAttribute('data-theme', currentTheme);
+    }
+    for (const btn of presetButtons) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.selectPreset === currentPreset));
+    }
+    for (const btn of themeButtons) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.selectTheme === currentTheme));
+    }
+    statusEl.textContent = `当前：${currentPreset} · ${currentTheme}`;
+    renderReplacements(currentPreset);
+  }
+
+  for (const btn of presetButtons) {
+    btn.addEventListener('click', () => {
+      currentPreset = btn.dataset.selectPreset;
+      syncUI();
+    });
+  }
+  for (const btn of themeButtons) {
+    btn.addEventListener('click', () => {
+      currentTheme = btn.dataset.selectTheme;
+      syncUI();
+    });
+  }
+  switchBtn.addEventListener('click', () => {
+    const next = switchBtn.getAttribute('aria-checked') !== 'true';
+    switchBtn.setAttribute('aria-checked', String(next));
+  });
+  popBtn.addEventListener('click', () => {
+    const open = popBtn.getAttribute('aria-expanded') === 'true';
+    popBtn.setAttribute('aria-expanded', String(!open));
+    popNote.hidden = open;
+  });
+
+  syncUI();
+})();
+</script>
+</body>
+</html>

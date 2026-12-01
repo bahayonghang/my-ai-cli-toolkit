@@ -15,6 +15,9 @@ SKILL_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = SKILL_ROOT.parents[2]
 CATALOG = SKILL_ROOT / "assets" / "catalog"
 CLI = SKILL_ROOT / "scripts" / "design_catalog.py"
+SLOP_CHECK = SKILL_ROOT / "scripts" / "slop_check.mjs"
+REFERENCE_PAGE = SKILL_ROOT / "assets" / "reference" / "ink-paper" / "index.html"
+REFERENCES = SKILL_ROOT / "references"
 sys.path.insert(0, str(SKILL_ROOT / "scripts"))
 
 import design_catalog as dc  # noqa: E402
@@ -430,6 +433,112 @@ class InkPaperCliSearchAndApplyTests(unittest.TestCase):
         data_far = json.loads(res_far.stdout)
         self.assertEqual(data_far["palette"], "flexoki")
         self.assertTrue(any("outside" in note for note in data_far["notes"]))
+
+
+class InkPaperReferenceAndDocsTests(unittest.TestCase):
+    @staticmethod
+    def _extract_css_block(css: str, selector_pattern: str) -> dict[str, str]:
+        m = re.search(selector_pattern + r"\s*\{([^}]*)\}", css, re.S)
+        assert m is not None, f"missing CSS block for {selector_pattern}"
+        return {
+            k: v.strip()
+            for k, v in re.findall(r"(--color-[a-z0-9-]+)\s*:\s*(#[0-9A-F]{6});", m.group(1))
+        }
+
+    def test_reference_page_is_offline_and_locks_all_6x2_tokens_verbatim(self) -> None:
+        self.assertTrue(REFERENCE_PAGE.is_file(), f"missing {REFERENCE_PAGE}")
+        raw = REFERENCE_PAGE.read_bytes()
+        self.assertNotIn(b"\r", raw)
+        html = raw.decode("utf-8")
+
+        # Zero external requests
+        self.assertEqual(re.findall(r"https?://", html, re.I), [])
+        self.assertNotIn("<link", html.lower())
+
+        # Contains interactive controls for all 6 presets and theme modes, plus required states
+        for preset in EXPECTED_PRESETS:
+            self.assertIn(f'data-select-preset="{preset}"', html)
+        for theme in ("light", "dark"):
+            self.assertIn(f'data-select-theme="{theme}"', html)
+        self.assertIn("占位", html)
+        self.assertIn('aria-disabled="true"', html)
+        self.assertIn("disabled", html)
+        self.assertIn("var(--color-muted)", html)
+        self.assertIn("var(--color-subtle)", html)
+        self.assertIn("var(--color-surface-raised)", html)
+        self.assertIn("var(--color-control-edge)", html)
+        for slop_hex in EXPECTED_SLOP_DEFAULTS:
+            self.assertIn(slop_hex, html)
+
+        style_m = re.search(r"<style>(.*?)</style>", html, re.S)
+        assert style_m is not None
+        css = style_m.group(1)
+        media_m = re.search(r"@media\s*\(prefers-color-scheme:\s*dark\)\s*\{(.*?)\n\}", css, re.S)
+        assert media_m is not None, "missing @media (prefers-color-scheme: dark) block"
+        media_css = media_m.group(1)
+
+        spec = palette.load_palettes()[ENTRY]
+        for name in EXPECTED_PRESETS:
+            preset = spec["presets"][name]
+            if name == "flexoki":
+                light_sel = r"(?<![\[a-zA-Z0-9_-]):root"
+                dark_attr_sel = r':root\[data-theme="dark"\]'
+                dark_media_sel = r':root:not\(\[data-theme="light"\]\)'
+            else:
+                light_sel = rf':root\[data-color-preset="{re.escape(name)}"\]'
+                dark_attr_sel = rf':root\[data-color-preset="{re.escape(name)}"\]\[data-theme="dark"\]'
+                dark_media_sel = rf':root\[data-color-preset="{re.escape(name)}"\]:not\(\[data-theme="light"\]\)'
+
+            light_vars = self._extract_css_block(css, light_sel)
+            dark_attr_vars = self._extract_css_block(css, dark_attr_sel)
+            dark_media_vars = self._extract_css_block(media_css, dark_media_sel)
+            self.assertEqual(dark_media_vars, dark_attr_vars, f"{name} media vs data-theme dark")
+            for role in palette.SEMANTIC_INK_ROLES:
+                self.assertEqual(
+                    light_vars.get(f"--color-{role}"), preset["light"][role], f"{name} light {role}"
+                )
+                self.assertEqual(
+                    dark_attr_vars.get(f"--color-{role}"), preset["dark"][role], f"{name} dark {role}"
+                )
+
+    def test_slop_check_passes_on_reference_page_next_to_apply_output(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            applied = run("apply", ENTRY, "--root", str(root))
+            self.assertEqual(applied.returncode, 0, applied.stderr)
+            (root / "index.html").write_bytes(REFERENCE_PAGE.read_bytes())
+            checked = subprocess.run(
+                ["node", str(SLOP_CHECK), str(root), "--json"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(checked.returncode, 0, f"stdout:\n{checked.stdout}\nstderr:\n{checked.stderr}")
+            report = json.loads(checked.stdout)
+            findings = report.get("findings", [])
+            blocking = [
+                f for f in findings
+                if f.get("grade") in ("FAIL", "REFLEX") and not f.get("waived")
+            ]
+            self.assertEqual(blocking, [], json.dumps(blocking, ensure_ascii=False, indent=2))
+
+    def test_reference_docs_synced_for_ink_paper_and_stitch_count_144(self) -> None:
+        fmt_doc = (REFERENCES / "design-md-format.md").read_text(encoding="utf-8")
+        self.assertIn("| `stitch` | 144 |", fmt_doc)
+        self.assertIn("| `theme` | 50 |", fmt_doc)
+        self.assertIn("| `legacy` | 11 |", fmt_doc)
+        self.assertIn("style:ink-paper", fmt_doc)
+        self.assertIn("--format css", fmt_doc)
+
+        restyle_doc = (REFERENCES / "restyle.md").read_text(encoding="utf-8")
+        self.assertIn("style:ink-paper", restyle_doc)
+        self.assertIn("--format css", restyle_doc)
+
+        routing_doc = (REFERENCES / "routing.md").read_text(encoding="utf-8")
+        self.assertIn("style:ink-paper", routing_doc)
+        self.assertIn("--format css", routing_doc)
+        for preset in EXPECTED_PRESETS:
+            self.assertIn(preset, routing_doc)
 
 
 if __name__ == "__main__":
