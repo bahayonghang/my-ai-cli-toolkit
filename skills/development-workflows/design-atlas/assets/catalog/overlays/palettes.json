@@ -131,5 +131,152 @@
         "keywords_zh": ["合规", "法务", "审计", "政务", "保险", "风控"]
       }
     }
+  },
+  "style:ink-paper": {
+    "model": "semantic-ink",
+    "default": "flexoki",
+    "match_degrees": 20,
+    "min_accent_chroma": 0.03,
+    "min_accent_lightness": 0.25,
+    "presets": {
+      "flexoki": {
+        "anchor": 44,
+        "label": {"zh": "暖纸印墨 · Flexoki", "en": "Flexoki warm paper & ink"},
+        "source": {
+          "kind": "upstream",
+          "repo": "kepano/flexoki",
+          "commit": "8d723bac4a9ac46adfdf99d42155286977aac72a",
+          "palette_file": "css/flexoki.css",
+          "license": "MIT",
+          "license_file": "LICENSES/flexoki.LICENSE",
+          "adoption": "exact-subset",
+          "notes": "All 15 official neutral paper/ink tones plus the 10-step common subset (50-900, excluding 150/850/950) of all 8 ink families (95 colours total); every mapped light and dark role uses official Flexoki hex values with zero invented colours.",
+          "adapted_roles": []
+        },
+        "scales": {
+          "neutral": {
+            "paper": "#FFFCF0",
+            "50": "#F2F0E5",
+            "100": "#E6E4D9",
+            "150": "#DAD8CE",
+            "200": "#CECDC3",
+            "300": "#B7B5AC",
+            "400": "#9F9D96",
+            "500": "#878580",
+            "600": "#6F6E69",
+            "700": "#575653",
+            "800": "#403E3C",
+            "850": "#343331",
+            "900": "#282726",
+            "950": "#1C1B1A",
+            "black": "#100F0F"
+          },
+          "red": {
+            "50": "#FFE1D5", "100": "#FFCABB", "200": "#F89A8A", "300": "#E8705F", "400": "#D14D41",
+            "500": "#C03E35", "600": "#AF3029", "700": "#942822", "800": "#6C201C", "900": "#3E1715"
+          },
+          "orange": {
+            "50": "#FFE7CE", "100": "#FED3AF", "200": "#F9AE77", "300": "#EC8B49", "400": "#DA702C",
+            "500": "#CB6120", "600": "#BC5215", "700": "#9D4310", "800": "#71320D", "900": "#40200D"
+          },
+          "yellow": {
+            "50": "#FAEEC6", "100": "#F6E2A0", "200": "#ECCB60", "300": "#DFB431", "400": "#D0A215",
+            "500": "#BE9207", "600": "#AD8301", "700": "#8E6B01", "800": "#664D01", "900": "#3A2D04"
+          },
+          "green": {
+            "50": "#EDEECF", "100": "#DDE2B2", "200": "#BEC97E", "300": "#A0AF54", "400": "#879A39",
+            "500": "#768D21", "600": "#66800B", "700": "#536907", "800": "#3D4C07", "900": "#252D09"
+          },
+          "cyan": {
+            "50": "#DDF1E4", "100": "#BFE8D9", "200": "#87D3C3", "300": "#5ABDAC", "400": "#3AA99F",
+            "500": "#2F968D", "600": "#24837B", "700": "#1C6C66", "800": "#164F4A", "900": "#122F2C"
+          },
+          "blue": {
+            "50": "#E1ECEB", "100": "#C6DDE8", "200": "#92BFDB", "300": "#66A0C8", "400": "#4385BE",
+            "500": "#3171B2", "600": "#205EA6", "700": "#1A4F8C", "800": "#163B66", "900": "#12253B"
+          },
+          "purple": {
+            "50": "#F0EAEC", "100": "#E2D9E9", "200": "#C4B9E0", "300": "#A699D0", "400": "#8B7EC8",
+            "500": "#735EB5", "600": "#5E409D", "700": "#4F3685", "800": "#3C2A62", "900": "#261C39"
+          },
+          "magenta": {
+            "50": "#FEE4E5", "100": "#FCCFDA", "200": "#F4A4C2", "300": "#E47DA8", "400": "#CE5D97",
+            "500": "#B74583", "600": "#A02F6F", "700": "#87285E", "800": "#641F46", "900": "#39172B"
+          }
+        },
+        "light": {
+          "canvas": "#FFFCF0",
+          "surface": "#F2F0E5",
+          "surface-raised": "#E6E4D9",
+          "border-subtle": "#CECDC3",
+          "subtle": "#B7B5AC",
+          "control-edge": "#6F6E69",
+          "muted": "#575653",
+          "ink": "#100F0F",
+          "on-accent": "#FFFCF0",
+          "accent-fill": "#BC5215",
+          "accent-text": "#9D4310",
+          "accent-wash": "#FFE7CE",
+          "danger-fill": "#AF3029",
+          "danger-text": "#AF3029",
+          "danger-wash": "#FFE1D5",
+          "warning-fill": "#8E6B01",
+          "warning-text": "#664D01",
+          "warning-wash": "#FAEEC6",
+          "success-fill": "#536907",
+          "success-text": "#536907",
+          "success-wash": "#EDEECF",
+          "info-fill": "#205EA6",
+          "info-text": "#205EA6",
+          "info-wash": "#E1ECEB",
+          "code-fill": "#1C6C66",
+          "code-text": "#1C6C66",
+          "code-wash": "#DDF1E4",
+          "syntax-fill": "#5E409D",
+          "syntax-text": "#5E409D",
+          "syntax-wash": "#F0EAEC",
+          "series-fill": "#A02F6F",
+          "series-text": "#A02F6F",
+          "series-wash": "#FEE4E5"
+        },
+        "dark": {
+          "canvas": "#100F0F",
+          "surface": "#1C1B1A",
+          "surface-raised": "#282726",
+          "border-subtle": "#403E3C",
+          "subtle": "#575653",
+          "control-edge": "#878580",
+          "muted": "#9F9D96",
+          "ink": "#CECDC3",
+          "on-accent": "#100F0F",
+          "accent-fill": "#DA702C",
+          "accent-text": "#EC8B49",
+          "accent-wash": "#40200D",
+          "danger-fill": "#E8705F",
+          "danger-text": "#E8705F",
+          "danger-wash": "#3E1715",
+          "warning-fill": "#D0A215",
+          "warning-text": "#D0A215",
+          "warning-wash": "#3A2D04",
+          "success-fill": "#879A39",
+          "success-text": "#879A39",
+          "success-wash": "#252D09",
+          "info-fill": "#4385BE",
+          "info-text": "#66A0C8",
+          "info-wash": "#12253B",
+          "code-fill": "#3AA99F",
+          "code-text": "#3AA99F",
+          "code-wash": "#122F2C",
+          "syntax-fill": "#8B7EC8",
+          "syntax-text": "#A699D0",
+          "syntax-wash": "#261C39",
+          "series-fill": "#CE5D97",
+          "series-text": "#E47DA8",
+          "series-wash": "#39172B"
+        },
+        "keywords_en": ["flexoki", "notebook", "knowledge base", "obsidian", "wiki", "markdown", "longform", "technical writing"],
+        "keywords_zh": ["知识库", "双链笔记", "长文阅读", "写作台", "暖纸印墨"]
+      }
+    }
   }
 }
