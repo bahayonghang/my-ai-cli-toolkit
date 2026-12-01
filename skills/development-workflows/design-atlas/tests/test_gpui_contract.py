@@ -47,6 +47,23 @@ PROBED = (
     "Blurred",
     "MicaBackdrop",
     "MicaAltBackdrop",
+    "WindowControlArea",
+    "FontFallbacks",
+    "resolve_font",
+    "get_font_for_id",
+    "shadow_none",
+    "ScrollHandle::bounds",
+)
+GPUI_KIT_PROBED = (
+    "gpui-pre",
+    "=0.3.15",
+    "Theme::update",
+    "apply_semantic_tokens",
+    "Theme::sync_base",
+    "SemanticThemeTokens",
+    "Root",
+    "LayoutDirection",
+    "set_locale",
 )
 LINK_DEFINITION = re.compile(r"^\[([^\]]+)\]:\s*(\S+)\s*$", re.MULTILINE)
 
@@ -57,6 +74,30 @@ def inline_targets(text: str) -> list[str]:
 
 def spec_text() -> str:
     return GPUI_SPEC.read_text(encoding="utf-8")
+
+
+def section_body(text: str, heading: str, next_heading: str | None = None) -> str:
+    body = text.split(heading, 1)[1]
+    if next_heading is not None:
+        body = body.split(next_heading, 1)[0]
+    return body
+
+
+def subsection_body(section: str, heading: str) -> str:
+    parts = re.split(r"(?m)^### ", section)
+    for part in parts[1:]:
+        title, _, rest = part.partition("\n")
+        if title.strip() == heading:
+            return rest
+    raise AssertionError(f"missing subsection ### {heading}")
+
+
+def parse_markdown_table(block: str) -> list[list[str]]:
+    rows = []
+    for line in block.splitlines():
+        if line.startswith("| ") and not line.startswith("| ---"):
+            rows.append([cell.strip() for cell in line.strip().strip("|").split("|")])
+    return rows[1:] if len(rows) > 1 else []
 
 
 def signals(manifest: str) -> dict:
@@ -109,15 +150,68 @@ class GpuiReferenceTests(unittest.TestCase):
         self.assertEqual([title for _number, title in headings], list(SECTIONS))
         self.assertEqual([int(number) for number, _title in headings], list(range(1, 12)))
 
+    def test_opening_defines_three_tier_evidence_policy(self) -> None:
+        opening = spec_text().split("## 1. ", 1)[0]
+        for token in ("**run**", "**source**", "**未验证**", "322cd509", "v0.12.0", "Microsoft Learn", "gpui-pre"):
+            with self.subTest(token=token):
+                self.assertIn(token, opening)
+
+    def test_scope_tokens_and_verify_cover_workspace_union_and_dual_palette_models(self) -> None:
+        text = spec_text()
+        scope = section_body(text, "## 1. Scope and project root", "## 2. ")
+        for token in ("[workspace] members", "exclude", "cargo metadata", "style:airy-glass", "style:ink-paper"):
+            with self.subTest(section="scope", token=token):
+                self.assertIn(token, scope)
+
+        tokens = section_body(text, "## 3. Token layer", "## 4. ")
+        for token in (
+            "palette --format json",
+            "airy-glass",
+            "semantic-ink",
+            "style:ink-paper",
+            "canvas",
+            "surface",
+            "surface-raised",
+            "dark.colors",
+            "DESIGN.md",
+        ):
+            with self.subTest(section="tokens", token=token):
+                self.assertIn(token, tokens)
+
+        verify = section_body(text, "## 9. Verify", "## 10. ")
+        for token in (
+            "assets/reference/<slug>/index.html",
+            "style:airy-glass",
+            "style:ink-paper",
+            "airy-glass",
+            "semantic-ink",
+            "dark.contrast",
+            "DESIGN.md",
+        ):
+            with self.subTest(section="verify", token=token):
+                self.assertIn(token, verify)
+
     def test_probe_table_names_the_required_symbols(self) -> None:
-        probe = spec_text().split("## 2. Probe capabilities", 1)[1].split("## 3. ", 1)[0]
+        probe = section_body(spec_text(), "## 2. Probe capabilities", "## 3. ")
+        upstream_table = subsection_body(probe, "Upstream GPUI (`322cd509`)")
+        kit_table = subsection_body(probe, "gpui-kit (`v0.12.0`)")
+        self.assertIn("At `322cd509`", upstream_table)
+        self.assertIn("At `v0.12.0`", kit_table)
         for symbol in PROBED:
-            with self.subTest(symbol=symbol):
-                self.assertIn(symbol, probe)
+            with self.subTest(table="upstream", symbol=symbol):
+                self.assertIn(symbol, upstream_table)
+        for leaked in ("Theme::update", "apply_semantic_tokens", "LayoutDirection"):
+            with self.subTest(table="upstream-no-leak", symbol=leaked):
+                self.assertNotIn(leaked, upstream_table)
+        for symbol in GPUI_KIT_PROBED:
+            with self.subTest(table="gpui-kit", symbol=symbol):
+                self.assertIn(symbol, kit_table)
+        self.assertIn("Last verified:", kit_table)
 
     def test_every_material_row_cites_the_spike_or_is_marked_unverified(self) -> None:
-        section = spec_text().split("## 4. Material translation", 1)[1].split("## 5. ", 1)[0]
-        table = section.split("Last verified:", 1)[0]
+        section = section_body(spec_text(), "## 4. Material translation", "## 5. ")
+        airy = subsection_body(section, "style:airy-glass")
+        table = airy.split("Last verified:", 1)[0]
         rows = [
             [cell.strip() for cell in line.strip().strip("|").split("|")]
             for line in table.splitlines()
@@ -132,13 +226,103 @@ class GpuiReferenceTests(unittest.TestCase):
                 self.assertTrue(row[3].lower().startswith(("run", "shadow")) or "未验证" in row[3], row)
 
     def test_rows_the_spike_did_not_measure_are_marked_unverified(self) -> None:
-        section = spec_text().split("## 4. Material translation", 1)[1].split("## 5. ", 1)[0]
+        section = section_body(spec_text(), "## 4. Material translation", "## 5. ")
+        airy = subsection_body(section, "style:airy-glass")
         for item in ("Radius", "Focus ring", "Overlay, with blur"):
-            rows = [line for line in section.splitlines() if line.startswith(f"| {item} |")]
+            rows = [line for line in airy.splitlines() if line.startswith(f"| {item} |")]
             with self.subTest(item=item):
                 self.assertEqual(len(rows), 1)
                 status = rows[0].rstrip().rstrip("|").rsplit("|", 1)[1].strip()
                 self.assertTrue(status.startswith("未验证"), rows[0])
+
+    def test_general_material_subsection_has_no_run_claims(self) -> None:
+        section = section_body(spec_text(), "## 4. Material translation", "## 5. ")
+        airy_pos = section.index("### style:airy-glass")
+        gen_heading = "### General GPUI surfaces (opaque and semantic-ink)"
+        self.assertIn(gen_heading, section)
+        self.assertGreater(section.index(gen_heading), airy_pos)
+        general = subsection_body(section, "General GPUI surfaces (opaque and semantic-ink)")
+        for token in ("style:ink-paper", "semantic-ink", "canvas", "surface", "surface-raised"):
+            with self.subTest(token=token):
+                self.assertIn(token, general)
+        rows = parse_markdown_table(general)
+        self.assertGreaterEqual(len(rows), 4)
+        for row in rows:
+            status = row[-1]
+            with self.subTest(item=row[0]):
+                self.assertTrue("source" in status.lower() or "未验证" in status, row)
+                self.assertIsNone(re.search(r"\brun\b", status, re.IGNORECASE), row)
+        self.assertNotIn("**run**", general)
+
+    def test_runtime_pitfalls_cover_all_six_cases_with_honest_provenance(self) -> None:
+        text = spec_text()
+        self.assertIn("### Runtime pitfalls", text)
+        section7 = section_body(text, "## 7. Layout", "## 8. ")
+        pitfalls = subsection_body(section7, "Runtime pitfalls")
+        rows = parse_markdown_table(pitfalls)
+        self.assertGreaterEqual(len(rows), 6)
+        for marker in (
+            ".hover()",
+            "img()",
+            "overflow_y_scroll",
+            "ScrollHandle::bounds",
+            "WindowKind::PopUp",
+            "use super::*",
+            "gpui::test",
+            ".cached(",
+        ):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, pitfalls)
+        for row in rows:
+            status = row[-1]
+            with self.subTest(pitfall=row[0]):
+                self.assertTrue("source" in status.lower() or "未验证" in status, row)
+                self.assertIsNone(re.search(r"\brun\b", status, re.IGNORECASE), row)
+        popup_rows = [row for row in rows if "PopUp" in " ".join(row)]
+        self.assertEqual(len(popup_rows), 1)
+        self.assertIn("未验证", popup_rows[0][-1])
+        self.assertIn("gpui-pre", " ".join(popup_rows[0]))
+        self.assertNotIn("**run**", pitfalls)
+
+    def test_gpui_kit_section_uses_verified_v012_symbols_without_run_claims(self) -> None:
+        kit = section_body(spec_text(), "## 10. gpui-kit", "## 11. ")
+        for token in (
+            "v0.12.0",
+            "Theme::update",
+            "apply_semantic_tokens",
+            "Theme::sync_base",
+            "SemanticThemeTokens",
+            "Root",
+            "FontFallbacks",
+            "tnum",
+            "line_height",
+            "gpui_base::LayoutDirection",
+            "set_locale",
+            "gpui-kit#3598",
+            "source",
+            "未验证",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, kit)
+        self.assertNotIn("**run**", kit)
+        self.assertIsNone(re.search(r"\|\s*run\s*\|", kit, re.IGNORECASE))
+        self.assertIn("Last verified:", kit)
+
+    def test_clean_room_and_platform_status_invariants(self) -> None:
+        text = spec_text()
+        self.assertNotIn("ref/repo/Argus", text)
+        self.assertIn("No text in this file comes from the `longbridge/gpui-kit` skills.", text)
+        defined = dict(LINK_DEFINITION.findall(text))
+        kit_links = [url for url in defined.values() if "longbridge/gpui-kit/blob/v0.12.0/" in url]
+        self.assertGreaterEqual(len(kit_links), 6)
+        for url in defined.values():
+            with self.subTest(url=url):
+                self.assertNotIn("/skills/", url)
+        platform = section_body(text, "## 11. Platform status and sources")
+        for os_name in ("macOS", "Linux"):
+            rows = [line for line in platform.splitlines() if line.startswith(f"| {os_name} |")]
+            self.assertEqual(len(rows), 1)
+            self.assertIn("未验证", rows[0])
 
     def test_signals_note_names_an_existing_file(self) -> None:
         notes = signals(GPUI_MANIFEST)["notes"]
