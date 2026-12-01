@@ -260,7 +260,7 @@ Last verified: 2026-11-18 against [animation.rs][g-anim] and [app.rs][g-app] (**
 - Chinese text: do not embed a CJK font for this. On Windows, when a font lists fallbacks, `gpui_windows` maps those families first and then appends the system font fallback (`GetSystemFontFallback`), so glyphs missing from the Latin face come from a system font. This is **source** only. The spike window rendered Chinese labels under `Figtree`, but which face they used was not recorded, so the result is 未验证. Name preferred CJK families explicitly with `FontFallbacks::from_fonts(...)` (and verify primary family resolution with `resolve_font` + `get_font_for_id` when needed; **source**, runtime fallback choice 未验证). For Windows CJK fallback rules, weight 600 vs 500 caveats, and documented Win32/WinRT queries, read [gpui-windows.md](gpui-windows.md) section 3 on demand.
 - Icons: `svg().path("<asset path>")` or `svg().data(bytes)`, sized with `.size(px(...))` and coloured with `.text_color(...)`, so a monochrome icon follows the text colour as `currentColor` does. One set, one stroke width ([design-system-core.md](design-system-core.md), Icons). An icon-only control needs an accessible name. `svg()` was not run in the spike: 未验证.
 
-Last verified: 2026-11-18 against [devsweep#5][spike] (row D), [text_system.rs][g-text], [direct_write.rs][g-dwrite], and [svg.rs][g-svg].
+Last verified: 2026-11-18 against [devsweep#5][spike] (row D), [text_system.rs][g-text], [direct_write.rs][g-dwrite], and [svg.rs][g-svg]. Last verified: 2026-12-01 against [font_fallbacks.rs][g-fontfallbacks] and [text_system.rs][g-text] (`FontFallbacks::from_fonts`, `resolve_font`, `get_font_for_id`).
 
 ## 7. Layout
 
@@ -335,7 +335,7 @@ These steps replace the browser steps in [implementation.md](implementation.md) 
 
 ## 10. gpui-kit
 
-When `frameworks` also contains `gpui-kit` (`gpui-kit`, `gpui-component`, or `gpui-base`), the project already has a theme with its own token names. Map `DESIGN.md` roles into that theme once, where the application installs or switches its theme—do not keep a second parallel token set beside it, and do not restyle components ad hoc. Probe the project's resolved `gpui-kit` / `gpui-component` / `gpui-base` crates first (section 2); the symbols below come from `longbridge/gpui-kit` `v0.12.0` (`gpui-pre =0.3.15`).
+When `frameworks` also contains `gpui-kit` (triggered by `gpui-kit` or `gpui-component` in `Cargo.toml`), the project already has a theme with its own token names. Map `DESIGN.md` roles into that theme once, where the application installs or switches its theme—do not keep a second parallel token set beside it, and do not restyle components ad hoc. Probe the project's resolved `gpui-kit` / `gpui-component` crates—along with their underlying `gpui-base` workspace crate (probed via `cargo metadata`, not a `signals` trigger by itself)—first (section 2); the symbols below come from `longbridge/gpui-kit` `v0.12.0` (`gpui-pre =0.3.15`).
 
 - **Single-source theme mapping (`DESIGN.md` -> semantic tokens -> component overrides -> Base sync)**:
   - Build a `gpui_base::SemanticThemeTokens` value (or `ThemeConfig`) from your single `DESIGN.md` token module (`colors`, `radius`, `spacing`, `typography`, `shadow`) and install it inside **`Theme::update(cx, |theme| { ... })`** by calling `theme.apply_semantic_tokens(&tokens)`. Write the `DESIGN.md` role -> library token mapping table in the token module. (**source**: `Theme::update`, `Theme::apply_semantic_tokens`, and `SemanticThemeTokens`.)

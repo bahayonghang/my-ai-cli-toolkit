@@ -843,6 +843,42 @@ def _expand_workspace_paths(
     return found
 
 
+def _workspace_excludes(
+    root: Path, root_resolved: Path, workspace: dict | None
+) -> list[Path]:
+    """Return resolved [workspace] exclude directories inside root (ignoring root itself)."""
+    if not isinstance(workspace, dict):
+        return []
+    return [
+        resolved
+        for rel, resolved in _expand_workspace_paths(root, root_resolved, workspace.get("exclude"))
+        if rel != "."
+    ]
+
+
+def _filter_cargo_candidates(
+    entries: list[tuple[str, Path]],
+    excluded: list[Path],
+    *,
+    apply_skip_dirs: bool = True,
+) -> dict[str, Path]:
+    """Filter and deduplicate (rel_posix, resolved) dirs against SKIP_DIRS and workspace exclude."""
+    selected: dict[str, Path] = {}
+    seen_resolved: set[Path] = set()
+    for rel_posix, resolved in entries:
+        if not rel_posix or rel_posix == ".":
+            continue
+        if apply_skip_dirs and any(part in SKIP_DIRS for part in rel_posix.split("/")):
+            continue
+        if any(resolved == ex or resolved.is_relative_to(ex) for ex in excluded):
+            continue
+        if resolved in seen_resolved:
+            continue
+        seen_resolved.add(resolved)
+        selected[rel_posix] = resolved
+    return selected
+
+
 def _resolve_workspace_members(
     root: Path,
     workspace: dict | None,
@@ -853,64 +889,31 @@ def _resolve_workspace_members(
     if not isinstance(workspace, dict):
         return {}
     root_resolved = root.resolve()
-    excluded = [
-        resolved
-        for rel, resolved in _expand_workspace_paths(root, root_resolved, workspace.get("exclude"))
-        if rel != "."
-    ]
-    members: dict[str, Path] = {}
-    seen_resolved: set[Path] = set()
-    for rel_posix, resolved in _expand_workspace_paths(root, root_resolved, workspace.get("members")):
-        if rel_posix == ".":
-            continue
-        if apply_skip_dirs and any(part in SKIP_DIRS for part in rel_posix.split("/")):
-            continue
-        if any(resolved == ex or resolved.is_relative_to(ex) for ex in excluded):
-            continue
-        if resolved in seen_resolved:
-            continue
-        seen_resolved.add(resolved)
-        members[rel_posix] = resolved
-    return members
+    return _filter_cargo_candidates(
+        _expand_workspace_paths(root, root_resolved, workspace.get("members")),
+        _workspace_excludes(root, root_resolved, workspace),
+        apply_skip_dirs=apply_skip_dirs,
+    )
 
 
 def _cargo_child_candidates(root: Path, root_manifest: dict | None) -> list[tuple[str, Path]]:
     """Union of [workspace] members and 1-level child dirs, filtered by exclude and SKIP_DIRS."""
     root_resolved = root.resolve()
     workspace = _workspace_table(root_manifest)
-    excluded = (
-        [
-            resolved
-            for rel, resolved in _expand_workspace_paths(root, root_resolved, workspace.get("exclude"))
-            if rel != "."
-        ]
+    excluded = _workspace_excludes(root, root_resolved, workspace)
+    entries = (
+        _expand_workspace_paths(root, root_resolved, workspace.get("members"))
         if workspace is not None
         else []
     )
-    candidates: dict[str, Path] = {}
-    seen_resolved: set[Path] = set()
-
-    def add(rel_posix: str, resolved: Path) -> None:
-        if not rel_posix or rel_posix == ".":
-            return
-        if any(part in SKIP_DIRS for part in rel_posix.split("/")):
-            return
-        if any(resolved == ex or resolved.is_relative_to(ex) for ex in excluded):
-            return
-        if resolved in seen_resolved:
-            return
-        seen_resolved.add(resolved)
-        candidates[rel_posix] = resolved
-
-    for rel_posix, resolved in _resolve_workspace_members(root, workspace, apply_skip_dirs=True).items():
-        add(rel_posix, resolved)
     for child in sorted(p for p in root.iterdir() if p.is_dir() and p.name not in SKIP_DIRS):
         try:
             resolved = child.resolve()
             rel_posix = resolved.relative_to(root_resolved).as_posix()
         except (OSError, ValueError):
             continue
-        add(rel_posix, resolved)
+        entries.append((rel_posix, resolved))
+    candidates = _filter_cargo_candidates(entries, excluded, apply_skip_dirs=True)
     return sorted(candidates.items(), key=lambda item: item[0])
 
 

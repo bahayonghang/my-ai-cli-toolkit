@@ -146,27 +146,29 @@ def signals(manifest: str) -> dict:
 
 
 class GpuiReferenceTests(unittest.TestCase):
-    def test_spec_is_reachable_from_skill_and_implementation(self) -> None:
-        for relative in ("SKILL.md", "references/implementation.md", "references/review-prompt.md"):
+    def _assert_reachable_from(self, spec_path: Path, relatives: tuple[str, ...]) -> None:
+        rel_pattern = re.escape(spec_path.relative_to(SKILL_ROOT).as_posix())
+        for relative in relatives:
             with self.subTest(relative=relative):
                 path = SKILL_ROOT / relative
                 text = path.read_text(encoding="utf-8")
                 targets = inline_targets(text)
-                targets += re.findall(r"`(references/implementation-gpui\.md)`", text)
+                targets += re.findall(rf"`({rel_pattern})`", text)
                 resolved = {(path.parent / target).resolve() for target in targets}
-                self.assertIn(GPUI_SPEC.resolve(), resolved)
+                self.assertIn(spec_path.resolve(), resolved)
 
-    def test_spec_local_links_resolve_inside_the_skill(self) -> None:
-        local_targets = [target for target in inline_targets(spec_text()) if "://" not in target]
-        self.assertTrue(local_targets, "the GPUI reference must link the files it replaces")
+    def _assert_local_links_resolve_inside_skill(self, spec_path: Path, empty_msg: str) -> None:
+        local_targets = [
+            target for target in inline_targets(spec_path.read_text(encoding="utf-8")) if "://" not in target
+        ]
+        self.assertTrue(local_targets, empty_msg)
         for target in local_targets:
             with self.subTest(target=target):
-                resolved = (GPUI_SPEC.parent / target).resolve()
+                resolved = (spec_path.parent / target).resolve()
                 self.assertTrue(resolved.is_relative_to(SKILL_ROOT.resolve()))
                 self.assertTrue(resolved.is_file(), target)
 
-    def test_every_reference_style_link_is_defined_and_used(self) -> None:
-        text = spec_text()
+    def _assert_reference_links_valid(self, text: str) -> dict[str, str]:
         defined = dict(LINK_DEFINITION.findall(text))
         used = set(re.findall(r"\]\[([^\]]+)\]", text))
         self.assertTrue(used)
@@ -174,15 +176,35 @@ class GpuiReferenceTests(unittest.TestCase):
         for label, url in defined.items():
             with self.subTest(label=label):
                 self.assertTrue(url.startswith("https://"), url)
+        return defined
 
-    def test_external_facts_carry_a_dated_source(self) -> None:
-        text = spec_text()
-        defined = dict(LINK_DEFINITION.findall(text))
+    def _assert_dated_sources_valid(
+        self, text: str, defined: dict[str, str] | None = None
+    ) -> list[tuple[str, str]]:
+        if defined is None:
+            defined = dict(LINK_DEFINITION.findall(text))
         stamps = re.findall(r"Last verified: (\d{4}-\d{2}-\d{2}) against \[[^\]]+\]\[([^\]]+)\]", text)
         self.assertTrue(stamps, "at least one `Last verified: <date> against <URL>` line")
         self.assertEqual(len(stamps), text.count("Last verified: 2"), "every stamp has a date and a source")
         for _date, label in stamps:
             self.assertIn(label, defined)
+        return stamps
+
+    def test_spec_is_reachable_from_skill_and_implementation(self) -> None:
+        self._assert_reachable_from(
+            GPUI_SPEC, ("SKILL.md", "references/implementation.md", "references/review-prompt.md")
+        )
+
+    def test_spec_local_links_resolve_inside_the_skill(self) -> None:
+        self._assert_local_links_resolve_inside_skill(
+            GPUI_SPEC, "the GPUI reference must link the files it replaces"
+        )
+
+    def test_every_reference_style_link_is_defined_and_used(self) -> None:
+        self._assert_reference_links_valid(spec_text())
+
+    def test_external_facts_carry_a_dated_source(self) -> None:
+        self._assert_dated_sources_valid(spec_text())
 
     def test_spec_has_the_eleven_sections_in_order(self) -> None:
         headings = re.findall(r"^## (\d+)\. (.+)$", spec_text(), re.MULTILINE)
@@ -251,11 +273,7 @@ class GpuiReferenceTests(unittest.TestCase):
         section = section_body(spec_text(), "## 4. Material translation", "## 5. ")
         airy = subsection_body(section, "style:airy-glass")
         table = airy.split("Last verified:", 1)[0]
-        rows = [
-            [cell.strip() for cell in line.strip().strip("|").split("|")]
-            for line in table.splitlines()
-            if line.startswith("| ") and not line.startswith("| ---") and not line.startswith("| Item")
-        ]
+        rows = parse_markdown_table(table)
         self.assertGreaterEqual(len(rows), 10)
         for row in rows:
             with self.subTest(item=row[0]):
@@ -377,30 +395,18 @@ class GpuiReferenceTests(unittest.TestCase):
 
     def test_windows_spec_exists_and_is_reachable_from_skill_gpui_and_review_only(self) -> None:
         self.assertTrue(GPUI_WINDOWS_SPEC.is_file(), "references/gpui-windows.md must exist")
-        for relative in (
-            "SKILL.md",
-            "references/implementation-gpui.md",
-            "references/review-prompt.md",
-        ):
-            with self.subTest(relative=relative):
-                path = SKILL_ROOT / relative
-                text = path.read_text(encoding="utf-8")
-                targets = inline_targets(text)
-                targets += re.findall(r"`(references/gpui-windows\.md)`", text)
-                resolved = {(path.parent / target).resolve() for target in targets}
-                self.assertIn(GPUI_WINDOWS_SPEC.resolve(), resolved)
+        self._assert_reachable_from(
+            GPUI_WINDOWS_SPEC,
+            ("SKILL.md", "references/implementation-gpui.md", "references/review-prompt.md"),
+        )
 
         web_impl = (REFERENCES / "implementation.md").read_text(encoding="utf-8")
         self.assertNotIn("gpui-windows.md", web_impl)
 
     def test_windows_spec_local_links_resolve_inside_the_skill(self) -> None:
-        local_targets = [target for target in inline_targets(windows_spec_text()) if "://" not in target]
-        self.assertTrue(local_targets, "gpui-windows.md must link back to the main GPUI reference")
-        for target in local_targets:
-            with self.subTest(target=target):
-                resolved = (GPUI_WINDOWS_SPEC.parent / target).resolve()
-                self.assertTrue(resolved.is_relative_to(SKILL_ROOT.resolve()))
-                self.assertTrue(resolved.is_file(), target)
+        self._assert_local_links_resolve_inside_skill(
+            GPUI_WINDOWS_SPEC, "gpui-windows.md must link back to the main GPUI reference"
+        )
 
     def test_windows_spec_has_the_five_sections_in_order(self) -> None:
         headings = re.findall(r"^## (\d+)\. (.+)$", windows_spec_text(), re.MULTILINE)
@@ -409,23 +415,15 @@ class GpuiReferenceTests(unittest.TestCase):
 
     def test_windows_spec_external_links_and_dated_sources_are_valid(self) -> None:
         text = windows_spec_text()
-        defined = dict(LINK_DEFINITION.findall(text))
-        used = set(re.findall(r"\]\[([^\]]+)\]", text))
-        self.assertTrue(used)
-        self.assertEqual(used, set(defined))
+        defined = self._assert_reference_links_valid(text)
         for label, url in defined.items():
             with self.subTest(label=label):
-                self.assertTrue(url.startswith("https://"), url)
                 self.assertNotIn("/skills/", url)
         self.assertTrue(
             any(url.startswith("https://learn.microsoft.com/") for url in defined.values()),
             "gpui-windows.md must cite Microsoft Learn official docs",
         )
-        stamps = re.findall(r"Last verified: (\d{4}-\d{2}-\d{2}) against \[[^\]]+\]\[([^\]]+)\]", text)
-        self.assertTrue(stamps, "at least one `Last verified: <date> against [label]` stamp")
-        self.assertEqual(len(stamps), text.count("Last verified: 2"), "every stamp has a date and a defined source")
-        for _date, label in stamps:
-            self.assertIn(label, defined)
+        self._assert_dated_sources_valid(text, defined)
 
     def test_windows_spec_covers_documented_queries_and_never_cites_learn_for_registry_keys(self) -> None:
         text = windows_spec_text()
@@ -484,6 +482,8 @@ class GpuiReferenceTests(unittest.TestCase):
                 [node, str(SLOP_CHECK), str(root)],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 check=False,
             )
             self.assertEqual(proc.returncode, 2, proc.stderr)
