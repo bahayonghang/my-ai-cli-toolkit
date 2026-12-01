@@ -12,6 +12,18 @@
     "upstream_path": "assets/catalog/first-party/airy-glass.md"
   },
   {
+    "id": "style:ink-paper",
+    "kind": "style",
+    "slug": "ink-paper",
+    "name": "纸墨工作台 · Ink & Paper",
+    "category": "style-editorial-print",
+    "description": "纸墨工作台（Ink & Paper）是不透明亮/暗双模式纸墨设计语言，默认采用 Flexoki 暖纸与低饱和印墨，支持精选双模色系拨盘与 WCAG 2.2 AA 对比度门禁。",
+    "format": "stitch",
+    "path": "styles/ink-paper.md",
+    "source": "first-party",
+    "upstream_path": "assets/catalog/first-party/ink-paper.md"
+  },
+  {
     "id": "style:scandinavian",
     "kind": "style",
     "slug": "scandinavian",

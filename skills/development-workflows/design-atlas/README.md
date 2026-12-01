@@ -6,7 +6,7 @@
 
 A complete UI design skill: pick a design language from an offline catalog (automatically when the project has none), write it as the project-root `DESIGN.md`, build or restyle UI from it, and check the result against anti-AI-slop gates.
 
-目录共 203 个可见条目：84 个受真实产品启发的品牌、68 个通用风格、50 个材质主题（来自 hallmark）、1 个业务场景。用 `list --all` 可查看含旧 `style:riso` 的全部 204 项，其中有 69 个通用风格。
+目录共 204 个可见条目：84 个受真实产品启发的品牌、69 个通用风格、50 个材质主题（来自 hallmark）、1 个业务场景。用 `list --all` 可查看含旧 `style:riso` 的全部 205 项，其中有 70 个通用风格。
 
 ## 适用场景
 
@@ -68,11 +68,13 @@ python skills/development-workflows/design-atlas/scripts/design_catalog.py route
 python skills/development-workflows/design-atlas/scripts/design_catalog.py apply theme:hedgerow --root .
 python skills/development-workflows/design-atlas/scripts/design_catalog.py palette style:airy-glass --root .
 python skills/development-workflows/design-atlas/scripts/design_catalog.py apply style:airy-glass --root . --palette sky
+python skills/development-workflows/design-atlas/scripts/design_catalog.py apply style:ink-paper --root . --palette flexoki
+python skills/development-workflows/design-atlas/scripts/design_catalog.py palette style:ink-paper --palette stone-brass --format css
 node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 ```
 
 - `apply` 写入 `<root>/DESIGN.md`（UTF-8、LF），并在 frontmatter 后加一行来源注释。根目录已有任何大小写形式的 `design.md` 时拒绝写入（退出码 3）；加 `--force` 会先把旧文件改名为 `design.md.bak-<时间戳>`。
-- `palette` 只读：打印某个项目会得到的色板、选择理由，以及浅色和深色两组的色值和对比度表（`--format json` 输出 JSON，深色组在 `dark` 字段里）。目前只有 `style:airy-glass` 有色板拨盘；对其他条目使用 `palette`、`--palette` 或 `apply --prompt` 以退出码 2 结束，不写文件。
+- `palette` 只读：打印某个项目会得到的色板、选择理由，以及浅色和深色两组的色值和对比度表（`--format json` 输出 JSON，深色组在 `dark` 字段里；`--format css` 输出可直接落入 token 层的 `:root`、系统暗色与 `[data-theme="dark"]` 变量块）。`--format css` 在任一对比度门禁失败时 **stdout 严格留空**、stderr 输出全部失败门禁并以退出码 1 结束，防止重定向写坏样式表。目前 `style:airy-glass` 与 `style:ink-paper` 有色板拨盘；对无拨盘条目使用 `palette` / `--palette` / `apply --prompt`，或对 curated-only 的 `style:ink-paper` 传入 `--palette hue:<0-359>`，均以退出码 2 结束且不写文件。
 - `route` 结果确定可复现：同一需求、同一项目得到同一结果；`--reroll 1` 换下一组。中英文需求都能路由；brand 条目只在点名或 `--include-brands` 时参与。
 - `slop_check.mjs` 退出码 0 表示没有未处理的 FAIL/REFLEX，1 表示有，2 表示参数错误，或路径下没有脚本会读的文件（见「限制」）。豁免写在 `DESIGN.md` 的 `## Anti-slop Waivers` 章节。
 
@@ -113,6 +115,22 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 - 深色组过不了门禁时，错误信息里的行带 `dark ` 前缀，`apply` 不写文件。
 - 没有高对比度专用色板。系统高对比度下只把纸和浮层改为不透明。
 
+## 纸墨工作台与双模色系拨盘
+
+0.9.0 新增第一方风格 `style:ink-paper`（纸墨工作台 · Ink & Paper）与双引擎色板拨盘的 `semantic-ink` 模型：不透明三层底面（`canvas` / `surface` / `surface-raised`）搭配 8 支低饱和语义印墨，亮/暗双模式共 146 项有门槛 WCAG 2.2 AA 对比度门禁（未舍入比值判定）全量通过，用于文档、知识库、阅读与克制工作台。离线参考样张见 [assets/reference/ink-paper/index.html](assets/reference/ink-paper/index.html)（零外链，内置 6 套色系 × 亮/暗切换器与 10 项 AI 默认色替换对照）。
+
+| 预设 | 气质与来源 | 锚点色相 | 适用场景关键词示例 |
+| --- | --- | --- | --- |
+| `flexoki`（默认） | 暖纸印墨 · Flexoki（MIT，精确 95 色子集） | 44° | 知识库、双链笔记、长文阅读、notebook、obsidian |
+| `stone-brass` | 静奢石材与哑光黄铜（一方原创 MIT） | 82° | 静奢、建筑、画廊、architecture、atelier |
+| `rose-pine` | 松烟玫瑰 · Rosé Pine（MIT，AA 校准） | 355° | 松烟玫瑰、美学杂志、文学、editorial magazine、poetry |
+| `everforest` | 森系苔绿 · Everforest（MIT，AA 校准） | 135° | 森系、苔绿、植物图鉴、botanical、forestry |
+| `kanagawa` | 浮世绘墨青与和纸 · Kanagawa（MIT，AA 校准） | 262° | 浮世绘、和纸、茶道、ukiyo-e、washi |
+| `nord-slate` | 冷调极地石板 · Nord Slate（Nord MIT，AA 校准） | 220° | 瑞士工程、极地石板、运维台、swiss engineering、arctic |
+
+- `style:ink-paper` 为 curated-only：支持 `auto`（品牌色相在 20° 内吸附 → `--prompt`/项目关键词 → 回退 `flexoki`）与 6 套预设名；传入 `--palette hue:<0-359>` 以退出码 2 拒绝。
+- 改稿换色可直接运行 `palette style:ink-paper --palette <preset> --format css` 导出标准 CSS 变量与 10 项 AI 味默认色替换注释（不改变页面原有布局和 Keep 清单）；完整切换设计语言则用 `apply style:ink-paper --force --palette <preset>`。
+
 ## Anti-AI-slop
 
 规则见 `references/anti-slop.md`，沿用 hallmark 的 gate 编号，分四级：
@@ -141,7 +159,7 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 | 汽车 / Automotive | 7 | tesla, ferrari, bmw, renault |
 | 复古网页 / Retro Web | 2 | dell-1996, nintendo-2001 |
 | 极简与留白 / Minimal & Clean | 10 | minimal, clean, spacious, scandinavian |
-| 编辑与印刷 / Editorial & Print | 8 | editorial, paper, terracotta |
+| 编辑与印刷 / Editorial & Print | 9 | editorial, ink-paper, paper, terracotta |
 | 产品与企业系统 / Product & Enterprise Systems | 11 | shadcn, material, ant, bento |
 | 高对比与表现力 / Bold & Expressive | 11 | bold, brutalism, neobrutalism, gradient |
 | 质感与空间深度 / Tactile & Depth | 7 | glassmorphism, claymorphism, neumorphism, airy-glass |
@@ -185,6 +203,11 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | `3b60532` | MIT, Copyright (c) 2026 VoltAgent |
 | [bergside/awesome-design-skills](https://github.com/bergside/awesome-design-skills) | `f631a09` | MIT, Copyright (c) 2026 Bergside |
 | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | `8f6969f` | MIT（主题、texture 配方，以及 anti-slop gate 与 sloplint 检查逻辑的移植） |
+| [kepano/flexoki](https://github.com/kepano/flexoki) | `8d723ba` | MIT, Copyright (c) 2023 Steph Ango（`style:ink-paper` 旗舰 `flexoki` 精确子集） |
+| [rose-pine/rose-pine-theme](https://github.com/rose-pine/rose-pine-theme) | `781bb84` | MIT, Copyright (c) 2023 Rosé Pine（`rose-pine` 预设 AA 校准参考） |
+| [sainnhe/everforest](https://github.com/sainnhe/everforest) | `85a86eb` | MIT, Copyright (c) 2019 sainnhe（`everforest` 预设 AA 校准参考） |
+| [rebelot/kanagawa.nvim](https://github.com/rebelot/kanagawa.nvim) | `bb85e4b` | MIT, Copyright (c) 2021 Tommaso Laurenzi（`kanagawa` 预设 AA 校准参考） |
+| [nordtheme/nord](https://github.com/nordtheme/nord) | `1cef716` | MIT, Copyright (c) 2016-present Sven Greb（`nord-slate` 预设 AA 校准参考） |
 
 [LearnPrompt/vibecoding-humanizer](https://github.com/LearnPrompt/vibecoding-humanizer) commit `51f8b09`：思路参考；上游未附许可证，未复制文本。
 

@@ -32,9 +32,9 @@ class CatalogAssetTests(unittest.TestCase):
 
     def test_counts(self) -> None:
         entries = self.index["entries"]
-        self.assertEqual(len(entries), 204)
+        self.assertEqual(len(entries), 205)
         self.assertEqual(sum(e["kind"] == "brand" for e in entries), 84)
-        self.assertEqual(sum(e["kind"] == "style" for e in entries), 69)
+        self.assertEqual(sum(e["kind"] == "style" for e in entries), 70)
         self.assertEqual(sum(e["kind"] == "theme" for e in entries), 50)
         self.assertEqual(sum(e["kind"] == "scene" for e in entries), 1)
         self.assertEqual(len(self.index["categories"]), 23)
@@ -226,7 +226,7 @@ class CliTests(unittest.TestCase):
         self.assertIn("AI 与大模型平台", result.stdout)
         self.assertIn("brand:linear.app", result.stdout)
         self.assertIn(
-            "203 entries (84 brand, 68 style, 50 theme, 1 scene)", result.stdout
+            "204 entries (84 brand, 69 style, 50 theme, 1 scene)", result.stdout
         )
         self.assertNotIn("style:riso", result.stdout)
         self.assertIn("theme:riso", result.stdout)
@@ -262,11 +262,12 @@ class CliTests(unittest.TestCase):
         self.assertEqual(themes.returncode, 0, themes.stderr)
         self.assertEqual(len(json.loads(themes.stdout)), 50)
         styles = json.loads(run("list", "--kind", "style", "--format", "json").stdout)
-        self.assertEqual(len(styles), 68)
+        self.assertEqual(len(styles), 69)
         self.assertIn("style:scandinavian", [item["id"] for item in styles])
+        self.assertIn("style:ink-paper", [item["id"] for item in styles])
         self.assertNotIn("style:riso", [item["id"] for item in styles])
         everything = run("list", "--all")
-        self.assertIn("204 entries (84 brand, 69 style, 50 theme, 1 scene)", everything.stdout)
+        self.assertIn("205 entries (84 brand, 70 style, 50 theme, 1 scene)", everything.stdout)
         line = next(
             row
             for row in everything.stdout.splitlines()

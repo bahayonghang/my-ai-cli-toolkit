@@ -144,6 +144,21 @@ class FixtureRoutingTests(RoutingBase):
                 clusters = [p["cluster"] for p in picks]
                 self.assertEqual(len(set(clusters)), 3, clusters)
 
+    def test_ink_paper_routes_top_for_paper_ink_and_flexoki_queries(self) -> None:
+        for prompt in (
+            "纸墨工作台 知识库文档站",
+            "Flexoki 暖纸印墨阅读工作台",
+            "Ink and paper Flexoki knowledge base workbench",
+            "Warm paper semantic ink handbook with restrained palette",
+        ):
+            with self.subTest(prompt=prompt):
+                result = self.route(prompt)
+                self.assertEqual(
+                    result["picks"][0]["id"],
+                    "style:ink-paper",
+                    json.dumps(result["picks"], ensure_ascii=False),
+                )
+
 
 class DeterminismTests(RoutingBase):
     def test_same_input_same_json(self) -> None:

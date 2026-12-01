@@ -439,7 +439,7 @@ class ColourMathTests(unittest.TestCase):
 class PresetDataTests(unittest.TestCase):
     def test_structure(self) -> None:
         data = json.loads((CATALOG / "overlays" / "palettes.json").read_text(encoding="utf-8"))
-        self.assertEqual(list(data), [ENTRY])
+        self.assertEqual(list(data), [ENTRY, "style:ink-paper"])
         self.assertEqual(
             set(SPEC),
             {"default", "match_degrees", "min_accent_chroma", "min_accent_lightness",
@@ -2692,15 +2692,19 @@ class OtherEntriesTests(unittest.TestCase):
             code = dc.main(list(args))
         return code, out.getvalue(), err.getvalue()
 
-    def test_only_airy_glass_has_a_dial(self) -> None:
-        self.assertEqual(list(palette.load_palettes()), [ENTRY])
+    def test_only_registered_dials_have_a_dial(self) -> None:
+        dials = list(palette.load_palettes())
+        self.assertEqual(dials, [ENTRY, "style:ink-paper"])
         self.assertIsNone(palette.spec_for("theme:riso"))
-        self.assertIn(ENTRY, {entry["id"] for entry in self.index["entries"]})
+        ids = {entry["id"] for entry in self.index["entries"]}
+        for dial in dials:
+            self.assertIn(dial, ids)
 
     def test_apply_and_show_are_the_entry_file_plus_provenance(self) -> None:
+        dials = set(palette.load_palettes())
         checked = 0
         for entry in self.index["entries"]:
-            if entry["id"] == ENTRY:
+            if entry["id"] in dials:
                 continue
             source = (CATALOG / entry["path"]).read_text(encoding="utf-8")
             expected = dc.with_provenance(source, dc.provenance(self.index, entry))
@@ -2719,7 +2723,7 @@ class OtherEntriesTests(unittest.TestCase):
             code, shown, _ = self.call("show", entry["id"])
             self.assertEqual((code, shown), (0, source), entry["id"])
             checked += 1
-        self.assertEqual(checked, len(self.index["entries"]) - 1)
+        self.assertEqual(checked, len(self.index["entries"]) - len(dials))
 
     def test_project_signals_do_not_change_other_entries(self) -> None:
         with tempfile.TemporaryDirectory() as plain, tempfile.TemporaryDirectory() as blue:
