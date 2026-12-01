@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import re
 import shutil
 import subprocess
@@ -374,9 +375,13 @@ class GpuiReferenceTests(unittest.TestCase):
         self.assertEqual(data["frameworks"], [])
         self.assertFalse([note for note in data["notes"] if "implementation-gpui" in note], data["notes"])
 
-    def test_windows_spec_exists_and_is_reachable_from_gpui_and_review_only(self) -> None:
+    def test_windows_spec_exists_and_is_reachable_from_skill_gpui_and_review_only(self) -> None:
         self.assertTrue(GPUI_WINDOWS_SPEC.is_file(), "references/gpui-windows.md must exist")
-        for relative in ("references/implementation-gpui.md", "references/review-prompt.md"):
+        for relative in (
+            "SKILL.md",
+            "references/implementation-gpui.md",
+            "references/review-prompt.md",
+        ):
             with self.subTest(relative=relative):
                 path = SKILL_ROOT / relative
                 text = path.read_text(encoding="utf-8")
@@ -484,6 +489,127 @@ class GpuiReferenceTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 2, proc.stderr)
             self.assertEqual(proc.stdout, "")
             self.assertIn("no scannable files", proc.stderr)
+
+
+class DesignAtlasRelease0100ContractTests(unittest.TestCase):
+    def test_skill_md_upgraded_to_0100_preserving_length_and_090_keywords(self) -> None:
+        skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
+        self.assertRegex(skill_md, r"(?m)^version:\s*0\.10\.0$")
+        m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
+        self.assertIsNotNone(m, "SKILL.md frontmatter description missing")
+        assert m is not None
+        desc = m.group(1)
+        self.assertLessEqual(len(desc), 1024, f"SKILL.md description is {len(desc)} chars (> 1024)")
+        for token in ("204", "69 styles", "纸墨", "Flexoki", "GPUI"):
+            with self.subTest(token=token):
+                self.assertIn(token, desc)
+
+        refs_match = re.search(r"^## References\n(?P<body>.*?)(?=^## |\Z)", skill_md, re.M | re.S)
+        self.assertIsNotNone(refs_match, "SKILL.md is missing a References section")
+        assert refs_match is not None
+        refs_body = refs_match.group("body")
+        self.assertIn("`references/implementation-gpui.md`", refs_body)
+        self.assertIn("`references/gpui-windows.md`", refs_body)
+
+    def test_agents_interface_yaml_keeps_three_keys_and_0100_gpui_routing(self) -> None:
+        raw = (SKILL_ROOT / "agents" / "interface.yaml").read_text(encoding="utf-8")
+        keys: list[str] = []
+        for line in raw.splitlines():
+            if line.startswith("  ") and not line.startswith("    ") and ":" in line:
+                keys.append(line.strip().split(":", 1)[0])
+        self.assertEqual(keys, ["display_name", "short_description", "default_prompt"])
+        self.assertNotIn("203", raw)
+        for token in (
+            "204",
+            "style:ink-paper",
+            "Flexoki",
+            "references/implementation-gpui.md",
+            "references/gpui-windows.md",
+            "semantic-ink",
+            "gpui-kit",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, raw)
+
+    def test_readme_covers_0100_gpui_capabilities_and_honest_limits(self) -> None:
+        readme = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
+        for token in (
+            "references/implementation-gpui.md",
+            "references/gpui-windows.md",
+            "style:ink-paper",
+            "semantic-ink",
+            "gpui-kit",
+            "v0.12.0",
+            "workspace",
+            "[patch.*]",
+            "cargo metadata",
+            "devsweep#5",
+            "macOS",
+            "Linux",
+            "未验证",
+            "slop_check.mjs",
+            "退出码 2",
+            "no scannable files",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, readme)
+        self.assertNotIn("ref/repo/Argus", readme)
+        for api in PRIVATE_VENDOR_PATCH_APIS:
+            with self.subTest(private_api=api):
+                self.assertNotIn(api, readme)
+
+    def test_evals_json_preserves_1_to_57_and_adds_four_gpui_0100_cases(self) -> None:
+        manifest = json.loads((SKILL_ROOT / "evals" / "evals.json").read_text(encoding="utf-8"))
+        evals = manifest["evals"]
+        by_id = {case["id"]: case for case in evals}
+        self.assertEqual(len(by_id), len(evals), "Duplicate eval IDs")
+
+        for existing_id in range(1, 58):
+            self.assertIn(existing_id, by_id)
+        # Spot-check preserved GPUI (35-36), Tauri negative (37), and ink-paper (55-57) IDs.
+        self.assertIn("Tauri", by_id[37]["prompt"])
+        self.assertIn("implementation-gpui.md", json.dumps(by_id[37], ensure_ascii=False))
+        self.assertIn("style:ink-paper", json.dumps(by_id[55], ensure_ascii=False))
+
+        for new_id in (58, 59, 60, 61):
+            with self.subTest(eval_id=new_id):
+                self.assertIn(new_id, by_id)
+                case = by_id[new_id]
+                self.assertTrue(case["prompt"].strip())
+                self.assertTrue(case["expected_output"].strip())
+                self.assertIsInstance(case["files"], list)
+                self.assertGreaterEqual(len(case["assertions"]), 4)
+
+        case_58 = json.dumps(by_id[58], ensure_ascii=False)
+        for token in ("style:ink-paper", "semantic-ink", "palette --format json", "airy-glass", "slop_check.mjs"):
+            with self.subTest(eval_id=58, token=token):
+                self.assertIn(token, case_58)
+
+        case_59 = json.dumps(by_id[59], ensure_ascii=False)
+        for token in ("gpui-kit", "cargo metadata", "FontFallbacks", "tnum", "line_height", "longbridge/gpui-kit"):
+            with self.subTest(eval_id=59, token=token):
+                self.assertIn(token, case_59)
+
+        case_60 = json.dumps(by_id[60], ensure_ascii=False)
+        for token in (
+            "references/gpui-windows.md",
+            "RtlGetVersion",
+            "22621",
+            "Opaque",
+            "DWMWA_USE_IMMERSIVE_DARK_MODE",
+            "FontFallbacks",
+            "HWND_BOTTOM",
+            "SWP_NOACTIVATE",
+            "UIAutomationClient",
+            "未验证",
+        ):
+            with self.subTest(eval_id=60, token=token):
+                self.assertIn(token, case_60)
+
+        case_61 = json.dumps(by_id[61], ensure_ascii=False)
+        for token in ("signals", "--root", "[patch", "cargo metadata", "vendor"):
+            with self.subTest(eval_id=61, token=token):
+                self.assertIn(token, case_61)
 
 
 if __name__ == "__main__":

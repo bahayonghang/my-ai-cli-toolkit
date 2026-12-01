@@ -302,7 +302,7 @@ Source: `bahayonghang/my-ai-cli-toolkit#93` (`#94`–`#98`).
 
 ### GPUI implementation reference (design-atlas 0.7.0, expanded in 0.10.0)
 
-Source: `bahayonghang/my-ai-cli-toolkit#52`, parent `#47` (D3, D4, D10); updated by `#99` / `#101` / `#102`.
+Source: `bahayonghang/my-ai-cli-toolkit#52`, parent `#47` (D3, D4, D10); updated by `#99` (`#100`–`#103`).
 
 - Two-layer on-demand routing. General GPUI guidance lives in
   `references/implementation-gpui.md` (read only when `signals` reports `gpui`),
@@ -312,7 +312,8 @@ Source: `bahayonghang/my-ai-cli-toolkit#52`, parent `#47` (D3, D4, D10); updated
   on demand only for Windows GPUI targets). `references/implementation.md`
   routes only to `references/implementation-gpui.md` from the stack table and
   section 5 and does not copy GPUI recipes or link `gpui-windows.md`.
-  `references/implementation-gpui.md` and `references/review-prompt.md` (Native
+  `SKILL.md` (References table and workflow steps 6–7),
+  `references/implementation-gpui.md`, and `references/review-prompt.md` (Native
   window variant) route on demand to `references/gpui-windows.md`. There is no
   generic native stack layer, and no other native framework has a reference.
 - Capabilities are probed against pinned anchors. `references/implementation-gpui.md`
@@ -348,11 +349,13 @@ Source: `bahayonghang/my-ai-cli-toolkit#52`, parent `#47` (D3, D4, D10); updated
   `signals` checks the union of `[workspace] members` and 1-level child
   directories for `--root` hints.
 - `tests/test_gpui_contract.py` checks reachability of
-  `references/implementation-gpui.md` and `references/gpui-windows.md`, local
-  links, section structures, external reference links and dated stamps,
-  clean-room/anti-hallucination boundaries, the `signals` note path, and the
-  `slop_check.mjs` exit-2 contract on Rust-only directories. It does not check
-  that a recipe renders.
+  `references/implementation-gpui.md` and `references/gpui-windows.md`
+  (including `SKILL.md` -> `references/gpui-windows.md`), local links, section
+  structures, external reference links and dated stamps, clean-room/anti-hallucination
+  boundaries, the `signals` note path, the `slop_check.mjs` exit-2 contract on
+  Rust-only directories, and the 0.10.0 entrypoint/eval release contract
+  (`DesignAtlasRelease0100ContractTests`). It does not check that a recipe
+  renders.
 - Rust source has no mechanical gate. On Rust-only source `slop_check.mjs`
   exits 2 with empty stdout and `no scannable files` on stderr, and the report
   says the mechanical gates did not run.

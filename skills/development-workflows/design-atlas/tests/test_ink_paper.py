@@ -547,7 +547,15 @@ class InkPaperReferenceAndDocsTests(unittest.TestCase):
 class InkPaperRelease090ContractTests(unittest.TestCase):
     def test_skill_md_and_readme_upgraded_to_090_with_length_limit(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("version: 0.9.0", skill_md)
+        version_match = re.search(r"^version:\s*(\d+)\.(\d+)\.(\d+)$", skill_md, re.MULTILINE)
+        self.assertIsNotNone(version_match, "SKILL.md frontmatter version missing")
+        assert version_match is not None
+        version_tuple = tuple(int(part) for part in version_match.groups())
+        self.assertGreaterEqual(
+            version_tuple,
+            (0, 9, 0),
+            f"SKILL.md version regressed below 0.9.0: {version_tuple}",
+        )
         m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
         self.assertIsNotNone(m, "SKILL.md frontmatter description missing")
         desc = m.group(1)
