@@ -541,5 +541,103 @@ class InkPaperReferenceAndDocsTests(unittest.TestCase):
             self.assertIn(preset, routing_doc)
 
 
+class InkPaperRelease090ContractTests(unittest.TestCase):
+    def test_skill_md_and_readme_upgraded_to_090_with_length_limit(self) -> None:
+        skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("version: 0.9.0", skill_md)
+        m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
+        self.assertIsNotNone(m, "SKILL.md frontmatter description missing")
+        desc = m.group(1)
+        self.assertLessEqual(len(desc), 1024, f"SKILL.md description is {len(desc)} chars (> 1024)")
+        for token in ("204", "69 styles", "纸墨", "Flexoki"):
+            self.assertIn(token, desc)
+        for token in ("style:ink-paper", "--format css", "stdout"):
+            self.assertIn(token, skill_md)
+        for preset in EXPECTED_PRESETS:
+            self.assertIn(preset, skill_md)
+
+        readme = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
+        for token in ("204", "69", "205", "style:ink-paper", "--format css", "stdout"):
+            self.assertIn(token, readme)
+        for preset in EXPECTED_PRESETS:
+            self.assertIn(preset, readme)
+
+    def test_agents_interface_yaml_keeps_strictly_three_keys_and_204_count(self) -> None:
+        raw = (SKILL_ROOT / "agents" / "interface.yaml").read_text(encoding="utf-8")
+        keys: list[str] = []
+        for line in raw.splitlines():
+            if line.startswith("  ") and not line.startswith("    ") and ":" in line:
+                keys.append(line.strip().split(":", 1)[0])
+        self.assertEqual(keys, ["display_name", "short_description", "default_prompt"])
+        self.assertIn("204", raw)
+        self.assertNotIn("203", raw)
+        self.assertIn("style:ink-paper", raw)
+        self.assertIn("Flexoki", raw)
+
+    def test_evals_json_adds_three_ink_paper_scenarios_preserving_existing_ids(self) -> None:
+        manifest = json.loads((SKILL_ROOT / "evals" / "evals.json").read_text(encoding="utf-8"))
+        evals = manifest["evals"]
+        by_id = {case["id"]: case for case in evals}
+        self.assertEqual(len(by_id), len(evals), "Duplicate eval IDs")
+        for existing_id in range(1, 55):
+            self.assertIn(existing_id, by_id)
+        for new_id in (55, 56, 57):
+            self.assertIn(new_id, by_id)
+            case = by_id[new_id]
+            self.assertTrue(case["prompt"].strip())
+            self.assertTrue(case["expected_output"].strip())
+            self.assertGreaterEqual(len(case["assertions"]), 4)
+        joined_55 = json.dumps(by_id[55], ensure_ascii=False)
+        self.assertIn("style:ink-paper", joined_55)
+        self.assertIn("Flexoki", joined_55)
+        self.assertIn("slop_check", joined_55)
+
+        joined_56 = json.dumps(by_id[56], ensure_ascii=False)
+        self.assertIn("style:ink-paper", joined_56)
+        self.assertIn("--palette", joined_56)
+        self.assertTrue(any(p in joined_56 for p in ("stone-brass", "everforest", "nord-slate")))
+
+        joined_57 = json.dumps(by_id[57], ensure_ascii=False)
+        self.assertIn("style:ink-paper", joined_57)
+        self.assertIn("--format css", joined_57)
+        self.assertIn("Keep", joined_57)
+
+    def test_trellis_specs_and_98_report_synced(self) -> None:
+        contracts = (
+            REPO_ROOT / ".trellis" / "spec" / "backend" / "skill-helper-command-contracts.md"
+        ).read_text(encoding="utf-8")
+        for token in (
+            "semantic-ink",
+            "style:ink-paper",
+            "--format css",
+            "surface-raised",
+            "on-accent",
+            "hue:",
+            "stdout",
+        ):
+            self.assertIn(token, contracts)
+
+        conventions = (
+            REPO_ROOT / ".trellis" / "spec" / "guides" / "skill-authoring-conventions.md"
+        ).read_text(encoding="utf-8")
+        for token in (
+            "0.9.0",
+            "semantic-ink",
+            "style:ink-paper",
+            "LICENSES/",
+            "--format css",
+            "surface-raised",
+        ):
+            self.assertIn(token, conventions)
+
+        report_98 = REPO_ROOT / ".trellis" / "research" / "design-atlas-93" / "98" / "report.md"
+        self.assertTrue(report_98.is_file(), f"Missing {report_98}")
+        body_98 = report_98.read_text(encoding="utf-8")
+        self.assertIn(".trellis/research/design-atlas-93/97/report.md", body_98)
+        self.assertIn("flexoki-light-1280.png", body_98)
+        self.assertIn("flexoki-light-375.png", body_98)
+        self.assertIn("build_catalog.py", body_98)
+
+
 if __name__ == "__main__":
     unittest.main()

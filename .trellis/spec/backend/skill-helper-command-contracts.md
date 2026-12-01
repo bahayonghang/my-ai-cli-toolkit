@@ -359,18 +359,18 @@ validate the presentation envelope separately without lending it to a command.
 
 ```text
 design_catalog.py apply <id> [--root DIR] [--force] [--palette auto|<preset>|hue:<0-359>] [--prompt TEXT]
-design_catalog.py palette <id> [--root DIR] [--prompt TEXT] [--palette ...] [--format text|json]
+design_catalog.py palette <id> [--root DIR] [--prompt TEXT] [--palette ...] [--format text|json|css]
 ```
 
-- `scripts/palette.py`: `load_palettes()`, `gates(colors, fixed, theme="light")`
-  (`theme` is `light` or `dark`), `failed_gates(colors, dark, fixed)`,
+- `scripts/palette.py`: `load_palettes()`, `model_of(spec)`, `gates(colors, fixed, theme="light", model="airy-glass")`
+  (`theme` is `light` or `dark`), `failed_gates(colors, dark, fixed, model="airy-glass")`,
   `derive(hue, spec)`, `choose(spec, *, signal, prompt, project, override)`,
+  `replacements(choice)`, `format_css(entry_id, choice, spec)`,
   `render(template, choice, spec)`. Pure functions; no project writes.
-- A colourway is two groups with the same nine roles (design-atlas 0.7.0,
-  `bahayonghang/my-ai-cli-toolkit#51`). `derive` and `choose` return the light
-  group as `colors` and the dark group as `dark`. `apply` always writes both.
-- Data: `assets/catalog/overlays/palettes.json`, keyed by entry id. Only
-  `style:airy-glass` has a dial today.
+- Dual-engine models (design-atlas 0.9.0, `bahayonghang/my-ai-cli-toolkit#93`):
+  - `airy-glass` (default when `model` is omitted): two 9-role translucent-field groups (`style:airy-glass`), supporting both presets and `hue:<0-359>` derivation.
+  - `semantic-ink`: two 33-role opaque paper-and-ink groups (`style:ink-paper`), curated-only (`derive` / `parse_override` reject `hue:<0-359>` with `ValueError` → exit `2`).
+- Data: `assets/catalog/overlays/palettes.json`, keyed by entry id (`style:airy-glass`, `style:ink-paper`).
 
 ### 3. Contracts
 
@@ -494,16 +494,28 @@ design_catalog.py palette <id> [--root DIR] [--prompt TEXT] [--palette ...] [--f
     `mint` dark washes, which are hand values chosen so that no derived hue
     reuses them in another role.
 
+- Dual-engine `semantic-ink` contract (design-atlas 0.9.0, `bahayonghang/my-ai-cli-toolkit#93`, `#94`–`#98`):
+  - Roles: 33 per mode (9 neutral: `canvas`, `surface`, `surface-raised`, `border-subtle`, `subtle`, `control-edge`, `muted`, `ink`, `on-accent`; plus 8 families `accent`, `danger`, `warning`, `success`, `info`, `code`, `syntax`, `series` × 3 subroles `-fill`, `-text`, `-wash`), written as 66 YAML keys in `colors:` (`<role>` + `<role>-dark`).
+  - Gates: evaluated strictly with unrounded WCAG 2.x ratios across all three opaque grounds (`canvas`, `surface`, `surface-raised`). Each mode has 73 gated rows + 6 reported-only rows (146 gated + 12 reported across light and dark): `ink` / `muted` / all 8 `<family>-text` on all 3 grounds (`>= 4.5`), each `<family>-text` on its `<family>-wash` (`>= 4.5`), `on-accent` on all 8 `<family>-fill` (`>= 4.5`), `control-edge` and all 8 `<family>-fill` on all 3 grounds (`>= 3.0`), and reported-only `subtle` & `border-subtle` on all 3 grounds (`min: null`, `pass: null`).
+  - Curated-only selection (`allow_derive: false` / `model == "semantic-ink"`): `--palette hue:<0-359>` fails with exit `2` and writes nothing; under `--palette auto`, a chromatic brand token outside `match_degrees` (`20°`) is noted and falls through to domain keywords in `--prompt`/project text, then `default` (`flexoki`).
+  - Rendering by `(mode, role)` without hex cross-contamination: `_render_semantic_ink` rewrites frontmatter `colors:` strictly by YAML key name (never global hex substitution, so roles sharing a hex in light or dark split cleanly into distinct target hexes on switch) and regenerates all 6 managed blocks: `colourway`, `colourway-dark`, `tokens-css`, `replacements`, `contrast`, `contrast-dark`.
+  - Two-model × three-format output & failure contract (`text`, `json`, `css`):
+    - `palette --format text` / `--format json`: on gate failure, still prints the report to stdout, lists failed gate IDs on stderr (`dark <id>` for dark failures), and exits `1`.
+    - `palette --format css`: works for both `airy-glass` (no AI-slop replacement comment) and `semantic-ink` (includes preset source + 10-item AI-slop replacement comment) with `:root`, `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ... } }`, and `:root[data-theme="dark"]`. On any gate failure, **stdout is strictly empty**, stderr prints full diagnostics (gate IDs with `dark ` prefix, fg/bg, ratio, min), and exit code is `1` so shell redirection never overwrites a CSS file with broken tokens.
+  - Per-preset provenance & license archive: every preset records `source` (`repo`, `commit`, `file`, `license`, `license_file`, `adaptation`, plus `upstream_roles` / `adapted_roles` when adapted). Upstream MIT licenses are archived verbatim under `assets/catalog/LICENSES/<name>.LICENSE` and verified by tests.
+
 ### 4. Validation & Error Matrix
 
 | Input | Result |
 | --- | --- |
 | `--palette` not `auto`, a preset name, or `hue:0`–`hue:359` | exit 2, nothing written |
+| `--palette hue:<0-359>` on curated-only `semantic-ink` entry (`style:ink-paper`) | exit 2, nothing written |
 | `--palette` or `--prompt` on an entry with no dial | exit 2, nothing written |
 | Chosen colourway fails a gate in either group, or a `palette:` marker is missing | exit 1, nothing written. stderr names each failed gate; a dark one as `dark <id>` |
-| `palette` on a colourway that fails a gate in either group | The report is still printed; exit 1, with the same names on stderr |
+| `palette --format text\|json` on a colourway that fails a gate in either group | The report is still printed; exit 1, with the same names on stderr |
+| `palette --format css` on a colourway that fails a gate in either group | **stdout is strictly empty**; stderr names each failed gate (`dark <id>` for dark), fg/bg, ratio, min; exit 1 |
 | Any failure together with `--force` | Existing `DESIGN.md` is not renamed |
-| Accent below `min_accent_chroma` or `min_accent_lightness` | Skipped with a note; next candidate tried |
+| Accent below `min_accent_chroma` or `min_accent_lightness` (or outside `match_degrees` on curated-only) | Skipped with a note; next candidate / keyword match tried |
 | Entry without a dial, no palette flags | Output byte-identical to before |
 
 ### 5. Good/Base/Bad Cases
@@ -558,6 +570,14 @@ design_catalog.py palette <id> [--root DIR] [--prompt TEXT] [--palette ...] [--f
 `tests/test_routing.py` (`CargoSignalTests`) must keep one fixture for each
 `signals.frameworks` case above, and `SignalTests` must keep
 `frameworks == ["next"]` for the npm fixture.
+
+`tests/test_semantic_ink_engine.py` and `tests/test_ink_paper.py` must keep asserting:
+
+- unrounded WCAG 2.x comparison (`4.496` fails `4.5`, `2.996` fails `3.0`) and every failure category across all 146 gated pairs (`surface-raised`, `on-accent`, `wash`, `control-edge`, `fill`, dark prefix);
+- same-hex role split anti-cross-contamination on both `render()` and CLI `apply` / `palette --format css` across all 6 `style:ink-paper` presets;
+- curated-only `hue:<0-359>` rejection with exit `2` and zero filesystem writes;
+- two-model × three-format pass/fail contract, specifically empty stdout + full stderr diagnostics + exit `1` on `--format css` gate failure;
+- all 6 `style:ink-paper` presets (876 gated pairs total), disjoint domain keywords, anchor separation `> match_degrees`, all 5 upstream MIT license files in `assets/catalog/LICENSES/`, exact 6×2=396 CSS token parity in `assets/reference/ink-paper/index.html`, and `slop_check.mjs` exit `0` next to `apply style:ink-paper`.
 
 ### 7. Wrong vs Correct
 

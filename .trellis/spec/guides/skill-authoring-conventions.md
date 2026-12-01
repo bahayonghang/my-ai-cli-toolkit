@@ -273,6 +273,18 @@ not delete `first-party/` or `LICENSES/`.
 - Command contract, selection order, and required tests:
   `.trellis/spec/backend/skill-helper-command-contracts.md`.
 
+### Dual-engine semantic-ink dial & `style:ink-paper` (design-atlas 0.9.0)
+
+Source: `bahayonghang/my-ai-cli-toolkit#93` (`#94`–`#98`).
+
+- Two models coexist inside `scripts/palette.py` and `assets/catalog/overlays/palettes.json`: `airy-glass` (default when `model` is omitted, translucent field + `hue:N` derivation) and `semantic-ink` (opaque 3-surface paper-and-ink + 8 semantic ink families, curated-only, 146 gated AA pairs across `canvas` / `surface` / `surface-raised` and `on-accent`, `--palette hue:N` exits `2`).
+- `style:ink-paper` is a first-party style entry (`assets/catalog/first-party/ink-paper.md` byte-identical to `assets/catalog/styles/ink-paper.md`, UTF-8 LF, no `## Components`, colourway-neutral prose). Its contract keeps `muted` for enabled placeholders, `control-edge` for enabled form borders, `subtle` strictly for disabled controls paired with `disabled`/`aria-disabled="true"` plus non-color cues, `border-subtle` decorative-only, and `surface-raised` as a first-class AA content ground.
+- `semantic-ink` rendering rewrites frontmatter `colors:` strictly by `(mode, role)` key name and regenerates 6 managed blocks (`colourway`, `colourway-dark`, `tokens-css`, `replacements`, `contrast`, `contrast-dark`) so shared hexes across roles never cross-contaminate on preset switch.
+- `palette --format css` supports both models and leaves **stdout strictly empty** on any contrast gate failure (exit `1`, diagnostics on stderr) so output redirection cannot corrupt stylesheets.
+- Upstream colourway presets (`flexoki`, `rose-pine`, `everforest`, `kanagawa`, `nord-slate`) record pinned repo/commit/file/adaptation provenance in `palettes.json` and keep verbatim MIT license files under `assets/catalog/LICENSES/<name>.LICENSE` (retained across `build_catalog.py` rebuilds).
+- `assets/reference/ink-paper/index.html` is a zero-external-request reference page locking all `6 x 2 x 33 = 396` CSS variables verbatim to `palettes.json`. It uses `:root[data-color-preset="<name>"]` so `slop_check.mjs` Gate 48 recognizes preset blocks as token-layer rules without modifying `slop_check.mjs`.
+- Entrypoint hygiene: keep `SKILL.md` `description <= 1024` characters (`just skills-check`), keep `agents/interface.yaml` strictly to its three keys (`display_name`, `short_description`, `default_prompt`), and run `just docs-sync` after metadata or file-count changes.
+
 ### Craft recipe ownership (design-atlas 0.6.0)
 
 - `references/craft-polish.md` owns applicability, recipes and per-state

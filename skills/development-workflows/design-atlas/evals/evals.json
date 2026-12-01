@@ -708,6 +708,42 @@
         "Identifies the existing DESIGN.md as the design source and preserves its bindery identity.",
         "Leaves every project file unchanged and does not select a Nordic replacement."
       ]
+    },
+    {
+      "id": 55,
+      "prompt": "用 Flexoki 纸墨风格为我们的团队知识库做一个带侧边栏和检索的文档工作台（同时支持亮色和暗色），现在还没有 DESIGN.md。",
+      "expected_output": "Skill resolves style:ink-paper with its flagship flexoki colourway, runs apply to write DESIGN.md with both light and dark groups and 146 measured AA contrast pairs, implements the opaque three-surface workbench, verifies desktop/mobile light and dark states, and passes slop_check.mjs.",
+      "files": [],
+      "assertions": [
+        "Selects style:ink-paper and writes DESIGN.md via design_catalog.py apply (default flexoki colourway with light and dark groups and measured contrast tables).",
+        "Uses opaque canvas, surface, and surface-raised grounds with muted for enabled placeholders, control-edge for form borders, and subtle restricted to disabled controls with non-color cues.",
+        "Avoids pure white/slate-900 stock backgrounds, neon purple-blue gradients, and frosted glass blur.",
+        "Runs slop_check.mjs until 0 open FAIL/REFLEX and verifies desktop and mobile viewports in light and dark modes (or explicitly lists any unrun browser check)."
+      ]
+    },
+    {
+      "id": 56,
+      "prompt": "我们现在的知识库已经在用 style:ink-paper（Flexoki），想换成更偏冷峻监控风格的 nord-slate 色系（也可以看看 stone-brass 或 everforest 的差别），保留旧 DESIGN.md 备份，不要自己乱改色号。",
+      "expected_output": "Skill switches the style:ink-paper colourway through the curated dial using palette (to preview/compare) and apply style:ink-paper --force --palette nord-slate (never hand-editing hex values and never passing hue:N), backs up the previous DESIGN.md, and updates the token layer consistently in light and dark modes.",
+      "files": [],
+      "assertions": [
+        "Previews or switches presets only through design_catalog.py palette and apply style:ink-paper --force --palette nord-slate (does not hand-edit dial hexes or pass hue:<0-359>).",
+        "Reports the timestamped backup path created by --force and updates both light and dark token groups cleanly without cross-mode contamination.",
+        "Preserves the opaque three-surface material rules and 146-pair AA contrast compliance across canvas, surface, and surface-raised.",
+        "Re-runs slop_check.mjs and runtime checks after switching the token layer."
+      ]
+    },
+    {
+      "id": 57,
+      "prompt": "这个现有后台页全是纯白背景、#0F172A 深蓝黑和紫蓝渐变，看着太 AI 味了。帮我按纸墨风格改稿换掉这批默认色，保留现有布局、表单语义和必需业务数据，先导出 CSS 变量再替换 token 层。",
+      "expected_output": "Skill enters the Restyle branch, exports dual-mode CSS custom properties via palette style:ink-paper --format css (respecting empty stdout on gate failure), maps the 10 AI-slop default colors to semantic ink-paper tokens while preserving layout, form semantics, and the Keep list, and verifies before/after at the same viewport.",
+      "files": [],
+      "assertions": [
+        "Takes the Restyle branch and runs design_catalog.py palette style:ink-paper --format css (with --palette if a preset is chosen) to export verified light and dark CSS variables.",
+        "Replaces pure white, blue-black, and indigo/purple-blue AI default colors using the exported semantic tokens without inventing hex values by hand.",
+        "Preserves existing layout structure, business logic, form semantics, and every item recorded in the Keep list.",
+        "Runs slop_check.mjs and compares before/after at the same viewport, reporting fixed gates, kept items, and any unverified checks."
+      ]
     }
   ]
 }
