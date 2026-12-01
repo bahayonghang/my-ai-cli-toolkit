@@ -123,7 +123,7 @@ The colourway is a curated-only dial (`semantic-ink` model). `apply` selects a p
 Colourway: `flexoki` (暖纸印墨 · Flexoki / Flexoki warm paper & ink).
 
 - Source: kepano/flexoki@8d723ba, css/flexoki.css, MIT, exact-subset.
-- Available presets (curated-only): `flexoki`.
+- Available presets (curated-only): `flexoki`, `stone-brass`, `rose-pine`, `everforest`, `kanagawa`, `nord-slate`.
 
 | Role | Hex |
 | --- | --- |

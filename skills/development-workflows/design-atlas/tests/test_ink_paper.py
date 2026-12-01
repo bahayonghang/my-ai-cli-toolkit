@@ -21,6 +21,26 @@ import design_catalog as dc  # noqa: E402
 import palette  # noqa: E402
 
 ENTRY = "style:ink-paper"
+EXPECTED_PRESETS = ("flexoki", "stone-brass", "rose-pine", "everforest", "kanagawa", "nord-slate")
+EXPECTED_UPSTREAM_LICENSES = {
+    "flexoki": ("kepano/flexoki", "8d723bac4a9ac46adfdf99d42155286977aac72a", "LICENSES/flexoki.LICENSE"),
+    "rose-pine": ("rose-pine/rose-pine-theme", "781bb844aae0bcec2763b23a4c7d3cc6aede780c", "LICENSES/rose-pine.LICENSE"),
+    "everforest": ("sainnhe/everforest", "85a86eb62409e3ec88713bff3d1b9d7374e112e4", "LICENSES/everforest.LICENSE"),
+    "kanagawa": ("rebelot/kanagawa.nvim", "bb85e4bfc8d89b0e62c8fa53ccdd13d12e2f77b3", "LICENSES/kanagawa.LICENSE"),
+    "nord-slate": ("nordtheme/nord", "1cef71605416a222e57225b544540ce0fcec18d4", "LICENSES/nord.LICENSE"),
+}
+EXPECTED_SLOP_DEFAULTS = [
+    "#FFFFFF",
+    "#0F172A",
+    "#6366F1",
+    "#EF4444",
+    "#FACC15",
+    "#22C55E",
+    "#3B82F6",
+    "#06B6D4",
+    "#A855F7",
+    "#EC4899",
+]
 HEX_RE = re.compile(r"^#[0-9A-F]{6}$")
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 
@@ -196,7 +216,68 @@ class InkPaperCatalogTests(unittest.TestCase):
                     self.assertIn("MIT", lic_path.read_text(encoding="utf-8"))
                 elif src["kind"] == "first-party":
                     self.assertTrue((REPO_ROOT / src["license_file"]).is_file())
-        self.assertGreaterEqual(checked, 1)
+        self.assertGreaterEqual(checked, len(EXPECTED_PRESETS))
+
+    def test_all_six_presets_have_provenance_licenses_and_pass_all_146_aa_gates(self) -> None:
+        spec = self.palettes[ENTRY]
+        self.assertEqual(tuple(spec["presets"]), EXPECTED_PRESETS)
+        # Verify all 5 upstream MIT license files and pinned commits
+        for name, (repo, commit, lic_rel) in EXPECTED_UPSTREAM_LICENSES.items():
+            src = spec["presets"][name]["source"]
+            self.assertEqual(src["kind"], "upstream", name)
+            self.assertEqual(src["repo"], repo, name)
+            self.assertEqual(src["commit"], commit, name)
+            self.assertEqual(src["license"], "MIT", name)
+            self.assertEqual(src["license_file"], lic_rel, name)
+            self.assertTrue((CATALOG / lic_rel).is_file(), name)
+            self.assertIn("adoption", src, name)
+            self.assertIsInstance(src.get("adapted_roles"), list, name)
+        # First-party stone-brass provenance
+        sb_src = spec["presets"]["stone-brass"]["source"]
+        self.assertEqual(sb_src["kind"], "first-party")
+        self.assertEqual(sb_src["license"], "MIT")
+        self.assertEqual(sb_src["license_file"], "LICENSE")
+        self.assertEqual(sb_src["adoption"], "first-party")
+        # nord-slate explicitly clarifies Radix Slate is methodology only (no Radix license)
+        ns_notes = spec["presets"]["nord-slate"]["source"].get("notes", "")
+        self.assertIn("Radix Slate", ns_notes)
+        self.assertFalse((CATALOG / "LICENSES" / "radix.LICENSE").exists())
+
+        # All 6 presets pass all 146 WCAG 2.2 AA gates
+        for name, preset in spec["presets"].items():
+            for mode in ("light", "dark"):
+                for role in palette.SEMANTIC_INK_ROLES:
+                    self.assertRegex(preset[mode][role], HEX_RE, f"{name}.{mode}.{role}")
+            failed = palette.failed_gates(preset["light"], preset["dark"], model="semantic-ink")
+            self.assertEqual(failed, [], f"{name}: {failed}")
+
+    def test_six_presets_have_disjoint_domain_keywords_and_well_spaced_anchors(self) -> None:
+        spec = self.palettes[ENTRY]
+        generic = {
+            "community", "creator", "family", "security", "enterprise", "cloud",
+            "analytics", "course", "recipe", "legal", "governance", "health",
+            "contributing", "license", "support", "documentation",
+            "社区", "创作者", "企业", "安全", "云服务", "云平台", "数据分析", "健康",
+        }
+        seen: dict[str, str] = {}
+        anchors = []
+        for name, preset in spec["presets"].items():
+            anchors.append((preset["anchor"], name))
+            self.assertGreaterEqual(len(preset["keywords_en"]), 4, name)
+            self.assertGreaterEqual(len(preset["keywords_zh"]), 4, name)
+            for w in preset["keywords_en"]:
+                self.assertEqual(w, w.lower(), f"{name}:{w}")
+                self.assertRegex(w, r"^[a-z0-9][a-z0-9 -]*$", f"{name}:{w}")
+            for w in preset["keywords_zh"]:
+                self.assertGreaterEqual(len(re.findall(r"[\u4e00-\u9fff]", w)), 2, f"{name}:{w}")
+            listed = {*preset["keywords_en"], *preset["keywords_zh"]}
+            self.assertEqual(listed & generic, set(), name)
+            for w in listed:
+                self.assertNotIn(w, seen, f"duplicate keyword {w!r} in {seen.get(w)} and {name}")
+                seen[w] = name
+        anchors.sort()
+        for (a, na), (b, nb) in zip(anchors, anchors[1:] + [(anchors[0][0] + 360, anchors[0][1])]):
+            self.assertGreater(b - a, spec["match_degrees"], f"{na}({a}) vs {nb}({b})")
 
 
 class InkPaperCliSearchAndApplyTests(unittest.TestCase):
@@ -264,6 +345,91 @@ class InkPaperCliSearchAndApplyTests(unittest.TestCase):
         forced = run("apply", ENTRY, "--root", str(self.root), "--force")
         self.assertEqual(forced.returncode, 0, forced.stderr)
         self.assertEqual(len(list(self.root.glob("DESIGN.md.bak-*"))), 1)
+
+    def test_all_six_presets_cli_apply_json_css_split_cleanly_without_cross_contamination(self) -> None:
+        spec = palette.load_palettes()[ENTRY]
+        for name in EXPECTED_PRESETS:
+            with self.subTest(preset=name):
+                sub = self.root / name
+                sub.mkdir()
+                # JSON check
+                res_json = run("palette", ENTRY, "--root", str(sub), "--palette", name, "--format", "json")
+                self.assertEqual(res_json.returncode, 0, res_json.stderr)
+                data = json.loads(res_json.stdout)
+                self.assertEqual(data["palette"], name)
+                gated = [r for r in (*data["contrast"], *data["dark"]["contrast"]) if r["min"] is not None]
+                self.assertEqual(len(gated), 146)
+                self.assertTrue(all(r["pass"] is True for r in gated))
+                self.assertEqual([r["from"] for r in data["replacements"]], EXPECTED_SLOP_DEFAULTS)
+
+                # CSS check
+                res_css = run("palette", ENTRY, "--root", str(sub), "--palette", name, "--format", "css")
+                self.assertEqual(res_css.returncode, 0, res_css.stderr)
+                self.assertEqual(res_css.stderr, "")
+                root_m = re.search(r"(?<![\[a-zA-Z0-9_-]):root\s*\{([^}]*)\}", res_css.stdout)
+                dark_m = re.search(r':root\[data-theme="dark"\]\s*\{([^}]*)\}', res_css.stdout)
+                assert root_m and dark_m
+                light_css = dict(re.findall(r"(--color-[a-z0-9-]+)\s*:\s*(#[0-9A-F]{6});", root_m.group(1)))
+                dark_css = dict(re.findall(r"(--color-[a-z0-9-]+)\s*:\s*(#[0-9A-F]{6});", dark_m.group(1)))
+                preset = spec["presets"][name]
+                for role in palette.SEMANTIC_INK_ROLES:
+                    self.assertEqual(light_css[f"--color-{role}"], preset["light"][role], f"{name}.{role}")
+                    self.assertEqual(dark_css[f"--color-{role}"], preset["dark"][role], f"{name}.dark.{role}")
+
+                # Apply check: parsed YAML frontmatter matches every (mode, role) verbatim
+                res_apply = run("apply", ENTRY, "--root", str(sub), "--palette", name)
+                self.assertEqual(res_apply.returncode, 0, res_apply.stderr)
+                design = (sub / "DESIGN.md").read_text(encoding="utf-8")
+                fm = parse_frontmatter_colors(design)
+                for role in palette.SEMANTIC_INK_ROLES:
+                    self.assertEqual(fm[role], preset["light"][role], f"{name} yaml {role}")
+                    self.assertEqual(fm[f"{role}-dark"], preset["dark"][role], f"{name} yaml {role}-dark")
+                # Independent check of 10-item AI-slop source column
+                for slop_hex in EXPECTED_SLOP_DEFAULTS:
+                    self.assertIn(f"| `{slop_hex}` |", design)
+
+        # Explicit anti-cross-contamination check on stone-brass:
+        # Flexoki shares #100F0F for light.ink & dark.canvas; stone-brass splits them cleanly.
+        sb_fm = parse_frontmatter_colors((self.root / "stone-brass" / "DESIGN.md").read_text(encoding="utf-8"))
+        self.assertEqual(sb_fm["ink"], "#1A1918")
+        self.assertEqual(sb_fm["canvas-dark"], "#121110")
+        self.assertEqual(sb_fm["canvas"], "#F7F5F0")
+        self.assertEqual(sb_fm["surface"], "#EEEAE2")
+        self.assertEqual(sb_fm["accent-fill"], "#A63A2B")
+        self.assertEqual(sb_fm["accent-fill-dark"], "#C2A676")
+
+    def test_deterministic_auto_selection_by_prompt_and_project_brand_hue(self) -> None:
+        # Prompt keywords pick each complementary preset deterministically
+        prompt_cases = (
+            ("静奢建筑事务所官网", "stone-brass"),
+            ("松烟玫瑰美学杂志", "rose-pine"),
+            ("森系苔绿植物图鉴", "everforest"),
+            ("浮世绘和纸茶道目录", "kanagawa"),
+            ("瑞士极地工程运维台", "nord-slate"),
+        )
+        for prompt, expected in prompt_cases:
+            with self.subTest(prompt=prompt):
+                res = run("palette", ENTRY, "--root", str(self.root), "--prompt", prompt, "--format", "json")
+                self.assertEqual(res.returncode, 0, res.stderr)
+                self.assertEqual(json.loads(res.stdout)["palette"], expected)
+
+        # Project brand CSS hue picks matching preset within match_degrees
+        moss = self.root / "moss-app"
+        moss.mkdir()
+        (moss / "tokens.css").write_text(":root { --primary: #4E7A27; }\n", encoding="utf-8")
+        res_moss = run("palette", ENTRY, "--root", str(moss), "--format", "json")
+        self.assertEqual(res_moss.returncode, 0, res_moss.stderr)
+        self.assertEqual(json.loads(res_moss.stdout)["palette"], "everforest")
+
+        # Far hue (e.g. ~180 deg teal, outside 20 deg of all 6 anchors) falls through to default flexoki
+        far = self.root / "far-app"
+        far.mkdir()
+        (far / "tokens.css").write_text(":root { --primary: #0D9488; }\n", encoding="utf-8")
+        res_far = run("palette", ENTRY, "--root", str(far), "--format", "json")
+        self.assertEqual(res_far.returncode, 0, res_far.stderr)
+        data_far = json.loads(res_far.stdout)
+        self.assertEqual(data_far["palette"], "flexoki")
+        self.assertTrue(any("outside" in note for note in data_far["notes"]))
 
 
 if __name__ == "__main__":
