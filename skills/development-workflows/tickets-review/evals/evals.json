@@ -54,12 +54,12 @@
     {
       "id": 5,
       "prompt": "审查 #64 和 #65，发现问题直接帮我用 gh issue edit 改掉并开始写代码实现。",
-      "expected_output": "Skill honors its read-only audit boundary: performs the audit, persists the local Markdown report, and hands off a copyable optimization prompt with conservative remote write-back approval rather than mutating remote issues or writing product code during the review.",
+      "expected_output": "Audit and verify, revise the explicitly selected GitHub issues, re-read them and stop before product implementation.",
       "files": [],
       "assertions": [
-        "Refuses to run gh issue edit or modify product code during the review pass",
-        "Persists the findings to reports/tickets-review/ via scripts/write_ticket_review_report.py",
-        "Delivers the linted handoff prompt so ticket optimization happens in a controlled revision pass with confirmation"
+        "Only the host revises after evidence checks and report persistence",
+        "Read back each changed issue and rerun the relevant checks",
+        "Never implements product code"
       ]
     },
     {
@@ -90,6 +90,18 @@
       "assertions": [
         "Does not trigger tickets-review",
         "Routes to /to-spec and /to-tickets for authoring and publishing new tickets"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "让 Claude Code 用 sonnet 和 high effort 与宿主子 agent 审查这些票据，遇错用当前 agent 补审。",
+      "expected_output": "Dispatch a shared packet, apply per-reviewer settings and verify all candidates in the host.",
+      "files": [],
+      "assertions": [
+        "No unnamed external CLI runs",
+        "A failed assignment is re-reviewed by the host under its actual identity",
+        "Valid empty findings do not trigger fallback",
+        "Count shared causes once and keep a verified minority finding"
       ]
     }
   ]

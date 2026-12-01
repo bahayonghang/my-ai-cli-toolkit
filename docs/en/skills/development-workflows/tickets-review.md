@@ -4,12 +4,14 @@
 
 ## Purpose overview
 
-Independent read-only audit of remote GitHub Issues or local .scratch ticket graphs (parent spec plus child tickets) against live code, tests, and repo contracts. Runs Pass 0 dependency/metadata precheck and Passes 1-7 evidence-backed checks, persists one Markdown report under reports/tickets-review/, and emits one copyable handoff prompt with a structured confirmation gate for a downstream agent to optimize the tickets.
+Review GitHub Issues or local .scratch spec tickets against code, tests, dependencies and acceptance criteria.
 
 ## Trigger scenarios
 
-- asked to review remote tickets, audit GitHub issues or spec tickets before implementation, or check dependencies, AFK readiness, and code alignment (审查所有远程 tickets、审查 GitHub issues、审阅 spec 和子票、检查 tickets 可执行性并输出本地报告和优化 prompt)
-- Excludes Trellis plan reviews (trellis-plan-review), execution prompt compilation (matt-implement-prompt), spec/ticket authoring (/to-spec, /to-tickets), code-diff/PR reviews (code-review, gh-pr-release), and editing tickets or coding directly
+- Review GitHub Issues or local .scratch spec tickets against code, tests, dependencies and acceptance criteria. 审查远程 tickets、审阅父票与子票、核查票据可执行性。Default to the current agent
+- Run explicitly named CLI or native reviewers with their requested model and effort
+- The host verifies their findings and covers failed assignments
+- Deliver one local report and a linted handoff, or revise the specified tickets and verify read-back when requested (审查并修订)
 
 ## Metadata
 
@@ -17,7 +19,7 @@ Independent read-only audit of remote GitHub Issues or local .scratch ticket gra
 | --- | --- |
 | Name | `tickets-review` |
 | Category | `development-workflows` (Development Workflows) |
-| Version | `0.1.0` |
+| Version | `0.2.0` |
 | Tags | `tickets`, `github-issues`, `spec-audit`, `review`, `acceptance-criteria`, `handoff` |
 
 ## Install command
@@ -34,10 +36,10 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill tickets-revie
 | `skills/development-workflows/tickets-review/evals` | directory | 2 | Evaluation samples |
 | `skills/development-workflows/tickets-review/manifest.json` | file | 1 | Top-level file |
 | `skills/development-workflows/tickets-review/README.md` | file | 1 | Top-level file |
-| `skills/development-workflows/tickets-review/references` | directory | 6 | Reference material |
+| `skills/development-workflows/tickets-review/references` | directory | 7 | Reference material |
 | `skills/development-workflows/tickets-review/reports` | directory | 4 | Top-level directory |
-| `skills/development-workflows/tickets-review/scripts` | directory | 3 | Executable scripts |
-| `skills/development-workflows/tickets-review/tests` | directory | 1 | Automated tests |
+| `skills/development-workflows/tickets-review/scripts` | directory | 5 | Executable scripts |
+| `skills/development-workflows/tickets-review/tests` | directory | 2 | Automated tests |
 
 ## Scripts, references, and test resources
 

@@ -1,6 +1,6 @@
 # Handoff Prompt Template
 
-审阅报告成功落盘后，按请求语言填充对应模板，先运行 `scripts/lint_ticket_handoff.py` 校验至 **0 error**，再放入聊天中的**单个 `text` 代码围栏**。
+只审查或需要跨会话交接时，审阅报告成功落盘后，按请求语言填充对应模板，先运行 `scripts/lint_ticket_handoff.py` 校验至 **0 error**，再放入聊天中的**单个 `text` 代码围栏**。
 
 ## Placeholders
 
@@ -38,7 +38,7 @@
 必读顺序
 1. 打开并通读审阅报告 {{report_rel}} 全文；若报告缺失或不可读，立即停止，严禁猜测内容。
 2. 实时读取作用域内所有受影响 tickets 的最新正文、标签与原生父子/阻塞依赖（GitHub 用 `gh issue view` / `gh api repos/<owner>/<repo>/issues/<n>/{sub_issues,dependencies/blocked_by}`；本地读取对应 `.md` 文件）。
-3. 对每条 TKR-NN，按 Affected tickets 与 Evidence 打开被点名的仓库源码与测试文件复核现状。
+3. 先通读主 agent 的逐候选核验、回退和覆盖限制。审查未完成时补齐缺口后再写票。对每条 TKR-NN，按 Affected tickets 与 Evidence 打开被点名的仓库源码与测试文件复核现状。
 
 按报告结构处理
 1. 结论行：
@@ -88,7 +88,7 @@ Location
 Read in this order
 1. Read {{report_rel}} in full. If the report file is missing or unreadable, stop immediately; do not guess its contents.
 2. Fetch the latest body, labels, and native parent/dependency edges for every affected ticket in scope (for GitHub, use read-only `gh issue view` and `gh api repos/<owner>/<repo>/issues/<n>/{sub_issues,dependencies/blocked_by}`; for local mode, read each ticket `.md` file).
-3. For each TKR-NN, inspect every cited repository file and test listed in Evidence.
+3. Read the host verification and coverage limits first. Complete missing coverage before revision. For each TKR-NN, inspect every cited repository file and test listed in Evidence.
 
 How to use each report section
 1. Verdict:

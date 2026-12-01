@@ -37,3 +37,7 @@
 
 - No `skills.sh` or SkillsMP user ratings/reviews (`rating evidence unavailable`).
 - No live multi-provider behavioral A/B benchmark or independent human blind review yet (`missing evidence`).
+
+## 2026-12-01 reviewer and revision update
+
+Reviewed first-party cross-review for named CLI execution, model/effort, isolation and independent receipts. For ticket audits, use a ticket-specific schema and merge by verified root cause. ECC Santa Method (MIT) informed bounded rechecks after correction. Fixed panel size and unanimous voting do not fit this task. See the dated planning record under .trellis/research/tickets-review-multi-agent-plan.md in the source repository.

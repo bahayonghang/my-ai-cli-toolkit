@@ -4,13 +4,12 @@
   "description_concepts": [
     "artifact_handoff",
     "review_action",
-    "slash_name",
     "ticket_scope"
   ],
   "missing_description_concepts": [],
   "summary": {
-    "total": 17,
-    "passed": 17,
+    "total": 20,
+    "passed": 20,
     "false_positive": 0,
     "false_negative": 0,
     "pass_rate": 1.0
@@ -24,10 +23,9 @@
         "expected_trigger": true,
         "predicted_trigger": true,
         "passed": true,
-        "score": 0.75,
+        "score": 0.667,
         "matched_concepts": [
           "review_action",
-          "slash_name",
           "ticket_scope"
         ],
         "negative_pattern": null
@@ -38,7 +36,7 @@
         "expected_trigger": true,
         "predicted_trigger": true,
         "passed": true,
-        "score": 0.5,
+        "score": 0.667,
         "matched_concepts": [
           "review_action",
           "ticket_scope"
@@ -51,7 +49,7 @@
         "expected_trigger": true,
         "predicted_trigger": true,
         "passed": true,
-        "score": 0.75,
+        "score": 1.0,
         "matched_concepts": [
           "artifact_handoff",
           "review_action",
@@ -65,7 +63,7 @@
         "expected_trigger": true,
         "predicted_trigger": true,
         "passed": true,
-        "score": 0.75,
+        "score": 1.0,
         "matched_concepts": [
           "artifact_handoff",
           "review_action",
@@ -79,7 +77,7 @@
         "expected_trigger": true,
         "predicted_trigger": true,
         "passed": true,
-        "score": 0.75,
+        "score": 1.0,
         "matched_concepts": [
           "artifact_handoff",
           "review_action",
@@ -93,7 +91,7 @@
         "expected_trigger": true,
         "predicted_trigger": true,
         "passed": true,
-        "score": 0.75,
+        "score": 1.0,
         "matched_concepts": [
           "artifact_handoff",
           "review_action",
@@ -111,7 +109,6 @@
         "matched_concepts": [
           "artifact_handoff",
           "review_action",
-          "slash_name",
           "ticket_scope"
         ],
         "negative_pattern": null
@@ -122,9 +119,35 @@
         "expected_trigger": true,
         "predicted_trigger": true,
         "passed": true,
-        "score": 0.75,
+        "score": 1.0,
         "matched_concepts": [
           "artifact_handoff",
+          "review_action",
+          "ticket_scope"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "用 Claude Code 指定 model 和 effort 审查这些子票并修订",
+        "family": "named-reviewer-and-revise",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "review_action",
+          "ticket_scope"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Review these GitHub issues with two native agents and fall back to the current agent on error",
+        "family": "native-with-fallback",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
           "review_action",
           "ticket_scope"
         ],
@@ -138,7 +161,7 @@
         "expected_trigger": false,
         "predicted_trigger": false,
         "passed": true,
-        "score": 0.25,
+        "score": 0.333,
         "matched_concepts": [
           "review_action"
         ],
@@ -182,7 +205,7 @@
         "expected_trigger": false,
         "predicted_trigger": false,
         "passed": true,
-        "score": 0.25,
+        "score": 0.333,
         "matched_concepts": [
           "review_action"
         ],
@@ -194,7 +217,7 @@
         "expected_trigger": false,
         "predicted_trigger": false,
         "passed": true,
-        "score": 0.5,
+        "score": 0.667,
         "matched_concepts": [
           "artifact_handoff",
           "ticket_scope"
@@ -207,7 +230,7 @@
         "expected_trigger": false,
         "predicted_trigger": false,
         "passed": true,
-        "score": 0.25,
+        "score": 0.333,
         "matched_concepts": [
           "ticket_scope"
         ],
@@ -219,7 +242,7 @@
         "expected_trigger": false,
         "predicted_trigger": false,
         "passed": true,
-        "score": 0.25,
+        "score": 0.333,
         "matched_concepts": [
           "review_action"
         ],
@@ -234,6 +257,18 @@
         "score": 0.0,
         "matched_concepts": [],
         "negative_pattern": "合并 pr"
+      },
+      {
+        "prompt": "让 Claude Code 用 high effort 审查这个 PR 的 diff",
+        "family": "named-pr-review",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.333,
+        "matched_concepts": [
+          "review_action"
+        ],
+        "negative_pattern": "审查这个 pr"
       }
     ]
   }

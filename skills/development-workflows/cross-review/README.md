@@ -94,3 +94,7 @@ python "<skill-dir>/scripts/review.py" backends --json
 - 项目验收运行 `just ci`；作者工具的 `validate_skill.py` 用于检查技能包。0.1.0 的开发范围见[规格与 tickets](planning/spec.md)，0.2.0 的规格是 [#76](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/76)。方法参考和取舍见[调研记录](reports/prior-art-research.md)。
 
 创作方法来源：qiaomu-meta-skill，Copyright (c) 向阳乔木。[X](https://x.com/vista8) · [GitHub](https://github.com/joeseesun/)
+
+## 供票据审查复用的 CLI 入口
+
+`scripts/review_batch.py --reviewer SPEC` 从 stdin 接收 protocol 1 的提示、证据与结果 schema，调用点名的后端后返回答复及实际运行信息。票据包负责验证返回的票号、批次与证据。此入口不会启动 Git 范围审查或生成代码审查报告。
