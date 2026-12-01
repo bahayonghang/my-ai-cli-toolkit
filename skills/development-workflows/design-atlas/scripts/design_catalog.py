@@ -43,9 +43,17 @@ signals reads the project root (package.json, pyproject.toml, Cargo.toml, the
 README head, CSS token blocks, Tailwind config, DESIGN.md) and prints JSON. It
 never writes. Unreadable sources are listed in "notes". "frameworks" lists the
 npm frameworks, then "gpui" (and "gpui-kit") when the root Cargo.toml depends
-on GPUI. A GPUI crate one directory down is not a framework of this root; it
-is a note that names the --root to rerun with. When "gpui" is reported, a note
-names references/implementation-gpui.md, the file to implement and verify by.
+on GPUI. When the root Cargo.toml does not report "gpui", signals scans the
+union of [workspace] members (explicit paths and globs, respecting
+workspace.exclude and SKIP_DIRS) and one-level child directories, emitting
+deterministic --root hints for GPUI crates without changing "frameworks". When
+"gpui" is reported, a note names references/implementation-gpui.md, the file to
+implement and verify by; when "gpui-kit" is reported, an additional note directs
+single-source component theme mapping without repeating that file path. When
+Cargo.toml (or, for a GPUI workspace member, its nearest enclosing workspace
+Cargo.toml; never .cargo/config.toml) overrides a GPUI crate via any [patch.*]
+table or a local path dependency, a warning note instructs running
+`cargo metadata` to inspect the resolved source.
 
 route scores every routable entry (non-superseded style, theme, scene; brands
 only with --include-brands) against the prompt and, with --root, the project
@@ -776,12 +784,219 @@ def cargo_frameworks(manifest: dict) -> list[str]:
     return found
 
 
+def _workspace_table(manifest: dict | None) -> dict | None:
+    if not isinstance(manifest, dict):
+        return None
+    workspace = manifest.get("workspace")
+    return workspace if isinstance(workspace, dict) else None
+
+
+def _normalize_workspace_pattern(raw: object) -> str | None:
+    if not isinstance(raw, str):
+        return None
+    text = raw.strip().replace("\\", "/")
+    if not text or text.startswith("/") or Path(text).is_absolute():
+        return None
+    if len(text) >= 2 and text[1] == ":" and text[0].isalpha():
+        return None
+    while text.startswith("./"):
+        text = text[2:]
+    text = text.rstrip("/")
+    if not text or text == ".":
+        return "."
+    parts = [part for part in text.split("/") if part and part != "."]
+    if not parts or any(part == ".." for part in parts):
+        return None
+    return "/".join(parts)
+
+
+def _expand_workspace_paths(
+    root: Path, root_resolved: Path, patterns: object
+) -> list[tuple[str, Path]]:
+    """Resolve safe relative directory patterns inside root; skip escapes and non-dirs."""
+    if not isinstance(patterns, list):
+        return []
+    found: list[tuple[str, Path]] = []
+    for raw in patterns:
+        pattern = _normalize_workspace_pattern(raw)
+        if not pattern:
+            continue
+        if pattern == ".":
+            found.append((".", root_resolved))
+            continue
+        if any(ch in pattern for ch in "*?["):
+            try:
+                candidates = list(root.glob(pattern))
+            except (OSError, ValueError, NotImplementedError):
+                continue
+        else:
+            candidates = [root / pattern]
+        for candidate in candidates:
+            if not candidate.is_dir():
+                continue
+            try:
+                resolved = candidate.resolve()
+                rel = resolved.relative_to(root_resolved)
+            except (OSError, ValueError):
+                continue
+            found.append((rel.as_posix(), resolved))
+    return found
+
+
+def _resolve_workspace_members(
+    root: Path,
+    workspace: dict | None,
+    *,
+    apply_skip_dirs: bool = True,
+) -> dict[str, Path]:
+    """Return {posix_rel_path: resolved_dir} for [workspace] members minus exclude."""
+    if not isinstance(workspace, dict):
+        return {}
+    root_resolved = root.resolve()
+    excluded = [
+        resolved
+        for rel, resolved in _expand_workspace_paths(root, root_resolved, workspace.get("exclude"))
+        if rel != "."
+    ]
+    members: dict[str, Path] = {}
+    seen_resolved: set[Path] = set()
+    for rel_posix, resolved in _expand_workspace_paths(root, root_resolved, workspace.get("members")):
+        if rel_posix == ".":
+            continue
+        if apply_skip_dirs and any(part in SKIP_DIRS for part in rel_posix.split("/")):
+            continue
+        if any(resolved == ex or resolved.is_relative_to(ex) for ex in excluded):
+            continue
+        if resolved in seen_resolved:
+            continue
+        seen_resolved.add(resolved)
+        members[rel_posix] = resolved
+    return members
+
+
+def _cargo_child_candidates(root: Path, root_manifest: dict | None) -> list[tuple[str, Path]]:
+    """Union of [workspace] members and 1-level child dirs, filtered by exclude and SKIP_DIRS."""
+    root_resolved = root.resolve()
+    workspace = _workspace_table(root_manifest)
+    excluded = (
+        [
+            resolved
+            for rel, resolved in _expand_workspace_paths(root, root_resolved, workspace.get("exclude"))
+            if rel != "."
+        ]
+        if workspace is not None
+        else []
+    )
+    candidates: dict[str, Path] = {}
+    seen_resolved: set[Path] = set()
+
+    def add(rel_posix: str, resolved: Path) -> None:
+        if not rel_posix or rel_posix == ".":
+            return
+        if any(part in SKIP_DIRS for part in rel_posix.split("/")):
+            return
+        if any(resolved == ex or resolved.is_relative_to(ex) for ex in excluded):
+            return
+        if resolved in seen_resolved:
+            return
+        seen_resolved.add(resolved)
+        candidates[rel_posix] = resolved
+
+    for rel_posix, resolved in _resolve_workspace_members(root, workspace, apply_skip_dirs=True).items():
+        add(rel_posix, resolved)
+    for child in sorted(p for p in root.iterdir() if p.is_dir() and p.name not in SKIP_DIRS):
+        try:
+            resolved = child.resolve()
+            rel_posix = resolved.relative_to(root_resolved).as_posix()
+        except (OSError, ValueError):
+            continue
+        add(rel_posix, resolved)
+    return sorted(candidates.items(), key=lambda item: item[0])
+
+
+def _is_gpui_package(key: str, spec: object) -> bool:
+    package = spec.get("package") if isinstance(spec, dict) else None
+    return any(isinstance(name, str) and name in CARGO_FRAMEWORKS for name in (key, package))
+
+
+def _cargo_has_patch_gpui(manifest: dict | None) -> bool:
+    """True when any [patch.*] table references a recognized CARGO_FRAMEWORKS package."""
+    if not isinstance(manifest, dict):
+        return False
+    patch = manifest.get("patch")
+    if not isinstance(patch, dict):
+        return False
+    for source_table in patch.values():
+        if not isinstance(source_table, dict):
+            continue
+        for key, spec in source_table.items():
+            if _is_gpui_package(key, spec):
+                return True
+    return False
+
+
+def _cargo_has_local_path_gpui(tables: list[dict]) -> bool:
+    """True when any given dependency table uses local path = for a recognized GPUI package."""
+    for table in tables:
+        for key, spec in table.items():
+            if not isinstance(spec, dict):
+                continue
+            local_path = spec.get("path")
+            if isinstance(local_path, str) and local_path.strip() and _is_gpui_package(key, spec):
+                return True
+    return False
+
+
+def _enclosing_workspace_manifest(root: Path) -> dict | None:
+    """Find the nearest ancestor Cargo.toml with [workspace] whose members cover root."""
+    target = root.resolve()
+    for ancestor in target.parents:
+        manifest_path = ancestor / "Cargo.toml"
+        if not manifest_path.is_file():
+            continue
+        try:
+            manifest = _read_toml(manifest_path)
+        except Exception:  # noqa: BLE001 - unreadable ancestor outside --root is ignored
+            continue
+        workspace = _workspace_table(manifest)
+        if workspace is None:
+            continue
+        members = _resolve_workspace_members(ancestor, workspace, apply_skip_dirs=False)
+        if any(member_resolved == target for member_resolved in members.values()):
+            return manifest
+        return None
+    return None
+
+
+def _vendored_gpui_source(root: Path, root_manifest: dict | None, cargo: list[str]) -> str | None:
+    """Return where a vendored or patched GPUI dependency is declared, or None."""
+    if root_manifest is None:
+        return None
+    if _cargo_has_patch_gpui(root_manifest) or _cargo_has_local_path_gpui(
+        _cargo_dep_tables(root_manifest)
+    ):
+        return "Cargo.toml"
+    if "gpui" in cargo and _workspace_table(root_manifest) is None:
+        ancestor_manifest = _enclosing_workspace_manifest(root)
+        if ancestor_manifest is not None:
+            ancestor_ws = _workspace_table(ancestor_manifest)
+            ws_deps = (
+                [ancestor_ws["dependencies"]]
+                if isinstance(ancestor_ws, dict) and isinstance(ancestor_ws.get("dependencies"), dict)
+                else []
+            )
+            if _cargo_has_patch_gpui(ancestor_manifest) or _cargo_has_local_path_gpui(ws_deps):
+                return "workspace Cargo.toml"
+    return None
+
+
 def collect_signals(root: Path) -> dict:
     """Read-only project scan. Missing or unreadable sources are recorded in notes."""
     notes: list[str] = []
     project: dict = {"name": None, "description": None, "keywords": [], "readme": ""}
     deps: list[str] = []
     cargo: list[str] = []
+    root_cargo_manifest: dict | None = None
     out: dict = {
         "root": str(root),
         "project": project,
@@ -820,6 +1035,7 @@ def collect_signals(root: Path) -> dict:
             notes.append(f"{name} skipped: {error}")
             continue
         if name == "Cargo.toml":
+            root_cargo_manifest = data
             cargo = cargo_frameworks(data)
         for dotted in table:
             node = data
@@ -832,20 +1048,20 @@ def collect_signals(root: Path) -> dict:
                     project["keywords"].extend(str(k) for k in node["keywords"])
 
     if "gpui" not in cargo and root.is_dir():
-        # A UI crate one level down is a hint only: its tokens and DESIGN.md belong to that root.
-        for child in sorted(p for p in root.iterdir() if p.is_dir() and p.name not in SKIP_DIRS):
-            manifest = child / "Cargo.toml"
+        # Workspace members and 1-level child crates are hints only: tokens and DESIGN.md belong to that root.
+        for rel_posix, member_dir in _cargo_child_candidates(root, root_cargo_manifest):
+            manifest = member_dir / "Cargo.toml"
             if not manifest.is_file():
                 continue
             try:
                 nested = cargo_frameworks(_read_toml(manifest))
             except Exception as error:  # noqa: BLE001 - any parse failure is a note
-                notes.append(f"{child.name}/Cargo.toml skipped: {error}")
+                notes.append(f"{rel_posix}/Cargo.toml skipped: {error}")
                 continue
             if "gpui" in nested:
                 notes.append(
-                    f"GPUI dependency found in {child.name}/Cargo.toml but not at this root; "
-                    f'rerun with --root "{(root / child.name).as_posix()}"'
+                    f"GPUI dependency found in {rel_posix}/Cargo.toml but not at this root; "
+                    f'rerun with --root "{(root / rel_posix).as_posix()}"'
                 )
 
     readmes = sorted(p for p in root.iterdir() if p.is_file() and p.name.lower().startswith("readme")) if root.is_dir() else []
@@ -931,6 +1147,18 @@ def collect_signals(root: Path) -> dict:
         notes.append(
             f"GPUI project: implement and verify by {GPUI_SPEC} in the skill directory, "
             "not by the browser steps"
+        )
+    if "gpui-kit" in cargo:
+        notes.append(
+            "gpui-kit detected: map DESIGN.md roles into the component theme from one "
+            "single-source token module (see the gpui-kit section of the GPUI reference); "
+            "do not maintain parallel token sets"
+        )
+    vendored_source = _vendored_gpui_source(root, root_cargo_manifest, cargo)
+    if vendored_source is not None:
+        notes.append(
+            f"vendored/patched GPUI detected in {vendored_source}: run `cargo metadata` "
+            "to inspect the resolved crate source instead of assuming standard upstream GPUI API"
         )
 
     design = [p for p in root.iterdir() if p.is_file() and p.name.lower() == "design.md"] if root.is_dir() else []

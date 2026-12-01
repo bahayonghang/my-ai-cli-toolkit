@@ -615,6 +615,320 @@ class CargoSignalTests(unittest.TestCase):
         self.assertEqual(json.loads(inner.stdout)["frameworks"], ["gpui", "gpui-kit"])
         self.assertEqual(json.loads(inner.stdout)["project"]["name"], "desk")
 
+    def test_workspace_members_union_with_one_level_scan_and_deterministic_order(self) -> None:
+        manifest = (
+            '[workspace]\n'
+            'members = ["crates/desktop-ui", "packages/*", "desktop"]\n\n'
+            '[workspace.dependencies]\n'
+            'anyhow = "1"\n'
+        )
+        gpui_pre = '[package]\nname = "preview"\n\n[dependencies]\ngpui-pre = "=0.3.15"\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "Cargo.toml").write_text(manifest, encoding="utf-8")
+            files = {
+                "crates/desktop-ui/Cargo.toml": GPUI_COMPONENT,
+                "packages/shell/Cargo.toml": gpui_pre,
+                "packages/core/Cargo.toml": '[package]\nname = "core"\n\n[dependencies]\nanyhow = "1"\n',
+                "desktop/Cargo.toml": GPUI_GIT,
+                "extra-ui/Cargo.toml": GPUI_GIT,
+                "broken/Cargo.toml": "not = [valid",
+                "apps/unlisted/Cargo.toml": GPUI_GIT,
+            }
+            for rel, content in files.items():
+                path = root / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content, encoding="utf-8")
+            data = dc.collect_signals(root)
+        self.assertEqual(data["frameworks"], [])
+        self.assertFalse([n for n in data["notes"] if "implementation-gpui" in n], data["notes"])
+        self.assertTrue(any(n.startswith("broken/Cargo.toml skipped") for n in data["notes"]), data["notes"])
+        hints = [n for n in data["notes"] if "--root" in n]
+        self.assertEqual(
+            [h.split("found in ", 1)[1].split(" but ", 1)[0] for h in hints],
+            [
+                "crates/desktop-ui/Cargo.toml",
+                "desktop/Cargo.toml",
+                "extra-ui/Cargo.toml",
+                "packages/shell/Cargo.toml",
+            ],
+            hints,
+        )
+        for rel_dir, hint in zip(
+            ("crates/desktop-ui", "desktop", "extra-ui", "packages/shell"),
+            hints,
+        ):
+            suggested = Path(hint.split("--root ", 1)[1].strip('"'))
+            self.assertEqual(suggested, root / rel_dir)
+
+    def test_workspace_exclude_skip_dirs_and_escape_patterns_are_not_scanned(self) -> None:
+        with tempfile.TemporaryDirectory() as outer_tmp:
+            outer = Path(outer_tmp)
+            (outer / "outside").mkdir()
+            (outer / "outside" / "Cargo.toml").write_text(GPUI_GIT, encoding="utf-8")
+            root = outer / "repo"
+            root.mkdir()
+            manifest = (
+                '[workspace]\n'
+                'members = ["crates/*", "vendor/*", "target/*", "../outside", "/abs/path", "."]\n'
+                'exclude = ["crates/ignored", "crates/exp-*", "legacy"]\n'
+            )
+            (root / "Cargo.toml").write_text(manifest, encoding="utf-8")
+            files = {
+                "crates/active/Cargo.toml": GPUI_GIT,
+                "crates/ignored/Cargo.toml": GPUI_GIT,
+                "crates/exp-demo/Cargo.toml": GPUI_GIT,
+                "legacy/Cargo.toml": GPUI_GIT,
+                "vendor/gpui-fork/Cargo.toml": GPUI_GIT,
+                "target/debug-ui/Cargo.toml": GPUI_GIT,
+                "ref/sample/Cargo.toml": GPUI_GIT,
+            }
+            for rel, content in files.items():
+                path = root / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content, encoding="utf-8")
+            data = dc.collect_signals(root)
+        self.assertEqual(data["frameworks"], [])
+        hints = [n for n in data["notes"] if "--root" in n]
+        self.assertEqual(len(hints), 1, data["notes"])
+        self.assertIn("crates/active/Cargo.toml", hints[0])
+
+    def test_gpui_kit_emits_single_source_theme_note_without_repeating_gpui_spec_path(self) -> None:
+        cases = (
+            '[package]\nname = "desk"\n\n[dependencies]\ngpui-kit = "0.12"\n',
+            '[package]\nname = "desk"\n\n[dependencies]\ngpui-component = "0.12"\n',
+            '[package]\nname = "desk"\n\n[dependencies]\nkit = { package = "gpui-kit", version = "0.12" }\n',
+        )
+        for manifest in cases:
+            with self.subTest(manifest=manifest):
+                data = self.signals(manifest)
+                self.assertEqual(data["frameworks"], ["gpui", "gpui-kit"])
+                notes = data["notes"]
+                self.assertEqual(
+                    len([n for n in notes if "references/implementation-gpui.md" in n]), 1, notes
+                )
+                self.assertEqual(
+                    len([n for n in notes if "implementation-gpui" in n]), 1, notes
+                )
+                kit_notes = [n for n in notes if "gpui-kit" in n]
+                self.assertEqual(len(kit_notes), 1, notes)
+                self.assertIn("single-source", kit_notes[0].lower())
+                self.assertIn("theme", kit_notes[0].lower())
+                self.assertNotIn("implementation-gpui", kit_notes[0])
+                self.assertNotIn("--root", kit_notes[0])
+
+    def test_plain_gpui_and_non_gpui_do_not_emit_gpui_kit_note(self) -> None:
+        cases = (
+            GPUI_GIT,
+            '[package]\nname = "desk"\n\n[dependencies]\ngpui-pre = "=0.3.15"\n',
+            '[package]\nname = "desk"\n\n[dependencies]\ngpui-ce = "0.3"\n',
+            '[package]\nname = "desk"\n\n[dependencies]\ntauri = "2"\n',
+            '[package]\nname = "cli"\n\n[dependencies]\nclap = "4"\n',
+        )
+        for manifest in cases:
+            with self.subTest(manifest=manifest):
+                notes = self.signals(manifest)["notes"]
+                self.assertFalse([n for n in notes if "gpui-kit" in n], notes)
+
+    def test_root_patch_tables_trigger_vendored_gpui_warning(self) -> None:
+        cases = (
+            '[package]\nname = "desk"\n\n[dependencies]\ngpui-kit = "0.12"\n\n'
+            '[patch.crates-io]\ngpui-pre = { path = "vendor/gpui" }\n',
+            '[package]\nname = "desk"\n\n[dependencies]\ngpui-kit = "0.12"\n\n'
+            '[patch.crates-io]\ngpui-pre = { git = "https://example.com/fork/gpui", rev = "abc1234" }\n',
+            '[package]\nname = "desk"\n\n[dependencies]\ngpui = "0.2"\n\n'
+            '[patch.crates-io]\ngpui = "0.2.9"\n',
+            '[package]\nname = "desk"\n\n[dependencies]\ngpui-kit = "0.12"\n\n'
+            '[patch.crates-io]\nforked = { package = "gpui-pre", path = "vendor/gpui" }\n',
+            '[package]\nname = "desk"\n\n[dependencies]\ngpui = { git = "https://github.com/zed-industries/zed" }\n\n'
+            '[patch."https://github.com/zed-industries/zed"]\ngpui = { path = "vendor/gpui" }\n',
+            '[workspace]\nmembers = ["crates/*"]\n\n'
+            '[patch.crates-io]\ngpui-pre = { path = "vendor/gpui" }\n',
+        )
+        for manifest in cases:
+            with self.subTest(manifest=manifest):
+                notes = self.signals(manifest)["notes"]
+                warnings = [n for n in notes if "cargo metadata" in n]
+                self.assertEqual(len(warnings), 1, notes)
+                self.assertIn("vendored/patched", warnings[0].lower())
+                self.assertNotIn("implementation-gpui", warnings[0])
+                self.assertNotIn("--root", warnings[0])
+                self.assertNotIn("Rust source", warnings[0])
+
+    def test_root_local_path_dependencies_trigger_vendored_gpui_warning(self) -> None:
+        cases = (
+            '[package]\nname = "desk"\n\n[dependencies]\ngpui = { path = "vendor/gpui" }\n',
+            '[package]\nname = "desk"\n\n[dependencies]\nui = { package = "gpui-pre", path = "vendor/gpui" }\n',
+            GPUI_WORKSPACE_PATH,
+            '[package]\nname = "desk"\n\n[target.\'cfg(windows)\'.dependencies]\n'
+            'gpui = { path = "vendor/gpui" }\n',
+            '[package]\nname = "desk"\n\n[dependencies]\ngpui-kit = { path = "vendor/gpui-kit" }\n',
+            '[package]\nname = "desk"\n\n[dependencies]\ngpui = { path = "vendor/gpui" }\n\n'
+            '[patch.crates-io]\ngpui = { path = "vendor/gpui" }\n',
+        )
+        for manifest in cases:
+            with self.subTest(manifest=manifest):
+                data = self.signals(manifest)
+                notes = data["notes"]
+                warnings = [n for n in notes if "cargo metadata" in n]
+                self.assertEqual(len(warnings), 1, notes)
+                self.assertEqual(
+                    len([n for n in notes if "references/implementation-gpui.md" in n]), 1, notes
+                )
+
+    def test_ordinary_registry_git_dev_and_cargo_config_do_not_trigger_vendored_warning(self) -> None:
+        cases = (
+            GPUI_GIT,
+            GPUI_TARGET,
+            GPUI_RENAMED,
+            GPUI_COMPONENT,
+            '[workspace]\nmembers = ["crates/app"]\n\n[workspace.dependencies]\n'
+            'gpui = { git = "https://github.com/zed-industries/zed", rev = "322cd509" }\n',
+            '[package]\nname = "cli"\n\n[dependencies]\nclap = "4"\n\n'
+            '[dev-dependencies]\ngpui = { path = "vendor/gpui" }\n',
+            '[package]\nname = "desk"\n\n[dependencies]\ngpui = "0.2"\n\n'
+            '[patch.crates-io]\nserde = { path = "vendor/serde" }\n',
+            '[package]\nname = "tauri-app"\n\n[dependencies]\ntauri = { path = "vendor/tauri" }\n\n'
+            '[patch.crates-io]\ntauri = { path = "vendor/tauri" }\n',
+            '[package]\nname = "odd"\npatch = "gpui"\n',
+        )
+        for manifest in cases:
+            with self.subTest(manifest=manifest):
+                notes = self.signals(manifest)["notes"]
+                self.assertFalse([n for n in notes if "cargo metadata" in n], notes)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "Cargo.toml").write_text(
+                '[package]\nname = "desk"\n\n[dependencies]\ngpui = "0.2"\n',
+                encoding="utf-8",
+            )
+            (root / ".cargo").mkdir()
+            (root / ".cargo" / "config.toml").write_text(
+                '[patch.crates-io]\ngpui = { path = "vendor/gpui" }\n',
+                encoding="utf-8",
+            )
+            notes = dc.collect_signals(root)["notes"]
+            self.assertFalse([n for n in notes if "cargo metadata" in n], notes)
+
+    def test_member_root_inherits_enclosing_workspace_patch_and_path_warnings(self) -> None:
+        keys = [
+            "root", "project", "dependency_hints", "frameworks", "palette", "fonts",
+            "tailwind", "design_md", "notes",
+        ]
+        for patch_line in (
+            'gpui-pre = { path = "vendor/gpui" }',
+            'gpui-pre = { git = "https://example.com/fork/gpui", rev = "abc1234" }',
+        ):
+            with self.subTest(patch_line=patch_line), tempfile.TemporaryDirectory() as tmp:
+                ws = Path(tmp)
+                (ws / "Cargo.toml").write_text(
+                    '[workspace]\nmembers = ["crates/*"]\nexclude = ["crates/excluded"]\n\n'
+                    f'[patch.crates-io]\n{patch_line}\n',
+                    encoding="utf-8",
+                )
+                files = {
+                    "crates/desktop-ui/Cargo.toml": (
+                        '[package]\nname = "desktop-ui"\nversion = "0.1.0"\n\n'
+                        '[dependencies]\ngpui-kit = "0.12"\n'
+                    ),
+                    "crates/cli/Cargo.toml": (
+                        '[package]\nname = "cli"\nversion = "0.1.0"\n\n[dependencies]\nclap = "4"\n'
+                    ),
+                    "crates/excluded/Cargo.toml": (
+                        '[package]\nname = "excluded"\n\n[dependencies]\ngpui = "0.2"\n'
+                    ),
+                    "crates/own-ws/Cargo.toml": (
+                        '[workspace]\nmembers = []\n\n[package]\nname = "own-ws"\n\n'
+                        '[dependencies]\ngpui = "0.2"\n'
+                    ),
+                    "standalone/app/Cargo.toml": (
+                        '[package]\nname = "standalone"\n\n[dependencies]\ngpui = "0.2"\n'
+                    ),
+                }
+                for rel, content in files.items():
+                    path = ws / rel
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(content, encoding="utf-8")
+
+                before = {p.as_posix(): p.read_bytes() for p in ws.rglob("*") if p.is_file()}
+                ws_proc = run("signals", "--root", str(ws))
+                ui_proc = run("signals", "--root", str(ws / "crates" / "desktop-ui"))
+                after = {p.as_posix(): p.read_bytes() for p in ws.rglob("*") if p.is_file()}
+
+                self.assertEqual((ws_proc.returncode, ui_proc.returncode), (0, 0), ws_proc.stderr + ui_proc.stderr)
+                self.assertEqual(before, after)
+                ws_data = json.loads(ws_proc.stdout)
+                ui_data = json.loads(ui_proc.stdout)
+                self.assertEqual(list(ws_data), keys)
+                self.assertEqual(list(ui_data), keys)
+
+                self.assertEqual(ws_data["frameworks"], [])
+                self.assertEqual(len([n for n in ws_data["notes"] if "cargo metadata" in n]), 1, ws_data["notes"])
+                self.assertTrue(
+                    any("crates/desktop-ui/Cargo.toml" in n and "--root" in n for n in ws_data["notes"]),
+                    ws_data["notes"],
+                )
+
+                self.assertEqual(ui_data["frameworks"], ["gpui", "gpui-kit"])
+                self.assertEqual(len([n for n in ui_data["notes"] if "cargo metadata" in n]), 1, ui_data["notes"])
+                self.assertEqual(len([n for n in ui_data["notes"] if "gpui-kit" in n]), 1, ui_data["notes"])
+                self.assertEqual(
+                    len([n for n in ui_data["notes"] if "references/implementation-gpui.md" in n]),
+                    1,
+                    ui_data["notes"],
+                )
+
+                # Sibling non-GPUI member does not receive a spurious GPUI warning.
+                cli_data = dc.collect_signals(ws / "crates" / "cli")
+                self.assertEqual(cli_data["frameworks"], [])
+                self.assertFalse([n for n in cli_data["notes"] if "cargo metadata" in n], cli_data["notes"])
+                self.assertFalse([n for n in cli_data["notes"] if "implementation-gpui" in n], cli_data["notes"])
+
+                # Excluded, unlisted, and nested-[workspace] crates do not inherit outer patch.
+                for isolated in ("crates/excluded", "crates/own-ws", "standalone/app"):
+                    iso_data = dc.collect_signals(ws / isolated)
+                    self.assertEqual(iso_data["frameworks"], ["gpui"])
+                    self.assertFalse(
+                        [n for n in iso_data["notes"] if "cargo metadata" in n],
+                        (isolated, iso_data["notes"]),
+                    )
+
+        # Workspace [workspace.dependencies] local path is inherited by a GPUI member crate.
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            (ws / "Cargo.toml").write_text(GPUI_WORKSPACE_PATH, encoding="utf-8")
+            app = ws / "crates" / "app"
+            app.mkdir(parents=True)
+            (app / "Cargo.toml").write_text(
+                '[package]\nname = "app"\n\n[dependencies]\ngpui = { workspace = true }\n',
+                encoding="utf-8",
+            )
+            app_data = dc.collect_signals(app)
+            self.assertEqual(app_data["frameworks"], ["gpui"])
+            self.assertEqual(len([n for n in app_data["notes"] if "cargo metadata" in n]), 1, app_data["notes"])
+
+        # .cargo/config.toml at workspace root is never read when running in a member crate.
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            (ws / "Cargo.toml").write_text(
+                '[workspace]\nmembers = ["crates/app"]\n',
+                encoding="utf-8",
+            )
+            (ws / ".cargo").mkdir()
+            (ws / ".cargo" / "config.toml").write_text(
+                '[patch.crates-io]\ngpui-pre = { path = "vendor/gpui" }\n',
+                encoding="utf-8",
+            )
+            app = ws / "crates" / "app"
+            app.mkdir(parents=True)
+            (app / "Cargo.toml").write_text(
+                '[package]\nname = "app"\n\n[dependencies]\ngpui-kit = "0.12"\n',
+                encoding="utf-8",
+            )
+            self.assertFalse([n for n in dc.collect_signals(ws)["notes"] if "cargo metadata" in n])
+            self.assertFalse([n for n in dc.collect_signals(app)["notes"] if "cargo metadata" in n])
+
 
 class OverlayTests(RoutingBase):
     def test_overlay_is_valid_and_matches_dedup(self) -> None:
