@@ -246,7 +246,7 @@ Motion:
 
 - Wrap an element with `.with_animation(id, Animation::new(duration).with_easing(...), |element, delta| ...)`. Write the motion spec from [implementation.md](implementation.md) first.
 - `with_animation` reads `App::reduce_motion()` itself: when the flag is set, a one-shot animation renders its end state, a repeating one renders its start state, and no frames are scheduled.
-- The flag defaults to `false`, and GPUI does not set it from the operating system at `322cd509`. Read the system setting at startup and when it changes, then call `cx.set_reduce_motion(...)`. Until the application does this, "respects reduced motion" is false. Which system call to read is outside GPUI and 未验证 here.
+- The flag defaults to `false`, and GPUI does not set it from the operating system at `322cd509`. Read the system setting at startup and when it changes, then call `cx.set_reduce_motion(...)`. Until the application does this, "respects reduced motion" is false. On Windows, see [gpui-windows.md](gpui-windows.md) section 3 for documented Win32/WinRT system queries; other operating systems are outside GPUI and 未验证 here.
 - Focus indicators never animate. Keyboard state changes do not animate.
 
 Last verified: 2026-11-18 against [animation.rs][g-anim] and [app.rs][g-app] (**source**; no animation was run in the spike).
@@ -257,7 +257,7 @@ Last verified: 2026-11-18 against [animation.rs][g-anim] and [app.rs][g-app] (**
 - Ship the font's licence text beside the font file, and add the font to the project's third-party notices. Do not embed a licensed brand font ([brand-boundary.md](brand-boundary.md)).
 - Variable font weights snap to named instances. With the Figtree variable font, 400, 600, and 700 each render on their own, and 650 renders exactly as 700. Write the entry's 650 title role as 600, and record that in `Known Gaps`. (D, **run**)
 - Tabular figures: `.font_features(FontFeatures(Arc::new(vec![("tnum".into(), 1)])))`. (D, **run**)
-- Chinese text: do not embed a CJK font for this. On Windows, when a font lists fallbacks, `gpui_windows` maps those families first and then appends the system font fallback (`GetSystemFontFallback`), so glyphs missing from the Latin face come from a system font. This is **source** only. The spike window rendered Chinese labels under `Figtree`, but which face they used was not recorded, so the result is 未验证. Name preferred CJK families explicitly with `FontFallbacks::from_fonts(...)` (and verify primary family resolution with `resolve_font` + `get_font_for_id` when needed; **source**, runtime fallback choice 未验证).
+- Chinese text: do not embed a CJK font for this. On Windows, when a font lists fallbacks, `gpui_windows` maps those families first and then appends the system font fallback (`GetSystemFontFallback`), so glyphs missing from the Latin face come from a system font. This is **source** only. The spike window rendered Chinese labels under `Figtree`, but which face they used was not recorded, so the result is 未验证. Name preferred CJK families explicitly with `FontFallbacks::from_fonts(...)` (and verify primary family resolution with `resolve_font` + `get_font_for_id` when needed; **source**, runtime fallback choice 未验证). For Windows CJK fallback rules, weight 600 vs 500 caveats, and documented Win32/WinRT queries, read [gpui-windows.md](gpui-windows.md) section 3 on demand.
 - Icons: `svg().path("<asset path>")` or `svg().data(bytes)`, sized with `.size(px(...))` and coloured with `.text_color(...)`, so a monochrome icon follows the text colour as `currentColor` does. One set, one stroke width ([design-system-core.md](design-system-core.md), Icons). An icon-only control needs an accessible name. `svg()` was not run in the spike: 未验证.
 
 Last verified: 2026-11-18 against [devsweep#5][spike] (row D), [text_system.rs][g-text], [direct_write.rs][g-dwrite], and [svg.rs][g-svg].
@@ -301,7 +301,7 @@ Measured on Windows (E, **run**):
 | `MicaBackdrop`, `MicaAltBackdrop` | Samples the wallpaper, not the content behind the window. Follows the system app mode, not the application's theme. Turns into a flat colour when the window loses focus. |
 | `Blurred` or Mica with DirectComposition disabled | No effect: transparent areas are black. |
 
-Under reduced transparency or system high contrast, paper and overlays use `sheet-solid` and the window is `Opaque`. GPUI has no API for either setting at `322cd509`; query the operating system. Behaviour with the system transparency setting off, and under high contrast, was not run: 未验证.
+Under reduced transparency or system high contrast, paper and overlays use `sheet-solid` and the window is `Opaque`. GPUI has no API for either setting at `322cd509`; query the operating system. Behaviour with the system transparency setting off, and under high contrast, was not run: 未验证. On Windows, read [gpui-windows.md](gpui-windows.md) section 1 (build `>= 22621` Mica guard, `DWMWA_USE_IMMERSIVE_DARK_MODE`, translucent overlay pitfalls) and section 3 (documented Win32/WinRT queries) on demand.
 
 Last verified: 2026-11-18 against [devsweep#5][spike] (row E) and [platform.rs][g-platform].
 
@@ -310,7 +310,7 @@ Last verified: 2026-11-18 against [devsweep#5][spike] (row E) and [platform.rs][
 These steps replace the browser steps in [implementation.md](implementation.md) section 5. Compile success is not visual verification.
 
 1. Build and run the application.
-2. Take native screenshots at the default window size and at the minimum width, once in the light group and once in the dark group: four screenshots (or two screenshots for a single-mode `DESIGN.md`). Wait one frame after launch, because images decode in the background.
+2. Take native screenshots at the default window size and at the minimum width, once in the light group and once in the dark group: four screenshots (or two screenshots for a single-mode `DESIGN.md`). Wait one frame after launch, because images decode in the background. On Windows, follow the non-intrusive native window verification protocol in [gpui-windows.md](gpui-windows.md) section 4 (isolated app data, `HWND_BOTTOM | SWP_NOACTIVATE`, WGC/`PrintWindow` capture, 125%/150% fractional DPI, and `UIAutomationClient` accessibility audit).
 3. When the entry ships a reference page (`assets/reference/<slug>/index.html` in the skill directory; both `style:airy-glass` and `style:ink-paper` ship one, as does `style:scandinavian`), open it in a browser at the same sizes and take the same screenshots. Put each pair side by side and walk the entry's checklist:
    - For `style:airy-glass`:
      - Is the field visible between the papers and at the window edge?
@@ -362,7 +362,7 @@ API symbols and defaults in this section are **source**-verified at `longbridge/
 
 | Platform | Status |
 | --- | --- |
-| Windows | Verified for the rows marked **run**: Windows 10.0.26300, 120 dpi (125%), DirectX renderer, debug build, GPUI `gpui` 0.2.2 at `zed-industries/zed` `322cd509dcccaee1f6bc44725d270598ae8171ad`. The spike commits are dated 2026-11-16. |
+| Windows | Verified for the rows marked **run**: Windows 10.0.26300, 120 dpi (125%), DirectX renderer, debug build, GPUI `gpui` 0.2.2 at `zed-industries/zed` `322cd509dcccaee1f6bc44725d270598ae8171ad`. The spike commits are dated 2026-11-16. For Windows-specific material guards, native title bar / Snap Layouts, CJK fallback, documented Win32/WinRT queries, non-intrusive verification, and upstream limitations, read [gpui-windows.md](gpui-windows.md) on demand. |
 | macOS | 未验证. No recipe here was run. |
 | Linux | 未验证. No recipe here was run. |
 

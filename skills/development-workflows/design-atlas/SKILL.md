@@ -118,6 +118,7 @@ Every page this skill builds must pass `references/anti-slop.md`.
 | `references/design-md-format.md` | reading `stitch`, `legacy`, or `theme` entries; customizing or writing `DESIGN.md` |
 | `references/implementation.md` | mapping tokens to the stack, building, verifying, and the anti-slop check |
 | `references/implementation-gpui.md` | `signals` reports `gpui`: project root, capability probe, Rust token module, material in GPUI, native-window verification; no other stack reads it |
+| `references/gpui-windows.md` | Windows GPUI target on demand: DWM backdrop guards, Snap Layouts, CJK fallback, documented Win32/WinRT queries, non-intrusive verification, and upstream limitations; skip on Web/Tauri or non-Windows |
 | `references/anti-slop.md` | gate tiers, waivers, judged checklist; any build or audit |
 | `references/restyle.md` | restyling, de-templating, or polishing an existing page |
 | `references/craft-polish.md` | applicable feedback, overlay, typography, loading/streaming or surface details; audit findings stay report-only |

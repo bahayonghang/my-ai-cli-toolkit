@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import importlib.util
 import re
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,6 +14,8 @@ from pathlib import Path
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 REFERENCES = SKILL_ROOT / "references"
 GPUI_SPEC = REFERENCES / "implementation-gpui.md"
+GPUI_WINDOWS_SPEC = REFERENCES / "gpui-windows.md"
+SLOP_CHECK = SKILL_ROOT / "scripts" / "slop_check.mjs"
 
 _spec = importlib.util.spec_from_file_location(
     "design_catalog_gpui_contract", SKILL_ROOT / "scripts" / "design_catalog.py"
@@ -66,6 +70,36 @@ GPUI_KIT_PROBED = (
     "set_locale",
 )
 LINK_DEFINITION = re.compile(r"^\[([^\]]+)\]:\s*(\S+)\s*$", re.MULTILINE)
+WINDOWS_SECTIONS = (
+    "Window material and rendering pitfalls",
+    "Native title bar, Snap Layouts, and high-DPI layout",
+    "Fonts, CJK fallback, icons, and documented Windows system queries",
+    "Non-intrusive native window verification protocol",
+    "Upstream Windows GPUI limitations and patch boundary",
+)
+WINDOWS_DOCUMENTED_SYMBOLS = (
+    "SPI_GETCLIENTAREAANIMATION",
+    "UISettings",
+    "UIColorType::Foreground",
+    "AdvancedEffectsEnabled",
+    "SPI_GETHIGHCONTRAST",
+    "HIGHCONTRASTW",
+    "RtlGetVersion",
+    "DWMWA_SYSTEMBACKDROP_TYPE",
+    "DWMWA_USE_IMMERSIVE_DARK_MODE",
+    "HWND_BOTTOM",
+    "SWP_NOACTIVATE",
+    "Windows.Graphics.Capture",
+    "PrintWindow",
+    "UIAutomationClient",
+)
+PRIVATE_VENDOR_PATCH_APIS = (
+    "set_content_zoom",
+    "paint_composition_overlay",
+    "hover_fills_in_place",
+    "request_isolated_animation_frame",
+    "report_a11y_text",
+)
 
 
 def inline_targets(text: str) -> list[str]:
@@ -74,6 +108,10 @@ def inline_targets(text: str) -> list[str]:
 
 def spec_text() -> str:
     return GPUI_SPEC.read_text(encoding="utf-8")
+
+
+def windows_spec_text() -> str:
+    return GPUI_WINDOWS_SPEC.read_text(encoding="utf-8")
 
 
 def section_body(text: str, heading: str, next_heading: str | None = None) -> str:
@@ -335,6 +373,117 @@ class GpuiReferenceTests(unittest.TestCase):
         data = signals(TAURI_MANIFEST)
         self.assertEqual(data["frameworks"], [])
         self.assertFalse([note for note in data["notes"] if "implementation-gpui" in note], data["notes"])
+
+    def test_windows_spec_exists_and_is_reachable_from_gpui_and_review_only(self) -> None:
+        self.assertTrue(GPUI_WINDOWS_SPEC.is_file(), "references/gpui-windows.md must exist")
+        for relative in ("references/implementation-gpui.md", "references/review-prompt.md"):
+            with self.subTest(relative=relative):
+                path = SKILL_ROOT / relative
+                text = path.read_text(encoding="utf-8")
+                targets = inline_targets(text)
+                targets += re.findall(r"`(references/gpui-windows\.md)`", text)
+                resolved = {(path.parent / target).resolve() for target in targets}
+                self.assertIn(GPUI_WINDOWS_SPEC.resolve(), resolved)
+
+        web_impl = (REFERENCES / "implementation.md").read_text(encoding="utf-8")
+        self.assertNotIn("gpui-windows.md", web_impl)
+
+    def test_windows_spec_local_links_resolve_inside_the_skill(self) -> None:
+        local_targets = [target for target in inline_targets(windows_spec_text()) if "://" not in target]
+        self.assertTrue(local_targets, "gpui-windows.md must link back to the main GPUI reference")
+        for target in local_targets:
+            with self.subTest(target=target):
+                resolved = (GPUI_WINDOWS_SPEC.parent / target).resolve()
+                self.assertTrue(resolved.is_relative_to(SKILL_ROOT.resolve()))
+                self.assertTrue(resolved.is_file(), target)
+
+    def test_windows_spec_has_the_five_sections_in_order(self) -> None:
+        headings = re.findall(r"^## (\d+)\. (.+)$", windows_spec_text(), re.MULTILINE)
+        self.assertEqual([title for _number, title in headings], list(WINDOWS_SECTIONS))
+        self.assertEqual([int(number) for number, _title in headings], list(range(1, 6)))
+
+    def test_windows_spec_external_links_and_dated_sources_are_valid(self) -> None:
+        text = windows_spec_text()
+        defined = dict(LINK_DEFINITION.findall(text))
+        used = set(re.findall(r"\]\[([^\]]+)\]", text))
+        self.assertTrue(used)
+        self.assertEqual(used, set(defined))
+        for label, url in defined.items():
+            with self.subTest(label=label):
+                self.assertTrue(url.startswith("https://"), url)
+                self.assertNotIn("/skills/", url)
+        self.assertTrue(
+            any(url.startswith("https://learn.microsoft.com/") for url in defined.values()),
+            "gpui-windows.md must cite Microsoft Learn official docs",
+        )
+        stamps = re.findall(r"Last verified: (\d{4}-\d{2}-\d{2}) against \[[^\]]+\]\[([^\]]+)\]", text)
+        self.assertTrue(stamps, "at least one `Last verified: <date> against [label]` stamp")
+        self.assertEqual(len(stamps), text.count("Last verified: 2"), "every stamp has a date and a defined source")
+        for _date, label in stamps:
+            self.assertIn(label, defined)
+
+    def test_windows_spec_covers_documented_queries_and_never_cites_learn_for_registry_keys(self) -> None:
+        text = windows_spec_text()
+        for symbol in WINDOWS_DOCUMENTED_SYMBOLS:
+            with self.subTest(symbol=symbol):
+                self.assertIn(symbol, text)
+
+        sec3 = section_body(text, "## 3. Fonts, CJK fallback, icons, and documented Windows system queries", "## 4. ")
+        for key in ("AppsUseLightTheme", "EnableTransparency"):
+            for line in sec3.splitlines():
+                if key in line:
+                    self.assertIn("未验证", line, f"registry fallback {key} must be marked 未验证: {line}")
+                    self.assertNotIn("][ms-", line, f"registry fallback {key} must not cite Microsoft Learn: {line}")
+
+        sec5 = section_body(text, "## 5. Upstream Windows GPUI limitations and patch boundary")
+        rows = parse_markdown_table(sec5)
+        self.assertGreaterEqual(len(rows), 7, "section 5 must cover all 7 upstream Windows limitations")
+        for marker in (
+            "VSync",
+            "WM_SIZE",
+            "gasp",
+            "WM_IME_ENDCOMPOSITION",
+            "AccessKit",
+            "ValidateRect",
+            "Mica",
+        ):
+            with self.subTest(limitation=marker):
+                self.assertIn(marker, sec5)
+
+    def test_clean_room_and_no_private_patch_apis_in_gpui_references(self) -> None:
+        main_text = spec_text()
+        win_text = windows_spec_text()
+        for doc_name, text in (("implementation-gpui.md", main_text), ("gpui-windows.md", win_text)):
+            self.assertNotIn("ref/repo/Argus", text, doc_name)
+            for api in PRIVATE_VENDOR_PATCH_APIS:
+                with self.subTest(doc=doc_name, api=api):
+                    self.assertNotIn(api, text)
+
+        self.assertIn("AGPL-3.0", win_text)
+        self.assertIn("longbridge/gpui-kit", win_text)
+        self.assertIn("NOASSERTION", win_text)
+        self.assertIn("gpui-pre", win_text)
+        self.assertIn("未验证", win_text)
+        self.assertNotIn("**run**", win_text)
+        self.assertIsNone(re.search(r"\|\s*run\s*\|", win_text, re.IGNORECASE))
+
+    def test_slop_check_exits_2_on_rust_only_directory(self) -> None:
+        node = shutil.which("node")
+        self.assertIsNotNone(node, "node must be available to run slop_check.mjs")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "Cargo.toml").write_text(GPUI_MANIFEST, encoding="utf-8")
+            (root / "src").mkdir()
+            (root / "src" / "main.rs").write_text("fn main() {}\n", encoding="utf-8")
+            proc = subprocess.run(
+                [node, str(SLOP_CHECK), str(root)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 2, proc.stderr)
+            self.assertEqual(proc.stdout, "")
+            self.assertIn("no scannable files", proc.stderr)
 
 
 if __name__ == "__main__":
