@@ -7,7 +7,7 @@ Commands:
   show   ID                      ID is kind:slug, or a slug when it is unique
   apply  ID [--root DIR] [--force] [--palette auto|PRESET|hue:N] [--prompt TEXT]
   palette ID [--root DIR] [--prompt TEXT] [--palette auto|PRESET|hue:N]
-         [--format text|json]
+         [--format text|json|css]
   signals [--root DIR] [--prompt TEXT]
   route  --prompt TEXT [--root DIR] [--n 3] [--reroll N] [--kind K ...]
          [--include-brands] [--format text|json]
@@ -219,7 +219,12 @@ def apply(
         # Render before any rename, so a failure leaves the project untouched.
         try:
             choice = pick_colourway(spec, root, prompt, override)
-            failed = colourway.failed_gates(choice["colors"], choice["dark"], spec["fixed"])
+            failed = colourway.failed_gates(
+                choice["colors"],
+                choice["dark"],
+                spec.get("fixed"),
+                model=colourway.model_of(spec),
+            )
             if failed:
                 raise ValueError(
                     f"{choice['palette']} fails contrast gates {', '.join(failed)}; nothing written"
@@ -284,12 +289,37 @@ def show_colourway(entry: dict, spec: dict, args: argparse.Namespace) -> int:
     except ValueError as error:
         print(f"error: {entry['id']} colourway: {error}", file=sys.stderr)
         return 1
+    model = colourway.model_of(spec)
+    fixed = spec.get("fixed")
+    light_rows = colourway.gates(choice["colors"], fixed, "light", model=model)
+    dark_rows = colourway.gates(choice["dark"], fixed, "dark", model=model)
+    failed_rows = [
+        (row["id"], row) for row in light_rows if row["pass"] is False
+    ] + [
+        (f"dark {row['id']}", row) for row in dark_rows if row["pass"] is False
+    ]
+    failed = [name for name, _ in failed_rows]
+    if args.format == "css":
+        if failed_rows:
+            print(
+                f"error: {entry['id']} colourway {choice['palette']}: contrast gates failed: "
+                f"{', '.join(failed)}",
+                file=sys.stderr,
+            )
+            for name, row in failed_rows:
+                print(
+                    f"  {name}: {row['fg']} on {row['bg']} = {row['ratio']:.2f}:1 "
+                    f"(min >= {row['min']:g}:1)",
+                    file=sys.stderr,
+                )
+            return 1
+        print(colourway.format_css(entry["id"], choice, spec))
+        return 0
     if args.format == "json":
         payload = colourway.as_json(entry["id"], choice, spec)
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
         print(colourway.format_text(entry["id"], choice, spec))
-    failed = colourway.failed_gates(choice["colors"], choice["dark"], spec["fixed"])
     if failed:
         print(f"error: contrast gates failed: {', '.join(failed)}", file=sys.stderr)
         return 1
@@ -1256,7 +1286,7 @@ def main(argv: list[str] | None = None) -> int:
     palette_cmd.add_argument("--root", type=Path, default=Path.cwd())
     palette_cmd.add_argument("--prompt")
     palette_cmd.add_argument("--palette")
-    palette_cmd.add_argument("--format", choices=("text", "json"), default="text")
+    palette_cmd.add_argument("--format", choices=("text", "json", "css"), default="text")
 
     signals_cmd = commands.add_parser("signals", help="print project signals as JSON")
     signals_cmd.add_argument("--root", type=Path, default=Path.cwd())

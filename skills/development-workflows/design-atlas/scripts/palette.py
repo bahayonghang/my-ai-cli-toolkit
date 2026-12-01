@@ -26,9 +26,65 @@ from pathlib import Path
 
 CATALOG = Path(__file__).resolve().parents[1] / "assets" / "catalog"
 PALETTES = CATALOG / "overlays" / "palettes.json"
+MODEL_AIRY_GLASS = "airy-glass"
+MODEL_SEMANTIC_INK = "semantic-ink"
+MODELS = (MODEL_AIRY_GLASS, MODEL_SEMANTIC_INK)
 WHITE = "#FFFFFF"
 BLOBS = ("blob-start", "blob-end", "blob-mid")
 ROLES = ("field-start", "field-end", *BLOBS, "input", "input-wash", "output", "output-wash")
+SEMANTIC_SURFACES = ("canvas", "surface", "surface-raised")
+SEMANTIC_SURFACE_LABELS = (
+    ("canvas", "主底"),
+    ("surface", "卡片/侧栏底"),
+    ("surface-raised", "悬浮/浮层底"),
+)
+SEMANTIC_FAMILIES = (
+    "accent",
+    "danger",
+    "warning",
+    "success",
+    "info",
+    "code",
+    "syntax",
+    "series",
+)
+SEMANTIC_FAMILY_LABELS = {
+    "accent": "主强调",
+    "danger": "报错/危险",
+    "warning": "警告",
+    "success": "成功",
+    "info": "信息/链接",
+    "code": "代码/标签",
+    "syntax": "语法/常量",
+    "series": "辅助序列",
+}
+SEMANTIC_NEUTRAL_ROLES = (
+    "canvas",
+    "surface",
+    "surface-raised",
+    "border-subtle",
+    "subtle",
+    "control-edge",
+    "muted",
+    "ink",
+    "on-accent",
+)
+SEMANTIC_INK_ROLES = (
+    *SEMANTIC_NEUTRAL_ROLES,
+    *(f"{fam}-{part}" for fam in SEMANTIC_FAMILIES for part in ("fill", "text", "wash")),
+)
+AI_SLOP_DEFAULTS = (
+    ("#FFFFFF", "canvas", "light", "亮色主底（替纯白底）"),
+    ("#0F172A", "canvas-dark", "dark", "暗色主底（替蓝黑模板底）"),
+    ("#6366F1", "accent", "both", "主强调（替紫蓝模板主色）"),
+    ("#EF4444", "danger", "both", "报错/危险（替霓虹红）"),
+    ("#FACC15", "warning", "both", "警告（替刺眼黄）"),
+    ("#22C55E", "success", "both", "成功（替荧光绿）"),
+    ("#3B82F6", "info", "both", "信息/链接（替默认蓝）"),
+    ("#06B6D4", "code", "both", "代码/标签（替霓虹青）"),
+    ("#A855F7", "syntax", "both", "语法/常量（替霓虹紫）"),
+    ("#EC4899", "series", "both", "辅助序列（替霓虹粉）"),
+)
 TEXT_MIN = 4.5
 EDGE_MIN = 3.0
 PROJECT_WEIGHT = 0.5
@@ -67,6 +123,14 @@ def load_palettes(path: Path | None = None) -> dict:
 def spec_for(entry_id: str, path: Path | None = None) -> dict | None:
     """Palette data for one entry, or None when the entry has no colourway dial."""
     return load_palettes(path).get(entry_id)
+
+
+def model_of(spec: dict) -> str:
+    """Return the colourway engine model for a spec (defaults to 'airy-glass')."""
+    model = spec.get("model", MODEL_AIRY_GLASS)
+    if model not in MODELS:
+        raise ValueError(f"unsupported palette model {model!r}; expected {', '.join(MODELS)}")
+    return model
 
 
 # --- colour math -------------------------------------------------------------
@@ -242,15 +306,101 @@ def _name(color: str) -> str:
     return "白" if color.upper() == WHITE else f"`{color}`"
 
 
-def gates(colors: dict, fixed: dict, theme: str = "light") -> list[dict]:
+def _semantic_ink_gates(colors: dict, theme: str) -> list[dict]:
+    """Contrast matrix for opaque dual-mode semantic-ink colourways (73 gated + 6 reported)."""
+    if theme not in ("light", "dark"):
+        raise ValueError(f"theme must be light or dark; got {theme!r}")
+
+    def tick(value: str) -> str:
+        return f"`{value}`"
+
+    rows: list[tuple[str, str, str, float | None, str]] = []
+    for surf, surf_zh in SEMANTIC_SURFACE_LABELS:
+        rows.append((f"ink-{surf}", colors["ink"], colors[surf], TEXT_MIN, f"正文/标题,{surf_zh}"))
+    for surf, surf_zh in SEMANTIC_SURFACE_LABELS:
+        rows.append(
+            (f"muted-{surf}", colors["muted"], colors[surf], TEXT_MIN, f"次要文字与启用占位字,{surf_zh}")
+        )
+    for surf, surf_zh in SEMANTIC_SURFACE_LABELS:
+        rows.append(
+            (f"control-edge-{surf}", colors["control-edge"], colors[surf], EDGE_MIN, f"表单控件边界,{surf_zh}")
+        )
+    for surf, surf_zh in SEMANTIC_SURFACE_LABELS:
+        rows.append(
+            (
+                f"border-subtle-{surf}",
+                colors["border-subtle"],
+                colors[surf],
+                None,
+                f"装饰分割线,只报告,不可作控件边界,{surf_zh}",
+            )
+        )
+    for surf, surf_zh in SEMANTIC_SURFACE_LABELS:
+        rows.append(
+            (
+                f"subtle-{surf}",
+                colors["subtle"],
+                colors[surf],
+                None,
+                f"禁用态与纯装饰,只报告,禁止用于启用占位字,{surf_zh}",
+            )
+        )
+    on_accent = colors["on-accent"]
+    for fam in SEMANTIC_FAMILIES:
+        label = SEMANTIC_FAMILY_LABELS[fam]
+        fill_hex = colors[f"{fam}-fill"]
+        text_hex = colors[f"{fam}-text"]
+        wash_hex = colors[f"{fam}-wash"]
+        for surf, surf_zh in SEMANTIC_SURFACE_LABELS:
+            rows.append(
+                (f"{fam}-fill-{surf}", fill_hex, colors[surf], EDGE_MIN, f"{label}填充/图标/聚焦环,{surf_zh}")
+            )
+        rows.append((f"on-accent-{fam}-fill", on_accent, fill_hex, TEXT_MIN, f"{label}按钮前景字"))
+        for surf, surf_zh in SEMANTIC_SURFACE_LABELS:
+            rows.append(
+                (f"{fam}-text-{surf}", text_hex, colors[surf], TEXT_MIN, f"{label}正文小字/标签,{surf_zh}")
+            )
+        rows.append((f"{fam}-text-wash", text_hex, wash_hex, TEXT_MIN, f"{label}洗色底上的小字"))
+
+    out = []
+    for gate_id, fg, bg, minimum, use in rows:
+        ratio = contrast(fg, bg)
+        out.append(
+            {
+                "id": gate_id,
+                "fg": fg,
+                "bg": bg,
+                "fg_label": tick(fg),
+                "bg_label": tick(bg),
+                "ratio": round(ratio, 2),
+                "min": minimum,
+                "pass": None if minimum is None else ratio >= minimum,
+                "use": use,
+            }
+        )
+    return out
+
+
+def gates(
+    colors: dict,
+    fixed: dict | None = None,
+    theme: str = "light",
+    *,
+    model: str = MODEL_AIRY_GLASS,
+) -> list[dict]:
     """The contrast pairs for one group of a colourway. Rows with min None are reported, not gated.
 
-    The dark group measures the same pairs on its own paper, with the paper colour
-    as the opaque fallback, then repeats the text and control-edge pairs on
-    overlays. A dark overlay is lighter than dark paper, so it is the weaker
-    surface for light text. A light overlay is whiter than light paper, so text
-    that passes on paper passes on it and the light group has no overlay rows.
+    For airy-glass, the dark group measures the same pairs on its own paper, with the
+    paper colour as the opaque fallback, then repeats the text and control-edge pairs on
+    overlays. For semantic-ink, opaque surfaces (canvas, surface, surface-raised) and
+    eight semantic families are measured directly without alpha blending.
     """
+    if model == MODEL_SEMANTIC_INK:
+        return _semantic_ink_gates(colors, theme)
+    if model != MODEL_AIRY_GLASS:
+        raise ValueError(f"unsupported palette model {model!r}; expected {', '.join(MODELS)}")
+    if fixed is None:
+        raise ValueError("airy-glass gates require fixed material parameters")
     material = _material(fixed, theme)
     dark = theme == "dark"
     sheet_color = material["sheet"][0]
@@ -365,10 +515,16 @@ def failures(rows: list[dict]) -> list[str]:
     return [row["id"] for row in rows if row["pass"] is False]
 
 
-def failed_gates(colors: dict, dark: dict, fixed: dict) -> list[str]:
+def failed_gates(
+    colors: dict,
+    dark: dict,
+    fixed: dict | None = None,
+    *,
+    model: str = MODEL_AIRY_GLASS,
+) -> list[str]:
     """Failed gate ids of both groups of one colourway. A dark id is prefixed with 'dark '."""
-    return failures(gates(colors, fixed)) + [
-        f"dark {gate_id}" for gate_id in failures(gates(dark, fixed, "dark"))
+    return failures(gates(colors, fixed, "light", model=model)) + [
+        f"dark {gate_id}" for gate_id in failures(gates(dark, fixed, "dark", model=model))
     ]
 
 
@@ -439,6 +595,10 @@ def derive(hue: int, spec: dict) -> dict:
     that fails a gate in either group is refused; paper is never made more
     opaque to rescue it.
     """
+    if model_of(spec) != MODEL_AIRY_GLASS:
+        raise ValueError(
+            f"model {model_of(spec)!r} is curated-only and does not support hue derivation"
+        )
     hue = int(hue) % 360
     out_hue = output_hue(hue, spec)
     fixed = spec["fixed"]
@@ -468,15 +628,22 @@ OVERRIDE_HUE = re.compile(r"hue:(\d{1,3})")
 
 
 def parse_override(value: str | None, spec: dict) -> tuple[str, str | int] | None:
-    """None or 'auto' → None; preset → ('preset', name); hue:N → ('hue', N)."""
+    """None or 'auto' → None; preset → ('preset', name); hue:N → ('hue', N) for airy-glass."""
     if value is None or value == "auto":
         return None
     if value in spec["presets"]:
         return "preset", value
+    names = ", ".join(spec["presets"])
+    if model_of(spec) == MODEL_SEMANTIC_INK:
+        if value.startswith("hue:"):
+            raise ValueError(
+                f"--palette does not support hue:<0-359> for this curated-only entry; "
+                f"use auto or a preset ({names}); got {value!r}"
+            )
+        raise ValueError(f"--palette must be auto or a preset ({names}); got {value!r}")
     m = OVERRIDE_HUE.fullmatch(value)
     if m and 0 <= int(m.group(1)) <= 359:
         return "hue", int(m.group(1))
-    names = ", ".join(spec["presets"])
     raise ValueError(
         f"--palette must be auto, a preset ({names}), or hue:<0-359>; got {value!r}"
     )
@@ -515,12 +682,16 @@ def _lightness(candidate: dict) -> float | None:
 
 def _preset(name: str, spec: dict) -> dict:
     preset = spec["presets"][name]
+    if model_of(spec) == MODEL_SEMANTIC_INK:
+        light = preset["light"]
+        return {role: light[role] for role in SEMANTIC_INK_ROLES}
     return {role: preset[role] for role in ROLES}
 
 
 def _preset_dark(name: str, spec: dict) -> dict:
     dark = spec["presets"][name]["dark"]
-    return {role: dark[role] for role in ROLES}
+    roles = SEMANTIC_INK_ROLES if model_of(spec) == MODEL_SEMANTIC_INK else ROLES
+    return {role: dark[role] for role in roles}
 
 
 def choose(
@@ -595,6 +766,12 @@ def choose(
         if distance <= spec["match_degrees"]:
             anchor = spec["presets"][name]["anchor"]
             return preset_result(name, f"{where} is within {distance:g}° of {name} (anchor {anchor})")
+        if model_of(spec) == MODEL_SEMANTIC_INK:
+            notes.append(
+                f"{where} is outside {spec['match_degrees']}° of every preset; "
+                "checking keywords and default"
+            )
+            break
         return derived_result(
             accent_hue,
             f"{where}; no preset within {spec['match_degrees']}°, derived from its hue",
@@ -714,8 +891,335 @@ def contrast_block(choice: dict, spec: dict, theme: str = "light") -> str:
     return "\n".join(lines)
 
 
+def replacements(choice: dict) -> list[dict]:
+    """Structured 10-item AI-slop default colour replacement table for semantic-ink."""
+    light, dark = choice["colors"], choice["dark"]
+    items: list[dict] = []
+    for slop_hex, role, scope, use in AI_SLOP_DEFAULTS:
+        if scope == "light":
+            items.append(
+                {
+                    "from": slop_hex,
+                    "role": role,
+                    "use": use,
+                    "light": {"canvas": light["canvas"]},
+                    "dark": None,
+                }
+            )
+        elif scope == "dark":
+            items.append(
+                {
+                    "from": slop_hex,
+                    "role": role,
+                    "use": use,
+                    "light": None,
+                    "dark": {"canvas": dark["canvas"]},
+                }
+            )
+        else:
+            items.append(
+                {
+                    "from": slop_hex,
+                    "role": role,
+                    "use": use,
+                    "light": {
+                        "fill": light[f"{role}-fill"],
+                        "text": light[f"{role}-text"],
+                        "wash": light[f"{role}-wash"],
+                    },
+                    "dark": {
+                        "fill": dark[f"{role}-fill"],
+                        "text": dark[f"{role}-text"],
+                        "wash": dark[f"{role}-wash"],
+                    },
+                }
+            )
+    return items
+
+
+def _rgba_css(color: str, alpha: float) -> str:
+    r, g, b = hex_to_rgb(color)
+    return f"rgba({r},{g},{b},{alpha:.2f})"
+
+
+def _css_safe(text: str) -> str:
+    return text.replace("*/", "* /")
+
+
+def _source_summary(source: dict | None) -> str | None:
+    if not isinstance(source, dict):
+        return None
+    kind = source.get("kind", "first-party")
+    lic = source.get("license", "MIT")
+    adoption = source.get("adoption", kind)
+    if kind == "upstream" and source.get("repo"):
+        commit = str(source.get("commit") or "")[:7]
+        pfile = source.get("palette_file") or ""
+        parts = [f"{source['repo']}@{commit}" if commit else source["repo"]]
+        if pfile:
+            parts.append(pfile)
+        parts.extend([lic, adoption])
+        return ", ".join(parts)
+    return f"{kind}, {lic}, {adoption}"
+
+
+def _css_blocks(light_decls: list[tuple[str, str]], dark_decls: list[tuple[str, str]]) -> str:
+    def body(indent: str, scheme: str, decls: list[tuple[str, str]]) -> list[str]:
+        return [f"{indent}color-scheme: {scheme};", *(f"{indent}{k}: {v};" for k, v in decls)]
+
+    lines = [
+        ":root {",
+        *body("  ", "light", light_decls),
+        "}",
+        "@media (prefers-color-scheme: dark) {",
+        '  :root:not([data-theme="light"]) {',
+        *body("    ", "dark", dark_decls),
+        "  }",
+        "}",
+        ':root[data-theme="dark"] {',
+        *body("  ", "dark", dark_decls),
+        "}",
+    ]
+    return "\n".join(lines)
+
+
+def _semantic_ink_css_decls(colors: dict) -> list[tuple[str, str]]:
+    return [(f"--color-{role}", colors[role]) for role in SEMANTIC_INK_ROLES]
+
+
+def _airy_glass_css_decls(choice: dict, spec: dict) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+    fixed = spec["fixed"]
+    fdark = fixed["dark"]
+    light_c, dark_c = choice["colors"], choice["dark"]
+    light_decls = [
+        *((f"--color-{role}", light_c[role]) for role in ROLES[:5]),
+        ("--color-sheet", _rgba_css(WHITE, float(fixed["sheet-alpha"]))),
+        ("--color-sheet-solid", _rgba_css(WHITE, 0.96)),
+        ("--color-sheet-edge", _rgba_css(WHITE, 0.70)),
+        ("--color-overlay", _rgba_css(WHITE, float(fixed["overlay-alpha"]))),
+        ("--color-well", _rgba_css(fixed["ink"], float(fixed["well-alpha"]))),
+        ("--color-control-fill", _rgba_css(fixed["ink"], 0.08)),
+        ("--color-control-edge", _rgba_css(fixed["control-edge"]["color"], float(fixed["control-edge"]["alpha"]))),
+        ("--color-ink", fixed["ink"]),
+        ("--color-muted", fixed["muted"]),
+        *((f"--color-{role}", light_c[role]) for role in ROLES[5:]),
+        ("--color-on-input", WHITE),
+        ("--blob-opacity", f"{round(float(fixed['blob-alpha']) * 100)}%"),
+    ]
+    dark_decls = [
+        *((f"--color-{role}", dark_c[role]) for role in ROLES[:5]),
+        ("--color-sheet", _rgba_css(fdark["sheet"]["color"], float(fdark["sheet"]["alpha"]))),
+        ("--color-sheet-solid", _rgba_css(fdark["sheet"]["color"], 0.96)),
+        ("--color-sheet-edge", _rgba_css(fdark["sheet-edge"]["color"], float(fdark["sheet-edge"]["alpha"]))),
+        ("--color-overlay", _rgba_css(fdark["overlay"]["color"], float(fdark["overlay"]["alpha"]))),
+        ("--color-well", _rgba_css(fdark["ink"], float(fixed["well-alpha"]))),
+        ("--color-control-fill", _rgba_css(fdark["ink"], 0.08)),
+        ("--color-control-edge", _rgba_css(fdark["control-edge"]["color"], float(fdark["control-edge"]["alpha"]))),
+        ("--color-ink", fdark["ink"]),
+        ("--color-muted", fdark["muted"]),
+        *((f"--color-{role}", dark_c[role]) for role in ROLES[5:]),
+        ("--color-on-input", fdark["sheet"]["color"]),
+    ]
+    return light_decls, dark_decls
+
+
+def format_css(entry_id: str, choice: dict, spec: dict) -> str:
+    """Dual-mode CSS custom properties with source comment (plus AI replacements for semantic-ink)."""
+    model = model_of(spec)
+    reason = _css_safe(choice["reason"])
+    if model == MODEL_AIRY_GLASS:
+        header = f"/* design-atlas: entry={entry_id}; palette={choice['palette']}; reason={reason} */"
+        light_decls, dark_decls = _airy_glass_css_decls(choice, spec)
+        return f"{header}\n{_css_blocks(light_decls, dark_decls)}"
+
+    preset = spec["presets"][choice["palette"]]
+    header_lines = [
+        f"/* design-atlas: entry={entry_id}; model={MODEL_SEMANTIC_INK}; "
+        f"palette={choice['palette']}; reason={reason}",
+    ]
+    src = _source_summary(preset.get("source"))
+    if src:
+        header_lines.append(f" * source: {_css_safe(src)}")
+    header_lines.append(" *")
+    header_lines.append(" * AI-slop default replacements (10 items):")
+    for item in replacements(choice):
+        if item["light"] and item["dark"] is None:
+            detail = f"light --color-canvas ({item['light']['canvas']})"
+        elif item["dark"] and item["light"] is None:
+            detail = f"dark --color-canvas ({item['dark']['canvas']})"
+        else:
+            l, d = item["light"], item["dark"]
+            detail = (
+                f"{item['role']} "
+                f"(light: {l['fill']} / {l['text']} / {l['wash']}; "
+                f"dark: {d['fill']} / {d['text']} / {d['wash']})"
+            )
+        header_lines.append(f" *   {item['from']} -> {detail}")
+    header_lines.append(" */")
+    light_decls = _semantic_ink_css_decls(choice["colors"])
+    dark_decls = _semantic_ink_css_decls(choice["dark"])
+    return "\n".join(header_lines) + "\n" + _css_blocks(light_decls, dark_decls)
+
+
+def _semantic_colourway_block(choice: dict, spec: dict, theme: str = "light") -> str:
+    dark = theme == "dark"
+    colors = choice["dark"] if dark else choice["colors"]
+    preset = spec["presets"][choice["palette"]]
+    label = preset["label"]
+    if dark:
+        head = f"Dark group of `{choice['palette']}` ({label['zh']} / {label['en']})."
+    else:
+        head = f"Colourway: `{choice['palette']}` ({label['zh']} / {label['en']})."
+    lines = [head, ""]
+    if not dark:
+        src = _source_summary(preset.get("source"))
+        if src:
+            lines.append(f"- Source: {src}.")
+        presets = ", ".join(f"`{name}`" for name in spec["presets"])
+        lines.append(f"- Available presets (curated-only): {presets}.")
+        lines.append("")
+    lines.extend(["| Role | Hex |", "| --- | --- |"])
+    for role in SEMANTIC_INK_ROLES:
+        lines.append(f"| `{role}` | `{colors[role]}` |")
+    return "\n".join(lines)
+
+
+def _semantic_replacements_block(choice: dict) -> str:
+    lines = [
+        "| AI 默认色 | 语义角色 | 亮色替换（填充 / 文字 / 洗色） | 暗色替换（填充 / 文字 / 洗色） | 说明 |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for item in replacements(choice):
+        if item["light"] and item["dark"] is None:
+            light_cell = f"`{item['light']['canvas']}` (`{{colors.canvas}}`)"
+            dark_cell = "—"
+        elif item["dark"] and item["light"] is None:
+            light_cell = "—"
+            dark_cell = f"`{item['dark']['canvas']}` (`{{colors.canvas-dark}}`)"
+        else:
+            l, d = item["light"], item["dark"]
+            light_cell = f"`{l['fill']}` / `{l['text']}` / `{l['wash']}`"
+            dark_cell = f"`{d['fill']}` / `{d['text']}` / `{d['wash']}`"
+        lines.append(
+            f"| `{item['from']}` | `{item['role']}` | {light_cell} | {dark_cell} | {item['use']} |"
+        )
+    return "\n".join(lines)
+
+
+def _semantic_contrast_block(choice: dict, theme: str = "light") -> str:
+    dark = theme == "dark"
+    colors = choice["dark"] if dark else choice["colors"]
+    rows = _semantic_ink_gates(colors, theme)
+    by_id = {row["id"]: row for row in rows}
+    min_ink = min(by_id[f"ink-{s}"]["ratio"] for s in SEMANTIC_SURFACES)
+    min_muted = min(by_id[f"muted-{s}"]["ratio"] for s in SEMANTIC_SURFACES)
+    min_edge = min(by_id[f"control-edge-{s}"]["ratio"] for s in SEMANTIC_SURFACES)
+    min_on_accent = min(by_id[f"on-accent-{f}-fill"]["ratio"] for f in SEMANTIC_FAMILIES)
+    min_fill = min(
+        by_id[f"{f}-fill-{s}"]["ratio"] for f in SEMANTIC_FAMILIES for s in SEMANTIC_SURFACES
+    )
+    min_text = min(
+        by_id[f"{f}-text-{s}"]["ratio"] for f in SEMANTIC_FAMILIES for s in SEMANTIC_SURFACES
+    )
+    min_wash = min(by_id[f"{f}-text-wash"]["ratio"] for f in SEMANTIC_FAMILIES)
+    suffix = "-dark" if dark else ""
+    group = "Dark group" if dark else "Light group"
+    lead = (
+        f"{group} worst-surface minimums across `{{colors.canvas{suffix}}}`, "
+        f"`{{colors.surface{suffix}}}`, and `{{colors.surface-raised{suffix}}}`: "
+        f"ink {min_ink:.2f}:1, muted (including enabled placeholders) {min_muted:.2f}:1, "
+        f"control-edge {min_edge:.2f}:1 (>= 3:1), semantic fill {min_fill:.2f}:1 (>= 3:1), "
+        f"`{{colors.on-accent{suffix}}}` on every semantic fill {min_on_accent:.2f}:1 (>= 4.5:1), "
+        f"semantic text on surfaces {min_text:.2f}:1 (>= 4.5:1), semantic text on wash {min_wash:.2f}:1 (>= 4.5:1)."
+    )
+    lines = [
+        lead,
+        "",
+        "| ID | 前景 | 背景 | 比值 | 门槛 | 用途 |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for row in rows:
+        minimum = "只报告" if row["min"] is None else f"{row['min']:g}"
+        lines.append(
+            f"| `{row['id']}` | {row['fg_label']} | {row['bg_label']} | "
+            f"{row['ratio']:.2f} | {minimum} | {row['use']} |"
+        )
+    return "\n".join(lines)
+
+
+def _rewrite_frontmatter_colors(template: str, choice: dict) -> str:
+    """Rewrite YAML frontmatter colors strictly by (mode, role) key name — never by old hex."""
+    if not template.startswith("---\n"):
+        raise ValueError("semantic-ink template has no YAML frontmatter")
+    end = template.find("\n---\n", 4)
+    if end == -1:
+        raise ValueError("semantic-ink template has unclosed YAML frontmatter")
+    fm_lines = template[4:end].split("\n")
+    expected = {
+        **{role: choice["colors"][role] for role in SEMANTIC_INK_ROLES},
+        **{f"{role}-dark": choice["dark"][role] for role in SEMANTIC_INK_ROLES},
+    }
+    colors_idx = next(
+        (i for i, line in enumerate(fm_lines) if re.fullmatch(r"colors:\s*", line)),
+        None,
+    )
+    if colors_idx is None:
+        raise ValueError("semantic-ink template has no frontmatter colors block")
+    key_re = re.compile(r'^(\s+)([a-z0-9-]+):(\s*)(?:"[^"]*"|\'[^\']*\'|[^\s#]+)(\s*(?:#.*)?)$')
+    written: set[str] = set()
+    i = colors_idx + 1
+    while i < len(fm_lines):
+        line = fm_lines[i]
+        if not line.strip():
+            i += 1
+            continue
+        if not line.startswith(" "):
+            break
+        m = key_re.fullmatch(line)
+        if m and m.group(2) in expected:
+            key = m.group(2)
+            fm_lines[i] = f'{m.group(1)}{key}: "{expected[key]}"{m.group(4)}'
+            written.add(key)
+        i += 1
+    missing = [key for key in expected if key not in written]
+    if missing:
+        raise ValueError(f"template frontmatter colors missing {', '.join(missing)}")
+    return "---\n" + "\n".join(fm_lines) + template[end:]
+
+
+def _render_semantic_ink(template: str, choice: dict, spec: dict) -> str:
+    """Render a semantic-ink template strictly by (mode, role) without global hex replacement."""
+    text = _rewrite_frontmatter_colors(template, choice)
+    light_decls = _semantic_ink_css_decls(choice["colors"])
+    dark_decls = _semantic_ink_css_decls(choice["dark"])
+    blocks = {
+        "colourway": _semantic_colourway_block(choice, spec, "light"),
+        "colourway-dark": _semantic_colourway_block(choice, spec, "dark"),
+        "tokens-css": f"```css\n{_css_blocks(light_decls, dark_decls)}\n```",
+        "replacements": _semantic_replacements_block(choice),
+        "contrast": _semantic_contrast_block(choice, "light"),
+        "contrast-dark": _semantic_contrast_block(choice, "dark"),
+    }
+    seen: set[str] = set()
+
+    def fill(m: re.Match) -> str:
+        name = m.group("name")
+        if name not in blocks:
+            raise ValueError(f"unknown palette block {name!r}")
+        seen.add(name)
+        return f"{m.group(1)}{blocks[name]}{m.group(4)}"
+
+    text = BLOCK.sub(fill, text)
+    missing = [name for name in blocks if name not in seen]
+    if missing:
+        raise ValueError(f"template has no palette block {', '.join(missing)}")
+    return text
+
+
 def render(template: str, choice: dict, spec: dict) -> str:
-    """Swap the default hex values of both groups and regenerate the four palette blocks."""
+    """Render a dial-enabled entry template for the chosen colourway."""
+    if model_of(spec) == MODEL_SEMANTIC_INK:
+        return _render_semantic_ink(template, choice, spec)
     default = spec["default"]
     mapping = {
         **{_preset(default, spec)[role]: choice["colors"][role] for role in ROLES},
@@ -752,14 +1256,17 @@ def comment(choice: dict) -> str:
 
 
 def format_text(entry_id: str, choice: dict, spec: dict) -> str:
-    """The choice, then the nine colours and the measured rows of each group, light first."""
+    """The choice, then the colours and measured contrast rows of each group, light first."""
+    model = model_of(spec)
+    roles = SEMANTIC_INK_ROLES if model == MODEL_SEMANTIC_INK else ROLES
+    role_width = max(len(role) for role in roles) if model == MODEL_SEMANTIC_INK else 12
     lines = [f"entry: {entry_id}", f"palette: {choice['palette']} ({choice['reason']})"]
     lines.extend(f"note: {note}" for note in choice["notes"])
     for prefix, colors, theme in (("", choice["colors"], "light"), ("dark ", choice["dark"], "dark")):
         lines.append(f"{prefix}colors:")
-        lines.extend(f"  {role:<12} {colors[role]}" for role in ROLES)
+        lines.extend(f"  {role:<{role_width}} {colors[role]}" for role in roles)
         lines.append(f"{prefix}contrast:")
-        rows = gates(colors, spec["fixed"], theme)
+        rows = gates(colors, spec.get("fixed"), theme, model=model)
         width = max(len(row["id"]) for row in rows)
         for row in rows:
             verdict = "report" if row["pass"] is None else ("pass" if row["pass"] else "FAIL")
@@ -768,17 +1275,47 @@ def format_text(entry_id: str, choice: dict, spec: dict) -> str:
                 f"  {row['id']:<{width}} {row['fg']} on {row['bg']}  {row['ratio']:>5.2f}  "
                 f"{minimum:<6}  {verdict}"
             )
+    if model == MODEL_SEMANTIC_INK:
+        lines.append("replacements:")
+        for item in replacements(choice):
+            if item["light"] and item["dark"] is None:
+                target_str = f"light {item['light']['canvas']}"
+            elif item["dark"] and item["light"] is None:
+                target_str = f"dark {item['dark']['canvas']}"
+            else:
+                l, d = item["light"], item["dark"]
+                target_str = (
+                    f"light {l['fill']}/{l['text']}/{l['wash']} | "
+                    f"dark {d['fill']}/{d['text']}/{d['wash']}"
+                )
+            lines.append(f"  {item['from']} -> {item['role']:<11} {target_str}")
     return "\n".join(lines)
 
 
 def as_json(entry_id: str, choice: dict, spec: dict) -> dict:
     """The choice and both measured tables. The top-level colors and contrast are the light group."""
+    model = model_of(spec)
 
     def table(colors: dict, theme: str) -> list[dict]:
         return [
             {k: row[k] for k in ("id", "fg", "bg", "ratio", "min", "pass")}
-            for row in gates(colors, spec["fixed"], theme)
+            for row in gates(colors, spec.get("fixed"), theme, model=model)
         ]
+
+    if model == MODEL_SEMANTIC_INK:
+        preset = spec["presets"][choice["palette"]]
+        return {
+            "entry": entry_id,
+            "model": MODEL_SEMANTIC_INK,
+            "palette": choice["palette"],
+            "reason": choice["reason"],
+            "notes": choice["notes"],
+            "source": preset.get("source"),
+            "colors": choice["colors"],
+            "contrast": table(choice["colors"], "light"),
+            "dark": {"colors": choice["dark"], "contrast": table(choice["dark"], "dark")},
+            "replacements": replacements(choice),
+        }
 
     return {
         "entry": entry_id,
