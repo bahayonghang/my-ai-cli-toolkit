@@ -31,9 +31,23 @@ python "<skill-dir>/scripts/design_catalog.py" route --prompt "<the user's reque
   which the script does not read, so name the colourway with `--palette` or
   `--prompt`. A second note names `references/implementation-gpui.md`
   ([implementation-gpui.md](implementation-gpui.md)), the file a GPUI project
-  is implemented and verified by. When GPUI is only in a `Cargo.toml` one directory down,
-  `frameworks` stays as it is and `notes` names that file and the `--root` to
-  rerun with.
+  is implemented and verified by. When `frameworks` also includes `gpui-kit`,
+  an extra note guides single-source component theme mapping via the `gpui-kit`
+  section of the GPUI reference (without repeating the reference's file path).
+  When the root `Cargo.toml` does not report `gpui`, `signals` scans the union
+  of `[workspace] members` (explicit nested paths and glob patterns, respecting
+  `workspace.exclude`, `SKIP_DIRS`, and root containment) and one-level child
+  directories in deterministic POSIX path order; `frameworks` stays as it is
+  and `notes` names each GPUI crate's `Cargo.toml` and the `--root` to rerun
+  with. When the root `Cargo.toml` — or, for a GPUI member crate, the nearest
+  enclosing ancestor workspace `Cargo.toml` whose `members` cover `--root`
+  (never `.cargo/config.toml`) — declares any `[patch.*]` entry targeting a
+  recognized `gpui*` crate (any source) or a local `path =` dependency on one
+  in an ordinary dependency table (`[dependencies]`, `[workspace.dependencies]`,
+  or `[target.<cfg>.dependencies]` at root; `[workspace.dependencies]` in an
+  ancestor workspace), `notes` adds a vendored/patched GPUI warning instructing
+  the agent to run `cargo metadata` to inspect the resolved crate source
+  instead of assuming standard upstream GPUI APIs.
 - `route` prints the top 3 with a score breakdown
   (`kw`, `genre`, `scene`, `palette`, `deps`), the matched keywords, and
   `confidence: high|low`. Options: `--n N`, `--reroll K` (skip the entries

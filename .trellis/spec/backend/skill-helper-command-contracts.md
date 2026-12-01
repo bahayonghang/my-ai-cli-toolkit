@@ -408,9 +408,10 @@ design_catalog.py palette <id> [--root DIR] [--prompt TEXT] [--palette ...] [--f
   `accent_hue`, and adds `accent_C`, `accent_hex`, `accents[]`. When an accent
   exists and no paper token does, it is an object whose `band`, `paper_var`,
   and `L` are null. Consumers test `band` for truthiness.
-- `signals.frameworks` (design-atlas 0.7.0) lists npm frameworks in
-  `FRAMEWORKS` order, then Cargo frameworks read from the root `Cargo.toml`
-  only: `[dependencies]`, `[workspace.dependencies]`, and every
+- `signals.frameworks` (design-atlas 0.7.0, extended in 0.10.0 via
+  `bahayonghang/my-ai-cli-toolkit#100`) lists npm frameworks in `FRAMEWORKS`
+  order, then Cargo frameworks read from the root `Cargo.toml` only:
+  `[dependencies]`, `[workspace.dependencies]`, and every
   `[target.<cfg>.dependencies]`. A dependency whose key or `package` field is
   `gpui` adds `gpui`; `gpui-component` or `gpui-kit` adds `gpui` and
   `gpui-kit`. Other published names of the same crates go in the same
@@ -420,19 +421,50 @@ design_catalog.py palette <id> [--root DIR] [--prompt TEXT] [--palette ...] [--f
     `no CSS token layer found` is replaced by one saying the tokens are in
     Rust source, which the script does not read, and that the colourway comes
     from `--palette` or `--prompt`.
-  - With `gpui` reported, `notes` also carries one line that names
+  - With `gpui` reported, `notes` also carries exactly one line that names
     `references/implementation-gpui.md` (`GPUI_SPEC`), with or without a CSS
     token layer (`bahayonghang/my-ai-cli-toolkit#52`). The path is relative
     to the skill directory and must exist; `tests/test_gpui_contract.py`
-    checks it. The child-crate hint below does not carry this line.
-  - With no GPUI dependency in the root manifest, `<child>/Cargo.toml` one
-    level down is checked, skipping `SKIP_DIRS`. A hit adds a note with that
-    relative path and the `--root` to rerun with; `frameworks` does not change.
-  - The keys of the `signals` object do not change, `signals` stays
+    checks it. Neither child/member hints nor the extra `gpui-kit` /
+    vendored-GPUI notes may repeat `implementation-gpui.md`.
+  - With `gpui-kit` reported (`gpui-kit` or `gpui-component` in root
+    `Cargo.toml`), `notes` appends one single-source component theme mapping
+    hint pointing to the `gpui-kit` section of the GPUI reference without
+    repeating the literal reference file path.
+  - When the root manifest already reports `gpui` (including via
+    `[workspace.dependencies]`), subdirectories and workspace members are not
+    scanned and no `--root` hint is emitted.
+  - When the root manifest does not report `gpui` (including when no root
+    `Cargo.toml` exists), `signals` scans the deduplicated union of resolved
+    `[workspace] members` (explicit nested paths and glob patterns, respecting
+    `[workspace] exclude`, `SKIP_DIRS`, and root containment with no path
+    escape) and one-level child directories (also filtered by
+    `workspace.exclude` and `SKIP_DIRS`), sorted deterministically by POSIX
+    relative path. Each GPUI hit adds a note naming `<rel>/Cargo.toml` and
+    `--root "<root>/<rel>"`, while unreadable manifests emit
+    `<rel>/Cargo.toml skipped: ...`; `frameworks` does not change.
+  - Vendored / patched GPUI warning: checked on the root `Cargo.toml` directly
+    and, when running on a GPUI-dependent member crate whose own `Cargo.toml`
+    does not declare `[workspace]`, by walking upward from `root.resolve()` to
+    the nearest ancestor `Cargo.toml` with `[workspace]` whose resolved
+    `members` (respecting `exclude`) cover `root.resolve()` (stopping at the
+    first `[workspace]` boundary and never reading `.cargo/config.toml`).
+    Triggered when any `[patch.*]` table (any source: `path`, `git`, or
+    registry) in the root or enclosing workspace `Cargo.toml` references a
+    recognized `CARGO_FRAMEWORKS` package (including renamed `package =`), or
+    when an ordinary dependency table (`[dependencies]`,
+    `[workspace.dependencies]`, `[target.<cfg>.dependencies]` at root;
+    `[workspace.dependencies]` in an enclosing workspace) specifies a local
+    `path =` for one. Ordinary registry versions, `git` dependencies,
+    `[dev-dependencies]`, `.cargo/config.toml`, and non-GPUI sibling members
+    do not trigger the warning. When triggered, `notes` appends one warning
+    instructing `cargo metadata` inspection of the resolved crate source
+    instead of assuming standard upstream GPUI APIs.
+  - The 9 keys of the `signals` object do not change, `signals` stays
     read-only, and `route` scoring does not read Cargo dependencies.
-  - Inference, not confirmed by the ticket: `gpui-fast` is in the table;
-    `[dev-dependencies]` and `[build-dependencies]` are not read; the child
-    check also runs when the root has no `Cargo.toml`.
+  - Inference, not confirmed by the original 0.7.0 ticket: `gpui-fast` is in
+    the table; `[dev-dependencies]` and `[build-dependencies]` are not read;
+    the one-level child check also runs when the root has no `Cargo.toml`.
 - The entry file is the render template. The default hex values of both
   groups are replaced in one regex pass; the `<!-- palette:begin NAME -->` /
   `<!-- palette:end NAME -->` blocks are rewritten whole. There are four:
@@ -568,8 +600,13 @@ design_catalog.py palette <id> [--root DIR] [--prompt TEXT] [--palette ...] [--f
 - `tests/fixtures/slop/airy-glass-field/DESIGN.md` equals current `apply` output.
 
 `tests/test_routing.py` (`CargoSignalTests`) must keep one fixture for each
-`signals.frameworks` case above, and `SignalTests` must keep
-`frameworks == ["next"]` for the npm fixture.
+`signals.frameworks` case above — including `[workspace] members` (explicit +
+glob) unioned with one-level child scanning, `workspace.exclude` / `SKIP_DIRS`
+/ path-escape filtering, `gpui-kit` single-source theme note without repeating
+`GPUI_SPEC`, root and member upward-lookup vendored/patched GPUI warnings (and
+non-triggering registry/`git`/`dev-dependencies`/`.cargo/config.toml`/non-GPUI
+sibling cases) — and `SignalTests` must keep `frameworks == ["next"]` for the
+npm fixture.
 
 `tests/test_semantic_ink_engine.py` and `tests/test_ink_paper.py` must keep asserting:
 

@@ -58,9 +58,9 @@ Answer format (nothing before the first word)
 
 ## Native window variant
 
-Use this variant when the product is a native window, for example a GPUI application ([implementation-gpui.md](implementation-gpui.md)). A native window has no 390px phone layout and no full-page capture.
+Use this variant when the product is a native window, for example a GPUI application ([implementation-gpui.md](implementation-gpui.md), plus [gpui-windows.md](gpui-windows.md) on demand for Windows targets). A native window has no 390px phone layout and no full-page capture.
 
-1. Inputs are two native screenshots: the window at its default size and the window at its minimum width. Take them in the theme the user will see first. Do not make a 390px screenshot.
+1. Inputs are two native screenshots: the window at its default size and the window at its minimum width. Take them in the theme the user will see first. Do not make a 390px screenshot. On Windows GPUI targets, follow the non-intrusive capture protocol in [gpui-windows.md](gpui-windows.md) section 4 (isolated test data, non-activating `HWND_BOTTOM` show, `Windows.Graphics.Capture` or `PrintWindow` fallback, 125%/150% fractional DPI checks, and `UIAutomationClient` accessibility-tree verification).
 2. Run the prompt above with these changes, and leave the rest as it is:
    - First line: `You are reviewing a native application window you did not build. Judge it as its first user would, then as a designer checking it against its written contract.`
    - Screenshots line: `- Screenshots: <paths: window at default size, window at minimum width>`

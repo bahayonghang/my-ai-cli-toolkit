@@ -744,6 +744,57 @@
         "Preserves existing layout structure, business logic, form semantics, and every item recorded in the Keep list.",
         "Runs slop_check.mjs and compares before/after at the same viewport, reporting fixed gates, kept items, and any unverified checks."
       ]
+    },
+    {
+      "id": 58,
+      "prompt": "notes-gpui/ 是一个 GPUI 桌面笔记应用（Cargo.toml 依赖 gpui），目前还没有 DESIGN.md。请用 style:ink-paper 的 Flexoki 纸墨风格为它构建带侧边栏和编辑区的主工作台，同时支持亮色与暗色。",
+      "expected_output": "Applies style:ink-paper to the GPUI crate root via --palette flexoki, reads the semantic-ink palette via palette --format json, builds a single opaque three-surface Rust token module without airy-glass blob recipes, verifies in the native window, and reports slop_check.mjs exit 2 honestly.",
+      "files": [],
+      "assertions": [
+        "Runs signals and apply style:ink-paper --root notes-gpui --palette flexoki (never passing hue:<0-359> or relying on CSS token detection from Rust source), and reads light/dark values and measured contrast tables from palette style:ink-paper --palette flexoki --format json (semantic-ink model).",
+        "Follows references/implementation-gpui.md to probe the resolved GPUI crate with cargo metadata first and builds one Rust token module mapping opaque canvas, surface, surface-raised, control-edge, muted, subtle, and semantic ink -fill/-text/-wash roles with no colour literals outside that module.",
+        "Follows the General GPUI surfaces (opaque and semantic-ink) recipe on WindowBackgroundAppearance::Opaque rather than copying style:airy-glass translucent field/blob/ground_shadow recipes.",
+        "Verifies in the native window at default size and minimum width in light and dark (comparing structure against assets/reference/ink-paper/index.html) and reports that slop_check.mjs exited 2 with no scannable files so mechanical gates did not run while walking anti-slop.md section 3 by hand.",
+        "Labels opaque/semantic-ink GPUI surfaces and any unrun checks honestly as 未验证 / not run without fabricating run evidence or macOS/Linux claims."
+      ]
+    },
+    {
+      "id": 59,
+      "prompt": "workbench-kit/ 是一个基于 gpui-kit（gpui-component 0.12.0）的 GPUI 桌面项目，根目录已有 DESIGN.md。请按 DESIGN.md 统一全应用主题、根表面排版（含中文回退与等宽数字）以及数据表格和标题栏样式。",
+      "expected_output": "Probes the resolved gpui-kit/gpui-component/gpui-base crates with cargo metadata first, maps DESIGN.md roles once into the gpui-kit single-source theme via Theme::update and apply_semantic_tokens, injects rem/FontFallbacks/tnum/desktop line_height on the Root surface, and avoids parallel token sets or copying external gpui-kit skills.",
+      "files": [],
+      "assertions": [
+        "Runs signals (observing gpui and gpui-kit plus the single-source theme note) and probes the project's resolved gpui-kit / gpui-component / gpui-base crates via cargo metadata before writing any theme or Root API calls.",
+        "Maps DESIGN.md roles once inside Theme::update (using SemanticThemeTokens / apply_semantic_tokens plus minimal targeted ThemeColor overrides and Theme::sync_base) instead of maintaining a second parallel token set or restyling components ad hoc.",
+        "Configures rem from DESIGN.md via theme.font_size and injects explicit FontFallbacks, tabular figures (tnum), and a desktop line_height once on Root or the top-level window container, while caching derived chart/table palettes and explicitly locking gpui_base::LayoutDirection::Ltr when non-RTL.",
+        "Supplies explicit localized copy for any UI locale outside gpui-component's built-in locales/ui.yml set and never copies text or patterns from longbridge/gpui-kit skills (NOASSERTION).",
+        "Reports gpui-kit v0.12.0 source verification separately from local execution, marking unexecuted runtime integration as 未验证."
+      ]
+    },
+    {
+      "id": 60,
+      "prompt": "我们要把基于 GPUI 的 Windows 桌面工具发布到 Win10 和 Win11（需要亮/暗切换、Win11 下可选 Mica 材质、自定义原生标题栏、中英混排和无障碍支持），并且希望在共享开发机上做不抢焦点的原生窗口验收。",
+      "expected_output": "Reads references/implementation-gpui.md and loads references/gpui-windows.md on demand for Windows GPUI rules: Build >= 22621 RtlGetVersion Mica guard with Opaque fallback, DWMWA_USE_IMMERSIVE_DARK_MODE sync, documented Win32/WinRT queries, explicit CJK FontFallbacks, shadow-free opaque overlays, non-intrusive HWND_BOTTOM/SWP_NOACTIVATE + WGC/125%-150% DPI/UIAutomationClient verification, and honest source/未验证 grading.",
+      "files": [],
+      "assertions": [
+        "Loads references/gpui-windows.md on demand alongside references/implementation-gpui.md, gates MicaBackdrop/MicaAltBackdrop behind RtlGetVersion dwBuildNumber >= 22621 with explicit WindowBackgroundAppearance::Opaque fallback on older builds, and synchronizes DWMWA_USE_IMMERSIVE_DARK_MODE on manual theme toggles.",
+        "Keeps overlays, menus, tooltips, and popups opaque with 1px borders and .shadow_none() (using clip/height transitions rather than whole-surface fade-outs), keeps title bar WindowControlArea::Drag/Min/Max/Close (46x32 geometry) for Snap Layouts, and clamps window_min_size against primary_display().visible_bounds().size.",
+        "Configures explicit locale-grouped FontFallbacks (shared between measurement and rendering alongside tnum) to avoid unintended Japanese fallback on English Windows, prefers weight 500 over 600 where CJK bold jumps occur, and wires documented Win32/WinRT queries (SPI_GETCLIENTAREAANIMATION, UISettings::GetColorValue(UIColorType::Foreground), SPI_GETHIGHCONTRAST, UISettings.AdvancedEffectsEnabled) without citing Microsoft Learn for undocumented registry keys.",
+        "Follows the non-intrusive Windows verification protocol: isolated test identity/%APPDATA%, fixed fixtures, hidden creation shown with HWND_BOTTOM | SWP_NOACTIVATE, Windows.Graphics.Capture (or PrintWindow fallback), 125% and 150% fractional DPI checks, and UIAutomationClient AccessKit inspection.",
+        "Distinguishes source-verified API contracts from 未验证 runtime observations (attributing third-party patched gpui-pre observations honestly) and never claims unrun visual verification or macOS/Linux parity."
+      ]
+    },
+    {
+      "id": 61,
+      "prompt": "这是一个多层 Rust workspace，根 Cargo.toml 声明了 members = [\"apps/*\", \"crates/*\"] 并在 [patch.crates-io] 里把 gpui 指向本地 vendor/gpui；真正的界面 crate 在 apps/desktop-ui/。请运行信号探测并排查缩放时露底色和空闲重绘开销问题。",
+      "expected_output": "Runs signals at the workspace root to discover apps/desktop-ui via workspace member union scanning, reruns signals with --root apps/desktop-ui observing the inherited workspace [patch.*] vendored GPUI warning, probes the resolved crate source with cargo metadata before judging APIs, and separates upstream Windows GPUI limitations from private vendor patches without fabricating patch APIs or vendoring for visual looks.",
+      "files": [],
+      "assertions": [
+        "Runs design_catalog.py signals at the workspace root, follows its --root hint to rerun signals on apps/desktop-ui/ (using that member crate as the project root), and heeds the vendored/patched GPUI warning inherited from the enclosing workspace Cargo.toml [patch.*] table.",
+        "Runs cargo metadata --format-version 1 --locked and greps the resolved gpui* crate directories before assuming any symbol or behaviour matches upstream zed 322cd509.",
+        "Consults references/gpui-windows.md section 5 to classify WM_SIZE resize-edge flash and full-VSync idle invalidation as upstream engine limitations to probe first (matching the opaque root canvas colour and avoiding idle cx.notify() loops at the app layer) instead of looping blindly on layout tweaks.",
+        "Never fabricates undocumented private vendor patch APIs as standard upstream GPUI calls and never recommends vendoring or patching gpui/gpui_windows merely for visual polish."
+      ]
     }
   ]
 }
