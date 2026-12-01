@@ -1,0 +1,12 @@
+[
+  {
+    "url": "http://127.0.0.1:<port>/index.html",
+    "resource_type": "Document",
+    "external": false
+  },
+  {
+    "url": "http://127.0.0.1:<port>/favicon.ico",
+    "resource_type": "Other",
+    "external": false
+  }
+]

@@ -273,6 +273,18 @@ not delete `first-party/` or `LICENSES/`.
 - Command contract, selection order, and required tests:
   `.trellis/spec/backend/skill-helper-command-contracts.md`.
 
+### Dual-engine semantic-ink dial & `style:ink-paper` (design-atlas 0.9.0)
+
+Source: `bahayonghang/my-ai-cli-toolkit#93` (`#94`–`#98`).
+
+- Two models coexist inside `scripts/palette.py` and `assets/catalog/overlays/palettes.json`: `airy-glass` (default when `model` is omitted, translucent field + `hue:N` derivation) and `semantic-ink` (opaque 3-surface paper-and-ink + 8 semantic ink families, curated-only, 146 gated AA pairs across `canvas` / `surface` / `surface-raised` and `on-accent`, `--palette hue:N` exits `2`).
+- `style:ink-paper` is a first-party style entry (`assets/catalog/first-party/ink-paper.md` byte-identical to `assets/catalog/styles/ink-paper.md`, UTF-8 LF, no `## Components`, colourway-neutral prose). Its contract keeps `muted` for enabled placeholders, `control-edge` for enabled form borders, `subtle` strictly for disabled controls paired with `disabled`/`aria-disabled="true"` plus non-color cues, `border-subtle` decorative-only, and `surface-raised` as a first-class AA content ground.
+- `semantic-ink` rendering rewrites frontmatter `colors:` strictly by `(mode, role)` key name and regenerates 6 managed blocks (`colourway`, `colourway-dark`, `tokens-css`, `replacements`, `contrast`, `contrast-dark`) so shared hexes across roles never cross-contaminate on preset switch.
+- `palette --format css` supports both models and leaves **stdout strictly empty** on any contrast gate failure (exit `1`, diagnostics on stderr) so output redirection cannot corrupt stylesheets.
+- Upstream colourway presets (`flexoki`, `rose-pine`, `everforest`, `kanagawa`, `nord-slate`) record pinned `kind`/`repo`/`commit`/`palette_file`/`license`/`license_file`/`adoption` provenance in `palettes.json` and keep verbatim MIT license files under `assets/catalog/LICENSES/<name>.LICENSE` (retained across `build_catalog.py` rebuilds).
+- `assets/reference/ink-paper/index.html` is a zero-external-request reference page locking all `6 x 2 x 33 = 396` CSS variables verbatim to `palettes.json`. It uses `:root[data-color-preset="<name>"]` so `slop_check.mjs` Gate 48 recognizes preset blocks as token-layer rules without modifying `slop_check.mjs`.
+- Entrypoint hygiene: keep `SKILL.md` `description <= 1024` characters (`just skills-check`), keep `agents/interface.yaml` strictly to its three keys (`display_name`, `short_description`, `default_prompt`), and run `just docs-sync` after metadata or file-count changes.
+
 ### Craft recipe ownership (design-atlas 0.6.0)
 
 - `references/craft-polish.md` owns applicability, recipes and per-state
@@ -288,48 +300,79 @@ not delete `first-party/` or `LICENSES/`.
   baseline/candidate model outputs and human blind review. Pending output or
   runtime cases remain `missing evidence` with no inferred winner.
 
-### GPUI implementation reference (design-atlas 0.7.0)
+### GPUI implementation reference (design-atlas 0.7.0, expanded in 0.10.0)
 
-Source: `bahayonghang/my-ai-cli-toolkit#52`, parent `#47` (D3, D4, D10).
+Source: `bahayonghang/my-ai-cli-toolkit#52`, parent `#47` (D3, D4, D10); updated by `#99` (`#100`–`#103`).
 
-- Separate file. GPUI guidance lives only in
-  `references/implementation-gpui.md`. It is read only when `signals` reports
-  `gpui`. `references/implementation.md` routes to it from the stack table and
-  from section 5 and does not copy its recipes. There is no generic native
-  stack layer, and no other native framework has a reference.
-- Capabilities are probed. The file tells the agent to find the GPUI source
-  the project resolves to (`cargo metadata`) and grep it for each symbol. A
+- Two-layer on-demand routing. General GPUI guidance lives in
+  `references/implementation-gpui.md` (read only when `signals` reports `gpui`),
+  and Windows-specific GPUI guidance (DWM backdrop guards, Snap Layouts, CJK
+  fallbacks, documented Win32/WinRT queries, non-intrusive native verification,
+  and upstream engine limitations) lives in `references/gpui-windows.md` (read
+  on demand only for Windows GPUI targets). `references/implementation.md`
+  routes only to `references/implementation-gpui.md` from the stack table and
+  section 5 and does not copy GPUI recipes or link `gpui-windows.md`.
+  `SKILL.md` (References table and workflow steps 6–7),
+  `references/implementation-gpui.md`, and `references/review-prompt.md` (Native
+  window variant) route on demand to `references/gpui-windows.md`. There is no
+  generic native stack layer, and no other native framework has a reference.
+- Capabilities are probed against pinned anchors. `references/implementation-gpui.md`
+  tells the agent to find the GPUI source the project resolves to
+  (`cargo metadata`) and grep it for each symbol, with separate capability
+  probe tables for upstream GPUI (`zed-industries/zed` `322cd509`) and
+  `gpui-kit` (`longbridge/gpui-kit` `v0.12.0`, pinning `gpui-pre =0.3.15`). A
   symbol that was not found in source is written as 「未验证」, never as a
   remembered API name.
-- External facts are dated. Each statement about GPUI behaviour carries
-  `Last verified: <date> against <URL>`. A material recipe names the row of
-  the `bahayonghang/devsweep#5` conclusions table it comes from, or is marked
+- Three-tier evidence labels and dated sources.
+  - **run**: rendered and measured on Windows in `bahayonghang/devsweep#5`
+    (rows A–F in `references/implementation-gpui.md`; `references/gpui-windows.md`
+    makes no standalone `**run**` claims).
+  - **source**: API/symbol contracts read first-hand from pinned upstream
+    source (`zed-industries/zed` `322cd509`, `longbridge/gpui-kit` `v0.12.0`)
+    or official Microsoft Learn documentation, each carrying
+    `Last verified: <date> against [label]` and an `https://` reference link.
+  - **未验证**: unexecuted recipes, undocumented fallbacks (such as registry
+    keys `AppsUseLightTheme` / `EnableTransparency`, which must never cite
+    Microsoft Learn), and runtime observations from third-party apps using
+    patched `gpui-pre` (explicitly attributed as not reproduced on upstream
+    GPUI).
+- Platform status is stated. Windows is verified only for the `devsweep#5` rows
+  marked **run**, with the date and the GPUI version; macOS and Linux remain
   「未验证」.
-- Platform status is stated. Windows is verified for the rows that were run,
-  with the date and the GPUI version; macOS and Linux are 「未验证」.
-- Do not copy text from the `longbridge/gpui-kit` skills (licence shown as
-  `NOASSERTION`).
+- Strict clean-room firewall. Never read or copy text, code, shaders, or config
+  from AGPL-3.0 third-party repositories (including local gitignored checkouts)
+  or from `longbridge/gpui-kit` skills (`NOASSERTION`). Never list or recommend
+  private vendor patch APIs as standard upstream GPUI calls.
 - When `collect_signals` reports `gpui` for the root, `notes` carries one line
   that names `references/implementation-gpui.md` (`GPUI_SPEC` in
-  `scripts/design_catalog.py`). A GPUI crate one directory down gets the
-  `--root` hint only.
-- `tests/test_gpui_contract.py` checks reachability from `SKILL.md`,
-  `references/implementation.md` and `references/review-prompt.md`, local
-  links, a dated source line, and that the path in the `signals` note exists.
-  It does not check that a recipe renders.
+  `scripts/design_catalog.py`). When the root manifest does not declare `gpui`,
+  `signals` checks the union of `[workspace] members` and 1-level child
+  directories for `--root` hints.
+- `tests/test_gpui_contract.py` checks reachability of
+  `references/implementation-gpui.md` and `references/gpui-windows.md`
+  (including `SKILL.md` -> `references/gpui-windows.md`), local links, section
+  structures, external reference links and dated stamps, clean-room/anti-hallucination
+  boundaries, the `signals` note path, the `slop_check.mjs` exit-2 contract on
+  Rust-only directories, and the 0.10.0 entrypoint/eval release contract
+  (`DesignAtlasRelease0100ContractTests`). It does not check that a recipe
+  renders.
 - Rust source has no mechanical gate. On Rust-only source `slop_check.mjs`
-  exits 2, and the report says the mechanical gates did not run.
+  exits 2 with empty stdout and `no scannable files` on stderr, and the report
+  says the mechanical gates did not run.
 
 Choices the ticket did not confirm (inference):
 
-- The file is written in English like the other references, with eleven
-  numbered sections; the test locks their titles and order.
+- Both GPUI reference files are written in English like the other references:
+  `references/implementation-gpui.md` keeps eleven numbered sections and
+  `references/gpui-windows.md` uses five numbered sections; the contract tests
+  lock their titles and order.
 - `Last verified` lines link the source through reference-style links defined
-  at the end of the file, and the test requires each label to be defined.
+  at the end of each file, and the tests require every label to be defined,
+  used, and `https://`.
 - The three status labels are **run**, **source**, and 「未验证」.
-- An overlay without backdrop blur takes `sheet-solid`, following the entry's
-  Responsive Behavior table, although the spike drew its overlay with the
-  `overlay` token.
+- An overlay without backdrop blur takes `sheet-solid` (for `style:airy-glass`)
+  or an opaque raised surface token, following the entry's Responsive Behavior
+  table, although the spike drew its overlay with the `overlay` token.
 - The note is added whenever `gpui` is in `frameworks`, including when a CSS
   token layer is also present.
 - The native review is a variant section in `references/review-prompt.md`

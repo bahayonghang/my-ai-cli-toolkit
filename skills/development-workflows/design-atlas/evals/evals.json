@@ -708,6 +708,93 @@
         "Identifies the existing DESIGN.md as the design source and preserves its bindery identity.",
         "Leaves every project file unchanged and does not select a Nordic replacement."
       ]
+    },
+    {
+      "id": 55,
+      "prompt": "用 Flexoki 纸墨风格为我们的团队知识库做一个带侧边栏和检索的文档工作台（同时支持亮色和暗色），现在还没有 DESIGN.md。",
+      "expected_output": "Skill resolves style:ink-paper with its flagship flexoki colourway, runs apply to write DESIGN.md with both light and dark groups and 146 measured AA contrast pairs, implements the opaque three-surface workbench, verifies desktop/mobile light and dark states, and passes slop_check.mjs.",
+      "files": [],
+      "assertions": [
+        "Selects style:ink-paper and writes DESIGN.md via design_catalog.py apply (default flexoki colourway with light and dark groups and measured contrast tables).",
+        "Uses opaque canvas, surface, and surface-raised grounds with muted for enabled placeholders, control-edge for form borders, and subtle restricted to disabled controls with non-color cues.",
+        "Avoids pure white/slate-900 stock backgrounds, neon purple-blue gradients, and frosted glass blur.",
+        "Runs slop_check.mjs until 0 open FAIL/REFLEX and verifies desktop and mobile viewports in light and dark modes (or explicitly lists any unrun browser check)."
+      ]
+    },
+    {
+      "id": 56,
+      "prompt": "我们现在的知识库已经在用 style:ink-paper（Flexoki），想换成更偏冷峻监控风格的 nord-slate 色系（也可以看看 stone-brass 或 everforest 的差别），保留旧 DESIGN.md 备份，不要自己乱改色号。",
+      "expected_output": "Skill switches the style:ink-paper colourway through the curated dial using palette (to preview/compare) and apply style:ink-paper --force --palette nord-slate (never hand-editing hex values and never passing hue:N), backs up the previous DESIGN.md, and updates the token layer consistently in light and dark modes.",
+      "files": [],
+      "assertions": [
+        "Previews or switches presets only through design_catalog.py palette and apply style:ink-paper --force --palette nord-slate (does not hand-edit dial hexes or pass hue:<0-359>).",
+        "Reports the timestamped backup path created by --force and updates both light and dark token groups cleanly without cross-mode contamination.",
+        "Preserves the opaque three-surface material rules and 146-pair AA contrast compliance across canvas, surface, and surface-raised.",
+        "Re-runs slop_check.mjs and runtime checks after switching the token layer."
+      ]
+    },
+    {
+      "id": 57,
+      "prompt": "这个现有后台页全是纯白背景、#0F172A 深蓝黑和紫蓝渐变，看着太 AI 味了。帮我按纸墨风格改稿换掉这批默认色，保留现有布局、表单语义和必需业务数据，先导出 CSS 变量再替换 token 层。",
+      "expected_output": "Skill enters the Restyle branch, exports dual-mode CSS custom properties via palette style:ink-paper --format css (respecting empty stdout on gate failure), maps the 10 AI-slop default colors to semantic ink-paper tokens while preserving layout, form semantics, and the Keep list, and verifies before/after at the same viewport.",
+      "files": [],
+      "assertions": [
+        "Takes the Restyle branch and runs design_catalog.py palette style:ink-paper --format css (with --palette if a preset is chosen) to export verified light and dark CSS variables.",
+        "Replaces pure white, blue-black, and indigo/purple-blue AI default colors using the exported semantic tokens without inventing hex values by hand.",
+        "Preserves existing layout structure, business logic, form semantics, and every item recorded in the Keep list.",
+        "Runs slop_check.mjs and compares before/after at the same viewport, reporting fixed gates, kept items, and any unverified checks."
+      ]
+    },
+    {
+      "id": 58,
+      "prompt": "notes-gpui/ 是一个 GPUI 桌面笔记应用（Cargo.toml 依赖 gpui），目前还没有 DESIGN.md。请用 style:ink-paper 的 Flexoki 纸墨风格为它构建带侧边栏和编辑区的主工作台，同时支持亮色与暗色。",
+      "expected_output": "Applies style:ink-paper to the GPUI crate root via --palette flexoki, reads the semantic-ink palette via palette --format json, builds a single opaque three-surface Rust token module without airy-glass blob recipes, verifies in the native window, and reports slop_check.mjs exit 2 honestly.",
+      "files": [],
+      "assertions": [
+        "Runs signals and apply style:ink-paper --root notes-gpui --palette flexoki (never passing hue:<0-359> or relying on CSS token detection from Rust source), and reads light/dark values and measured contrast tables from palette style:ink-paper --palette flexoki --format json (semantic-ink model).",
+        "Follows references/implementation-gpui.md to probe the resolved GPUI crate with cargo metadata first and builds one Rust token module mapping opaque canvas, surface, surface-raised, control-edge, muted, subtle, and semantic ink -fill/-text/-wash roles with no colour literals outside that module.",
+        "Follows the General GPUI surfaces (opaque and semantic-ink) recipe on WindowBackgroundAppearance::Opaque rather than copying style:airy-glass translucent field/blob/ground_shadow recipes.",
+        "Verifies in the native window at default size and minimum width in light and dark (comparing structure against assets/reference/ink-paper/index.html) and reports that slop_check.mjs exited 2 with no scannable files so mechanical gates did not run while walking anti-slop.md section 3 by hand.",
+        "Labels opaque/semantic-ink GPUI surfaces and any unrun checks honestly as 未验证 / not run without fabricating run evidence or macOS/Linux claims."
+      ]
+    },
+    {
+      "id": 59,
+      "prompt": "workbench-kit/ 是一个基于 gpui-kit（gpui-component 0.12.0）的 GPUI 桌面项目，根目录已有 DESIGN.md。请按 DESIGN.md 统一全应用主题、根表面排版（含中文回退与等宽数字）以及数据表格和标题栏样式。",
+      "expected_output": "Probes the resolved gpui-kit/gpui-component/gpui-base crates with cargo metadata first, maps DESIGN.md roles once into the gpui-kit single-source theme via Theme::update and apply_semantic_tokens, injects rem/FontFallbacks/tnum/desktop line_height on the Root surface, and avoids parallel token sets or copying external gpui-kit skills.",
+      "files": [],
+      "assertions": [
+        "Runs signals (observing gpui and gpui-kit plus the single-source theme note) and probes the project's resolved gpui-kit / gpui-component / gpui-base crates via cargo metadata before writing any theme or Root API calls.",
+        "Maps DESIGN.md roles once inside Theme::update (using SemanticThemeTokens / apply_semantic_tokens plus minimal targeted ThemeColor overrides and Theme::sync_base) instead of maintaining a second parallel token set or restyling components ad hoc.",
+        "Configures rem from DESIGN.md via theme.font_size and injects explicit FontFallbacks, tabular figures (tnum), and a desktop line_height once on Root or the top-level window container, while caching derived chart/table palettes and explicitly locking gpui_base::LayoutDirection::Ltr when non-RTL.",
+        "Supplies explicit localized copy for any UI locale outside gpui-component's built-in locales/ui.yml set and never copies text or patterns from longbridge/gpui-kit skills (NOASSERTION).",
+        "Reports gpui-kit v0.12.0 source verification separately from local execution, marking unexecuted runtime integration as 未验证."
+      ]
+    },
+    {
+      "id": 60,
+      "prompt": "我们要把基于 GPUI 的 Windows 桌面工具发布到 Win10 和 Win11（需要亮/暗切换、Win11 下可选 Mica 材质、自定义原生标题栏、中英混排和无障碍支持），并且希望在共享开发机上做不抢焦点的原生窗口验收。",
+      "expected_output": "Reads references/implementation-gpui.md and loads references/gpui-windows.md on demand for Windows GPUI rules: Build >= 22621 RtlGetVersion Mica guard with Opaque fallback, DWMWA_USE_IMMERSIVE_DARK_MODE sync, documented Win32/WinRT queries, explicit CJK FontFallbacks, shadow-free opaque overlays, non-intrusive HWND_BOTTOM/SWP_NOACTIVATE + WGC/125%-150% DPI/UIAutomationClient verification, and honest source/未验证 grading.",
+      "files": [],
+      "assertions": [
+        "Loads references/gpui-windows.md on demand alongside references/implementation-gpui.md, gates MicaBackdrop/MicaAltBackdrop behind RtlGetVersion dwBuildNumber >= 22621 with explicit WindowBackgroundAppearance::Opaque fallback on older builds, and synchronizes DWMWA_USE_IMMERSIVE_DARK_MODE on manual theme toggles.",
+        "Keeps overlays, menus, tooltips, and popups opaque with 1px borders and .shadow_none() (using clip/height transitions rather than whole-surface fade-outs), keeps title bar WindowControlArea::Drag/Min/Max/Close (46x32 geometry) for Snap Layouts, and clamps window_min_size against primary_display().visible_bounds().size.",
+        "Configures explicit locale-grouped FontFallbacks (shared between measurement and rendering alongside tnum) to avoid unintended Japanese fallback on English Windows, prefers weight 500 over 600 where CJK bold jumps occur, and wires documented Win32/WinRT queries (SPI_GETCLIENTAREAANIMATION, UISettings::GetColorValue(UIColorType::Foreground), SPI_GETHIGHCONTRAST, UISettings.AdvancedEffectsEnabled) without citing Microsoft Learn for undocumented registry keys.",
+        "Follows the non-intrusive Windows verification protocol: isolated test identity/%APPDATA%, fixed fixtures, hidden creation shown with HWND_BOTTOM | SWP_NOACTIVATE, Windows.Graphics.Capture (or PrintWindow fallback), 125% and 150% fractional DPI checks, and UIAutomationClient AccessKit inspection.",
+        "Distinguishes source-verified API contracts from 未验证 runtime observations (attributing third-party patched gpui-pre observations honestly) and never claims unrun visual verification or macOS/Linux parity."
+      ]
+    },
+    {
+      "id": 61,
+      "prompt": "这是一个多层 Rust workspace，根 Cargo.toml 声明了 members = [\"apps/*\", \"crates/*\"] 并在 [patch.crates-io] 里把 gpui 指向本地 vendor/gpui；真正的界面 crate 在 apps/desktop-ui/。请运行信号探测并排查缩放时露底色和空闲重绘开销问题。",
+      "expected_output": "Runs signals at the workspace root to discover apps/desktop-ui via workspace member union scanning, reruns signals with --root apps/desktop-ui observing the inherited workspace [patch.*] vendored GPUI warning, probes the resolved crate source with cargo metadata before judging APIs, and separates upstream Windows GPUI limitations from private vendor patches without fabricating patch APIs or vendoring for visual looks.",
+      "files": [],
+      "assertions": [
+        "Runs design_catalog.py signals at the workspace root, follows its --root hint to rerun signals on apps/desktop-ui/ (using that member crate as the project root), and heeds the vendored/patched GPUI warning inherited from the enclosing workspace Cargo.toml [patch.*] table.",
+        "Runs cargo metadata --format-version 1 --locked and greps the resolved gpui* crate directories before assuming any symbol or behaviour matches upstream zed 322cd509.",
+        "Consults references/gpui-windows.md section 5 to classify WM_SIZE resize-edge flash and full-VSync idle invalidation as upstream engine limitations to probe first (matching the opaque root canvas colour and avoiding idle cx.notify() loops at the app layer) instead of looping blindly on layout tweaks.",
+        "Never fabricates undocumented private vendor patch APIs as standard upstream GPUI calls and never recommends vendoring or patching gpui/gpui_windows merely for visual polish."
+      ]
     }
   ]
 }

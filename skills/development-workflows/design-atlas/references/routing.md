@@ -31,9 +31,23 @@ python "<skill-dir>/scripts/design_catalog.py" route --prompt "<the user's reque
   which the script does not read, so name the colourway with `--palette` or
   `--prompt`. A second note names `references/implementation-gpui.md`
   ([implementation-gpui.md](implementation-gpui.md)), the file a GPUI project
-  is implemented and verified by. When GPUI is only in a `Cargo.toml` one directory down,
-  `frameworks` stays as it is and `notes` names that file and the `--root` to
-  rerun with.
+  is implemented and verified by. When `frameworks` also includes `gpui-kit`,
+  an extra note guides single-source component theme mapping via the `gpui-kit`
+  section of the GPUI reference (without repeating the reference's file path).
+  When the root `Cargo.toml` does not report `gpui`, `signals` scans the union
+  of `[workspace] members` (explicit nested paths and glob patterns, respecting
+  `workspace.exclude`, `SKIP_DIRS`, and root containment) and one-level child
+  directories in deterministic POSIX path order; `frameworks` stays as it is
+  and `notes` names each GPUI crate's `Cargo.toml` and the `--root` to rerun
+  with. When the root `Cargo.toml` — or, for a GPUI member crate, the nearest
+  enclosing ancestor workspace `Cargo.toml` whose `members` cover `--root`
+  (never `.cargo/config.toml`) — declares any `[patch.*]` entry targeting a
+  recognized `gpui*` crate (any source) or a local `path =` dependency on one
+  in an ordinary dependency table (`[dependencies]`, `[workspace.dependencies]`,
+  or `[target.<cfg>.dependencies]` at root; `[workspace.dependencies]` in an
+  ancestor workspace), `notes` adds a vendored/patched GPUI warning instructing
+  the agent to run `cargo metadata` to inspect the resolved crate source
+  instead of assuming standard upstream GPUI APIs.
 - `route` prints the top 3 with a score breakdown
   (`kw`, `genre`, `scene`, `palette`, `deps`), the matched keywords, and
   `confidence: high|low`. Options: `--n N`, `--reroll K` (skip the entries
@@ -78,13 +92,14 @@ Picks
   phrase about the material.
 - Alternates are #2 and #3 from the same `route` run. They come from
   different clusters, so they are real alternatives.
-- When the chosen entry has a colourway dial (`style:airy-glass`), add the
+- When the chosen entry has a colourway dial (`style:airy-glass` or `style:ink-paper`), add the
   `palette:` line that `apply` printed, as the name and the reason:
   `- Palette: sky — accent --color-primary #2563EB. Switch with --palette <preset|hue:N>.`
   In Chinese: `- 色板：sky（依据：--color-primary #2563EB），可用 --palette 切换。`
   Say so when the reason is `fallback`. Pass the user's words to `apply` as
   `--prompt`, so content keywords can pick the colourway when the project
-  has no accent token.
+  has no accent token. For `style:ink-paper`, only curated presets are accepted
+  (`hue:N` exits 2).
 - When `confidence` is `low`, add one line:
   `- Match: weak (signals: <signals_used or "prompt only">). Confirm or name another entry.`
   In Chinese: `- 匹配度：低（依据：…），建议确认，或直接点名其他条目。`
@@ -100,7 +115,16 @@ Picks
   `apply style:airy-glass --root <project-root> --force --palette <preset|hue:N>`.
   Presets: `mint`, `sky`, `apricot`, `slate`. `palette style:airy-glass --root
   <project-root>` previews the choice and the contrast tables of its light and
-  dark groups without writing.
+  dark groups without writing; `--format css` exports dual-mode CSS tokens.
+- "换个纸墨色系" / "switch paper-ink palette" on `style:ink-paper`:
+  `apply style:ink-paper --root <project-root> --force --palette <preset>`.
+  Curated presets only (`hue:<0-359>` exits 2): `flexoki` (default),
+  `stone-brass`, `rose-pine`, `everforest`, `kanagawa`, `nord-slate`.
+  Use `palette style:ink-paper --palette <preset> --format css` to export a
+  dual-mode CSS stylesheet with a 10-item AI-default replacement comment; on
+  any contrast gate failure, `--format css` keeps stdout strictly empty and
+  prints full diagnostics to stderr (exit 1) so redirected files are never
+  corrupted.
 
 ## How scores are built
 

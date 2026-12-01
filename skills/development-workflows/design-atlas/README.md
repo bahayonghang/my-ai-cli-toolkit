@@ -6,7 +6,7 @@
 
 A complete UI design skill: pick a design language from an offline catalog (automatically when the project has none), write it as the project-root `DESIGN.md`, build or restyle UI from it, and check the result against anti-AI-slop gates.
 
-目录共 203 个可见条目：84 个受真实产品启发的品牌、68 个通用风格、50 个材质主题（来自 hallmark）、1 个业务场景。用 `list --all` 可查看含旧 `style:riso` 的全部 204 项，其中有 69 个通用风格。
+目录共 204 个可见条目：84 个受真实产品启发的品牌、69 个通用风格、50 个材质主题（来自 hallmark）、1 个业务场景。用 `list --all` 可查看含旧 `style:riso` 的全部 205 项，其中有 70 个通用风格。
 
 ## 适用场景
 
@@ -18,7 +18,7 @@ A complete UI design skill: pick a design language from an offline catalog (auto
 - 给项目创建、定制或更换 `DESIGN.md`，按已有 `DESIGN.md` 实施或改造页面
 - 改已有页面或组件：保留当前外观并去掉模板感，或换成另一种设计语言，同时保留业务逻辑和必要信息
 - 审查已有页面的“AI 模板味”（只出报告，不改文件）
-- 在 GPUI 原生应用里按 `DESIGN.md` 实施界面：`signals` 报出 `gpui` 时改走 `references/implementation-gpui.md`，项目根是声明 GPUI 依赖的 crate 目录，成品在原生窗口里验证
+- 在 GPUI 原生应用里按 `DESIGN.md` 实施界面：`signals` 报出 `gpui`（或对多层 Rust workspace 成员输出 `--root` 提示）时改走 `references/implementation-gpui.md`（Windows 目标按需加载 `references/gpui-windows.md`），支持不透明/双模 `semantic-ink`（如 `style:ink-paper`）、`style:airy-glass` 与 `gpui-kit` 单源主题，成品在原生窗口里验证
 
 不适用：文案或段落的去 AI 味改写（用 `write`）；HTML 报告、计划、幻灯片式产出物（用 `html-artifact`）；截图或设计稿的忠实复刻（用 `image-to-ui-skill`；只借鉴点名的网格、字号比例等属性仍用本技能）；3D 场景建模与灯光、独立 SVG 资产优化、代码动画或视频；非 UI 任务。
 
@@ -68,11 +68,13 @@ python skills/development-workflows/design-atlas/scripts/design_catalog.py route
 python skills/development-workflows/design-atlas/scripts/design_catalog.py apply theme:hedgerow --root .
 python skills/development-workflows/design-atlas/scripts/design_catalog.py palette style:airy-glass --root .
 python skills/development-workflows/design-atlas/scripts/design_catalog.py apply style:airy-glass --root . --palette sky
+python skills/development-workflows/design-atlas/scripts/design_catalog.py apply style:ink-paper --root . --palette flexoki
+python skills/development-workflows/design-atlas/scripts/design_catalog.py palette style:ink-paper --palette stone-brass --format css
 node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 ```
 
 - `apply` 写入 `<root>/DESIGN.md`（UTF-8、LF），并在 frontmatter 后加一行来源注释。根目录已有任何大小写形式的 `design.md` 时拒绝写入（退出码 3）；加 `--force` 会先把旧文件改名为 `design.md.bak-<时间戳>`。
-- `palette` 只读：打印某个项目会得到的色板、选择理由，以及浅色和深色两组的色值和对比度表（`--format json` 输出 JSON，深色组在 `dark` 字段里）。目前只有 `style:airy-glass` 有色板拨盘；对其他条目使用 `palette`、`--palette` 或 `apply --prompt` 以退出码 2 结束，不写文件。
+- `palette` 只读：打印某个项目会得到的色板、选择理由，以及浅色和深色两组的色值和对比度表（`--format json` 输出 JSON，深色组在 `dark` 字段里；`--format css` 输出可直接落入 token 层的 `:root`、系统暗色与 `[data-theme="dark"]` 变量块）。`--format css` 在任一对比度门禁失败时 **stdout 严格留空**、stderr 输出全部失败门禁并以退出码 1 结束，防止重定向写坏样式表。目前 `style:airy-glass` 与 `style:ink-paper` 有色板拨盘；对无拨盘条目使用 `palette` / `--palette` / `apply --prompt`，或对 curated-only 的 `style:ink-paper` 传入 `--palette hue:<0-359>`，均以退出码 2 结束且不写文件。
 - `route` 结果确定可复现：同一需求、同一项目得到同一结果；`--reroll 1` 换下一组。中英文需求都能路由；brand 条目只在点名或 `--include-brands` 时参与。
 - `slop_check.mjs` 退出码 0 表示没有未处理的 FAIL/REFLEX，1 表示有，2 表示参数错误，或路径下没有脚本会读的文件（见「限制」）。豁免写在 `DESIGN.md` 的 `## Anti-slop Waivers` 章节。
 
@@ -113,6 +115,30 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 - 深色组过不了门禁时，错误信息里的行带 `dark ` 前缀，`apply` 不写文件。
 - 没有高对比度专用色板。系统高对比度下只把纸和浮层改为不透明。
 
+## 纸墨工作台与双模色系拨盘
+
+0.9.0 新增第一方风格 `style:ink-paper`（纸墨工作台 · Ink & Paper）与双引擎色板拨盘的 `semantic-ink` 模型：不透明三层底面（`canvas` / `surface` / `surface-raised`）搭配 8 支低饱和语义印墨，亮/暗双模式共 146 项有门槛 WCAG 2.2 AA 对比度门禁（未舍入比值判定）全量通过，用于文档、知识库、阅读与克制工作台。离线参考样张见 [assets/reference/ink-paper/index.html](assets/reference/ink-paper/index.html)（零外链，内置 6 套色系 × 亮/暗切换器与 10 项 AI 默认色替换对照）。
+
+| 预设 | 气质与来源 | 锚点色相 | 适用场景关键词示例 |
+| --- | --- | --- | --- |
+| `flexoki`（默认） | 暖纸印墨 · Flexoki（MIT，精确 95 色子集） | 44° | 知识库、双链笔记、长文阅读、notebook、obsidian |
+| `stone-brass` | 静奢石材与哑光黄铜（一方原创 MIT） | 82° | 静奢、建筑、画廊、architecture、atelier |
+| `rose-pine` | 松烟玫瑰 · Rosé Pine（MIT，AA 校准） | 355° | 松烟玫瑰、美学杂志、文学、editorial magazine、poetry |
+| `everforest` | 森系苔绿 · Everforest（MIT，AA 校准） | 135° | 森系、苔绿、植物图鉴、botanical、forestry |
+| `kanagawa` | 浮世绘墨青与和纸 · Kanagawa（MIT，AA 校准） | 262° | 浮世绘、和纸、茶道、ukiyo-e、washi |
+| `nord-slate` | 冷调极地石板 · Nord Slate（Nord MIT，AA 校准） | 220° | 瑞士工程、极地石板、运维台、swiss engineering、arctic |
+
+- `style:ink-paper` 为 curated-only：支持 `auto`（品牌色相在 20° 内吸附 → `--prompt`/项目关键词 → 回退 `flexoki`）与 6 套预设名；传入 `--palette hue:<0-359>` 以退出码 2 拒绝。
+- 改稿换色可直接运行 `palette style:ink-paper --palette <preset> --format css` 导出标准 CSS 变量与 10 项 AI 味默认色替换注释（不改变页面原有布局和 Keep 清单）；完整切换设计语言则用 `apply style:ink-paper --force --palette <preset>`。
+
+## GPUI 原生桌面与 Windows 专项
+
+0.10.0 将 GPUI 指引扩展为两层按需加载文档（Web 与 Tauri 项目完全跳过）：
+
+- **主参考（`references/implementation-gpui.md`）**：解耦通用 GPUI 实现与 `style:airy-glass` 四层材质配方，同时覆盖不透明多表面工作台（包括 `style:ink-paper` 的 `semantic-ink` 双模 `palette --format json` 消费）与 `style:airy-glass`（完整保留 `devsweep#5` A–F 实测记录）；提供 `zed-industries/zed` `322cd509` 与 `longbridge/gpui-kit` `v0.12.0`（锚定 `gpui-pre =0.3.15`）双能力探针表，实证重构 `gpui-kit` 单源主题映射、根表面排版注入与 6 项高频运行时陷阱清单。
+- **Windows 专项参考（`references/gpui-windows.md`）**：仅面向 Windows GPUI 目标按需加载，覆盖 `RtlGetVersion`（Build ≥ 22621）Mica 守卫与 `Opaque` 回退、`DWMWA_USE_IMMERSIVE_DARK_MODE` 主题同步、半透明窗口浮层禁投影、原生 `WindowControlArea` 与 Snap Layouts、显式 CJK `FontFallbacks`、文档化 Win32/WinRT 系统查询、非侵入式原生窗口验收协议（`HWND_BOTTOM` / `SWP_NOACTIVATE`、WGC/`PrintWindow`、125%/150% 分数 DPI、`UIAutomationClient`）以及 7 项上游 Windows GPUI 限制与补丁边界归因。
+- **Cargo workspace 与 vendored/patched 探测（`signals`）**：根 `Cargo.toml` 未直接声明 GPUI 时，对 `[workspace] members`（含通配路径与 `exclude`）与第一层子目录取并集并输出精确 `--root` 提示；检出 `gpui-kit` 时提示单源主题映射；检出根清单或成员向上回溯到的祖先 workspace `Cargo.toml` 中存在针对 `gpui*` 的 `[patch.*]` 或本地 `path =` 依赖时发出警示，提醒先执行 `cargo metadata` 探测实际解析源码（不读取 `.cargo/config.toml`）。
+
 ## Anti-AI-slop
 
 规则见 `references/anti-slop.md`，沿用 hallmark 的 gate 编号，分四级：
@@ -141,7 +167,7 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 | 汽车 / Automotive | 7 | tesla, ferrari, bmw, renault |
 | 复古网页 / Retro Web | 2 | dell-1996, nintendo-2001 |
 | 极简与留白 / Minimal & Clean | 10 | minimal, clean, spacious, scandinavian |
-| 编辑与印刷 / Editorial & Print | 8 | editorial, paper, terracotta |
+| 编辑与印刷 / Editorial & Print | 9 | editorial, ink-paper, paper, terracotta |
 | 产品与企业系统 / Product & Enterprise Systems | 11 | shadcn, material, ant, bento |
 | 高对比与表现力 / Bold & Expressive | 11 | bold, brutalism, neobrutalism, gradient |
 | 质感与空间深度 / Tactile & Depth | 7 | glassmorphism, claymorphism, neumorphism, airy-glass |
@@ -172,7 +198,7 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 - 主题是“材质”，不规定页面结构；hallmark 的页面构成库、图片库、截图采集与渲染层检查没有引入。
 - `slop_check.mjs` 只做静态检查，不启动浏览器。
 - `slop_check.mjs` 只读 `.css`、`.html`、`.jsx`、`.tsx`、`.vue`、`.svelte`、`.astro` 和 `tailwind.config.*`。路径下没有这些文件时（例如只有 `.rs` 的原生源码目录），脚本从 0.7.0 起以退出码 2 结束，stderr 写明 `no scannable files`，stdout 为空；此前是输出 `files 0` 并以 0 退出。这表示机械门禁没有运行，不是通过；此时按 `references/anti-slop.md` 第 3 节手动走每个 gate。
-- GPUI 实施规范（`references/implementation-gpui.md`）只在 Windows 上验证过一部分写法（GPUI `gpui` 0.2.2，zed `322cd509`，2026-11-16 的 spike）；macOS 和 Linux 未验证，其余写法在文件里标着「未验证」。Rust 源码没有机械门禁，其他原生框架没有对应规范。
+- GPUI 实施规范采用三态证据标注（`run` / `source` / `未验证`）：`references/implementation-gpui.md` 仅在 Windows 上通过 `devsweep#5`（GPUI `gpui` 0.2.2，`zed-industries/zed` `322cd509`，2026-11-16）实跑验证了部分 `style:airy-glass` 与窗口材质条目；`style:ink-paper` / `semantic-ink` GPUI 表面、`gpui-kit` `v0.12.0` 接入指引及 `references/gpui-windows.md` 的 API 符号均只做到固定源码或 Microsoft Learn 文档一手核验（`source`），第三方 patched `gpui-pre` 环境的运行期观察以及 macOS、Linux 均保持「未验证」。Rust 源码没有机械门禁（`slop_check.mjs` 对纯 Rust 目录以退出码 2 结束并输出 `no scannable files`），其他原生框架没有对应规范。
 - 精修参考及确定性测试不证明生成效果更好；行为 eval 的 schema 检查不执行模型，人工审美比较未运行时仍为缺失证据。
 - 3D 场景建模与灯光、独立 SVG 资产优化、代码动画与视频不在本技能范围内。页面里嵌着画布、视频或插画时，仍可改外围界面，不改嵌入物自身的建模、灯光或绘制。
 - `DA1`–`DA8` 不改变 `slop_check` 退出码。gate 19 的中文套话命中会使退出码从 0 变为 1。
@@ -185,6 +211,11 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | `3b60532` | MIT, Copyright (c) 2026 VoltAgent |
 | [bergside/awesome-design-skills](https://github.com/bergside/awesome-design-skills) | `f631a09` | MIT, Copyright (c) 2026 Bergside |
 | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | `8f6969f` | MIT（主题、texture 配方，以及 anti-slop gate 与 sloplint 检查逻辑的移植） |
+| [kepano/flexoki](https://github.com/kepano/flexoki) | `8d723ba` | MIT, Copyright (c) 2023 Steph Ango（`style:ink-paper` 旗舰 `flexoki` 精确子集） |
+| [rose-pine/rose-pine-theme](https://github.com/rose-pine/rose-pine-theme) | `781bb84` | MIT, Copyright (c) 2023 Rosé Pine（`rose-pine` 预设 AA 校准参考） |
+| [sainnhe/everforest](https://github.com/sainnhe/everforest) | `85a86eb` | MIT, Copyright (c) 2019 sainnhe（`everforest` 预设 AA 校准参考） |
+| [rebelot/kanagawa.nvim](https://github.com/rebelot/kanagawa.nvim) | `bb85e4b` | MIT, Copyright (c) 2021 Tommaso Laurenzi（`kanagawa` 预设 AA 校准参考） |
+| [nordtheme/nord](https://github.com/nordtheme/nord) | `1cef716` | MIT, Copyright (c) 2016-present Sven Greb（`nord-slate` 预设 AA 校准参考） |
 
 [LearnPrompt/vibecoding-humanizer](https://github.com/LearnPrompt/vibecoding-humanizer) commit `51f8b09`：思路参考；上游未附许可证，未复制文本。
 

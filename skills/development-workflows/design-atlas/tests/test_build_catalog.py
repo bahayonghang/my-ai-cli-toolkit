@@ -782,14 +782,21 @@ class HallmarkThemeTests(unittest.TestCase):
         palettes = self.out / "overlays" / "palettes.json"
         data = b'{"style:plain": {"default": "mint"}}\n'
         palettes.write_bytes(data)
+        extra_license = self.out / "LICENSES" / "flexoki.LICENSE"
+        extra_license.parent.mkdir(parents=True, exist_ok=True)
+        extra_license_data = b"MIT License\n\nCopyright (c) 2023 Steph Ango\n"
+        extra_license.write_bytes(extra_license_data)
         full = run_full(self.design_md, self.skills, self.out, self.hallmark)
         self.assertEqual(full.returncode, 0, full.stderr)
         self.assertEqual(palettes.read_bytes(), data)
+        self.assertEqual(extra_license.read_bytes(), extra_license_data)
         self.assertEqual(run_themes_only(self.hallmark, self.out).returncode, 0)
         self.assertEqual(palettes.read_bytes(), data)
+        self.assertEqual(extra_license.read_bytes(), extra_license_data)
         without = run_full(self.design_md, self.skills, self.out, None)
         self.assertEqual(without.returncode, 0, without.stderr)
         self.assertEqual(palettes.read_bytes(), data)
+        self.assertEqual(extra_license.read_bytes(), extra_license_data)
 
     def test_build_without_hallmark_keeps_themes(self) -> None:
         self.assertEqual(

@@ -1,7 +1,7 @@
 # developer-tools-integrations — suite conventions
 
 House standard for the skills in this directory: `agent-skill-review`,
-`codex-context-improver`, `ast-grep`, `claude-context-improver`,
+`codex-context-improver`, `ast-grep`,
 `file-sorter`, `goal-meta-skill`, `image-to-ui-skill`, `ripgrep`,
 `skill-session-review`, `storage-analyzer`, `windows-dev-process-cleanup`. These skills package
 agent-tooling capabilities (auditing guidance files, structural search, goal
@@ -13,9 +13,8 @@ older reference.
 
 ## Reference exemplars
 
-- **`claude-context-improver`** — exemplar for the audit/improver pattern (frontmatter,
-  phased workflow, `references/` split, report-before-edit gate). `codex-context-improver`
-  is its near-twin; keep the two aligned when editing either.
+- **`codex-context-improver`** — exemplar for the audit/improver pattern (frontmatter,
+  phased workflow, `references/` split, report-before-edit gate).
 - **`goal-meta-skill`** — exemplar for script-bearing skills after the script-path
   fix (see below).
 - Cross-category, `../git-github-collaboration/git-commit` remains the repo
@@ -50,7 +49,6 @@ bare `Bash` when the skill only runs a known command family.
 | agent-skill-review         | `Read, Glob, Grep, Edit, Write, Bash`                               | reads a skill package; edits when asked      |
 | codex-context-improver         | `Read, Glob, Grep, Edit, Write, Bash(git *), Bash(rg *), …`          | audits + edits AGENTS.md/code_map files      |
 | ast-grep                   | `Read, Glob, Grep, Bash, Write`                                      | runs ast-grep, writes rule files             |
-| claude-context-improver    | `Read, Glob, Grep, Edit, Write, AskUserQuestion, Bash(git *), Bash(find *)` | audits + edits CLAUDE.md/rules/code_map; asks repo-vs-global scope |
 | file-sorter                | `Read, Glob, Grep, Bash(python *), Bash(py *)`                      | scans one folder; apply --execute only after plan approval |
 | storage-analyzer           | `Read, Glob, Grep, Bash(python *), Bash(py *)`                      | hotspot scan and static HTML; server.py trash only after this-turn path approval |
 | goal-meta-skill            | `Read, Glob, Grep, Bash(python *), Bash(py *), Bash(git status *), Bash(git branch *), Bash(git rev-parse *)` | read-only reconnaissance; runs lint and the named writer under explicit save authorization, including same-turn creation |
