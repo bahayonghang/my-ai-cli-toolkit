@@ -6,15 +6,21 @@ This module is pure: colour math, WCAG contrast gates, preset choice, hue
 derivation, and DESIGN.md rendering. It never reads or writes project files;
 design_catalog.py passes in the project signals and does the I/O.
 
-A colourway has two groups, light and dark, with the same nine roles. Both are
-chosen, gated, and rendered together.
+A colourway always pairs a light group and a dark group; both are chosen,
+gated, and rendered together. Two palette models are supported via the entry's
+optional ``model`` field:
+- ``airy-glass`` (default when omitted): translucent glass over a graded field
+  with three radial blobs and nine roles per mode; supports presets and
+  ``hue:<0-359>`` derivation.
+- ``semantic-ink`` (curated-only): three opaque paper/ink grounds (``canvas``,
+  ``surface``, ``surface-raised``) and eight semantic ink families (33 roles
+  per mode); renders strictly by ``(mode, role)`` without hex substitution.
 
-Contrast method: every layer is mixed over the one below per sRGB channel with
-8-bit rounding, then WCAG 2.x relative luminance is used. The field has eight
-backgrounds: its two ends, and each of the three blobs at blob-alpha over each
-end. Light paper is white at sheet-alpha over one of them. Dark paper is its
-own colour at its own alpha, and the dark group is measured on overlays as
-well. A "worst" row reports the background with the lowest ratio for that pair.
+Contrast method: for ``airy-glass``, every layer is mixed over the one below
+per sRGB channel with 8-bit rounding before WCAG 2.x relative luminance (eight
+field backgrounds, translucent paper, dark overlays, and worst-case rows). For
+``semantic-ink``, solid surfaces, washes, fills, text, and ``on-accent`` pairs
+are checked directly with unrounded WCAG 2.x ratios.
 """
 
 from __future__ import annotations
@@ -515,6 +521,23 @@ def failures(rows: list[dict]) -> list[str]:
     return [row["id"] for row in rows if row["pass"] is False]
 
 
+def failed_gate_rows(
+    colors: dict,
+    dark: dict,
+    fixed: dict | None = None,
+    *,
+    model: str = MODEL_AIRY_GLASS,
+) -> list[tuple[str, dict]]:
+    """Failed (prefixed_id, row) pairs for both groups of one colourway."""
+    light_rows = gates(colors, fixed, "light", model=model)
+    dark_rows = gates(dark, fixed, "dark", model=model)
+    return [
+        (row["id"], row) for row in light_rows if row["pass"] is False
+    ] + [
+        (f"dark {row['id']}", row) for row in dark_rows if row["pass"] is False
+    ]
+
+
 def failed_gates(
     colors: dict,
     dark: dict,
@@ -523,9 +546,23 @@ def failed_gates(
     model: str = MODEL_AIRY_GLASS,
 ) -> list[str]:
     """Failed gate ids of both groups of one colourway. A dark id is prefixed with 'dark '."""
-    return failures(gates(colors, fixed, "light", model=model)) + [
-        f"dark {gate_id}" for gate_id in failures(gates(dark, fixed, "dark", model=model))
-    ]
+    return [name for name, _ in failed_gate_rows(colors, dark, fixed, model=model)]
+
+
+def format_failed_gate_diagnostics(
+    entry_id: str,
+    palette_name: str,
+    failed_rows: list[tuple[str, dict]],
+) -> str:
+    """Human- and machine-readable stderr diagnostics for failed contrast gates."""
+    names = ", ".join(name for name, _ in failed_rows)
+    lines = [f"error: {entry_id} colourway {palette_name}: contrast gates failed: {names}"]
+    for name, row in failed_rows:
+        lines.append(
+            f"  {name}: {row['fg']} on {row['bg']} = {row['ratio']:.2f}:1 "
+            f"(min >= {row['min']:g}:1)"
+        )
+    return "\n".join(lines)
 
 
 # --- derivation --------------------------------------------------------------
@@ -1023,6 +1060,33 @@ def _airy_glass_css_decls(choice: dict, spec: dict) -> tuple[list[tuple[str, str
     return light_decls, dark_decls
 
 
+def _replacement_group(group: dict | None, *, sep: str = " / ", backtick: bool = False) -> str:
+    if group is None:
+        return "—"
+    if "canvas" in group:
+        val = group["canvas"]
+        return f"`{val}`" if backtick else val
+    vals = (group["fill"], group["text"], group["wash"])
+    return sep.join(f"`{v}`" if backtick else v for v in vals)
+
+
+def _fill_blocks(template: str, blocks: dict[str, str]) -> str:
+    seen: set[str] = set()
+
+    def fill(m: re.Match) -> str:
+        name = m.group("name")
+        if name not in blocks:
+            raise ValueError(f"unknown palette block {name!r}")
+        seen.add(name)
+        return f"{m.group(1)}{blocks[name]}{m.group(4)}"
+
+    text = BLOCK.sub(fill, template)
+    missing = [name for name in blocks if name not in seen]
+    if missing:
+        raise ValueError(f"template has no palette block {', '.join(missing)}")
+    return text
+
+
 def format_css(entry_id: str, choice: dict, spec: dict) -> str:
     """Dual-mode CSS custom properties with source comment (plus AI replacements for semantic-ink)."""
     model = model_of(spec)
@@ -1043,16 +1107,15 @@ def format_css(entry_id: str, choice: dict, spec: dict) -> str:
     header_lines.append(" *")
     header_lines.append(" * AI-slop default replacements (10 items):")
     for item in replacements(choice):
-        if item["light"] and item["dark"] is None:
-            detail = f"light --color-canvas ({item['light']['canvas']})"
-        elif item["dark"] and item["light"] is None:
-            detail = f"dark --color-canvas ({item['dark']['canvas']})"
+        if item["dark"] is None:
+            detail = f"light --color-canvas ({_replacement_group(item['light'])})"
+        elif item["light"] is None:
+            detail = f"dark --color-canvas ({_replacement_group(item['dark'])})"
         else:
-            l, d = item["light"], item["dark"]
             detail = (
                 f"{item['role']} "
-                f"(light: {l['fill']} / {l['text']} / {l['wash']}; "
-                f"dark: {d['fill']} / {d['text']} / {d['wash']})"
+                f"(light: {_replacement_group(item['light'])}; "
+                f"dark: {_replacement_group(item['dark'])})"
             )
         header_lines.append(f" *   {item['from']} -> {detail}")
     header_lines.append(" */")
@@ -1090,16 +1153,12 @@ def _semantic_replacements_block(choice: dict) -> str:
         "| --- | --- | --- | --- | --- |",
     ]
     for item in replacements(choice):
-        if item["light"] and item["dark"] is None:
-            light_cell = f"`{item['light']['canvas']}` (`{{colors.canvas}}`)"
-            dark_cell = "—"
-        elif item["dark"] and item["light"] is None:
-            light_cell = "—"
-            dark_cell = f"`{item['dark']['canvas']}` (`{{colors.canvas-dark}}`)"
-        else:
-            l, d = item["light"], item["dark"]
-            light_cell = f"`{l['fill']}` / `{l['text']}` / `{l['wash']}`"
-            dark_cell = f"`{d['fill']}` / `{d['text']}` / `{d['wash']}`"
+        light_cell = _replacement_group(item["light"], backtick=True)
+        dark_cell = _replacement_group(item["dark"], backtick=True)
+        if item["light"] and "canvas" in item["light"]:
+            light_cell = f"{light_cell} (`{{colors.canvas}}`)"
+        if item["dark"] and "canvas" in item["dark"]:
+            dark_cell = f"{dark_cell} (`{{colors.canvas-dark}}`)"
         lines.append(
             f"| `{item['from']}` | `{item['role']}` | {light_cell} | {dark_cell} | {item['use']} |"
         )
@@ -1200,20 +1259,7 @@ def _render_semantic_ink(template: str, choice: dict, spec: dict) -> str:
         "contrast": _semantic_contrast_block(choice, "light"),
         "contrast-dark": _semantic_contrast_block(choice, "dark"),
     }
-    seen: set[str] = set()
-
-    def fill(m: re.Match) -> str:
-        name = m.group("name")
-        if name not in blocks:
-            raise ValueError(f"unknown palette block {name!r}")
-        seen.add(name)
-        return f"{m.group(1)}{blocks[name]}{m.group(4)}"
-
-    text = BLOCK.sub(fill, text)
-    missing = [name for name in blocks if name not in seen]
-    if missing:
-        raise ValueError(f"template has no palette block {', '.join(missing)}")
-    return text
+    return _fill_blocks(text, blocks)
 
 
 def render(template: str, choice: dict, spec: dict) -> str:
@@ -1233,20 +1279,7 @@ def render(template: str, choice: dict, spec: dict) -> str:
         "contrast": contrast_block(choice, spec),
         "contrast-dark": contrast_block(choice, spec, "dark"),
     }
-    seen: set[str] = set()
-
-    def fill(m: re.Match) -> str:
-        name = m.group("name")
-        if name not in blocks:
-            raise ValueError(f"unknown palette block {name!r}")
-        seen.add(name)
-        return f"{m.group(1)}{blocks[name]}{m.group(4)}"
-
-    text = BLOCK.sub(fill, text)
-    missing = [name for name in blocks if name not in seen]
-    if missing:
-        raise ValueError(f"template has no palette block {', '.join(missing)}")
-    return text
+    return _fill_blocks(text, blocks)
 
 
 def comment(choice: dict) -> str:
@@ -1278,15 +1311,14 @@ def format_text(entry_id: str, choice: dict, spec: dict) -> str:
     if model == MODEL_SEMANTIC_INK:
         lines.append("replacements:")
         for item in replacements(choice):
-            if item["light"] and item["dark"] is None:
-                target_str = f"light {item['light']['canvas']}"
-            elif item["dark"] and item["light"] is None:
-                target_str = f"dark {item['dark']['canvas']}"
+            if item["dark"] is None:
+                target_str = f"light {_replacement_group(item['light'], sep='/')}"
+            elif item["light"] is None:
+                target_str = f"dark {_replacement_group(item['dark'], sep='/')}"
             else:
-                l, d = item["light"], item["dark"]
                 target_str = (
-                    f"light {l['fill']}/{l['text']}/{l['wash']} | "
-                    f"dark {d['fill']}/{d['text']}/{d['wash']}"
+                    f"light {_replacement_group(item['light'], sep='/')} | "
+                    f"dark {_replacement_group(item['dark'], sep='/')}"
                 )
             lines.append(f"  {item['from']} -> {item['role']:<11} {target_str}")
     return "\n".join(lines)

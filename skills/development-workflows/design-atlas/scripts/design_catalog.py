@@ -20,17 +20,20 @@ apply writes DIR/DESIGN.md (UTF-8, LF). An existing design.md in any letter
 case stops the command with exit 3 unless --force is given; --force first
 renames the old file to <name>.bak-YYYYMMDD-HHMMSS.
 
-An entry with data in overlays/palettes.json (style:airy-glass) has a colourway
-dial. A colourway has a light group and a dark group, and apply always writes
-both. apply picks the colourway from the project: a chromatic accent token
-first (a preset when its hue is close, a derived colourway otherwise), then
+An entry with data in overlays/palettes.json (style:airy-glass, style:ink-paper)
+has a colourway dial. A colourway has a light group and a dark group, and apply
+always writes both. apply picks the colourway from the project: a chromatic
+accent token first (a preset when its hue is close, or a derived colourway for
+airy-glass; curated-only semantic-ink falls through to keywords/default), then
 preset keywords in --prompt and the project text, then the default. --palette
-names a preset or hue:N (0-359) and skips the automatic choice. apply renders
-the entry with that colourway, adds a palette comment under the provenance
-comment, and prints a palette: line. palette prints the same choice with the
-colours and the contrast table of each group, and never writes. A colourway
-that fails a contrast gate in either group is exit 1 in both commands, and
-apply writes nothing; a failed dark gate is named with a "dark " prefix.
+names a preset (or hue:N 0-359 for airy-glass; hue:N exits 2 on semantic-ink)
+and skips the automatic choice. apply renders the entry with that colourway,
+adds a palette comment under the provenance comment, and prints a palette: line.
+palette prints the same choice with the colours and the contrast table of each
+group (or --format css custom properties), and never writes. A colourway that
+fails a contrast gate in either group is exit 1 in both commands (with --format
+css, stdout stays strictly empty and stderr carries the diagnostics), and apply
+writes nothing; a failed dark gate is named with a "dark " prefix.
 --palette or --prompt on an entry without palette data is exit 2 and writes
 nothing. When several accent tokens exist, the first one with enough chroma
 and lightness is used (signals "accents"); a near-gray or near-black token is
@@ -291,27 +294,14 @@ def show_colourway(entry: dict, spec: dict, args: argparse.Namespace) -> int:
         return 1
     model = colourway.model_of(spec)
     fixed = spec.get("fixed")
-    light_rows = colourway.gates(choice["colors"], fixed, "light", model=model)
-    dark_rows = colourway.gates(choice["dark"], fixed, "dark", model=model)
-    failed_rows = [
-        (row["id"], row) for row in light_rows if row["pass"] is False
-    ] + [
-        (f"dark {row['id']}", row) for row in dark_rows if row["pass"] is False
-    ]
+    failed_rows = colourway.failed_gate_rows(choice["colors"], choice["dark"], fixed, model=model)
     failed = [name for name, _ in failed_rows]
     if args.format == "css":
         if failed_rows:
             print(
-                f"error: {entry['id']} colourway {choice['palette']}: contrast gates failed: "
-                f"{', '.join(failed)}",
+                colourway.format_failed_gate_diagnostics(entry["id"], choice["palette"], failed_rows),
                 file=sys.stderr,
             )
-            for name, row in failed_rows:
-                print(
-                    f"  {name}: {row['fg']} on {row['bg']} = {row['ratio']:.2f}:1 "
-                    f"(min >= {row['min']:g}:1)",
-                    file=sys.stderr,
-                )
             return 1
         print(colourway.format_css(entry["id"], choice, spec))
         return 0

@@ -57,6 +57,7 @@ Distinct `(body_bg, sidebar_bg, btn_primary_bg)` painted triples verified: `12 /
   - **Pass 1**: Caught horizontal right-edge clipping at `375px` (`grid-template-columns: 1fr` without `minmax(0, 1fr)` / `min-width: 0`, masked from `scrollWidth` by `html, body { overflow-x: clip; }`).
   - **Fix**: Switched mobile grids to `minmax(0, 1fr)`, added `min-width: 0; max-width: 100%` to grid/flex containers, `white-space: nowrap` on `.badge`, `44px` mobile touch target min-heights, and added per-element `getBoundingClientRect()` viewport boundary checks to `verify_ink_paper.mjs`.
   - **Pass 2**: **PASS** across desktop `1280px` and mobile `375px` — all 6 previously clipped regions fit cleanly inside `375px` with intact borders and single-line status pills (with expected internal horizontal scrolling inside `<pre class="code-block">`).
+  - **Pass 3 (post-code-review swatch addition)**: Added a 10-card live colour-scale swatch grid (`.swatch-grid`, covering `canvas`/`surface`/`surface-raised`, `ink`/`muted`/`control-edge`, and all 8 semantic `wash`/`fill`/`text` families) above the AI replacement table, extended `verify_ink_paper.mjs` boundary assertions to cover `.swatch-card`, re-ran `slop_check.mjs` (exit `0`, `0 FAIL`, `0 REFLEX`) and 12/12 CDP verification (`clipped_elements: 0` at both `1280px` and `375px`), and re-verified updated screenshots.
 
 ## 5. Evidence Index
 

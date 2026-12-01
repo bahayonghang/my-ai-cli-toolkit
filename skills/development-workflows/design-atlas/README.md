@@ -121,12 +121,12 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 
 | 预设 | 气质与来源 | 锚点色相 | 适用场景关键词示例 |
 | --- | --- | --- | --- |
-| `flexoki`（默认） | 暖纸印墨 · Flexoki（MIT，精确 95 色子集） | 44° | 知识库、文档、笔记、长文写作、obsidian、knowledge-base |
-| `stone-brass` | 暖石赤陶 / 暗黄铜 · 一方原创（MIT） | 82° | 建筑、画廊、策展、精品制造、architecture、editorial |
-| `rose-pine` | 玫瑰松木 · Rosé Pine（MIT，AA 校准） | 355° | 个人博客、音乐、创作工具、podcast、indie |
-| `everforest` | 苔纸林影 · Everforest（MIT，AA 校准） | 135° | 植物、科研笔记、气候、botany、ecology |
-| `kanagawa` | 浮世和纸 · Kanagawa（MIT，AA 校准） | 262° | 代码工作台、开发者文档、编译器、developer-docs、ide |
-| `nord-slate` | 极光石板 · Nord（MIT，AA 校准） | 220° | 监控告警、运维控制台、DevOps、observability、telemetry |
+| `flexoki`（默认） | 暖纸印墨 · Flexoki（MIT，精确 95 色子集） | 44° | 知识库、双链笔记、长文阅读、notebook、obsidian |
+| `stone-brass` | 静奢石材与哑光黄铜（一方原创 MIT） | 82° | 静奢、建筑、画廊、architecture、atelier |
+| `rose-pine` | 松烟玫瑰 · Rosé Pine（MIT，AA 校准） | 355° | 松烟玫瑰、美学杂志、文学、editorial magazine、poetry |
+| `everforest` | 森系苔绿 · Everforest（MIT，AA 校准） | 135° | 森系、苔绿、植物图鉴、botanical、forestry |
+| `kanagawa` | 浮世绘墨青与和纸 · Kanagawa（MIT，AA 校准） | 262° | 浮世绘、和纸、茶道、ukiyo-e、washi |
+| `nord-slate` | 冷调极地石板 · Nord Slate（Nord MIT，AA 校准） | 220° | 瑞士工程、极地石板、运维台、swiss engineering、arctic |
 
 - `style:ink-paper` 为 curated-only：支持 `auto`（品牌色相在 20° 内吸附 → `--prompt`/项目关键词 → 回退 `flexoki`）与 6 套预设名；传入 `--palette hue:<0-359>` 以退出码 2 拒绝。
 - 改稿换色可直接运行 `palette style:ink-paper --palette <preset> --format css` 导出标准 CSS 变量与 10 项 AI 味默认色替换注释（不改变页面原有布局和 Keep 清单）；完整切换设计语言则用 `apply style:ink-paper --force --palette <preset>`。
@@ -205,9 +205,9 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | `8f6969f` | MIT（主题、texture 配方，以及 anti-slop gate 与 sloplint 检查逻辑的移植） |
 | [kepano/flexoki](https://github.com/kepano/flexoki) | `8d723ba` | MIT, Copyright (c) 2023 Steph Ango（`style:ink-paper` 旗舰 `flexoki` 精确子集） |
 | [rose-pine/rose-pine-theme](https://github.com/rose-pine/rose-pine-theme) | `781bb84` | MIT, Copyright (c) 2023 Rosé Pine（`rose-pine` 预设 AA 校准参考） |
-| [sainnhe/everforest](https://github.com/sainnhe/everforest) | `85a86eb` | MIT, Copyright (c) 2020 sainnhe（`everforest` 预设 AA 校准参考） |
+| [sainnhe/everforest](https://github.com/sainnhe/everforest) | `85a86eb` | MIT, Copyright (c) 2019 sainnhe（`everforest` 预设 AA 校准参考） |
 | [rebelot/kanagawa.nvim](https://github.com/rebelot/kanagawa.nvim) | `bb85e4b` | MIT, Copyright (c) 2021 Tommaso Laurenzi（`kanagawa` 预设 AA 校准参考） |
-| [nordtheme/nord](https://github.com/nordtheme/nord) | `1cef716` | MIT, Copyright (c) 2016 Arctic Ice Studio（`nord-slate` 预设 AA 校准参考） |
+| [nordtheme/nord](https://github.com/nordtheme/nord) | `1cef716` | MIT, Copyright (c) 2016-present Sven Greb（`nord-slate` 预设 AA 校准参考） |
 
 [LearnPrompt/vibecoding-humanizer](https://github.com/LearnPrompt/vibecoding-humanizer) commit `51f8b09`：思路参考；上游未附许可证，未复制文本。
 

@@ -1084,6 +1084,38 @@ a {
   cursor: not-allowed;
 }
 
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+.swatch-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.swatch-bar {
+  height: 24px;
+  border-radius: var(--radius-check);
+  border: 1px solid var(--color-border-subtle);
+}
+.swatch-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.swatch-trio span {
+  height: 20px;
+  border-radius: var(--radius-check);
+  border: 1px solid var(--color-border-subtle);
+}
+
 .table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -1367,7 +1399,99 @@ tbody tr:last-child td {
     </section>
 
     <section aria-labelledby="replacements">
-      <h2 id="replacements">十项 AI 味默认色替换对照（随预设实时更新）</h2>
+      <h2 id="replacements">纸墨色阶色块与十项 AI 味默认色替换对照（随预设实时更新）</h2>
+      <div class="swatch-grid" aria-label="三层纸墨底面与八支语义印墨色阶对照">
+        <div class="swatch-card">
+          <div class="swatch-trio">
+            <span style="background: var(--color-canvas)" title="canvas"></span>
+            <span style="background: var(--color-surface)" title="surface"></span>
+            <span style="background: var(--color-surface-raised)" title="surface-raised"></span>
+          </div>
+          <span class="mono">canvas / surface / raised</span>
+          <span class="meta">三层不透明纸墨底面</span>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-trio">
+            <span style="background: var(--color-ink)" title="ink"></span>
+            <span style="background: var(--color-muted)" title="muted"></span>
+            <span style="background: var(--color-control-edge)" title="control-edge"></span>
+          </div>
+          <span class="mono">ink / muted / edge</span>
+          <span class="meta">正文、占位字与控件边</span>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-trio">
+            <span style="background: var(--color-accent-wash)" title="accent-wash"></span>
+            <span style="background: var(--color-accent-fill)" title="accent-fill"></span>
+            <span style="background: var(--color-accent-text)" title="accent-text"></span>
+          </div>
+          <span class="mono">accent (wash/fill/text)</span>
+          <span class="meta">主强调色阶</span>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-trio">
+            <span style="background: var(--color-danger-wash)" title="danger-wash"></span>
+            <span style="background: var(--color-danger-fill)" title="danger-fill"></span>
+            <span style="background: var(--color-danger-text)" title="danger-text"></span>
+          </div>
+          <span class="mono">danger (wash/fill/text)</span>
+          <span class="meta">报错危险色阶</span>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-trio">
+            <span style="background: var(--color-warning-wash)" title="warning-wash"></span>
+            <span style="background: var(--color-warning-fill)" title="warning-fill"></span>
+            <span style="background: var(--color-warning-text)" title="warning-text"></span>
+          </div>
+          <span class="mono">warning (wash/fill/text)</span>
+          <span class="meta">警告提示色阶</span>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-trio">
+            <span style="background: var(--color-success-wash)" title="success-wash"></span>
+            <span style="background: var(--color-success-fill)" title="success-fill"></span>
+            <span style="background: var(--color-success-text)" title="success-text"></span>
+          </div>
+          <span class="mono">success (wash/fill/text)</span>
+          <span class="meta">成功通过色阶</span>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-trio">
+            <span style="background: var(--color-info-wash)" title="info-wash"></span>
+            <span style="background: var(--color-info-fill)" title="info-fill"></span>
+            <span style="background: var(--color-info-text)" title="info-text"></span>
+          </div>
+          <span class="mono">info (wash/fill/text)</span>
+          <span class="meta">信息链接色阶</span>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-trio">
+            <span style="background: var(--color-code-wash)" title="code-wash"></span>
+            <span style="background: var(--color-code-fill)" title="code-fill"></span>
+            <span style="background: var(--color-code-text)" title="code-text"></span>
+          </div>
+          <span class="mono">code (wash/fill/text)</span>
+          <span class="meta">代码标签色阶</span>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-trio">
+            <span style="background: var(--color-syntax-wash)" title="syntax-wash"></span>
+            <span style="background: var(--color-syntax-fill)" title="syntax-fill"></span>
+            <span style="background: var(--color-syntax-text)" title="syntax-text"></span>
+          </div>
+          <span class="mono">syntax (wash/fill/text)</span>
+          <span class="meta">语法常量色阶</span>
+        </div>
+        <div class="swatch-card">
+          <div class="swatch-trio">
+            <span style="background: var(--color-series-wash)" title="series-wash"></span>
+            <span style="background: var(--color-series-fill)" title="series-fill"></span>
+            <span style="background: var(--color-series-text)" title="series-text"></span>
+          </div>
+          <span class="mono">series (wash/fill/text)</span>
+          <span class="meta">图表序列色阶</span>
+        </div>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>

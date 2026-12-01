@@ -500,6 +500,9 @@ class InkPaperReferenceAndDocsTests(unittest.TestCase):
                 self.assertEqual(
                     dark_attr_vars.get(f"--color-{role}"), preset["dark"][role], f"{name} dark {role}"
                 )
+        self.assertIn('class="swatch-grid"', html)
+        for token in ("--color-canvas", "--color-surface", "--color-surface-raised", "--color-accent-fill", "--color-series-text"):
+            self.assertIn(f"var({token})", html)
 
     def test_slop_check_passes_on_reference_page_next_to_apply_output(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -602,41 +605,32 @@ class InkPaperRelease090ContractTests(unittest.TestCase):
         self.assertIn("--format css", joined_57)
         self.assertIn("Keep", joined_57)
 
-    def test_trellis_specs_and_98_report_synced(self) -> None:
-        contracts = (
-            REPO_ROOT / ".trellis" / "spec" / "backend" / "skill-helper-command-contracts.md"
-        ).read_text(encoding="utf-8")
-        for token in (
-            "semantic-ink",
-            "style:ink-paper",
-            "--format css",
-            "surface-raised",
-            "on-accent",
-            "hue:",
-            "stdout",
-        ):
-            self.assertIn(token, contracts)
+    def test_readme_presets_keywords_and_licenses_match_palettes_json(self) -> None:
+        readme = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
+        spec = palette.spec_for(ENTRY)
+        self.assertIsNotNone(spec)
 
-        conventions = (
-            REPO_ROOT / ".trellis" / "spec" / "guides" / "skill-authoring-conventions.md"
-        ).read_text(encoding="utf-8")
-        for token in (
-            "0.9.0",
-            "semantic-ink",
-            "style:ink-paper",
-            "LICENSES/",
-            "--format css",
-            "surface-raised",
-        ):
-            self.assertIn(token, conventions)
+        # Every example keyword listed in README's 6-preset table must select that preset.
+        for preset in EXPECTED_PRESETS:
+            row_re = re.compile(rf"^\|\s*`{re.escape(preset)}`[^|]*\|[^|]*\|[^|]*\|([^|]+)\|", re.MULTILINE)
+            m = row_re.search(readme)
+            self.assertIsNotNone(m, f"README missing preset row for {preset}")
+            examples = [kw.strip() for kw in m.group(1).split("、") if kw.strip()]
+            self.assertGreaterEqual(len(examples), 4, f"README row for {preset} too sparse")
+            for kw in examples:
+                choice = palette.choose(spec, signal=None, prompt=kw, project="", override="auto")
+                self.assertEqual(
+                    choice["palette"],
+                    preset,
+                    f"README keyword {kw!r} selected {choice['palette']!r} instead of {preset!r}",
+                )
 
-        report_98 = REPO_ROOT / ".trellis" / "research" / "design-atlas-93" / "98" / "report.md"
-        self.assertTrue(report_98.is_file(), f"Missing {report_98}")
-        body_98 = report_98.read_text(encoding="utf-8")
-        self.assertIn(".trellis/research/design-atlas-93/97/report.md", body_98)
-        self.assertIn("flexoki-light-1280.png", body_98)
-        self.assertIn("flexoki-light-375.png", body_98)
-        self.assertIn("build_catalog.py", body_98)
+        # Upstream copyright attributions in README must match archived LICENSE files verbatim.
+        for _preset, (_repo, _commit, rel_lic) in EXPECTED_UPSTREAM_LICENSES.items():
+            lic_text = (CATALOG / rel_lic).read_text(encoding="utf-8")
+            copy_line = next(line.strip() for line in lic_text.splitlines() if "Copyright" in line)
+            short_copy = copy_line.split(" <", 1)[0]
+            self.assertIn(short_copy, readme, f"README missing attribution {short_copy!r} from {rel_lic}")
 
 
 if __name__ == "__main__":

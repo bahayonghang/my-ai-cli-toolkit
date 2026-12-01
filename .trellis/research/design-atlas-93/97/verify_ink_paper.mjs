@@ -347,7 +347,7 @@ async function main() {
       const selectors = [
         '.workbench', '.sidebar', '.main-pane', '.page-head', '.placeholder-tag',
         '.metric-card', '.badges-row .badge', '.head-row .badge', '.metric-card .badge',
-        '.panel', '.raised-panel', '.table-wrap', '.code-block', '.chip-btn',
+        '.panel', '.raised-panel', '.swatch-card', '.table-wrap', '.code-block', '.chip-btn',
         '.btn-primary', '.btn-danger', '.btn-secondary', '.btn-disabled', '.text-input'
       ];
       const clipped = [];
