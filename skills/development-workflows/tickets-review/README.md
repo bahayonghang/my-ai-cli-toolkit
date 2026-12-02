@@ -38,6 +38,14 @@ just install-projects --skill tickets-review
 
 只要求审查时，输出一份 `reports/tickets-review/<scope-slug>.md` 和经 lint 的交接 prompt。要求修订时，主 agent 在同一会话写票，逐张回读，重跑预检和涉及的语义检查。改变需求或验收的互斥选择交给用户。详情见[派发协议](references/reviewers.md)和[写回规则](references/revision-question-gate.md)。
 
+### 在新会话中使用交接 Prompt
+
+1. 在目标仓库完成审阅，确认回复里的报告链接能打开。复制回复末尾 `text` 代码块里的完整交接 Prompt。
+2. 在能读取同一份报告的仓库工作目录打开新会话，再粘贴 Prompt。若新会话使用另一个 worktree 或机器，先把报告复制到 Prompt 指定的仓库相对路径。
+3. 新会话先读报告，再核对当前票面与源码。报告缺失或不可读时，先找回原报告，或对真实票据重新审阅并生成 Prompt。涉及远程写回时，按写回规则核对本轮授权。
+
+文档中的票号和模板占位符用于说明格式。可执行的交接必须来自一次已落盘的真实审阅，里面的仓库、票号和报告路径应彼此对应。
+
 ## 参考与致谢
 
 本技能在方法与安全设计上受以下项目启发（独立语义重铸，遵循各自 MIT 许可）：

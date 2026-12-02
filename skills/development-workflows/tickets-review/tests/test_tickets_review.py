@@ -415,6 +415,68 @@ class HandoffLinterTests(unittest.TestCase):
             )
             self.assertTrue(res_local["ok"], f"{heading} local failed: {res_local}")
 
+    def test_final_response_accepts_both_languages_and_trackers(self) -> None:
+        for heading, summary in (
+            ("Chinese", "审查完成。\n\n报告：{report}\n\n已核对票据和测试。"),
+            ("English", "Review complete.\n\nReport: {report}\n\nTickets and tests checked."),
+        ):
+            template = self._extract_template(heading)
+            for tracker, scope in (("github", "github-spec-63"), ("local", "local-auth")):
+                with self.subTest(heading=heading, tracker=tracker):
+                    report = f"reports/tickets-review/{scope}.md"
+                    prompt = self._fill(template, tracker, report)
+                    draft = f"{summary.format(report=report)}\n\n```text\n{prompt}\n```\n \t\n"
+                    result = linter.lint_final_response(draft, tracker, report)
+                    self.assertEqual(result, linter.lint_handoff(prompt, tracker, report))
+                    self.assertTrue(result["ok"], result)
+
+    def test_final_response_rejects_invalid_handoff_blocks(self) -> None:
+        report = "reports/tickets-review/github-spec-63.md"
+        summary = f"Review complete. Report: {report}\n\n"
+        prompt = self._fill(self._extract_template("English"), "github", report)
+        block = f"```text\n{prompt}\n```"
+        cases = (
+            ("plain paragraphs", prompt, "missing_handoff_block"),
+            ("multiple blocks", f"{block}\n\n{block}", "multiple_handoff_blocks"),
+            ("unclosed block", f"```text\n{prompt}", "unclosed_handoff_block"),
+            ("afterword", f"{block}\n\nOne more thing.", "trailing_content_after_handoff"),
+            ("report only in summary", block.replace(report, "the report"), "missing_report_pointer"),
+            ("quoted block", "\n".join(f"> {line}" for line in block.splitlines()), "missing_handoff_block"),
+            (
+                "list block",
+                "- Example\n\n" + "\n".join(f"  {line}" for line in block.splitlines()),
+                "missing_handoff_block",
+            ),
+            ("inside another fence", f"````markdown\n{block}\n````", "missing_handoff_block"),
+        )
+        for name, draft_end, error in cases:
+            with self.subTest(name=name):
+                result = linter.lint_final_response(summary + draft_end, "github", report)
+                self.assertFalse(result["ok"], result)
+                self.assertIn(error, {item["code"] for item in result["errors"]})
+
+    def test_cli_keeps_prompt_only_mode_and_checks_full_drafts_on_request(self) -> None:
+        report = "reports/tickets-review/github-spec-63.md"
+        prompt = self._fill(self._extract_template("Chinese"), "github", report)
+        summary = f"审查完成。报告：{report}\n\n"
+        command = [
+            sys.executable, str(SCRIPTS_DIR / "lint_ticket_handoff.py"),
+            "--tracker", "github", "--report-rel", report, "--json",
+        ]
+        for text, flags, status, error in (
+            (prompt, [], 0, None),
+            (summary + prompt, ["--final-response"], 1, "missing_handoff_block"),
+            (f"{summary}```text\n{prompt}\n```", ["--final-response"], 0, None),
+        ):
+            with self.subTest(status=status, flags=flags):
+                proc = subprocess.run(
+                    command + flags, input=text, capture_output=True, encoding="utf-8", check=False,
+                )
+                self.assertEqual(proc.returncode, status, proc.stderr or proc.stdout)
+                result = json.loads(proc.stdout)
+                self.assertEqual(result["ok"], status == 0)
+                self.assertEqual([item["code"] for item in result["errors"]], [error] if error else [])
+
     def test_linter_catches_placeholders_backrefs_leaks_and_tracker_violations(self) -> None:
         raw_zh = self._extract_template("Chinese")
         res_placeholder = linter.lint_handoff(raw_zh, tracker="github")

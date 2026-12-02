@@ -1,6 +1,8 @@
 # Handoff Prompt Template
 
-只审查或需要跨会话交接时，审阅报告成功落盘后，按请求语言填充对应模板，先运行 `scripts/lint_ticket_handoff.py` 校验至 **0 error**，再放入聊天中的**单个 `text` 代码围栏**。
+只审查且报告成功落盘时，先在完整回复草稿中写结论、报告链接和验证情况。按请求语言填充下方模板，将包含目标、票据范围和仓库相对报告路径的完整 Prompt 放在末尾。用从行首开始的单个顶层 `text` 代码围栏包裹，闭合围栏后只留空白。用户只复制该块就能在目标仓库的新会话中开始复核。
+
+对完整草稿运行 `scripts/lint_ticket_handoff.py --final-response`，传入对应的 `--tracker` 和实际的 `--report-rel`。失败时修正草稿并重跑，达到 **0 error** 后原样发送通过校验的草稿。省略 `--final-response` 可单独校验模板正文。
 
 ## Placeholders
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic linter for tickets-review optimization handoff prompts."""
+"""Deterministic linter for tickets-review handoff prompts and final replies."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from typing import Any
 
 from ticket_precheck import configure_stdio
 
+FENCE_RE = re.compile(r"( {0,3})(`{3,}|~{3,})(.*)")
 PLACEHOLDER_RE = re.compile(r"\{\{[A-Za-z0-9_.-]+\}\}")
 BACKREF_RE = re.compile(
     r"(?:见上一条消息|见上方报告|如前所述|见上面的审查|see the previous message|see the report above|see above)",
@@ -153,6 +154,46 @@ def lint_handoff(
     return {"ok": len(errors) == 0, "errors": errors, "warnings": warnings}
 
 
+def lint_final_response(
+    text: str,
+    tracker: str,
+    report_rel: str | None = None,
+) -> dict[str, Any]:
+    def fail(code: str, message: str) -> dict[str, Any]:
+        return {"ok": False, "errors": [{"code": code, "message": message}], "warnings": []}
+
+    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    fence = ""
+    handoff_start: int | None = None
+    handoff_end: int | None = None
+    for index, line in enumerate(lines):
+        match = FENCE_RE.fullmatch(line)
+        if not match:
+            continue
+        indent, marker, info = match.groups()
+        info = info.strip(" \t")
+        if fence:
+            if marker.startswith(fence) and not info:
+                fence = ""
+                if handoff_start is not None and handoff_end is None:
+                    handoff_end = index
+        elif not indent and (marker.startswith("~") or "`" not in info):
+            # A handoff opener starts in column one, outside any earlier fence.
+            fence = marker
+            if info == "text":
+                if handoff_start is not None:
+                    return fail("multiple_handoff_blocks", "final reply has more than one top-level text code block")
+                handoff_start = index + 1
+
+    if handoff_start is None:
+        return fail("missing_handoff_block", "final reply must include one top-level text code block")
+    if handoff_end is None:
+        return fail("unclosed_handoff_block", "final reply must close the handoff code block")
+    if any(line.strip() for line in lines[handoff_end + 1 :]):
+        return fail("trailing_content_after_handoff", "only whitespace may follow the handoff code block")
+    return lint_handoff("\n".join(lines[handoff_start:handoff_end]), tracker, report_rel)
+
+
 def main(argv: list[str] | None = None) -> int:
     configure_stdio()
     parser = argparse.ArgumentParser(
@@ -170,7 +211,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--input",
-        help="Handoff prompt text file; pass '-' or omit to read stdin.",
+        help="UTF-8 file containing the handoff prompt or full reply. Pass '-' or omit to read stdin.",
+    )
+    parser.add_argument(
+        "--final-response",
+        action="store_true",
+        help="Check a full reply ending in exactly one top-level text code block, then lint its contents.",
     )
     parser.add_argument(
         "--json",
@@ -185,7 +231,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
 
-    result = lint_handoff(prompt_text, tracker=args.tracker, report_rel=args.report_rel)
+    lint = lint_final_response if args.final_response else lint_handoff
+    result = lint(prompt_text, tracker=args.tracker, report_rel=args.report_rel)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
