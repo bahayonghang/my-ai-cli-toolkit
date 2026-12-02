@@ -24,9 +24,9 @@ FENCE = "```"
 CONTRACT = """
 Output contract: this reviewer has no native schema enforcement, so the result schema is part of
 this prompt. Reply with exactly one JSON object that conforms to the JSON Schema below and nothing
-else: no text before or after it, no Markdown code fences, no second object. Every property the
-schema lists is required and no other property is allowed. With no evidenced findings reply
-{"findings": [], "limits": []}. A reply that breaks this contract is discarded, not repaired.
+else: no text before or after it, no Markdown code fences, no second object. Every required
+property must be present. With no evidenced findings use an empty findings array and include
+all other required fields. A reply that breaks this contract is discarded, not repaired.
 Result JSON Schema:
 """
 

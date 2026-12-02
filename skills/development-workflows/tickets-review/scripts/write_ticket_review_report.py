@@ -169,6 +169,64 @@ def atomic_write(dest: Path, text: str) -> bytes:
     return data
 
 
+def panel_section(pack: Path, decisions: dict, repo: Path, slug: str, body: str) -> str:
+    from ticket_panel import load_pack, status
+    data = load_pack(pack)
+    if Path(data["repo"]) != repo or data["precheck"]["scope_slug"] != slug:
+        raise ValueError("review pack and report target differ")
+    if not isinstance(decisions, dict):
+        raise ValueError("host decisions must be a JSON object keyed by candidate ID")
+    header = body.split("\n---\n", 1)[0].splitlines()
+    for field in ("tracker", "target", "scope_mode", "scope_slug", "ticket_count"):
+        expected = str(data["precheck"][field])
+        values = [line.partition(":")[2].strip().strip("\"'") for line in header if line.startswith(field + ":")]
+        if values != [expected]:
+            raise ValueError(f"report frontmatter {field} must match this run: {expected}")
+    summary = status(pack, data)
+    if not summary["complete"] and not re.search(
+        r"^verdict:\s*(Incomplete|审查未完成)\s*$", body, re.MULTILINE
+    ):
+        raise ValueError("incomplete reviewer coverage requires verdict: Incomplete / 审查未完成")
+    zh = "## 审阅范围" in body
+    lines = ["## " + ("主 agent 核验" if zh else "Host verification"), "",
+             f"ticket-pack: {pack.stem}", ""]
+    candidates = set()
+    for row in summary["rows"]:
+        entry = row["requested"]
+        prefix = f"R{row['slot']}.B{row['batch']}"
+        lines.append(f"- {prefix} · {entry['spec']} → {row.get('by', '—')} · {row['status']}")
+        if row.get("reason"):
+            # Record failures in the report using the host's sanitized explanation.
+            reason = decisions.get(prefix)
+            if not isinstance(reason, str) or not reason.strip():
+                raise ValueError(f"supply a sanitized failure reason for {prefix}")
+            lines.append("  - " + reason)
+            candidates.add(prefix)
+        if "answer" not in row:
+            continue
+        runtime = row.get("runtime", {})
+        observed = runtime.get("observed", {})
+        lines.append("  - " + ", ".join(row["answer"]["covered"]))
+        for field in ("model", "effort"):
+            sent = runtime.get(field, {}).get("applied")
+            lines.append(f"  - {field} (applied / observed): {sent or '—'} / {observed.get(field) or 'unknown'}")
+        for i, _ in enumerate(row["answer"]["findings"], 1):
+            key = f"{prefix}.F{i}"
+            item = decisions.get(key)
+            if not isinstance(item, dict) or not str(item.get("reason") or "").strip():
+                raise ValueError(f"missing host evidence/reason for {key}")
+            disposition = item.get("decision", "")
+            if disposition not in ("rejected", "unverified"):
+                if (not re.fullmatch(r"TKR-\d+", disposition)
+                        or not re.search(r"^### " + disposition + r"\b", body, re.MULTILINE)):
+                    raise ValueError(f"invalid finding reference for {key}")
+            candidates.add(key)
+            lines.append(f"  - {key} → {disposition} · {item['reason']}")
+    if set(decisions) != candidates:
+        raise ValueError("verification decisions do not match submitted candidates")
+    return "\n".join(lines) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     configure_stdio()
     parser = argparse.ArgumentParser(
@@ -193,6 +251,8 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Skip section/frontmatter content check (testing only).",
     )
+    parser.add_argument("--pack", type=Path, help="Bind reviewer receipts and host decisions to this report")
+    parser.add_argument("--decisions", type=Path, help="JSON mapping of candidate ID to decision and reason")
     args = parser.parse_args(argv)
 
     repo_root = Path(args.repo_root).expanduser().resolve()
@@ -203,12 +263,18 @@ def main(argv: list[str] | None = None) -> int:
     try:
         dest = resolve_destination(repo_root, args.scope_slug)
         body = read_body(args.input)
+        if args.pack:
+            decisions = json.loads(args.decisions.read_text(encoding="utf-8-sig")) if args.decisions else {}
+            body += "\n" + panel_section(args.pack, decisions, repo_root, args.scope_slug, body)
         if not args.skip_content_check:
             validate_report_content(body)
         data = atomic_write(dest, body)
     except WriteError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return exc.code
+    except (ValueError, OSError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
 
     rel_dest = dest.relative_to(repo_root).as_posix()
     state = git_path_state(repo_root, rel_dest)

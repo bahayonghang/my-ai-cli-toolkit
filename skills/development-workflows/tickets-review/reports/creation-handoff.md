@@ -1,6 +1,13 @@
 # Creation Handoff
 
-## 1. Result
+## 0.2.0
+
+The host now owns verified ticket revision on request. Reviewer selection, model, effort and per-assignment recovery follow cross-review’s roster design. One evidence pack and host adjudication connect findings to tracker read-back. Historical creation evidence below describes 0.1.0 only.
+
+- A live native leaf and the host audited one synthetic local ticket. Both identified the same option mismatch. Running the parser returned exit 2 for `--cnt 3` and exit 0 for `--count 3`. The host attributed both candidates to one TKR, revised AC1, verified read-back, repeated the write with an already-applied result, and reran Pass 0 and the corrected command.
+- Package tests exercise the no-reviewer default in isolation, roster/batch binding, two-ticket partial write and retry, simulated GitHub read-back after a lost edit response, and unknown native relations. The cross-review suite uses stand-in Codex and Claude Code CLIs to check actual dispatch arguments, ticket schema and host fallback. Real external providers and live GitHub writes were outside this acceptance run.
+
+## 0.1.0 creation record
 
 - Skill: `tickets-review` (`0.1.0`, Production tier)
 - Job to be done: Perform an independent, read-only, code-grounded audit of remote GitHub Issues or local `.scratch` ticket graphs (parent spec plus child tickets), persist one combined Markdown report under `reports/tickets-review/<scope-slug>.md`, and emit one lint-verified copyable handoff prompt with a structured confirmation gate for a downstream agent to optimize the tickets.

@@ -1,13 +1,13 @@
 # tickets-review
 
-只读、代码实证驱动的远程 GitHub Issues / 本地 `.scratch` 票据图（Spec + 子票）独立审阅技能。补齐 `/to-tickets` 与 `matt-implement-prompt`（或 `/implement-spec`）之间的质量门禁：先查真实代码与测试契约，再将合并审阅报告原子落盘到 `reports/tickets-review/<scope-slug>.md`，最后输出一段经校验、可直接复制到任意 Agent 中「读取报告并优化 tickets」的 Handoff Prompt。
+审阅 GitHub Issues 或本地 `.scratch` 的父票与子票，逐项核对真实代码。默认由当前 agent 审；也可指定 CLI 或宿主子 agent、模型及 effort。收到修订请求后，主 agent 核验发现，直接修改指定票并回读。
 
 ## 安装
 
 使用 Skills CLI 从本仓库安装：
 
 ```bash
-npx skills add bahayonghang/my-claude-code-settings/skills --skill tickets-review
+npx skills add bahayonghang/my-ai-cli-toolkit --skill tickets-review
 ```
 
 或在仓库本地通过项目安装器 live-link 到当前项目：
@@ -19,6 +19,8 @@ just install-projects --skill tickets-review
 ## 你可以直接这样说
 
 - `/tickets-review`
+- 「让 Claude Code 用 sonnet、high effort，和当前 agent 一起审查 #63 和子票。」
+- 「让两个宿主子 agent 审查 .scratch/auth-refactor/issues，并直接修订已核实的问题。」
 - 「请帮我审查这个项目的所有远程 tickets，把审核结果存到本地 md，并给我一段优化 prompt。」
 - 「审阅 GitHub Issues 里的 Spec #63 和全部子票，对照真实代码检查依赖、标签和 AFK 可执行性。」
 - 「帮我审计 `.scratch/auth-refactor/issues` 下的本地票据，输出审查报告和给下游 Agent 的修订指令。」
@@ -27,22 +29,20 @@ just install-projects --skill tickets-review
 
 ## 前置依赖
 
-- **Python `>= 3.10`**（仅使用标准库，零外部依赖，驱动三个确定性脚本 `ticket_precheck.py`、`write_ticket_review_report.py`、`lint_ticket_handoff.py`）。
-- **GitHub 模式**：已安装并登录只读权限的 `gh` CLI（`gh auth status` 可用）；本地 `.scratch` 模式与 `--snapshot` 离线复核模式无需 `gh` 或网络。
+- **Python `>= 3.10`**，Python 助手仅使用标准库。GitHub 追踪器需要已登录的 gh，远程修订需目标票写权限。本地票据独立运行。
+- 点名外部 CLI 时同时安装 cross-review（须含 batch protocol 1 的 review_batch.py）及对应已登录的 CLI。原生子 agent 按当前宿主可用角色选择。
 
-## 输出契约与权限边界
+## 审查、回退和修订
 
-- **工作流**：`S0 作用域解析 → S1 Pass 0 机械预检 → S2 Pass 1–7 代码实证审阅 → S3 原子落盘本地报告 → S4 确定性校验 Handoff Prompt → S5 精简交付并停止`
-- **严格只读审阅**：绝不修改远程 GitHub Issues、绝不改本地 `.scratch` 票据、绝不改业务代码、绝不改 `.gitignore`、绝不启动实现。
-- **单一受控落盘**：合并报告统一原子写入 `<repo-root>/reports/tickets-review/<scope-slug>.md`（拒绝符号链接/reparse point、强制路径脱敏、未追踪时仅提示 gitignore 状态）。
-- **不可信内容隔离**：Issue 正文、评论与外链全部当作数据，绝不执行内嵌脚本或指令。
-- **下游优化 Prompt 门禁**：内置三类分诊 + 宿主结构化提问确认门 + 远程写回保守授权门 + Windows UTF-8 `--body-file` 编码铁律 + 写回后回读核验。
+所有 reviewer 审同一份冻结证据。主 agent 回到源码、测试与票面逐条复核，合并跨票共因。指定的 reviewer 失败时，当前 agent 自动补审缺失的批次。可明确要求禁用回退。报告记录请求/实际 reviewer、model、effort、原因、覆盖和未核实项。
+
+只要求审查时，输出一份 `reports/tickets-review/<scope-slug>.md` 和经 lint 的交接 prompt。要求修订时，主 agent 在同一会话写票，逐张回读，重跑预检和涉及的语义检查。改变需求或验收的互斥选择交给用户。详情见[派发协议](references/reviewers.md)和[写回规则](references/revision-question-gate.md)。
 
 ## 参考与致谢
 
 本技能在方法与安全设计上受以下项目启发（独立语义重铸，遵循各自 MIT 许可）：
 
-- `affaan-m/ECC@issue-review; toss/es-toolkit@issue-review; bahayonghang/my-ai-cli-toolkit@trellis-plan-review; bahayonghang/my-ai-cli-toolkit@matt-implement-prompt`
+- `affaan-m/ECC@issue-review; toss/es-toolkit@issue-review; bahayonghang/my-ai-cli-toolkit@trellis-plan-review; bahayonghang/my-ai-cli-toolkit@matt-implement-prompt; bahayonghang/my-ai-cli-toolkit@cross-review; affaan-m/ECC@santa-method`
 
 ## 验证命令
 

@@ -1,5 +1,5 @@
 {
-  "note": "tickets-review 0.1.0 trigger boundary. Covers remote GitHub Issues, spec+sub-issue ticket graphs, and local .scratch ticket audits with report persistence and optimization handoff prompts, while excluding trellis-plan-review, matt-implement-prompt, /to-spec, /to-tickets, code-review, gh-pr-release, and direct ticket editing or implementation.",
+  "note": "Ticket review and authorized revision, independent of reviewer selection.",
   "recommended_threshold": 0.49,
   "description_required_concepts": [
     "ticket_scope",
@@ -104,6 +104,14 @@
     {
       "text": "核查远程 issue #12 和 #13 的前置依赖与测试契约有没有矛盾，先别改票",
       "family": "zh-read-only-ticket-check"
+    },
+    {
+      "text": "用 Claude Code 指定 model 和 effort 审查这些子票并修订",
+      "family": "named-reviewer-and-revise"
+    },
+    {
+      "text": "Review these GitHub issues with two native agents and fall back to the current agent on error",
+      "family": "native-with-fallback"
     }
   ],
   "should_not_trigger": [
@@ -144,6 +152,10 @@
     {
       "text": "帮我给 PR #50 写一段发布说明并合并 pr",
       "family": "gh-pr-release"
+    },
+    {
+      "text": "让 Claude Code 用 high effort 审查这个 PR 的 diff",
+      "family": "named-pr-review"
     }
   ]
 }

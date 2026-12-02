@@ -4,12 +4,14 @@
 
 ## 用途概览
 
-Independent read-only audit of remote GitHub Issues or local .scratch ticket graphs (parent spec plus child tickets) against live code, tests, and repo contracts. Runs Pass 0 dependency/metadata precheck and Passes 1-7 evidence-backed checks, persists one Markdown report under reports/tickets-review/, and emits one copyable handoff prompt with a structured confirmation gate for a downstream agent to optimize the tickets.
+Review GitHub Issues or local .scratch spec tickets against code, tests, dependencies and acceptance criteria.
 
 ## 触发场景
 
-- asked to review remote tickets, audit GitHub issues or spec tickets before implementation, or check dependencies, AFK readiness, and code alignment (审查所有远程 tickets、审查 GitHub issues、审阅 spec 和子票、检查 tickets 可执行性并输出本地报告和优化 prompt)
-- Excludes Trellis plan reviews (trellis-plan-review), execution prompt compilation (matt-implement-prompt), spec/ticket authoring (/to-spec, /to-tickets), code-diff/PR reviews (code-review, gh-pr-release), and editing tickets or coding directly
+- Review GitHub Issues or local .scratch spec tickets against code, tests, dependencies and acceptance criteria. 审查远程 tickets、审阅父票与子票、核查票据可执行性。Default to the current agent
+- Run explicitly named CLI or native reviewers with their requested model and effort
+- The host verifies their findings and covers failed assignments
+- Deliver one local report and a linted handoff, or revise the specified tickets and verify read-back when requested (审查并修订)
 
 ## 元数据
 
@@ -17,7 +19,7 @@ Independent read-only audit of remote GitHub Issues or local .scratch ticket gra
 | --- | --- |
 | 名称 | `tickets-review` |
 | 分类 | `development-workflows` (开发工作流) |
-| 版本 | `0.1.0` |
+| 版本 | `0.2.0` |
 | 标签 | `tickets`, `github-issues`, `spec-audit`, `review`, `acceptance-criteria`, `handoff` |
 
 ## 安装命令
@@ -34,10 +36,10 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill tickets-revie
 | `skills/development-workflows/tickets-review/evals` | 目录 | 2 | 评测样例 |
 | `skills/development-workflows/tickets-review/manifest.json` | 文件 | 1 | 顶层文件 |
 | `skills/development-workflows/tickets-review/README.md` | 文件 | 1 | 顶层文件 |
-| `skills/development-workflows/tickets-review/references` | 目录 | 6 | 引用资料 |
+| `skills/development-workflows/tickets-review/references` | 目录 | 7 | 引用资料 |
 | `skills/development-workflows/tickets-review/reports` | 目录 | 4 | 顶层目录 |
-| `skills/development-workflows/tickets-review/scripts` | 目录 | 3 | 可执行脚本 |
-| `skills/development-workflows/tickets-review/tests` | 目录 | 1 | 自动化测试 |
+| `skills/development-workflows/tickets-review/scripts` | 目录 | 5 | 可执行脚本 |
+| `skills/development-workflows/tickets-review/tests` | 目录 | 2 | 自动化测试 |
 
 ## 脚本、引用与测试资源
 

@@ -187,29 +187,29 @@ def fetch_github_issue(repo_root: Path, repo_slug: str, number: int) -> dict[str
     sub_issues: list[dict[str, Any]] = []
     blocked_by: list[dict[str, Any]] = []
     blocking: list[dict[str, Any]] = []
+    unavailable_relations = []
     if not is_pr:
         for endpoint, target in (
             (f"repos/{repo_slug}/issues/{number}/sub_issues", sub_issues),
             (f"repos/{repo_slug}/issues/{number}/dependencies/blocked_by", blocked_by),
             (f"repos/{repo_slug}/issues/{number}/dependencies/blocking", blocking),
         ):
-            proc = run_readonly(["gh", "api", endpoint], repo_root)
+            proc = run_readonly(["gh", "api", "--paginate", "--slurp", endpoint], repo_root)
             if proc.returncode == 0 and proc.stdout.strip():
                 try:
-                    data = json.loads(proc.stdout)
+                    pages = json.loads(proc.stdout)
+                    data = ([item for page in pages for item in page]
+                            if isinstance(pages, list) and all(isinstance(page, list) for page in pages)
+                            else None)
                 except json.JSONDecodeError:
-                    data = []
-                if isinstance(data, list):
+                    data = None
+                if isinstance(data, list) and all(isinstance(item, dict) and type(item.get("number")) is int for item in data):
                     for item in data:
-                        if isinstance(item, dict) and "number" in item:
-                            target.append(
-                                {
-                                    "id": f"#{item['number']}",
-                                    "number": int(item["number"]),
-                                    "state": str(item.get("state", "")).lower(),
-                                    "title": str(item.get("title", "")),
-                                }
-                            )
+                        target.append({"id": f"#{item['number']}", "number": item["number"],
+                                       "state": str(item.get("state", "")).lower(),
+                                       "title": str(item.get("title", ""))})
+                    continue
+            unavailable_relations.append(endpoint.rsplit("/", 1)[-1])
     labels = [
         str(lbl["name"])
         for lbl in raw.get("labels", [])
@@ -231,6 +231,7 @@ def fetch_github_issue(repo_root: Path, repo_slug: str, number: int) -> dict[str
         "sub_issues": sub_issues,
         "blocked_by": blocked_by,
         "blocking": blocking,
+        "unavailable_relations": unavailable_relations,
         "url": str(raw.get("html_url") or ""),
     }
 
@@ -331,7 +332,8 @@ def collect_github_scope(
 
 
 def parse_local_ticket_file(path: Path, repo_root: Path) -> dict[str, Any]:
-    text = path.read_text(encoding="utf-8-sig", errors="replace")
+    content = path.read_bytes()
+    text = content.decode("utf-8-sig", errors="replace")
     lines = text.splitlines()
     meta: dict[str, str] = {}
     body_lines = lines
@@ -387,6 +389,8 @@ def parse_local_ticket_file(path: Path, repo_root: Path) -> dict[str, Any]:
         "blocked_by": blocked_ids,
         "blocking": [],
         "path": rel,
+        "file_sha256": hashlib.sha256(content).hexdigest(),
+        "source_text": text,
     }
 
 
@@ -547,7 +551,10 @@ def analyze_scope(raw_scope: dict[str, Any], repo_root: Path) -> dict[str, Any]:
 
         if tracker == "github":
             body_blockers = extract_body_blockers(body)
-            if body_blockers and sorted(set(body_blockers)) != sorted(set(native_blockers)):
+            unavailable = ticket.get("unavailable_relations", [])
+            if unavailable:
+                signals.append({"code": "unknown_relations", "ticket": tid, "fields": unavailable})
+            if "blocked_by" not in unavailable and body_blockers and sorted(set(body_blockers)) != sorted(set(native_blockers)):
                 signals.append(
                     {
                         "code": "body_vs_native_dependency_drift",
@@ -732,6 +739,11 @@ def main(argv: list[str] | None = None) -> int:
         "--output",
         help="Optional UTF-8 LF JSON output path (avoids shell redirection encoding bugs).",
     )
+    parser.add_argument("--prepare", action="store_true", help="Freeze a panel run in the system temp directory")
+    parser.add_argument("--reviewer", action="append", help="Repeat to name each reviewer (default: internal)")
+    parser.add_argument("--evidence", action="append", default=[], help="Reviewed repo-relative source or test file")
+    parser.add_argument("--revise", action="store_true", help="Prepare for explicitly requested ticket revision")
+    parser.add_argument("--batch-size", type=int, default=12)
     args = parser.parse_args(argv)
 
     repo_root = Path(args.repo_root).expanduser().resolve()
@@ -761,11 +773,18 @@ def main(argv: list[str] | None = None) -> int:
                 issue_nums=issue_nums,
             )
         report = analyze_scope(raw_scope, repo_root)
+        if args.prepare and report["ok"]:
+            from ticket_panel import prepare
+            if args.snapshot and args.revise:
+                raise PrecheckError("revision requires live tracker input")
+            report["run"] = prepare(repo_root, raw_scope, report, args)
+        elif not args.prepare and (args.reviewer or args.revise or args.evidence):
+            raise PrecheckError("--reviewer/--revise/--evidence require --prepare", code=2)
     except PrecheckError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return exc.code
-    except json.JSONDecodeError as exc:
-        print(f"ERROR: invalid snapshot JSON: {exc}", file=sys.stderr)
+    except (ValueError, OSError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
         return 2
 
     rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
