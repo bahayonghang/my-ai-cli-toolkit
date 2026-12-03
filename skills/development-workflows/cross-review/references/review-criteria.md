@@ -22,6 +22,24 @@ report existing problems visible in the snapshot. Each reviewer forms an indepen
   and the smallest check that would resolve it. Omit irrelevant angles. Return empty
   `findings` when the batch supports no finding.
 
+## State ownership and recovery
+
+When a change accepts external input, defers work or transfers a resource, trace one
+invariant from its caller to the write or release. Which state is authoritative? Which
+result or owner may still commit after cancellation, replacement or a later selection?
+Trace the shortest sequence that could break the invariant. For competing requests, show
+their start and completion order, the final visible state and how to control completion
+in a test. Check ownership or version checks at the actual write and any serialization
+guarantee. If they rule out the sequence, omit the finding.
+
+For an interruptible operation, locate the first durable effect and how a retry decides
+to skip or resume it. Describe a check that interrupts between writes, reopens the
+stored state and replays the same input. Which effects survive, and what would the
+user observe twice or lose?
+Check the project's atomic commit, deduplication, cleanup or repair path against that
+specific window. If an unseen caller, upstream guarantee or another batch decides the
+outcome, record the missing evidence and the smallest check in `limits`.
+
 ## Maintainability
 
 When changing a rule, which entry points or representations must agree for the same
