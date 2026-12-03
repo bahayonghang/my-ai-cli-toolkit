@@ -1,9 +1,9 @@
 ---
 name: cross-review
-description: "Use when the user asks to review code: uncommitted changes, the whole repo, a commit, a branch baseline or a GitHub PR (审查一下我的改动、帮我审查这个 PR). Without a named reviewer the current agent is the internal reviewer and calls no external CLI. A named reviewer runs its local CLI: GPT or Codex, Claude Code (claude-code), Grok Build, Antigravity (agy), Pi, OMP, OpenCode or Droid (使用 GPT 审查、让 Claude Code 审查); ask first when a brand name could mean several CLIs. Model and effort can be set per reviewer (用 xhigh 推理强度、指定模型). A cross review (交叉评审、多 agent 评审) runs a panel on the same frozen evidence and lists shared path:line hits; with no external reviewer named, list installed backends and ask first. Findings are line-validated into one Markdown report. Not for ticket or spec review (tickets-review), Trellis plan review (trellis-plan-review), Standards + Spec review against the originating issue, implementation prompts, PR descriptions, applying fixes, commits, creating a PR, posting PR comments, merging or releasing."
+description: "Use when the user asks to review code: uncommitted changes, the whole repo, a commit, a branch baseline or a GitHub PR (审查一下我的改动、帮我审查这个 PR). Without a named reviewer the current agent is the internal reviewer and calls no external CLI. A named reviewer runs its local CLI: GPT or Codex, Claude Code (claude-code), Grok Build, Antigravity (agy), Pi, OMP, OpenCode or Droid (使用 GPT 审查、让 Claude Code 审查); ask first when a brand name could mean several CLIs. Model and effort can be set per reviewer (用 xhigh 推理强度、指定模型). A cross review (交叉评审、多 agent 评审) runs a panel on the same frozen evidence and lists shared path:line hits; with no external reviewer named, list installed backends and ask first. Saves validated findings as Markdown and offline HTML. Not for ticket or spec review (tickets-review), Trellis plan review (trellis-plan-review), Standards + Spec review against the originating issue, implementation prompts, PR descriptions, applying fixes, commits, creating a PR, posting PR comments, merging or releasing."
 category: development-workflows
 tags: [code-review, git, pull-request, multi-agent, agent-cli]
-version: 0.2.0
+version: 0.3.0
 ---
 
 # cross-review：冻结证据，按名单评审，一份报告
@@ -23,7 +23,7 @@ version: 0.2.0
 2. 选择形式：
    - 一步式：`--reviewer <spec> [--reviewer <spec> …] <scope> [target]`，等价于 prepare + 逐个 run + finalize，只接受外部后端。只给范围的旧调用等同 `--reviewer codex`。
    - 分步：`prepare --reviewer <spec> … [--focus …] <scope> [target]` 冻结证据包与名单，输出 `run-id`；外部评审者 `run <run-id> --reviewer <backend>[:<label>]`，内部评审者逐批 `submit`（见下节）；最后 `finalize <run-id>`。重跑失败的评审者只需再次 `run`，证据不重新收集；冻结文件被改动时 run / finalize 拒绝继续并列出差异。
-3. 等待进程结束，读取 stdout 给出的 Markdown 路径；非零退出时也检查报告。按报告中的版本和行号核对重要发现，保留原始评审文字，将实际复核结果按发现 ID 追加到同一报告的“复核记录”。源码无法确认的体验或性能单列为待实测。
+3. 等待进程结束，读取 stdout 给出的 Markdown 路径。每份 Markdown 顶部都链接同名离线 HTML，取证失败时也可打开。按报告中的版本和行号核对重要发现，保留原始评审文字，将实际复核结果按发现 ID 追加到 Markdown 的“复核记录”，运行 `refresh-html <报告.md>` 同步同版 HTML。源码无法确认的体验或性能单列为待实测。
 
 ```text
 python "<skill-dir>/scripts/review.py" --reviewer codex worktree
@@ -32,6 +32,7 @@ python "<skill-dir>/scripts/review.py" --reviewer codex,effort=xhigh commit HEAD
 python "<skill-dir>/scripts/review.py" prepare --reviewer codex base origin/main
 python "<skill-dir>/scripts/review.py" run <run-id> --reviewer codex
 python "<skill-dir>/scripts/review.py" finalize <run-id>
+python "<skill-dir>/scripts/review.py" refresh-html "<报告.md>"
 python "<skill-dir>/scripts/review.py" backends
 ```
 
@@ -94,7 +95,7 @@ python "<skill-dir>/scripts/review.py" run <run-id> --reviewer codex
 
 ## Output Contract
 
-- 返回本次报告的路径、主要发现和覆盖限制。报告头写运行 ID、范围、关注点、证据指纹、完整性校验结果与评审者名单；每名评审者一节，写明 CLI 版本、model / effort 的实际值与来源、服务商及来源、状态、隔离控制与缺口、结构化输出方式。发现 ID 带评审者前缀（如 `codex-001`、`internal-001`）；内部评审者一节写宿主、标签、名单请求的 model / effort 与每批实际记录的值。名单有两名及以上评审者时，各评审者一节之后是“交叉对照”。
+- 返回本次 Markdown 和 HTML 路径、主要发现和覆盖限制。同一运行再次 finalize 会创建下一对编号文件。报告头写运行 ID、范围、关注点、证据指纹、完整性校验结果与评审者名单；每名评审者一节，写明 CLI 版本、model / effort 的实际值与来源、服务商及来源、状态、隔离控制与缺口、结构化输出方式。发现 ID 带评审者前缀（如 `codex-001`、`internal-001`）；内部评审者一节写宿主、标签、名单请求的 model / effort 与每批实际记录的值。名单有两名及以上评审者时，各评审者一节之后是“交叉对照”。
 - 状态：complete / empty 退出 0，partial / failed 退出 2。只有被跳过的输入（凭据类文件名、二进制、过大）时为 partial，且不调用评审者。
 - 用 `reports/cross-review/*.md` 查找报告，证据包在 `reports/cross-review/.runs/<run-id>/`；目标仓库未忽略该目录时会警告，技能不修改 `.gitignore`。0.1.0（原 `codex-review`）的旧报告仍在 `reports/codex-review/`，两处都不会被送审。
 - 修复、提交、合并及远程评论需由用户另外指定。

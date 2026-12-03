@@ -1,6 +1,6 @@
 # cross-review
 
-让当前 agent 或本机已安装的外部 agent CLI 审查同一份冻结的 Git 证据。每次运行都在目标仓库的 `reports/cross-review/` 留下一份 UTF-8 Markdown：每名评审者一节，并排列出，不合并、不重排；两名及以上评审者命中同一 `path:line` 时另列“交叉对照”。另一位 agent 拿到路径即可查看比较版本、输入清单、发现和待复核事项。
+让当前 agent 或本机已安装的外部 agent CLI 审查同一份冻结的 Git 证据。每次运行都在目标仓库的 `reports/cross-review/` 留下同名的 UTF-8 Markdown 和离线 HTML。每名评审者一节，并排列出，不合并、不重排；两名及以上评审者命中同一 `path:line` 时另列“交叉对照”。另一位 agent 拿到路径即可查看比较版本、输入清单、发现和待复核事项。
 
 评审者可以是当前 agent 自己（`internal`），也可以是八个外部后端：Codex、Claude Code、Grok Build、Antigravity、Pi、OMP、OpenCode、Droid。外部 CLI 只在用户点名后调用。本技能 0.2.0 由 `codex-review`（[#70](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/70)）改名扩展而来（[#76](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/76)）；旧报告留在 `reports/codex-review/`，只给范围的旧调用仍等同 Codex 评审。
 
@@ -75,7 +75,15 @@ python "<skill-dir>/scripts/review.py" backends --json
 
 ## 如何复核
 
-打开命令输出的路径。在每名评审者一节中按优先级阅读问题、位置和验证方法，并留意该节的 model、服务商与隔离缺口。对照 Git 端点或相同工作区快照复核，再把发现 ID、结论和依据追加到“复核记录”。界面动画、帧率与可访问性按实际运行结果判断。
+打开 stdout 给出的 Markdown，或从报告顶部打开同名 HTML。在浏览器中用目录跳到评审者或发现，用 Tab 和 Enter 也可导航。在每名评审者一节中按优先级阅读问题、位置和验证方法，并留意该节的 model、服务商与隔离缺口。对照 Git 端点或相同工作区快照复核，再把发现 ID、结论和依据追加到“复核记录”。界面动画、帧率与可访问性按实际运行结果判断。记录结论后运行下列命令，刷新同一版 HTML。已复制到仓库外的新版 Markdown 也可单独使用。重复 finalize 会分配新的编号，例如 `<run-id>.2.md` 和 `<run-id>.2.html`。
+
+```text
+python "<skill-dir>/scripts/review.py" refresh-html "<报告.md>"
+```
+
+**Reading the offline report.** Open the Markdown path printed by the review command and follow the link at the top to its HTML sibling. Both files include the same reviewer sections, findings, priorities, verification steps and limits, including partial or failed runs. In a browser, use Tab and Enter to jump to a reviewer or finding. Append the finding ID, conclusion and evidence under `复核记录` in the Markdown, then run the command above with the path to that file. Refresh works offline from a copy of the Markdown alone. Running finalize again creates a new numbered pair.
+
+[查看跨项目对照、断网浏览器验收及成对样例 / Cross-project comparison and sample reports](reports/offline-acceptance.md)
 
 - `complete`：每名评审者的所有批次都收到有效结果、全部定位，且没有跳过项；问题数可为零，也可大于零。
 - `empty`：范围内没有改动，不调用评审者。

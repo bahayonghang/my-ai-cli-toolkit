@@ -1,11 +1,16 @@
-"""Status rules and Markdown rendering for one run."""
+"""Status rules, Markdown rendering and paired report publication."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 from datetime import datetime, timezone
+from itertools import count
+from os.path import lexists
 
 from backends import INTERNAL
 from backends.base import SOURCE_LABELS
+from evidence import ReviewError
 from pack import finding_prefix, report_folder, write_bytes
+from report_html import markdown_lines, read_report, render_html
 from validation import unlocated_note
 
 HEADINGS = {"complete": "已完成", "partial": "部分完成", "failed": "失败", "empty": "范围为空"}
@@ -147,7 +152,7 @@ def render(pack, adapters, frozen_files):
     if not data["inventory"]:
         lines.append("无可送审文本。")
     lines += ["", "## 复核记录", "", "待接手 agent 按发现 ID 记录已确认、已排除或待实测，并附证据。", ""]
-    return Rendered("\n".join(lines), status)
+    return Rendered(markdown_lines(lines), status)
 
 
 def cross_lines(total, roster, statuses, hits):
@@ -267,7 +272,7 @@ def findings_lines(key, outcomes, valid, all_ids):
             all_ids.append({"id": ident, "reviewer": key, "path": item["path"], "line": item["line"],
                             "layer": item["layer"], "priority": item["priority"]})
             lines += [f"### {ident} [{item['priority']}] `{item['path']}:{item['line']}`", "",
-                      item["problem"], "", f"复核（{item['layer']}，批次 {number}）：{item['verify']}", ""]
+                      f"问题：{item['problem']}", "", f"复核（{item['layer']}，批次 {number}）：{item['verify']}", ""]
     elif valid:
         lines += ["已评审批次中无可定位发现。", ""]
     else:
@@ -275,16 +280,58 @@ def findings_lines(key, outcomes, valid, all_ids):
     return lines
 
 
-def save(pack_or_repo, run_id, text):
-    repo = pack_or_repo
+@contextmanager
+def reserve(markdown):
+    lock = markdown.with_name(f".{markdown.stem}.lock")
+    try:
+        lock.touch(exist_ok=False)
+    except FileExistsError:
+        yield False
+        return
+    try:
+        yield True
+    finally:
+        lock.unlink()
+
+
+def save(repo, run_id, text):
     folder = report_folder(repo)
     folder.mkdir(parents=True, exist_ok=True)
-    name, counter = f"{run_id}.md", 1
-    while (folder / name).exists():
-        counter += 1
-        name = f"{run_id}.{counter}.md"
-    write_bytes(folder / name, text.encode("utf-8"))
-    return folder / name
+    for version in count(1):
+        stem = run_id if version == 1 else f"{run_id}.{version}"
+        markdown = folder / f"{stem}.md"
+        page = folder / f"{stem}.html"
+        with reserve(markdown) as acquired:
+            if not acquired or lexists(markdown) or lexists(page):
+                continue
+            title, body = text.split("\n", 1)
+            source = f"{title}\n\n[离线 HTML]({page.name})\n{body}"
+            write_bytes(page, render_html(read_report(source)).encode("utf-8"))
+            try:
+                write_bytes(markdown, source.encode("utf-8"))
+            except BaseException:
+                page.unlink(missing_ok=True)
+                raise
+            return markdown
+
+
+def refresh_html(markdown):
+    if markdown.suffix.lower() != ".md" or markdown.is_symlink():
+        raise ReviewError("请选择生成的 Markdown 报告。")
+    markdown = markdown.absolute()
+    page = markdown.with_suffix(".html")
+    with reserve(markdown) as acquired:
+        if not acquired:
+            raise ReviewError("报告正在保存，请重试。")
+        source = read_report(markdown.read_text(encoding="utf-8-sig"))
+        if lexists(page):
+            if page.is_symlink() or not page.is_file():
+                raise ReviewError(f"HTML 目标不是普通文件：{page}")
+            with page.open(encoding="utf-8-sig") as handle:
+                if handle.read(len(source.signature)) != source.signature:
+                    raise ReviewError(f"同名 HTML 与本版报告不匹配：{page}")
+        write_bytes(page, render_html(source).encode("utf-8"))
+    return page
 
 
 def render_failed(mode, target, focus, roster, error, run_id):
@@ -298,4 +345,4 @@ def render_failed(mode, target, focus, roster, error, run_id):
              "取证失败，未调用任何评审者。", "",
              "## 覆盖与限制", "", f"- 运行错误：{error}", "",
              "## 复核记录", "", "取证失败，没有可复核的发现。", ""]
-    return "\n".join(lines)
+    return markdown_lines(lines)

@@ -1,8 +1,8 @@
 {
   "name": "cross-review",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "owner": "bahayonghang/my-ai-cli-toolkit",
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-12-03",
   "status": "local",
   "maturity_tier": "Production",
   "context_budget_tier": "production",
@@ -15,7 +15,7 @@
     "just-ci"
   ],
   "intent": {
-    "job_to_be_done": "Freeze one Git evidence pack, have the current agent and/or named local agent CLIs review it, and hand another agent one persistent Markdown report with a section per reviewer and a cross-reference of shared path:line hits.",
+    "job_to_be_done": "Freeze one Git evidence pack, have the current agent and/or named local agent CLIs review it, and save a matching Markdown and offline HTML report pair with a section per reviewer and a cross-reference of shared path:line hits.",
     "target_users": [
       "repository developers",
       "reviewing agents"
@@ -27,7 +27,7 @@
       "optional review focus"
     ],
     "outputs": [
-      "versioned-scope Markdown report",
+      "versioned Markdown report and offline HTML with reviewer and finding links",
       "frozen evidence pack with integrity record"
     ],
     "exclusions": [

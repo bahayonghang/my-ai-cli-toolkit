@@ -1,4 +1,4 @@
-"""cross-review command line: freeze evidence, run reviewers, render one Markdown report.
+"""cross-review command line: freeze evidence, run reviewers, save Markdown and offline HTML.
 
 Subcommands:
   prepare --reviewer SPEC [--reviewer SPEC ...] [--focus TEXT] SCOPE [TARGET]
@@ -6,6 +6,7 @@ Subcommands:
   submit RUN_ID --reviewer internal[:LABEL] --batch N [--host NAME] [--by host|subagent]
          [--model ID] [--effort LEVEL]   (answer JSON on stdin)
   finalize RUN_ID
+  refresh-html REPORT.md
   backends [--json]
 Internal reviewers (the current agent) always use prepare -> submit per batch -> finalize.
 One step (external reviewers only): --reviewer SPEC [--reviewer SPEC ...] SCOPE [TARGET]
@@ -27,7 +28,7 @@ import internal
 from evidence import ReviewError, git
 from external import probe_version, run_external
 from pack import Pack, PackError, new_run_id, parse_roster, prepare, relative_pack
-from report import render, render_failed, save
+from report import refresh_html, render, render_failed, save
 
 MODES = ("repo", "worktree", "commit", "base", "pr")
 TARGETED = ("commit", "base", "pr")
@@ -68,6 +69,8 @@ def build_parser():
     submit.add_argument("--effort", default=None, dest="submit_effort", help="Effort actually used")
     final = sub.add_parser("finalize", help="Render the run's report")
     final.add_argument("run_id")
+    refresh = sub.add_parser("refresh-html", help="Refresh the offline HTML after appending review notes")
+    refresh.add_argument("markdown", type=Path)
     listing = sub.add_parser("backends", help="List registered reviewer backends")
     listing.add_argument("--json", action="store_true")
     return parser
@@ -257,6 +260,13 @@ def main(argv=None):
     timeouts = [args.timeout] + ([args.run_timeout] if getattr(args, "run_timeout", None) is not None else [])
     if any(value <= 0 for value in timeouts):
         parser.error("--timeout must be positive")
+    if args.command == "refresh-html":
+        try:
+            print(refresh_html(args.markdown))
+            return 0
+        except (ReviewError, OSError, UnicodeError) as exc:
+            print(f"cross-review：{exc}", file=sys.stderr)
+            return 2
     adapters, names = registry.load(), registry.names()
     if args.command == "backends":
         return cmd_backends(args, adapters)
@@ -279,7 +289,7 @@ def main(argv=None):
             report, status = finalize(Pack(repo, args.run_id), adapters)
             print(report)
             return exit_code(status)
-    except ReviewError as exc:
+    except (ReviewError, OSError) as exc:
         print(f"cross-review：{exc}", file=sys.stderr)
         return 2
     parser.error(f"unknown command {args.command}")

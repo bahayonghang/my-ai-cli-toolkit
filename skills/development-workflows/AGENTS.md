@@ -91,7 +91,7 @@ where they agree, those files are the older reference.
 ## Code review ownership
 
 `cross-review` owns code review in this suite: review of uncommitted changes, the whole
-repository, a commit, a branch baseline or a GitHub PR, with a persisted Markdown report.
+repository, a commit, a branch baseline or a GitHub PR, with paired Markdown and offline HTML reports.
 
 - A review request that names no reviewer goes to `cross-review` as an internal review by the
   current agent; it calls no external CLI.
