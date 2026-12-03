@@ -37,9 +37,10 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill cross-review
 | `skills/development-workflows/cross-review/manifest.json` | 文件 | 1 | 顶层文件 |
 | `skills/development-workflows/cross-review/planning` | 目录 | 5 | 顶层目录 |
 | `skills/development-workflows/cross-review/README.md` | 文件 | 1 | 顶层文件 |
-| `skills/development-workflows/cross-review/reports` | 目录 | 6 | 顶层目录 |
+| `skills/development-workflows/cross-review/references` | 目录 | 1 | 引用资料 |
+| `skills/development-workflows/cross-review/reports` | 目录 | 7 | 顶层目录 |
 | `skills/development-workflows/cross-review/scripts` | 目录 | 24 | 可执行脚本 |
-| `skills/development-workflows/cross-review/tests` | 目录 | 16 | 自动化测试 |
+| `skills/development-workflows/cross-review/tests` | 目录 | 17 | 自动化测试 |
 
 ## 脚本、引用与测试资源
 
@@ -47,6 +48,7 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill cross-review
 | --- | --- | --- |
 | agents | `skills/development-workflows/cross-review/agents` | 配套 agent |
 | evals | `skills/development-workflows/cross-review/evals` | 评测样例 |
+| references | `skills/development-workflows/cross-review/references` | 引用资料 |
 | scripts | `skills/development-workflows/cross-review/scripts` | 可执行脚本 |
 | tests | `skills/development-workflows/cross-review/tests` | 自动化测试 |
 

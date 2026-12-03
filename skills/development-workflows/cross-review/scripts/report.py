@@ -120,7 +120,7 @@ def render(pack, adapters, frozen_files):
              f"- 运行状态：{status}（{HEADINGS[status]}）",
              f"- UTC：{datetime.now(timezone.utc).isoformat(timespec='seconds')}",
              f"- 范围：{scope['mode']} {scope['target'] or ''}".rstrip(),
-             f"- 重点：{data['focus'] or '代码正确性与回归'}",
+             f"- 重点：{data['focus'] or '未指定'}",
              f"- 证据 SHA-256：`{data['fingerprint']}`",
              f"- 完整性校验：通过（{frozen_files} 个冻结文件；关注点、名单均与清单一致）"]
     lines += [f"- {key}：`{value}`" for key, value in data["metadata"].items()]
@@ -293,7 +293,7 @@ def render_failed(mode, target, focus, roster, error, run_id):
              "- 运行状态：failed（失败）",
              f"- UTC：{datetime.now(timezone.utc).isoformat(timespec='seconds')}",
              f"- 范围：{mode} {target or ''}".rstrip(),
-             f"- 重点：{focus or '代码正确性与回归'}",
+             f"- 重点：{focus or '未指定'}",
              "- 评审者名单：" + "、".join(roster_line(entry) for entry in roster), "",
              "取证失败，未调用任何评审者。", "",
              "## 覆盖与限制", "", f"- 运行错误：{error}", "",

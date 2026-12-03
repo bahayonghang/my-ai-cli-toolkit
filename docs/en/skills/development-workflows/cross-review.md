@@ -37,9 +37,10 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill cross-review
 | `skills/development-workflows/cross-review/manifest.json` | file | 1 | Top-level file |
 | `skills/development-workflows/cross-review/planning` | directory | 5 | Top-level directory |
 | `skills/development-workflows/cross-review/README.md` | file | 1 | Top-level file |
-| `skills/development-workflows/cross-review/reports` | directory | 6 | Top-level directory |
+| `skills/development-workflows/cross-review/references` | directory | 1 | Reference material |
+| `skills/development-workflows/cross-review/reports` | directory | 7 | Top-level directory |
 | `skills/development-workflows/cross-review/scripts` | directory | 24 | Executable scripts |
-| `skills/development-workflows/cross-review/tests` | directory | 16 | Automated tests |
+| `skills/development-workflows/cross-review/tests` | directory | 17 | Automated tests |
 
 ## Scripts, references, and test resources
 
@@ -47,6 +48,7 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill cross-review
 | --- | --- | --- |
 | agents | `skills/development-workflows/cross-review/agents` | Companion agents |
 | evals | `skills/development-workflows/cross-review/evals` | Evaluation samples |
+| references | `skills/development-workflows/cross-review/references` | Reference material |
 | scripts | `skills/development-workflows/cross-review/scripts` | Executable scripts |
 | tests | `skills/development-workflows/cross-review/tests` | Automated tests |
 

@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import unittest
@@ -20,6 +21,28 @@ class PackAndCodexTest(Harness):
         self.write("app.py", "def double(n):\n    return n * 2\n")
         self.commit()
         self.write("app.py", "def double(n):\n    return n + 2\n")
+
+    def test_frozen_criteria_reach_internal_and_named_reviewer(self):
+        shelves = (SKILL / "tests/fixtures/shelves.py").read_text(encoding="utf-8")
+        self.write("shelves.py", shelves.replace("48", "24"))
+        self.commit()
+        self.write("shelves.py", shelves)
+        for focus in ("", "  检查入口\n保留空格  "):
+            with self.subTest(focus=focus):
+                options = ("--focus", focus) if focus else ()
+                info = self.prepare("--reviewer", "internal", "--reviewer", "codex", *options, "worktree")
+                prompt = Path(info["prompt"]).read_text(encoding="utf-8")
+                self.assertIn("## Maintainability", prompt)
+                batch = Path(info["batch"]).read_text(encoding="utf-8")
+                self.assertEqual(json.loads(batch)["focus"], focus)
+                run_id = info["run-id"]
+                self.cli("run", run_id, "--reviewer", "codex", code=0)
+                self.assertEqual(self.receipts("codex")[-1]["stdin"], prompt + batch)
+                self.cli("submit", run_id, "--reviewer", "internal", "--batch", "1",
+                         stdin=json.dumps({"findings": [], "limits": []}), code=0)
+                report = self.finalize(run_id)
+                self.assertIn("- 运行状态：complete", report)
+                self.assertIn("- 重点：" + (focus or "未指定"), report)
 
     def test_prepare_run_finalize_two_phase(self):
         self.change()
@@ -98,12 +121,17 @@ class PackAndCodexTest(Harness):
         self.assertIn("关注点与清单记录不一致", result.stderr)
         self.assertEqual(self.calls("codex"), 0)
 
-    def test_rerun_sends_frozen_evidence_after_workspace_change(self):
+    def test_rerun_sends_frozen_input_after_workspace_and_criteria_change(self):
         self.change()
+        installation = self.root / "installed" / "cross-review"
+        shutil.copytree(SKILL, installation, ignore=shutil.ignore_patterns("__pycache__"))
+        self.script = installation / "scripts" / "review.py"
         run_id = self.prepare("--reviewer", "codex", "--focus", "原样传递", "worktree")["run-id"]
         self.cli("run", run_id, "--reviewer", "codex", code=0)
         self.write("app.py", "def double(n):\n    return n - 9\n")
         self.write("later.py", "added after prepare\n")
+        updated = "Review with updated criteria.\n"
+        (installation / "references/review-criteria.md").write_text(updated, encoding="utf-8")
         self.cli("run", run_id, "--reviewer", "codex", code=0)
         first, second = self.receipts("codex")
         self.assertEqual(first["stdin"], second["stdin"])
@@ -111,6 +139,8 @@ class PackAndCodexTest(Harness):
         self.assertIn("原样传递", first["stdin"])
         self.assertNotIn("later.py", second["stdin"])
         self.assertNotIn("n - 9", second["stdin"])
+        fresh = self.prepare("--reviewer", "internal", "worktree")
+        self.assertEqual(Path(fresh["prompt"]).read_text(encoding="utf-8"), updated)
 
     def test_rerun_replaces_only_that_reviewers_results(self):
         self.change()

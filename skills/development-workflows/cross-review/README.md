@@ -6,6 +6,10 @@
 
 [查看 0.1.0 真实 CLI 生成、已复核的示例报告](reports/example-review.md)
 
+可维护性评审会追踪同一条约定的可达入口，给出导致结果分叉的输入和验证步骤。每次 `prepare` 将安装包内的[评审准则](references/review-criteria.md)冻结为 `prompt.md`。内部、叶子和具名外部评审者共用这份准则。更新技能后，原运行重试仍读取原件。
+
+[查看合成书架 CLI 的实际内部评审、命令行复核和生成方式](reports/shelf-import-review.md)
+
 ## 你可以直接这样说
 
 | 请求 | 评审者 | 做法 |
