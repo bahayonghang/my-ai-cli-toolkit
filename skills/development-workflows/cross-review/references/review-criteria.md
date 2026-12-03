@@ -34,4 +34,20 @@ Similar code can implement independent contracts. Check that the callers actuall
 the same behavior before recommending consolidation. Class length, file depth, pattern
 names and repetition alone do not establish a finding.
 
+## Performance and resources
+
+Trace one operation from its normal entry point to the reads, scans, copies or allocations
+it performs. Identify what determines the item count, batch size and amount of data touched
+per call. Use bounds enforced by the caller or data source and say which bounds are unknown.
+For a regression, give the before and after counts or growth and a way to count the calls.
+Check where a value is loaded and reused, which cache keys hit, and what batching or early
+returns actually skip. A bounded or shared operation can warrant zero findings.
+
+For synchronous waits, I/O under a lock, pools or queues, identify what can block, which
+caller or competing operation waits, and when the resource is released. Report only
+conditions the evidence can reach. Static counts can establish repeated work. Claims about
+elapsed time, throughput or peak memory need representative inputs and measurements.
+When those are missing and matter to the change, put the unknown and the smallest comparison
+that would resolve it in `limits`.
+
 Return the requested JSON structure.
