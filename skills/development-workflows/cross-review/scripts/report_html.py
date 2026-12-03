@@ -45,24 +45,28 @@ SECTIONS = {"交叉对照": "cross-reference", "覆盖与限制": "coverage", "�
 REVIEWER = re.compile(r"评审者 `([a-z0-9:_-]+)`")
 FINDING = re.compile(r"([a-z0-9_-]+-\d{3,}) \[(P[0-3])\] `(.*)`", re.S)
 FINDING_ID = re.compile(r"(?<![a-zA-Z0-9_-])[a-z][a-z0-9_-]*-\d{3,}(?![a-zA-Z0-9_-])")
-PAIR_LINK = re.compile(r"\[离线 HTML\]\(" + RUN_ID.pattern + r"(?:\.\d+)?\.html\)")
-MULTILINE = re.compile(r"<!-- cross-review lines: (\d{1,10}) -->")
+PAIR_LINK = re.compile(r"\[离线 HTML\]\((" + RUN_ID.pattern + r"(?:\.\d+)?\.html)\)")
+LEGACY_MULTILINE = re.compile(r"<!-- cross-review lines: (\d{1,10}) -->")
 
 
 def markdown_lines(lines):
-    """Mark multiline fields without changing the original Markdown text inside them."""
+    """Keep raw multiline values readable without letting them create Markdown sections."""
     blocks = []
     for line in lines:
         line = line.replace("\r\n", "\n").replace("\r", "\n")
         if "\n" in line:
-            blocks.append(f"<!-- cross-review lines: {line.count(chr(10)) + 1} -->")
-        blocks.append(line)
+            longest = max((len(run) for run in re.findall(r"~+", line)), default=0)
+            fence = "~" * max(3, longest + 1)
+            blocks.extend((fence, line, fence))
+        else:
+            blocks.append(line)
     return "\n".join(blocks)
 
 
 @dataclass
 class ReportSource:
     title: str
+    page_name: str
     blocks: list
     notes: str
     signature: str
@@ -70,8 +74,8 @@ class ReportSource:
 
 def read_report(markdown):
     lines = markdown.split("\n")
-    if (len(lines) < 4 or not lines[0].startswith("# Cross Review 代码审查 · ")
-            or not PAIR_LINK.fullmatch(lines[2])):
+    link = PAIR_LINK.fullmatch(lines[2]) if len(lines) >= 4 else None
+    if not link or not lines[0].startswith("# Cross Review 代码审查 · "):
         raise ReviewError("请选择含离线 HTML 链接的 Cross Review Markdown 报告。")
     blocks = []
     i = 3
@@ -80,10 +84,17 @@ def read_report(markdown):
         if line == "## 复核记录":
             digest = sha256("\n".join(lines[:i]))
             signature = f"<!doctype html>\n<!-- cross-review {digest} -->\n"
-            return ReportSource(lines[0][2:], blocks, "\n".join(lines[i + 1:]).strip("\n"), signature)
+            return ReportSource(lines[0][2:], link[1], blocks, "\n".join(lines[i + 1:]).strip("\n"), signature)
         i += 1
-        marker = MULTILINE.fullmatch(line)
-        if marker:
+        marker = LEGACY_MULTILINE.fullmatch(line)
+        if re.fullmatch(r"~{3,}", line):
+            try:
+                end = lines.index(line, i)
+            except ValueError:
+                raise ReviewError("报告的多行字段不完整。") from None
+            line = "\n".join(lines[i:end])
+            i = end + 1
+        elif marker:
             count = int(marker[1])
             if count < 2 or i + count > len(lines):
                 raise ReviewError("报告的多行字段不完整。")

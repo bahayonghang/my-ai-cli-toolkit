@@ -75,13 +75,13 @@ python "<skill-dir>/scripts/review.py" backends --json
 
 ## 如何复核
 
-打开 stdout 给出的 Markdown，或从报告顶部打开同名 HTML。在浏览器中用目录跳到评审者或发现，用 Tab 和 Enter 也可导航。在每名评审者一节中按优先级阅读问题、位置和验证方法，并留意该节的 model、服务商与隔离缺口。对照 Git 端点或相同工作区快照复核，再把发现 ID、结论和依据追加到“复核记录”。界面动画、帧率与可访问性按实际运行结果判断。记录结论后运行下列命令，刷新同一版 HTML。已复制到仓库外的新版 Markdown 也可单独使用。重复 finalize 会分配新的编号，例如 `<run-id>.2.md` 和 `<run-id>.2.html`。
+打开 stdout 给出的 Markdown，或从报告顶部打开同名 HTML。在浏览器中用目录跳到评审者或发现，用 Tab 和 Enter 也可导航。在每名评审者一节中按优先级阅读问题、位置和验证方法，并留意该节的 model、服务商与隔离缺口。对照 Git 端点或相同工作区快照复核，再把发现 ID、结论和依据追加到“复核记录”。界面动画、帧率与可访问性按实际运行结果判断。记录结论后运行下列命令，刷新同一版 HTML。将 Markdown 单独复制到可写目录并改名后，刷新仍会生成顶部链接指定的 HTML。原版 Markdown 也在同一目录时，请把改名副本移到单独目录再刷新。重复 finalize 会分配新的编号，例如 `<run-id>.2.md` 和 `<run-id>.2.html`。如果发布途中进程退出，重试同一运行的 finalize 会先补齐中断的版本。目录中的 `.cross-review.lock` 会保留，进程退出时系统自动释放锁。
 
 ```text
 python "<skill-dir>/scripts/review.py" refresh-html "<报告.md>"
 ```
 
-**Reading the offline report.** Open the Markdown path printed by the review command and follow the link at the top to its HTML sibling. Both files include the same reviewer sections, findings, priorities, verification steps and limits, including partial or failed runs. In a browser, use Tab and Enter to jump to a reviewer or finding. Append the finding ID, conclusion and evidence under `复核记录` in the Markdown, then run the command above with the path to that file. Refresh works offline from a copy of the Markdown alone. Running finalize again creates a new numbered pair.
+**Reading the offline report.** Open the Markdown path printed by the review command and follow the link at the top to its HTML sibling. Both files include the same reviewer sections, findings, priorities, verification steps and limits, including partial or failed runs. In a browser, use Tab and Enter to jump to a reviewer or finding. Append the finding ID, conclusion and evidence under `复核记录` in the Markdown, then run the command above with the path to that file. To refresh a renamed copy, use a writable directory separate from the original Markdown. Refresh writes the HTML filename linked at the top of the Markdown. Repeating finalize creates a new numbered pair and completes an interrupted edition for that run first. Publishing and refreshing leave a `.cross-review.lock` file in the directory. The operating system releases its lock when the process exits.
 
 [查看跨项目对照、断网浏览器验收及成对样例 / Cross-project comparison and sample reports](reports/offline-acceptance.md)
 

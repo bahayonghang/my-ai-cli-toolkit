@@ -4,6 +4,8 @@ from __future__ import annotations
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from itertools import count
+import json
+import os
 from os.path import lexists
 
 from backends import INTERNAL
@@ -17,6 +19,7 @@ HEADINGS = {"complete": "已完成", "partial": "部分完成", "failed": "失�
 OUTPUT_LABELS = {"native-schema": "原生 JSON Schema", "prompt-constrained": "提示约束 JSON（schema 内嵌在提示中，结果经严格提取与共享校验）",
                  "internal-submit": "内部提交（stdin JSON，经共享校验）"}
 ROLE_LABELS = {"host": "宿主自身", "subagent": "子代理"}
+PUBLICATION_LOCK = ".cross-review.lock"
 
 
 def reviewer_status(total, outcomes):
@@ -271,8 +274,13 @@ def findings_lines(key, outcomes, valid, all_ids):
             ident = f"{prefix}-{index:03d}"
             all_ids.append({"id": ident, "reviewer": key, "path": item["path"], "line": item["line"],
                             "layer": item["layer"], "priority": item["priority"]})
-            lines += [f"### {ident} [{item['priority']}] `{item['path']}:{item['line']}`", "",
-                      f"问题：{item['problem']}", "", f"复核（{item['layer']}，批次 {number}）：{item['verify']}", ""]
+            location = f"{item['path']}:{item['line']}"
+            multiline = "\n" in location or "\r" in location
+            heading = json.dumps(location, ensure_ascii=False) if multiline else location
+            lines += [f"### {ident} [{item['priority']}] `{heading}`", ""]
+            if multiline:
+                lines += [f"位置：{location}", ""]
+            lines += [f"问题：{item['problem']}", "", f"复核（{item['layer']}，批次 {number}）：{item['verify']}", ""]
     elif valid:
         lines += ["已评审批次中无可定位发现。", ""]
     else:
@@ -281,49 +289,74 @@ def findings_lines(key, outcomes, valid, all_ids):
 
 
 @contextmanager
-def reserve(markdown):
-    lock = markdown.with_name(f".{markdown.stem}.lock")
-    try:
-        lock.touch(exist_ok=False)
-    except FileExistsError:
-        yield False
-        return
-    try:
-        yield True
-    finally:
-        lock.unlink()
+def publication_lock(folder):
+    """All writers lock the same inode. Closing the handle (including on exit) releases it."""
+    lock = folder / PUBLICATION_LOCK
+    if lexists(lock) and (lock.is_symlink() or not lock.is_file()):
+        raise ReviewError(f"报告锁不是普通文件：{lock}")
+    with lock.open("a+b") as handle:
+        if os.name == "nt":
+            import msvcrt
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(handle, fcntl.LOCK_EX)
+        yield
 
 
 def save(repo, run_id, text):
     folder = report_folder(repo)
     folder.mkdir(parents=True, exist_ok=True)
-    for version in count(1):
-        stem = run_id if version == 1 else f"{run_id}.{version}"
-        markdown = folder / f"{stem}.md"
-        page = folder / f"{stem}.html"
-        with reserve(markdown) as acquired:
-            if not acquired or lexists(markdown) or lexists(page):
+    with publication_lock(folder):
+        for version in count(1):
+            stem = run_id if version == 1 else f"{run_id}.{version}"
+            markdown = folder / f"{stem}.md"
+            page = folder / f"{stem}.html"
+            pending = folder / f".{stem}.md.pending"
+            if lexists(markdown):
                 continue
-            title, body = text.split("\n", 1)
-            source = f"{title}\n\n[离线 HTML]({page.name})\n{body}"
-            write_bytes(page, render_html(read_report(source)).encode("utf-8"))
-            try:
-                write_bytes(markdown, source.encode("utf-8"))
-            except BaseException:
-                page.unlink(missing_ok=True)
-                raise
-            return markdown
+            recovering = lexists(pending)
+            if recovering:
+                if pending.is_symlink() or not pending.is_file():
+                    continue
+                try:
+                    report = read_report(pending.read_text(encoding="utf-8"))
+                except (ReviewError, UnicodeError):
+                    continue
+                if report.page_name != page.name:
+                    continue
+            else:
+                if lexists(page):
+                    continue
+                title, body = text.split("\n", 1)
+                source = f"{title}\n\n[离线 HTML]({page.name})\n{body}"
+                report = read_report(source)
+                write_bytes(pending, source.encode("utf-8"))
+            html = render_html(report).encode("utf-8")
+            if lexists(page):
+                if page.is_symlink() or not page.is_file() or page.read_bytes() != html:
+                    continue
+            else:
+                write_bytes(page, html)
+            pending.replace(markdown)
+            if not recovering:
+                return markdown
 
 
 def refresh_html(markdown):
     if markdown.suffix.lower() != ".md" or markdown.is_symlink():
         raise ReviewError("请选择生成的 Markdown 报告。")
     markdown = markdown.absolute()
-    page = markdown.with_suffix(".html")
-    with reserve(markdown) as acquired:
-        if not acquired:
-            raise ReviewError("报告正在保存，请重试。")
+    if not lexists(markdown.parent / PUBLICATION_LOCK):
+        # Validate a standalone copy before leaving any lock file in its directory.
+        read_report(markdown.read_text(encoding="utf-8-sig"))
+    with publication_lock(markdown.parent):
         source = read_report(markdown.read_text(encoding="utf-8-sig"))
+        page = markdown.with_name(source.page_name)
+        original = page.with_suffix(".md")
+        if markdown != original and lexists(original):
+            raise ReviewError(f"此目录已有原版报告 {original.name}；请将副本复制到单独目录后刷新。")
         if lexists(page):
             if page.is_symlink() or not page.is_file():
                 raise ReviewError(f"HTML 目标不是普通文件：{page}")
