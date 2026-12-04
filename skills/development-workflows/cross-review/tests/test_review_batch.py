@@ -31,7 +31,8 @@ class BatchProtocolTest(Harness):
             self.assertEqual(row["model"]["applied"], model)
             self.assertEqual(row["effort"]["applied"], effort)
             receipt, = self.receipts(backend)
-            self.assertIn("01.md", receipt["stdin"])
+            self.assertEqual(receipt["stdin"], packet["prompt"] + "\n" +
+                             json.dumps(packet["evidence"], ensure_ascii=False))
             self.assertIn(model, receipt["argv"])
             self.assertTrue(any(effort in arg for arg in receipt["argv"]))
 

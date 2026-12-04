@@ -19,7 +19,7 @@ Use when the user asks to review code: uncommitted changes, the whole repo, a co
 | --- | --- |
 | 名称 | `cross-review` |
 | 分类 | `development-workflows` (开发工作流) |
-| 版本 | `0.2.0` |
+| 版本 | `0.3.0` |
 | 标签 | `code-review`, `git`, `pull-request`, `multi-agent`, `agent-cli` |
 
 ## 安装命令
@@ -37,9 +37,10 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill cross-review
 | `skills/development-workflows/cross-review/manifest.json` | 文件 | 1 | 顶层文件 |
 | `skills/development-workflows/cross-review/planning` | 目录 | 5 | 顶层目录 |
 | `skills/development-workflows/cross-review/README.md` | 文件 | 1 | 顶层文件 |
-| `skills/development-workflows/cross-review/reports` | 目录 | 6 | 顶层目录 |
-| `skills/development-workflows/cross-review/scripts` | 目录 | 24 | 可执行脚本 |
-| `skills/development-workflows/cross-review/tests` | 目录 | 16 | 自动化测试 |
+| `skills/development-workflows/cross-review/references` | 目录 | 1 | 引用资料 |
+| `skills/development-workflows/cross-review/reports` | 目录 | 15 | 顶层目录 |
+| `skills/development-workflows/cross-review/scripts` | 目录 | 25 | 可执行脚本 |
+| `skills/development-workflows/cross-review/tests` | 目录 | 23 | 自动化测试 |
 
 ## 脚本、引用与测试资源
 
@@ -47,6 +48,7 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill cross-review
 | --- | --- | --- |
 | agents | `skills/development-workflows/cross-review/agents` | 配套 agent |
 | evals | `skills/development-workflows/cross-review/evals` | 评测样例 |
+| references | `skills/development-workflows/cross-review/references` | 引用资料 |
 | scripts | `skills/development-workflows/cross-review/scripts` | 可执行脚本 |
 | tests | `skills/development-workflows/cross-review/tests` | 自动化测试 |
 

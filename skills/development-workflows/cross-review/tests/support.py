@@ -18,7 +18,6 @@ import tempfile
 import unittest
 
 SKILL = Path(__file__).resolve().parents[1]
-SCRIPT = SKILL / "scripts" / "review.py"
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 REAL_CLIS = ("codex", "claude", "grok", "agy", "pi", "omp", "opencode", "droid")
 # Independent list of flags that would let a reviewer act without asking.
@@ -145,6 +144,8 @@ def isolated_env(bin_dir, receipts):
 
 
 class Harness(unittest.TestCase):
+    script = SKILL / "scripts" / "review.py"
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -211,7 +212,7 @@ class Harness(unittest.TestCase):
 
     # -- command line --------------------------------------------------------------------
     def cli(self, *args, code=None, stdin=None):
-        result = subprocess.run([sys.executable, str(SCRIPT), "--repo", str(self.repo), *args],
+        result = subprocess.run([sys.executable, str(self.script), "--repo", str(self.repo), *args],
                                 env=self.env, capture_output=True, encoding="utf-8", input=stdin)
         if code is not None:
             self.assertEqual(result.returncode, code, result.stderr + result.stdout)

@@ -1,0 +1,119 @@
+<!doctype html>
+<!-- cross-review 8b01ae2026fa879869b7ab8611f4482bae92c7fac3d9ca418bf69c85593bac8e -->
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross Review 代码审查 · worktree</title><style>
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #202d31; background: #fafaf7; }
+* { box-sizing: border-box; }
+body { margin: 0; line-height: 1.6; overflow-wrap: anywhere; }
+.wrap { max-width: 76rem; margin: auto; padding: 2.5rem clamp(1rem, 4vw, 4rem); }
+h1, h2, h3, nav strong { line-height: 1.35; }
+h1 { margin: 0 0 1.75rem; font-size: clamp(1.7rem, 4vw, 2.6rem); }
+h2 { border-top: 1px solid #bac7c6; padding-top: 1rem; margin: 2rem 0 .75rem; }
+h3 { margin: 1.5rem 0 .5rem; font-size: 1.05rem; }
+.layout { display: grid; grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr); gap: 2.5rem; }
+nav { position: sticky; top: 1rem; align-self: start; max-height: calc(100vh - 2rem); overflow: auto;
+      background: #edf2ef; border-radius: .5rem; padding: 1rem; }
+nav ul { list-style: none; padding: 0; margin: .4rem 0 0; }
+nav a { display: block; padding: .25rem .45rem; }
+nav .sub { padding-left: 1.15rem; font-size: .92rem; }
+main { min-width: 0; }
+main ul { padding-inline-start: 1.35rem; margin: .5rem 0; }
+li, p, h3 { white-space: pre-wrap; }
+p { margin: .5rem 0; }
+a { color: #075c60; text-underline-offset: .18em; }
+:focus-visible, :target { outline: 2px solid #007177; outline-offset: 2px; }
+[id] { scroll-margin-top: 1rem; }
+.severity { font: bold .85em ui-monospace, monospace; color: #744314; background: #fbefd8;
+            padding: .15em .35em; border-radius: .2em; }
+.skip { position: absolute; left: .5rem; top: -10rem; }
+.skip:focus { top: .5rem; background: white; }
+@media (max-width: 48rem) {
+  .wrap { padding: 1.25rem 1rem; }
+  .layout { display: block; }
+  nav { position: static; max-height: none; margin-bottom: 1.5rem; }
+}
+</style></head>
+<body><a class="skip" href="#report">跳到报告正文</a><div class="wrap"><h1>Cross Review 代码审查 · worktree</h1>
+<div class="layout"><nav aria-label="报告目录"><strong>报告目录</strong><ul>
+<li><a href="#reviewer-internal-one">internal:one</a></li><li><a class="sub" href="#internal-one-001">internal-one-001 [P2]</a></li><li><a class="sub" href="#internal-one-002">internal-one-002 [P2]</a></li><li><a class="sub" href="#internal-one-003">internal-one-003 [P2]</a></li><li><a class="sub" href="#internal-one-004">internal-one-004 [P2]</a></li><li><a href="#reviewer-internal-two">internal:two</a></li><li><a href="#cross-reference">交叉对照</a></li><li><a href="#coverage">覆盖与限制</a></li><li><a href="#review-notes">复核记录</a></li></ul></nav><main id="report" tabindex="-1">
+<ul>
+<li>运行 ID：`20261203T114805Z-worktree-62b35ffb`</li>
+<li>运行状态：partial（部分完成）</li>
+<li>UTC：2026-12-03T11:56:04+00:00</li>
+<li>范围：worktree</li>
+<li>重点：未指定</li>
+<li>证据 SHA-256：`65636553f23d0fdf7dfe5662ab44b3d2ecc80d6f1a4a9f48fed87c95c7929e7f`</li>
+<li>完整性校验：通过（4 个冻结文件；关注点、名单均与清单一致）</li>
+<li>HEAD：`7a21c8dbe4154672aaa7c337a0e2c6846f28c221`</li>
+<li>评审者名单：`internal:one`、`internal:two`</li>
+</ul>
+<h2 id="reviewer-internal-one" tabindex="-1">评审者 internal:one</h2>
+<ul>
+<li>后端：internal（当前 agent，必要时分批交给子代理）</li>
+<li>标签：one</li>
+<li>宿主：Codex</li>
+<li>状态：complete（已完成）</li>
+<li>已提交批次：1 / 1</li>
+<li>完成批次：1 / 1</li>
+<li>model：实际（submit 记录）全部已提交批次：子代理未能指定或未报告（子代理）；请求 未指定</li>
+<li>effort：实际（submit 记录）全部已提交批次：子代理未能指定或未报告（子代理）；请求 未指定</li>
+<li>服务商：unknown（来源：无法核实；证据由宿主会话处理，本技能不调用外部 CLI）</li>
+<li>结构化输出：内部提交（stdin JSON，经共享校验）</li>
+</ul>
+<h3 id="internal-one-001" tabindex="-1">internal-one-001 <span class="severity">[P2]</span> local_index.py:25</h3>
+<p>问题：索引一个新的 notes ID 时，程序先写入 notes.json，再写入完成记录。如果进程在两次替换之间退出，单个 worker 重试时会发现该 ID 尚未完成。此时即使 notes.json 已含该 ID，`collection == &quot;notes&quot;` 仍会让它再次追加，留下两条相同记录。</p>
+<p>复核（staged，批次 1）：用空目录索引 notes ID `a`，在 notes.json 替换成功后、写入 notes-done.json 前中断。重新启动并提交同一 ID，检查两个文件都恰好包含一个 `a`。当前实现会在 notes.json 中留下两个。</p>
+<h3 id="internal-one-002" tabindex="-1">internal-one-002 <span class="severity">[P2]</span> outline.py:26</h3>
+<p>问题：依次选择文档 A、B 后，如果 B 的标题和正文先到，A 的正文后到，A 的回调会直接覆盖正文。即使回调都在 UI 线程顺序执行，最终仍会显示 B 的标题和 A 的正文。</p>
+<p>复核（staged，批次 1）：用可手动触发回调的 reader 连续选择 A、B，先交付 B 的标题和正文，再交付 A 的标题和正文。最后两个控件都应显示 B 的内容。</p>
+<h3 id="internal-one-003" tabindex="-1">internal-one-003 <span class="severity">[P2]</span> path_index.py:19</h3>
+<p>问题：`labels` 现在每读一行标准输入就重新打开并解析整个目录文件。对于 N 行非空批次和大小为 C 字节的固定目录，完整解析次数从 1 次增至 N 次，读取的数据量从 C 增至 N×C；重复查询同一个标签也会触发重读。</p>
+<p>复核（unstaged，批次 1）：对 `read_catalog` 加调用计数，向 `labels` 输入 100 行相同的已知标签。应输出 100 行正确结果，并只加载目录一次；当前会加载 100 次。</p>
+<h3 id="internal-one-004" tabindex="-1">internal-one-004 <span class="severity">[P2]</span> shelves.py:12</h3>
+<p>问题：共享的书架名上限已提高到 48 个字符，但 `import` 仍按 24 个字符过滤。同一个 25 至 48 字符的名称经 `add` 可以保存，经批量导入却会被静默丢弃。</p>
+<p>复核（unstaged，批次 1）：分别通过 `add` 和 `import` 提交长度为 24、25、48、49 的名称。两个入口都应保留前三种并过滤 49 字符的名称。</p>
+<h3>`internal:one` 的待定位与限制</h3>
+<ul>
+<li>批次 1：缩略图回调把选择版本传给了插件，批次未包含插件实际写入显示区域的代码。要判断旧缩略图能否覆盖新图，可在选择 A、B 后先交付 B 的缩略图，再交付 A 的缩略图，检查最终仍显示 B。</li>
+<li>批次 1：`missing` 的查找成本取决于该命令接受的目录格式。JSON 对象支持按键查找，JSON 数组则需要逐项搜索。可核对该入口的目录格式约定或生产方样例，确定数组是否也属于支持的输入。</li>
+<li>批次 1：`archive` 将 gzip 压缩级别从 1 改为 6。批次缺少代表性输入和测量数据，无法量化耗时与压缩体积的变化。可用同一份典型输入分别运行两种级别，比较耗时和输出字节数。</li>
+</ul>
+<h2 id="reviewer-internal-two" tabindex="-1">评审者 internal:two</h2>
+<ul>
+<li>后端：internal（当前 agent，必要时分批交给子代理）</li>
+<li>标签：two</li>
+<li>宿主：未记录（submit 未带 --host）</li>
+<li>状态：failed（失败；原因：未提交）</li>
+<li>已提交批次：0 / 1</li>
+<li>完成批次：0 / 1</li>
+<li>model：未提交任何批次，无实际值；请求 未指定</li>
+<li>effort：未提交任何批次，无实际值；请求 未指定</li>
+<li>服务商：unknown（来源：无法核实；证据由宿主会话处理，本技能不调用外部 CLI）</li>
+<li>结构化输出：内部提交（stdin JSON，经共享校验）</li>
+</ul>
+<p>该评审者没有可用的审查结论。</p>
+<h3>`internal:two` 的待定位与限制</h3>
+<ul>
+<li>未提交任何批次（原因：未提交）。</li>
+</ul>
+<h2 id="cross-reference" tabindex="-1">交叉对照</h2>
+<p>只按精确 `path:line` 对照两名及以上评审者的发现，不做语义去重、合并或重排；结论以各评审者一节为准，证据层不同时分别复核。</p>
+<ul>
+<li>没有被两名及以上评审者命中的同一位置。</li>
+<li>未参与对照（没有有效批次）：`internal:two`</li>
+</ul>
+<h2 id="coverage" tabindex="-1">覆盖与限制</h2>
+<ul>
+<li>依据静态源码或差异；运行时行为、视觉与动效需要实测。</li>
+</ul>
+<h3>输入清单</h3>
+<ul>
+<li>批次 1 · staged · `local_index.py`（输入起始行 1）</li>
+<li>批次 1 · staged · `outline.py`（输入起始行 1）</li>
+<li>批次 1 · unstaged · `path_index.py`（输入起始行 1）</li>
+<li>批次 1 · unstaged · `shelves.py`（输入起始行 1）</li>
+</ul>
+<h2 id="review-notes" tabindex="-1">复核记录</h2>
+<p>待接手 agent 按发现 ID 记录已确认、已排除或待实测，并附证据。</p>
+</main></div></div></body></html>

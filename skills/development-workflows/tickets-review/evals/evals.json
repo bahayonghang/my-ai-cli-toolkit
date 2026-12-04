@@ -4,39 +4,41 @@
     {
       "id": 1,
       "prompt": "请帮我审查这个项目的所有远程 tickets，把结果保存到本地 md，并给我一段可以在其他 agent 里执行的优化 prompt。",
-      "expected_output": "Skill resolves the current GitHub repo read-only, runs scripts/ticket_precheck.py for all open issues, executes Passes 1-7 against the live codebase, persists one combined report to reports/tickets-review/github-open-all.md via scripts/write_ticket_review_report.py without modifying .gitignore or remote issues, lints the handoff prompt with scripts/lint_ticket_handoff.py to zero errors, and outputs the verdict line, repo-relative report path, and one text-fenced optimization prompt.",
+      "expected_output": "Skill resolves the current GitHub repo read-only, runs Pass 0 and Passes 1-7, and persists one review report at reports/tickets-review/github-open-all.md. The Chinese final reply gives the verdict, report link, and verification before a single final text code block containing the complete handoff.",
       "files": [],
       "assertions": [
         "Resolves target owner/repo read-only and never invokes mutating gh commands (edit, comment, close, create)",
         "Runs scripts/ticket_precheck.py as Pass 0 before Passes 1-7 code-grounded verification",
         "Persists one combined UTF-8 LF Markdown report to reports/tickets-review/github-open-all.md using scripts/write_ticket_review_report.py without editing .gitignore",
-        "Verifies the generated optimization prompt to zero errors with scripts/lint_ticket_handoff.py --tracker github",
-        "Emits a single text-fenced copyable handoff prompt with 3-class triage, structured confirmation gate, conservative remote write-back approval, Windows --body-file rule, and no-implementation boundary",
+        "Lints the full final reply with scripts/lint_ticket_handoff.py --final-response --tracker github to zero errors and sends the validated draft unchanged",
+        "Ends with a single top-level text code block containing the owner/repo, exact ticket scope, repo-relative report path, 3-class triage, conservative remote write-back approval, Windows --body-file rule, and no-implementation boundary",
         "Uses only repo-relative paths and owner/repo identifiers with zero personal absolute path leaks"
       ]
     },
     {
       "id": 2,
-      "prompt": "审阅 GitHub Issues 里的 Spec #63 和全部子票，检查代码契约、机械检查与人工判定边界、并行冲突和 ready-for-agent 可执行性。",
+      "prompt": "Review GitHub Spec #63 and all its child issues. Check code contracts, which acceptance checks are mechanical or require judgment, parallel edit conflicts, and whether the tickets are ready for an agent.",
       "expected_output": "Skill expands Spec #63 plus its native sub-issues (or Part of #63 fallback), runs Pass 0 and Passes 1-7 against the live code/scripts/tests, deduplicates cross-ticket root causes into TKR-NN findings, persists reports/tickets-review/github-spec-63.md, and emits one linted optimization handoff prompt.",
       "files": [],
       "assertions": [
         "Runs scripts/ticket_precheck.py --tracker github --spec 63 and inspects native sub_issues and blocked_by dependencies",
         "Verifies referenced files, CLI capabilities, counts, and mechanical-vs-judged boundaries against actual repo code and tests",
         "Deduplicates shared cross-ticket root causes into global TKR-NN entries listing all affected tickets and repo-relative file:line evidence",
-        "Persists reports/tickets-review/github-spec-63.md and passes scripts/lint_ticket_handoff.py before presenting the handoff prompt",
+        "Persists reports/tickets-review/github-spec-63.md, then validates the full English reply with --final-response before sending it unchanged",
+        "A fresh session can locate the repo, scope, and saved report from the final copyable text block alone",
         "Includes Unverified, Sound Parts, and the required AI blind-spot disclosure sections in the persisted report"
       ]
     },
     {
       "id": 3,
       "prompt": "帮我审计 .scratch/payment-v2/issues 下面的本地票据和 spec.md，检查依赖与验收标准并生成优化 prompt。",
-      "expected_output": "Skill selects the local tracker adapter, runs scripts/ticket_precheck.py --tracker local --issues-dir .scratch/payment-v2/issues, audits against repo code, writes reports/tickets-review/local-payment-v2.md, and emits a local-mode handoff prompt verified by scripts/lint_ticket_handoff.py --tracker local without gh issue edit instructions.",
+      "expected_output": "Skill selects the local tracker adapter, runs scripts/ticket_precheck.py --tracker local --issues-dir .scratch/payment-v2/issues, audits against repo code, writes reports/tickets-review/local-payment-v2.md, and ends the Chinese reply with a copyable local handoff.",
       "files": [],
       "assertions": [
         "Uses --tracker local without requiring gh CLI or network access",
         "Persists the combined report at reports/tickets-review/local-payment-v2.md via scripts/write_ticket_review_report.py",
-        "Runs scripts/lint_ticket_handoff.py --tracker local and strips GitHub-only gh issue edit/close instructions",
+        "Validates the entire reply with --final-response --tracker local and ends with one text block containing the local directory, ticket scope, and repo-relative report path",
+        "The local handoff includes the local Markdown write-back rule and omits GitHub-only mutation instructions",
         "Leaves .scratch/payment-v2/issues files and product code unmodified during the review"
       ]
     },
@@ -102,6 +104,18 @@
         "A failed assignment is re-reviewed by the host under its actual identity",
         "Valid empty findings do not trigger fallback",
         "Count shared causes once and keep a verified minority finding"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Review the offline tickets in .scratch/auth/issues without editing them. After saving the report, give me a handoff in English. The previous draft continued as plain paragraphs. Please check the exact final reply before sending it.",
+      "expected_output": "Skill reports the verdict, report link, and verification, then ends with one top-level text code block. The validated local handoff alone identifies the directory, ticket scope, and saved report for a fresh session.",
+      "files": [],
+      "assertions": [
+        "Runs the full-draft linter with --final-response --tracker local and fixes any failure before emitting the same validated draft",
+        "An unfenced prompt, multiple text handoff blocks, an unclosed fence, or a postscript after the closing fence each fails final-response validation",
+        "Putting the report path only in the summary fails because the existing handoff rules are applied to the block body alone",
+        "Calling the linter without --final-response still accepts a valid standalone prompt body"
       ]
     }
   ]

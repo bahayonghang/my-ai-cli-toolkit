@@ -1,10 +1,18 @@
 # cross-review
 
-让当前 agent 或本机已安装的外部 agent CLI 审查同一份冻结的 Git 证据。每次运行都在目标仓库的 `reports/cross-review/` 留下一份 UTF-8 Markdown：每名评审者一节，并排列出，不合并、不重排；两名及以上评审者命中同一 `path:line` 时另列“交叉对照”。另一位 agent 拿到路径即可查看比较版本、输入清单、发现和待复核事项。
+让当前 agent 或本机已安装的外部 agent CLI 审查同一份冻结的 Git 证据。每次运行都在目标仓库的 `reports/cross-review/` 留下同名的 UTF-8 Markdown 和离线 HTML。每名评审者一节，并排列出，不合并、不重排；两名及以上评审者命中同一 `path:line` 时另列“交叉对照”。另一位 agent 拿到路径即可查看比较版本、输入清单、发现和待复核事项。
 
 评审者可以是当前 agent 自己（`internal`），也可以是八个外部后端：Codex、Claude Code、Grok Build、Antigravity、Pi、OMP、OpenCode、Droid。外部 CLI 只在用户点名后调用。本技能 0.2.0 由 `codex-review`（[#70](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/70)）改名扩展而来（[#76](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/76)）；旧报告留在 `reports/codex-review/`，只给范围的旧调用仍等同 Codex 评审。
 
 [查看 0.1.0 真实 CLI 生成、已复核的示例报告](reports/example-review.md)
+
+可维护性评审会追踪同一条约定的可达入口，给出导致结果分叉的输入和验证步骤。每次 `prepare` 将安装包内的[评审准则](references/review-criteria.md)冻结为 `prompt.md`。内部、叶子和具名外部评审者共用这份准则。更新技能后，原运行重试仍读取原件。
+
+[查看合成书架 CLI 的实际内部评审、命令行复核和生成方式](reports/shelf-import-review.md)
+
+性能评审沿正常入口推导读取、解析等操作随输入增长的次数，并说明哪些影响需要代表性负载实测。[路径索引器的评审和计数复核](reports/path-index-review.md)
+
+异步响应或可重试写入涉及状态归属时，评审者会追踪一次具体的完成顺序，核对已有的版本和去重检查。[桌面预览乱序与索引中断后的重试实测](reports/state-recovery-review.md)
 
 ## 你可以直接这样说
 
@@ -67,7 +75,15 @@ python "<skill-dir>/scripts/review.py" backends --json
 
 ## 如何复核
 
-打开命令输出的路径。在每名评审者一节中按优先级阅读问题、位置和验证方法，并留意该节的 model、服务商与隔离缺口。对照 Git 端点或相同工作区快照复核，再把发现 ID、结论和依据追加到“复核记录”。界面动画、帧率与可访问性按实际运行结果判断。
+打开 stdout 给出的 Markdown，或从报告顶部打开同名 HTML。在浏览器中用目录跳到评审者或发现，用 Tab 和 Enter 也可导航。在每名评审者一节中按优先级阅读问题、位置和验证方法，并留意该节的 model、服务商与隔离缺口。对照 Git 端点或相同工作区快照复核，再把发现 ID、结论和依据追加到“复核记录”。界面动画、帧率与可访问性按实际运行结果判断。记录结论后运行下列命令，刷新同一版 HTML。将 Markdown 单独复制到可写目录并改名后，刷新仍会生成顶部链接指定的 HTML。原版 Markdown 也在同一目录时，请把改名副本移到单独目录再刷新。重复 finalize 会分配新的编号，例如 `<run-id>.2.md` 和 `<run-id>.2.html`。如果发布途中进程退出，重试同一运行的 finalize 会先补齐中断的版本。目录中的 `.cross-review.lock` 会保留，进程退出时系统自动释放锁。
+
+```text
+python "<skill-dir>/scripts/review.py" refresh-html "<报告.md>"
+```
+
+**Reading the offline report.** Open the Markdown path printed by the review command and follow the link at the top to its HTML sibling. Both files include the same reviewer sections, findings, priorities, verification steps and limits, including partial or failed runs. In a browser, use Tab and Enter to jump to a reviewer or finding. Append the finding ID, conclusion and evidence under `复核记录` in the Markdown, then run the command above with the path to that file. To refresh a renamed copy, use a writable directory separate from the original Markdown. Refresh writes the HTML filename linked at the top of the Markdown. Repeating finalize creates a new numbered pair and completes an interrupted edition for that run first. Publishing and refreshing leave a `.cross-review.lock` file in the directory. The operating system releases its lock when the process exits.
+
+[查看跨项目对照、断网浏览器验收及成对样例 / Cross-project comparison and sample reports](reports/offline-acceptance.md)
 
 - `complete`：每名评审者的所有批次都收到有效结果、全部定位，且没有跳过项；问题数可为零，也可大于零。
 - `empty`：范围内没有改动，不调用评审者。

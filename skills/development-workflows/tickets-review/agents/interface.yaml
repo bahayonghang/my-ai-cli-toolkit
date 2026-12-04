@@ -2,7 +2,7 @@ interface:
   display_name: "Tickets Review"
   short_description: "Review and optionally revise GitHub or local tickets with verified findings."
   default_prompt: |
-    Audit the specified ticket graph with the current agent by default. Dispatch only the requested native or CLI reviewers with their selected model and effort. On reviewer errors, cover the failed assignments in the current session and disclose the substitution. Verify candidates against tickets and source before saving a single report. When asked to revise, apply the confirmed ticket corrections and verify tracker read-back. Otherwise deliver the linted handoff.
+    Audit the specified ticket graph with the current agent by default. Dispatch only the requested native or CLI reviewers with their selected model and effort. On reviewer errors, cover the failed assignments in the current session and disclose the substitution. Verify candidates against tickets and source before saving a single report. When asked to revise, apply the confirmed ticket corrections and verify tracker read-back. For review-only requests with a saved report, give the verdict, report link, and verification, then end with one top-level text code block containing the complete handoff. Lint the full reply with --final-response and send the validated draft unchanged.
 compatibility:
   canonical_format: "agent-skills-v1"
   adapter_targets: [openai, claude, generic, agent-skills-compatible]
