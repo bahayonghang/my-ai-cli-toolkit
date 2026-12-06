@@ -9,7 +9,7 @@ tags:
   - acceptance-criteria
   - traceability
   - handoff
-version: 0.5.0
+version: 0.6.0
 argument-hint: [trellis-task-dir]
 allowed-tools: Read, Write, Glob, Grep, Bash(python *), Bash(py -3 *), Bash(git diff *), Bash(git log *), Bash(git show *), Bash(git status *)
 ---
@@ -132,9 +132,14 @@ On success, the chat contains only:
 3. Exactly one `text` fence whose body is the filled scope-wide template from
    `references/handoff-prompt.md`.
 
-The fenced handoff is the reviser's contract and includes a structured
-confirmation gate (`references/revision-question-gate.md`). This skill's agent
-still does not ask, edit planning artifacts, or start the task.
+The fenced handoff is the reviser's contract: it requires an independent
+Review-the-Review analysis and verification step before any edit (only
+verified-pass findings may change planning artifacts; rejected, stale, or
+unverified items stay untouched) plus a structured confirmation gate
+(`references/revision-question-gate.md`). Before sending the chat reply, run
+`python "<skill-dir>/scripts/lint_plan_handoff.py" --final-response --report-rel .trellis/reviews/<root-task-name>.md`
+to confirm **0 errors**. This skill's agent still does not ask, edit planning
+artifacts, or start the task.
 
 If the helper exits nonzero: explain the error and the attempted path; print the
 scope-plus-evidence report in chat; do not emit a path-based handoff prompt.
@@ -164,4 +169,5 @@ Still persist the file first.
 - `references/case-study-font-picker.md` — a real seven-finding review, for severity calibration.
 - `scripts/plan_precheck.py` — Pass 0.
 - `scripts/write_review_report.py` — path-confined write to `.trellis/reviews/`.
+- `scripts/lint_plan_handoff.py` — deterministic linter for the handoff prompt and final reply.
 - `evals/evals.json` — trigger and behavior regression cases.

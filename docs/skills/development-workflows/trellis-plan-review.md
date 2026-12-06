@@ -17,7 +17,7 @@ Independent review of Trellis task planning artifacts. Treats the selected task 
 | --- | --- |
 | 名称 | `trellis-plan-review` |
 | 分类 | `development-workflows` (开发工作流) |
-| 版本 | `0.5.0` |
+| 版本 | `0.6.0` |
 | 标签 | `trellis`, `plan-review`, `spec-audit`, `acceptance-criteria`, `traceability`, `handoff` |
 
 ## 安装命令
@@ -31,10 +31,13 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill trellis-plan-
 | 路径 | 类型 | 文件数 | 说明 |
 | --- | --- | ---: | --- |
 | `skills/development-workflows/trellis-plan-review/agents` | 目录 | 1 | 配套 agent |
-| `skills/development-workflows/trellis-plan-review/evals` | 目录 | 1 | 评测样例 |
+| `skills/development-workflows/trellis-plan-review/evals` | 目录 | 2 | 评测样例 |
+| `skills/development-workflows/trellis-plan-review/manifest.json` | 文件 | 1 | 顶层文件 |
+| `skills/development-workflows/trellis-plan-review/README.md` | 文件 | 1 | 顶层文件 |
 | `skills/development-workflows/trellis-plan-review/references` | 目录 | 8 | 引用资料 |
-| `skills/development-workflows/trellis-plan-review/scripts` | 目录 | 2 | 可执行脚本 |
-| `skills/development-workflows/trellis-plan-review/tests` | 目录 | 3 | 自动化测试 |
+| `skills/development-workflows/trellis-plan-review/reports` | 目录 | 4 | 顶层目录 |
+| `skills/development-workflows/trellis-plan-review/scripts` | 目录 | 3 | 可执行脚本 |
+| `skills/development-workflows/trellis-plan-review/tests` | 目录 | 4 | 自动化测试 |
 
 ## 脚本、引用与测试资源
 

@@ -132,7 +132,9 @@ note to the author. Do not edit `.gitignore`; ignoring or committing the report 
 call.
 
 The chat is not the source of the findings. Print the verdict line, the one combined report path,
-and exactly one `text` fence with the scope-wide template from `handoff-prompt.md`.
+and exactly one `text` fence with the scope-wide template from `handoff-prompt.md` (verified to
+0 errors via `scripts/lint_plan_handoff.py --final-response`, enforcing independent finding
+verification so only verified-pass findings trigger plan edits).
 Do not paste the TPR table into the chat unless the write failed or the user
 asked to see the report in the conversation.
 

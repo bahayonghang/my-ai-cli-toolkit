@@ -1,0 +1,107 @@
+{
+  "note": "Trellis planning-artifact review trigger boundaries across Chinese and English prompts.",
+  "recommended_threshold": 0.55,
+  "description_required_concepts": [
+    "plan_scope",
+    "review_action"
+  ],
+  "positive_concepts": {
+    "plan_scope": [
+      "trellis",
+      "prd",
+      "design",
+      "implement",
+      "planning artifacts",
+      "plan",
+      "task tree",
+      "父子任务",
+      "规划",
+      "验收标准",
+      "acceptance-criterion"
+    ],
+    "review_action": [
+      "review",
+      "audit",
+      "verify",
+      "rechecks",
+      "traces",
+      "审阅",
+      "审查",
+      "检查"
+    ]
+  },
+  "negative_patterns": [
+    "代码改动",
+    "code diff",
+    "pull request",
+    "github issue",
+    "远程 tickets",
+    "帮我把它补上",
+    "帮我写一份",
+    "现在就用 askuserquestion",
+    "运行 task.py start",
+    "直接开始实现"
+  ],
+  "should_trigger": [
+    {
+      "text": "请深入分析和审阅 .trellis/tasks/08-20-settings-font-picker-repaint 这份规划",
+      "family": "zh-single-task"
+    },
+    {
+      "text": "请审阅 .trellis/tasks/08-26-ip 这个父任务和它的所有子任务",
+      "family": "zh-task-tree"
+    },
+    {
+      "text": "审查 prd design implement，检查验收标准有没有机制支撑",
+      "family": "zh-ac-mechanism"
+    },
+    {
+      "text": "Review the trellis plan under .trellis/tasks/08-19-ssh-remote-host-import before implementation",
+      "family": "en-single-task"
+    },
+    {
+      "text": "Audit a trellis task tree plan another agent wrote and verify plan claims against code",
+      "family": "en-task-tree"
+    },
+    {
+      "text": "这个 trellis 任务已经实现完了，帮我审阅当时的规划有没有漂移",
+      "family": "zh-retrospective-drift"
+    },
+    {
+      "text": "审阅这份 trellis 规划，并给出带先验证后修改步骤的交接 prompt",
+      "family": "zh-verify-handoff"
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "text": "帮我写一份新的架构设计文档",
+      "family": "authoring-doc"
+    },
+    {
+      "text": "运行 task.py start 并直接开始实现当前任务",
+      "family": "start-implementation"
+    },
+    {
+      "text": "把测试跑一遍看看有没有报错",
+      "family": "run-tests"
+    }
+  ],
+  "near_neighbor": [
+    {
+      "text": "帮我审一下这个分支上的代码改动，看看有没有 bug、安全和性能问题",
+      "family": "neighbor-code-diff"
+    },
+    {
+      "text": "这个 trellis 任务的 design.md 还没写，你帮我把它补上",
+      "family": "neighbor-plan-authoring"
+    },
+    {
+      "text": "请帮我审查这个项目的远程 tickets 和 github issue 依赖",
+      "family": "neighbor-tickets-review"
+    },
+    {
+      "text": "现在就用 AskUserQuestion 问我规划确认项然后开工",
+      "family": "neighbor-bare-ask"
+    }
+  ]
+}

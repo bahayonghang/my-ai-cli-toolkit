@@ -1,0 +1,58 @@
+{
+  "name": "trellis-plan-review",
+  "version": "0.6.0",
+  "owner": "bahayonghang/my-ai-cli-toolkit",
+  "updated_at": "2026-12-06",
+  "review_cadence": "quarterly-or-on-workflow-drift",
+  "status": "active",
+  "maturity_tier": "production",
+  "lifecycle_stage": "production",
+  "context_budget_tier": "production",
+  "category": "development-workflows",
+  "license": "MIT",
+  "upstream_inspiration": "obra/superpowers@receiving-code-review; tobihagemann/turbo@evaluate-findings; google-gemini/gemini-cli@pr-address-comments",
+  "release_gates": {
+    "local": [
+      "validate_skill",
+      "trigger_eval",
+      "unittest",
+      "node-test",
+      "just-ci"
+    ],
+    "published": [
+      "missing evidence"
+    ]
+  },
+  "target_platforms": [
+    "openai",
+    "claude",
+    "generic",
+    "agent-skills-compatible"
+  ],
+  "intent": {
+    "job_to_be_done": "Independently review one Trellis task or recursive task tree against real code, persist one combined report under .trellis/reviews/, and emit one lint-validated verify-first handoff prompt.",
+    "target_users": [
+      "Maintainers and engineers auditing Trellis task planning artifacts before implementation",
+      "Teams enforcing clause-level traceability and verify-before-modify handoffs across task trees"
+    ],
+    "inputs": [
+      "Trellis root task directory (.trellis/tasks/<slug>) and recursive current/archive children",
+      "Repository source code, tests, and read-only git history"
+    ],
+    "outputs": [
+      "One combined evidence-backed Markdown report at .trellis/reviews/<root-task-name>.md",
+      "One lint-verified copyable handoff prompt requiring independent TPR verification before any plan edit"
+    ],
+    "exclusions": [
+      "Code-diff-only reviews without Trellis planning artifacts (cross-review)",
+      "GitHub Issues or .scratch ticket graph reviews (tickets-review)",
+      "Writing or repairing planning artifacts directly, or running task.py start/finish/archive"
+    ]
+  },
+  "dependencies": {
+    "required": [
+      "Python 3.9+",
+      "Git"
+    ]
+  }
+}
