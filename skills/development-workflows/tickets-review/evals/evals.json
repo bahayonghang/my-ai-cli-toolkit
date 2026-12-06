@@ -117,6 +117,18 @@
         "Putting the report path only in the summary fails because the existing handoff rules are applied to the block body alone",
         "Calling the linter without --final-response still accepts a valid standalone prompt body"
       ]
+    },
+    {
+      "id": 11,
+      "prompt": "审查远程 Spec #63 和子票，保存报告并给出优化 prompt；注意审查结果可能有误报，下游 agent 必须先独立核验每条 TKR，只有核验通过的才能改票。",
+      "expected_output": "Skill persists the review report and emits one lint-validated top-level text handoff prompt containing the Review-the-Review verification gate: every TKR finding is analyzed and verified against live tickets and repository evidence first with a 5-state verdict, and only verified-pass findings may enter triage or modify tickets while rejected, stale, and unverified findings stay untouched.",
+      "files": [],
+      "assertions": [
+        "Emits one top-level text handoff prompt containing an explicit Review-the-Review analysis and verification step before triage or ticket edits",
+        "Requires a 5-state verdict per TKR finding (Confirmed, Partially Confirmed, Rejected, Stale, Unverified) and allows edits only for verified-pass items",
+        "Explicitly forbids editing tickets for rejected, stale, or unverified findings and requires reporting counter-evidence without mutating the review report file",
+        "lint_ticket_handoff.py rejects any handoff prompt missing either the finding verification gate or false-positive rejection guardrail"
+      ]
     }
   ]
 }

@@ -5,7 +5,7 @@
 ```markdown
 ---
 skill: tickets-review
-version: 0.2.0
+version: 0.3.0
 tracker: TRACKER_MODE
 target: REPO_SLUG_OR_LOCAL_DIR
 scope_mode: SCOPE_MODE

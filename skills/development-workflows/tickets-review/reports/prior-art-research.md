@@ -41,3 +41,13 @@
 ## 2026-12-01 reviewer and revision update
 
 Reviewed first-party cross-review for named CLI execution, model/effort, isolation and independent receipts. For ticket audits, use a ticket-specific schema and merge by verified root cause. ECC Santa Method (MIT) informed bounded rechecks after correction. Fixed panel size and unanimous voting do not fit this task. See the dated planning record under .trellis/research/tickets-review-multi-agent-plan.md in the source repository.
+
+## 2026-12-06 verify-before-modify handoff update
+
+- Researched at: `2026-12-06` (`skills.sh` via `npx.cmd --yes skills find`, `SkillsMP` via `search_skillsmp.py`, plus direct read-only GitHub `SKILL.md` inspection; `rating evidence unavailable`).
+- Shortlisted and inspected candidates:
+  - `obra/superpowers@receiving-code-review` (MIT, `skills.sh` `260.9K` installs, GitHub `333,464` stars, pushed `2026-11-28`): adopted verify-before-implementing, technical correctness over blind compliance, and YAGNI/compatibility checks; rejected conversational tone rules and GitHub inline thread reply workflows.
+  - `tobihagemann/turbo@evaluate-findings` (MIT, `skills.sh` `31` installs, GitHub `430` stars, pushed `2026-12-05`): adapted full-context reading, divergence-first checks, separating finding validity from proposed-fix validity, treating multi-reviewer consensus as non-proof, concrete counter-evidence for security dismissals, and explicit pre-action verdicts; rejected `.turbo/loops/` state machinery, mandatory Opus Devil's Advocate subagent, and `checkout-snapshot.sh`.
+  - `google-gemini/gemini-cli@pr-address-comments` (Apache-2.0, `skills.sh` `1K` installs, GitHub `109,678` stars, pushed `2026-12-06`): adopted diff/commit-log drift checks separating resolved vs open items and forbidding auto-fixes before triage; rejected repo-specific JS fetching and manual approval on every trivial verified fix.
+- Original contribution: generalized the Review-the-Review Gate (5-state adjudication + verify-pass-only admission before 3-class triage and ticket write-back) into both CN/EN handoff templates and enforced it deterministically in `scripts/lint_ticket_handoff.py` (`missing_finding_verification_gate`, `missing_false_positive_rejection`).
+- Missing evidence: live downstream LLM false-positive rejection rates and independent human blind review remain `missing evidence`.

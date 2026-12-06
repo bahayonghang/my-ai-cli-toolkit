@@ -1,5 +1,15 @@
 # Creation Handoff
 
+## 0.3.0
+
+Added the mandatory **Review-the-Review Gate** (independent analysis & verification before any ticket edit) to both Chinese and English handoff templates (`references/handoff-prompt.md`) and `references/revision-question-gate.md`, and enforced it deterministically in `scripts/lint_ticket_handoff.py` (`missing_finding_verification_gate`, `missing_false_positive_rejection`).
+
+- Reference skills studied (`2026-12-06`, read-only source inspection; `rating evidence unavailable`): `obra/superpowers@receiving-code-review` (MIT, `260.9K` skills.sh installs, `333,464` GitHub stars), `tobihagemann/turbo@evaluate-findings` (MIT, `31` skills.sh installs, `430` GitHub stars), and `google-gemini/gemini-cli@pr-address-comments` (Apache-2.0, `1K` skills.sh installs, `109,678` GitHub stars).
+- Absorbed & rejected: kept verify-before-implementing, drift-first full-context checks, separating finding validity from Route soundness, consensus != proof, and explicit pre-action verdicts; rejected `.turbo/loops/` state machinery, mandatory Devil's Advocate subagents, conversational tone rules, and repo-specific PR fetchers; invented the cross-suite 5-state verify-pass-only gate wired directly into `lint_ticket_handoff.py`.
+- `[design advantage]` Eliminates blind compliance with inaccurate or stale `TKR-NN` findings in downstream ticket-revision sessions while keeping the original review report untouched.
+- `[validated advantage]` Verified locally via `tests/test_tickets_review.py` (including negative linter assertions), `validate_skill.py`, `export_skill_ir.py`, `trigger_eval.py`, and `just ci`.
+- `[hypothesis]` Expected to cut false-positive ticket churn in downstream agent runs; live multi-provider behavioral compliance comparison and independent human blind review remain `missing evidence`.
+
 ## 0.2.0
 
 The host now owns verified ticket revision on request. Reviewer selection, model, effort and per-assignment recovery follow cross-review’s roster design. One evidence pack and host adjudication connect findings to tracker read-back. Historical creation evidence below describes 0.1.0 only.
