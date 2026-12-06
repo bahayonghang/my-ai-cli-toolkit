@@ -92,12 +92,17 @@ python "<skill-dir>/scripts/review.py" refresh-html "<报告.md>"
 - 报告内的 SHA-256 标识实际收集的证据，工作区继续变化后应重跑。文件名过滤只覆盖常见凭据名；提交给模型的内容适用该仓库平时的代码访问约定。
 - `reports/cross-review/` 与旧的 `reports/codex-review/` 无论是否被忽略、是否受 Git 跟踪，都不会进入送审证据。本工具集已忽略这两个输出路径；在其他仓库，证据包目录未被忽略时 `prepare` 会警告，技能不修改 `.gitignore`。
 
+### 交接 Prompt（先核验、后修改）
+
+当本次运行状态为 `complete` 且有发现，或为 `partial` 且有发现/待定位条目时，回复末尾附带单个顶层 `text` 代码块交接 Prompt（模板见 [references/handoff-prompt.md](references/handoff-prompt.md)），发送前经 `scripts/lint_review_handoff.py --final-response` 校验至 0 error。新会话收到该 Prompt 后，必须先对照当前代码与指纹检查漂移、逐条独立分析与验证每条发现（给出「核验通过 / 部分成立 / 核验不通过・驳回 / 已过时 / 待实测」五态裁决；多评审者 `交叉对照` 命中仅提高优先级、不等于实证），将结果追加到 `## 复核记录` 并运行 `refresh-html`，**只有核验通过项才允许修改代码**；被驳回、已过时或待实测条目严禁盲改。`empty`、`failed` 或零发现时不输出修复交接 Prompt。
+
 ## Troubleshooting
 
 | 现象 | 检查 |
 | --- | --- |
 | 某名评审者显示找不到 CLI | 在同一终端运行 `<exe> --version`；`backends` 显示 availability 为 not-installed 时把 CLI 加入 PATH 后重跑该评审者 |
-| 登录失效、额度用尽或达到用量限制 | 按该节的失败提示运行登录检查命令（例如 `codex login status`、`claude auth status --text`），处理后对同一 run-id 再次 `run` |
+| 登录失效、额度用尽或达到用量限制 | 按该节的失败提示运行登录检查命令（例如 `codex login status`、`claude auth status --text`、`pi auth check --provider <provider>`、`omp models`；登录用 `claude auth login`、`pi auth login <provider>`、`omp login <provider>`），处理后对同一 run-id 再次 `run` |
+| Claude Code 在宿主内调用返回 401 | Claude Code 沿用本机认证（`claude auth login` OAuth/keychain、API key、`apiKeyHelper`、`CLAUDE_CODE_OAUTH_TOKEN` 或 Bedrock/Vertex/Foundry 凭据）；环境变量 `ANTHROPIC_AUTH_TOKEN` / `ANTHROPIC_API_KEY` 优先于本机登录，在未设置这些变量的终端重跑该评审者 |
 | 模型被拒或 effort 不受支持 | 用名单的 `model=` 指定该 CLI 可用的模型；不支持的 effort 在调用前就会列出可选级别 |
 | 服务商为 unknown | 按该节写明的来源检查环境变量或显式 model；unknown 只是披露，不会阻止发送 |
 | PR 读取失败 | 核对 URL、`gh auth status` 和 Git 读取权限；基线参数用本地已存在的引用 |

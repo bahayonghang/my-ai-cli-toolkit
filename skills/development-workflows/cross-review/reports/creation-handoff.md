@@ -100,3 +100,10 @@
 - #80：评审面板，每名评审者一节，之后是按精确 `path:line` 的交叉对照；单名评审者失败不影响其他人的发现。
 - #81–#87：Claude Code、Grok Build、Antigravity、Pi（引入可复用的提示约束 JSON）、OMP、OpenCode、Droid 适配器；各自的后端记录写明隔离缺口、默认值来源与证据级别。
 - #88：描述、evals 与触发样例覆盖全部路由；文档生成器从后端记录生成中英文后端能力表；本交付记录；套件说明、manifest 与接口描述更新。
+
+## 0.4.0 变更
+
+- 新增双语「先核验、后修改」交接 Prompt 模板（`references/handoff-prompt.md`）与零依赖确定性校验器（`scripts/lint_review_handoff.py`），在存在可操作或待定位发现时于回复末尾输出经 `--final-response` 零错校验的单个 `text` 围栏交接 Prompt（`empty`、`failed` 或零发现时不输出）。
+- 交接 Prompt 强制要求下游先核对工作区与 SHA 指纹漂移、逐条独立分析与验证每条 `<reviewer>-NNN`（多评审者 `交叉对照` 命中不等于实证；区分问题成立与建议改法合理；五态裁决：`核验通过 / 部分成立 / 核验不通过・驳回 / 已过时 / 待实测`），将裁决追加到 `## 复核记录` 并运行 `refresh-html` 同步离线 HTML，**仅核验通过项允许修改代码**。
+- 先例参考（`2026-12-06` 只读源码核验，`rating evidence unavailable`）：`obra/superpowers@receiving-code-review`（MIT）、`tobihagemann/turbo@evaluate-findings`（MIT）、`google-gemini/gemini-cli@pr-address-comments`（Apache-2.0），详见 [调研记录](prior-art-research.md)。
+- 结论标记：`[design advantage]` 补齐代码审查后的只读安全交接闭环，防止下游盲从误报或冲突建议；`[validated advantage]` 新增 `tests/test_handoff_linter.py`、eval `#25`，并通过全包单元测试、`validate_skill.py`、`trigger_eval.py`、`export_skill_ir.py` 与 `just ci`；`[hypothesis]` 预期降低下游误报改代码返工，真实下游模型对照与人工盲评为 `missing evidence`。
