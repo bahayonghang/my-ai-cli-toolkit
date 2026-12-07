@@ -1,7 +1,7 @@
 ---
 name: in-your-own-words
 description: |
-  Restate in your own words what you think the user's goals are, what underlying problem they are trying to solve, what observable success looks like, and any high-leverage assumptions or open forks, then stop for confirmation before editing files or acting. Use for /in-your-own-words or when the user asks to restate or play back goals, problem, and understanding before starting or coding (用你自己的话复述目标和要解决的问题、动手前先对齐需求理解、先确认理解再开工). Excludes multi-round design-tree interrogation (grilling, laoyeye), authoring full specs or tickets (/to-spec, /to-tickets), compiling execution prompts (matt-implement-prompt) or /goal directives (goal-meta-skill), paraphrasing or rewriting prose (write, renhua), translating or summarizing documents, and well-specified routine tasks unless explicitly invoked.
+  Restate in your own words what you think the user's goals are, what underlying problem they are trying to solve, what observable success looks like, and any high-leverage assumptions or open forks, then stop for confirmation before editing files or acting. Use for /in-your-own-words or when the user asks to restate or play back goals, problem, and understanding before starting or coding (用你自己的话复述目标和要解决的问题、动手前先对齐需求理解、先确认理解再开工). Excludes multi-round design-tree interrogation (grilling, laoyeye), authoring full specs or tickets (/to-spec, /to-tickets), compiling execution prompts (matt-implement-prompt), paraphrasing or rewriting prose (write, renhua), translating or summarizing documents, and well-specified routine tasks unless explicitly invoked.
 category: development-workflows
 tags:
   - alignment
@@ -29,7 +29,7 @@ allowed-tools: Read, Glob, Grep
 
 1. **S0 — Route & Scope Lock**
    - 确认请求是「动手前对齐目标与问题理解」（含 `/in-your-own-words` 或自然语言要求先复述理解再开工）。
-   - 明确排除并路由出去：多轮设计树拷问（`grilling`、`laoyeye`）、撰写完整 Spec 或拆票（`/to-spec`、`/to-tickets`）、编译跨会话执行提示词（`matt-implement-prompt`）或 `/goal` 指令（`goal-meta-skill`）、普通文本改写润色（`write`、`renhua`），以及文章摘要或翻译任务。
+   - 明确排除并路由出去：多轮设计树拷问（`grilling`、`laoyeye`）、撰写完整 Spec 或拆票（`/to-spec`、`/to-tickets`）、编译跨会话执行提示词（`matt-implement-prompt`）、普通文本改写润色（`write`、`renhua`），以及文章摘要或翻译任务。
 
 2. **S1 — Minimal Read-Only Grounding（按需极简查证）**
    - 若用户提到了具体文件、符号、报错或仓库现状，仅用只读工具（`Read` / `Glob` / `Grep`）快速核查相关事实——**绝不向用户反问自己能直接查到的仓库事实**。

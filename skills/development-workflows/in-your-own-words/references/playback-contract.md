@@ -62,7 +62,6 @@
 | 按设计树一轮一轮拷问、把所有设计分支盘清 | `grilling` / `laoyeye` | 多轮深度设计树访谈，而非单轮复述 |
 | 把想法整理成正式 Spec 文档并拆分 Ticket 任务图 | `/to-spec` / `/to-tickets` | 产出持久化的规格与票据契约 |
 | 把现有 Spec + Tickets 编译成新对话全自动实施 Prompt | `matt-implement-prompt` | 编译跨会话实施指令 |
-| 把目标写成 Codex `/goal` 或根目录 `GOAL.md` | `goal-meta-skill` | 生成平台 Goal 契约 |
 | 改写、润色中文或英文成稿，去掉 AI 腔 | `write` / `renhua` | 文案编辑，而非需求意图对齐 |
 
 ## 6. Host Adapter Note (`disable-model-invocation: true`)

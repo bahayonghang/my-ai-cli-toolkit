@@ -1,7 +1,7 @@
 ---
 name: matt-implement-prompt
 description: |
-  Compile Matt Pocock workflow specs and tracer-bullet tickets (GitHub Issues or local .scratch issues) into a self-contained, pointer-driven fresh-session execution prompt with branch-or-worktree isolation, TDD, code-review, CI verification gates, split atomic commits, base-branch-aware delivery (dev direct merge vs main/master PR merge & sync), and commit-linked remote issue-closing protocol. Use when the user asks to write or generate a fresh-session implementation prompt after /to-spec or /to-tickets, create a prompt to implement all tickets and close remote issues (新对话实施所有 ticket 并关闭远程 issue、生成 matt implement prompt / promt、按任务图波前编排实施提示词), or hand off a spec task graph to /implement or /implement-spec. Excludes authoring specs or tickets themselves (/to-spec, /to-tickets), executing implementation or closing issues in the current session (/implement, /implement-spec), /goal or GOAL.md compilation (goal-meta-skill), and Trellis review revision prompts (trellis-plan-review).
+  Compile Matt Pocock workflow specs and tracer-bullet tickets (GitHub Issues or local .scratch issues) into a self-contained, pointer-driven fresh-session execution prompt with branch-or-worktree isolation, TDD, code-review, CI verification gates, split atomic commits, base-branch-aware delivery (dev direct merge vs main/master PR merge & sync), and commit-linked remote issue-closing protocol. Use when the user asks to write or generate a fresh-session implementation prompt after /to-spec or /to-tickets, create a prompt to implement all tickets and close remote issues (新对话实施所有 ticket 并关闭远程 issue、生成 matt implement prompt / promt、按任务图波前编排实施提示词), or hand off a spec task graph to /implement or /implement-spec. Excludes authoring specs or tickets themselves (/to-spec, /to-tickets), executing implementation or closing issues in the current session (/implement, /implement-spec), and Trellis review revision prompts (trellis-plan-review).
 category: development-workflows
 tags:
   - mattpocock
@@ -33,7 +33,7 @@ allowed-tools: Read, Glob, Grep, Bash(python *), Bash(py *), Bash(gh issue *), B
 ## Workflow
 
 1. **S0 — Route & Authority Lock**
-   - 确认请求为「生成跨会话实施 Prompt」（含 `matt implement promt`）。编写 Spec/Ticket（`/to-spec`、`/to-tickets`）、当前会话实施（`/implement`、`/implement-spec`）、`/goal`/`GOAL.md`（`goal-meta-skill`）或 Trellis 评审（`trellis-plan-review`）须路由出去。
+   - 确认请求为「生成跨会话实施 Prompt」（含 `matt implement promt`）。编写 Spec/Ticket（`/to-spec`、`/to-tickets`）、当前会话实施（`/implement`、`/implement-spec`）或 Trellis 评审（`trellis-plan-review`）须路由出去。
 
 2. **S1 — Read-Only Recon**
    - 读仓库规则与命令源：`AGENTS.md`、`code_map.md`、`docs/agents/{issue-tracker,triage-labels,domain}.md`（存在时）及 `justfile` / `package.json` / `Makefile`。
