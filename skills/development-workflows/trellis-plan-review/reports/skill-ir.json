@@ -1,0 +1,119 @@
+{
+  "schema_version": "2.0.0-qiaomu-lite",
+  "generated_at": "2026-12-06",
+  "package": {
+    "name": "trellis-plan-review",
+    "version": "0.6.0",
+    "owner": "bahayonghang/my-ai-cli-toolkit",
+    "maturity_tier": "production",
+    "lifecycle_stage": "production",
+    "upstream_inspiration": "obra/superpowers@receiving-code-review; tobihagemann/turbo@evaluate-findings; google-gemini/gemini-cli@pr-address-comments",
+    "upstream_sync": {}
+  },
+  "intent": {
+    "description": "Independent review of Trellis task planning artifacts. Treats the selected task and its recursive current or archived children as one review scope, verifies repository claims and path:line citations against code, traces every acceptance-criterion clause to a requirement and design mechanism, rechecks arithmetic and units, writes one combined evidence-backed Markdown report under the reviewed project's .trellis/reviews directory, and returns one copyable handoff prompt. Compares the plan with the real diff after the task starts. Use when the user asks to 审阅 trellis 父子任务, 审阅规划, 审查 prd design implement, 检查验收标准有没有机制支撑, review a trellis plan or task tree, audit a plan another agent wrote, or verify plan claims before implementation. Not for a code-diff-only review, writing or repairing the plan, or running the task.",
+    "job_to_be_done": "Independently review one Trellis task or recursive task tree against real code, persist one combined report under .trellis/reviews/, and emit one lint-validated verify-first handoff prompt.",
+    "target_users": [
+      "Maintainers and engineers auditing Trellis task planning artifacts before implementation",
+      "Teams enforcing clause-level traceability and verify-before-modify handoffs across task trees"
+    ],
+    "inputs": [
+      "Trellis root task directory (.trellis/tasks/<slug>) and recursive current/archive children",
+      "Repository source code, tests, and read-only git history"
+    ],
+    "outputs": [
+      "One combined evidence-backed Markdown report at .trellis/reviews/<root-task-name>.md",
+      "One lint-verified copyable handoff prompt requiring independent TPR verification before any plan edit"
+    ],
+    "exclusions": [
+      "Code-diff-only reviews without Trellis planning artifacts (cross-review)",
+      "GitHub Issues or .scratch ticket graph reviews (tickets-review)",
+      "Writing or repairing planning artifacts directly, or running task.py start/finish/archive"
+    ],
+    "qiaomu_defaults": {}
+  },
+  "triggers": {
+    "should_trigger": [
+      "请深入分析和审阅 .trellis/tasks/08-20-settings-font-picker-repaint 这份规划",
+      "请审阅 .trellis/tasks/08-26-ip 这个父任务和它的所有子任务",
+      "审查 prd design implement，检查验收标准有没有机制支撑",
+      "Review the trellis plan under .trellis/tasks/08-19-ssh-remote-host-import before implementation",
+      "Audit a trellis task tree plan another agent wrote and verify plan claims against code",
+      "这个 trellis 任务已经实现完了，帮我审阅当时的规划有没有漂移",
+      "审阅这份 trellis 规划，并给出带先验证后修改步骤的交接 prompt"
+    ],
+    "should_not_trigger": [
+      "帮我写一份新的架构设计文档",
+      "运行 task.py start 并直接开始实现当前任务",
+      "把测试跑一遍看看有没有报错"
+    ],
+    "near_neighbor": [
+      "帮我审一下这个分支上的代码改动，看看有没有 bug、安全和性能问题",
+      "这个 trellis 任务的 design.md 还没写，你帮我把它补上",
+      "请帮我审查这个项目的远程 tickets 和 github issue 依赖",
+      "现在就用 AskUserQuestion 问我规划确认项然后开工"
+    ]
+  },
+  "workflow": {
+    "router_rules": [],
+    "compact_workflow": [],
+    "gate_ladder": [],
+    "output_contract": []
+  },
+  "resources": {
+    "references": [
+      "references\\case-study-font-picker.md",
+      "references\\claim-verification.md",
+      "references\\finding-contract.md",
+      "references\\handoff-prompt.md",
+      "references\\report-template.md",
+      "references\\review-passes.md",
+      "references\\revision-question-gate.md",
+      "references\\trellis-artifact-map.md"
+    ],
+    "scripts": [
+      "scripts\\lint_plan_handoff.py",
+      "scripts\\plan_precheck.py",
+      "scripts\\write_review_report.py"
+    ],
+    "evals": [
+      "evals\\evals.json",
+      "evals\\trigger_cases.json"
+    ],
+    "reports": [
+      "reports\\creation-handoff.md",
+      "reports\\prior-art-research.md"
+    ]
+  },
+  "portability": {
+    "canonical_format": "agent-skills-v1",
+    "adapter_targets": [
+      "openai",
+      "claude",
+      "generic",
+      "agent-skills-compatible"
+    ],
+    "activation": {},
+    "execution": {
+      "entrypoint": "scripts/plan_precheck.py",
+      "dependencies": [
+        "Python",
+        "Git"
+      ]
+    },
+    "trust": {},
+    "permissions": {
+      "filesystem": "Read planning artifacts and repository code; persist one combined Markdown report under .trellis/reviews/ via write_review_report.py. Planning artifacts, product code, and .gitignore are never modified.",
+      "network": "None.",
+      "shell": "Read-only git queries and local stdlib Python helpers only; never invokes state-writing Trellis commands."
+    },
+    "degradation": "All bundled helpers use Python stdlib with no external services. Missing or malformed tree metadata fails closed before judgment or report writing."
+  },
+  "gates": {},
+  "evidence_boundary": {
+    "generated_reports_are_evidence": true,
+    "planned_work_is_evidence": false,
+    "missing_external_or_human_evidence_label": "missing evidence",
+    "public_claim_policy": "claim only what local validation, install proof, human review, or provider-backed evidence actually supports"
+  }
+}

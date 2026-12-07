@@ -3,7 +3,7 @@ name: cross-review
 description: "Use when the user asks to review code: uncommitted changes, the whole repo, a commit, a branch baseline or a GitHub PR (审查一下我的改动、帮我审查这个 PR). Without a named reviewer the current agent is the internal reviewer and calls no external CLI. A named reviewer runs its local CLI: GPT or Codex, Claude Code (claude-code), Grok Build, Antigravity (agy), Pi, OMP, OpenCode or Droid (使用 GPT 审查、让 Claude Code 审查); ask first when a brand name could mean several CLIs. Model and effort can be set per reviewer (用 xhigh 推理强度、指定模型). A cross review (交叉评审、多 agent 评审) runs a panel on the same frozen evidence and lists shared path:line hits; with no external reviewer named, list installed backends and ask first. Saves validated findings as Markdown and offline HTML. Not for ticket or spec review (tickets-review), Trellis plan review (trellis-plan-review), Standards + Spec review against the originating issue, implementation prompts, PR descriptions, applying fixes, commits, creating a PR, posting PR comments, merging or releasing."
 category: development-workflows
 tags: [code-review, git, pull-request, multi-agent, agent-cli]
-version: 0.3.0
+version: 0.4.0
 ---
 
 # cross-review：冻结证据，按名单评审，一份报告
@@ -24,6 +24,7 @@ version: 0.3.0
    - 一步式：`--reviewer <spec> [--reviewer <spec> …] <scope> [target]`，等价于 prepare + 逐个 run + finalize，只接受外部后端。只给范围的旧调用等同 `--reviewer codex`。
    - 分步：`prepare --reviewer <spec> … [--focus …] <scope> [target]` 冻结证据包与名单，输出 `run-id`；外部评审者 `run <run-id> --reviewer <backend>[:<label>]`，内部评审者逐批 `submit`（见下节）；最后 `finalize <run-id>`。重跑失败的评审者只需再次 `run`，证据不重新收集；冻结文件被改动时 run / finalize 拒绝继续并列出差异。
 3. 等待进程结束，读取 stdout 给出的 Markdown 路径。每份 Markdown 顶部都链接同名离线 HTML，取证失败时也可打开。按报告中的版本和行号核对重要发现，保留原始评审文字，将实际复核结果按发现 ID 追加到 Markdown 的“复核记录”，运行 `refresh-html <报告.md>` 同步同版 HTML。源码无法确认的体验或性能单列为待实测。
+4. 交付交接 Prompt：当状态为 `complete` 且存在发现，或为 `partial` 且存在发现/待定位时，按[交接 Prompt 模板](references/handoff-prompt.md)在最终回复末尾放置单个顶层 `text` 代码围栏（包含**审查结果独立分析与验证门**，要求下游先逐条核验并同步「复核记录」，**仅核验通过项允许修改代码**），先用 `lint_review_handoff.py --final-response` 校验至 0 error 后原样发送。`empty`、`failed` 或零发现时不输出修复 Prompt。
 
 ```text
 python "<skill-dir>/scripts/review.py" --reviewer codex worktree
@@ -34,6 +35,7 @@ python "<skill-dir>/scripts/review.py" run <run-id> --reviewer codex
 python "<skill-dir>/scripts/review.py" finalize <run-id>
 python "<skill-dir>/scripts/review.py" refresh-html "<报告.md>"
 python "<skill-dir>/scripts/review.py" backends
+python "<skill-dir>/scripts/lint_review_handoff.py" --final-response --report-rel "<报告相对路径>" --input "<草稿>"
 ```
 
 ## 名单与 model / effort
@@ -98,13 +100,12 @@ python "<skill-dir>/scripts/review.py" run <run-id> --reviewer codex
 - 返回本次 Markdown 和 HTML 路径、主要发现和覆盖限制。同一运行再次 finalize 会创建下一对编号文件。报告头写运行 ID、范围、关注点、证据指纹、完整性校验结果与评审者名单；每名评审者一节，写明 CLI 版本、model / effort 的实际值与来源、服务商及来源、状态、隔离控制与缺口、结构化输出方式。发现 ID 带评审者前缀（如 `codex-001`、`internal-001`）；内部评审者一节写宿主、标签、名单请求的 model / effort 与每批实际记录的值。名单有两名及以上评审者时，各评审者一节之后是“交叉对照”。
 - 状态：complete / empty 退出 0，partial / failed 退出 2。只有被跳过的输入（凭据类文件名、二进制、过大）时为 partial，且不调用评审者。
 - 用 `reports/cross-review/*.md` 查找报告，证据包在 `reports/cross-review/.runs/<run-id>/`；目标仓库未忽略该目录时会警告，技能不修改 `.gitignore`。0.1.0（原 `codex-review`）的旧报告仍在 `reports/codex-review/`，两处都不会被送审。
-- 修复、提交、合并及远程评论需由用户另外指定。
+- 修复、提交、合并及远程评论需由用户另外指定；存在可操作或待定位发现时，末尾仅附一个经 `lint_review_handoff.py --final-response` 校验的先核验后修改交接 Prompt。
 
 ## 后端说明
 
-`backends` 先打印可用性（not-installed / installed / unsupported，运行时探测）与证据级别（live / help-only / none）的定义，再逐个列出各后端的版本、结构化输出、隔离缺口、默认值来源与证据。installed 不代表已登录或额度可用；help-only 与 none 都附原因。各后端的默认值、隔离缺口、服务商规则与证据只记在后端记录里，以 `backends` 输出为准，这里不另抄。登录检查命令见失败时报告中的提示。
+`backends` 打印可用性（not-installed / installed / unsupported，运行时探测）、证据级别（live / help-only / none）定义及各后端记录，这里不另抄。installed 不代表已登录或额度可用；登录检查见失败报告或 [README](README.md#troubleshooting)。
 
-- 提示约束 JSON：Pi、OMP、OpenCode、Droid 没有原生 schema，最终答复必须是唯一的裸 JSON 对象；多余文本、代码围栏或多个对象都令该批失败，报告写明 schema 由提示约束。
-- Claude Code：沿用本机认证，支持 `claude auth login` 登录的 Claude 账户（OAuth / keychain）；API key（`ANTHROPIC_API_KEY`、设置中的 `apiKeyHelper` 或 `claude setup-token` 生成的 `CLAUDE_CODE_OAUTH_TOKEN`）；Bedrock / Vertex / Foundry 等第三方提供方自身凭据。调用方环境里的 `ANTHROPIC_AUTH_TOKEN` / `ANTHROPIC_API_KEY` 优先于本机登录；从 Claude Code 宿主内调用时，继承的令牌可能被拒（401），在未设置这些变量的终端重跑。未登录或登录失效时运行 `claude auth status --text` 检查，再用 `claude auth login` 登录后重跑该评审者。
-- Pi：`--reviewer pi[,model=<provider>/<id>][,effort=<level>]`。登录用 `pi auth login <provider>`，检查用 `pi auth check --provider <provider>`。
-- OMP：`--reviewer omp[,model=<provider>/<id>][,effort=<level>]`。登录用 `omp login <provider>`，`omp models` 列出可用模型。
+- 提示约束 JSON：Pi、OMP、OpenCode、Droid 无原生 schema，最终答复须为唯一裸 JSON 对象，否则该批失败。
+- Claude Code：沿用本机认证或环境变量凭据；宿主内调用遇 401 时按 [README](README.md#troubleshooting) 清空继承的 `ANTHROPIC_*` 变量后重跑。
+- Pi / OMP：`model=<provider>/<id>`；登录与检查命令见 [README](README.md#troubleshooting)。

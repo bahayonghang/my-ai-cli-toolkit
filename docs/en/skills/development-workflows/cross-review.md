@@ -19,7 +19,7 @@ Use when the user asks to review code: uncommitted changes, the whole repo, a co
 | --- | --- |
 | Name | `cross-review` |
 | Category | `development-workflows` (Development Workflows) |
-| Version | `0.3.0` |
+| Version | `0.4.0` |
 | Tags | `code-review`, `git`, `pull-request`, `multi-agent`, `agent-cli` |
 
 ## Install command
@@ -37,10 +37,10 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill cross-review
 | `skills/development-workflows/cross-review/manifest.json` | file | 1 | Top-level file |
 | `skills/development-workflows/cross-review/planning` | directory | 5 | Top-level directory |
 | `skills/development-workflows/cross-review/README.md` | file | 1 | Top-level file |
-| `skills/development-workflows/cross-review/references` | directory | 1 | Reference material |
+| `skills/development-workflows/cross-review/references` | directory | 2 | Reference material |
 | `skills/development-workflows/cross-review/reports` | directory | 15 | Top-level directory |
-| `skills/development-workflows/cross-review/scripts` | directory | 25 | Executable scripts |
-| `skills/development-workflows/cross-review/tests` | directory | 23 | Automated tests |
+| `skills/development-workflows/cross-review/scripts` | directory | 26 | Executable scripts |
+| `skills/development-workflows/cross-review/tests` | directory | 24 | Automated tests |
 
 ## Scripts, references, and test resources
 

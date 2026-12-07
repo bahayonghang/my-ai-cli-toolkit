@@ -94,12 +94,33 @@ WINDOWS_DOCUMENTED_SYMBOLS = (
     "PrintWindow",
     "UIAutomationClient",
 )
-PRIVATE_VENDOR_PATCH_APIS = (
-    "set_content_zoom",
-    "paint_composition_overlay",
-    "hover_fills_in_place",
-    "request_isolated_animation_frame",
-    "report_a11y_text",
+# Clean-room blacklist. It is assembled from fragments so the forbidden strings never
+# appear literally anywhere under the skill directory, this file included.
+_FORBIDDEN_SOURCE_NAME = "".join(("Ar", "gus"))
+FORBIDDEN_SOURCE_PATHS = (f"ref/{_FORBIDDEN_SOURCE_NAME}", f"ref/repo/{_FORBIDDEN_SOURCE_NAME}")
+PRIVATE_VENDOR_PATCH_APIS = tuple(
+    "_".join(parts)
+    for parts in (
+        ("set", "content", "zoom"),
+        ("paint", "composition", "overlay"),
+        ("hover", "fills", "in", "place"),
+        ("request", "isolated", "animation", "frame"),
+        ("report", "a11y", "text"),
+    )
+)
+LOCAL_USER_PATH = re.compile(r"[A-Za-z]:[\\/]+Users[\\/]|/home/[a-z]|/Users/[A-Za-z]")
+STOCK_RUN = "**run** (stock gpui-pre 0.3.15)"
+DEVSWEEP_RUN_PREFIX = re.compile(r"\([A-F](?:[\u2013-][A-F])?, (?:all )?$")
+UNTESTED_OS_SWITCHES = (
+    "a live OS light/dark switch under a pinned app theme",
+    "system transparency effects off",
+    "Windows high contrast on",
+    "Bloom wallpapers",
+    "Windows 10 or 11 21H2 release fallback",
+    "en-US native screenshots",
+    "150% display scaling",
+    "the Snap Layouts flyout itself",
+    "animation effects on",
 )
 
 
@@ -137,6 +158,26 @@ def parse_markdown_table(block: str) -> list[list[str]]:
         if line.startswith("| ") and not line.startswith("| ---"):
             rows.append([cell.strip() for cell in line.strip().strip("|").split("|")])
     return rows[1:] if len(rows) > 1 else []
+
+
+def unanchored_run_claims(text: str, *, allow_devsweep: bool = True) -> list[str]:
+    """Return the context of every **run** that names neither the stock anchor nor a devsweep#5 row."""
+    bad = []
+    for match in re.finditer(r"\*\*run\*\*", text):
+        if text.startswith(STOCK_RUN[len("**run**") :], match.end()):
+            continue
+        before = text[max(0, match.start() - 12) : match.start()]
+        if allow_devsweep and DEVSWEEP_RUN_PREFIX.search(before):
+            continue
+        bad.append(text[max(0, match.start() - 40) : match.end() + 40])
+    return bad
+
+
+def skill_version(skill_md: str) -> tuple[int, ...]:
+    match = re.search(r"(?m)^version:\s*(\d+)\.(\d+)\.(\d+)$", skill_md)
+    if match is None:
+        raise AssertionError("SKILL.md frontmatter version missing")
+    return tuple(int(part) for part in match.groups())
 
 
 def signals(manifest: str) -> dict:
@@ -311,13 +352,13 @@ class GpuiReferenceTests(unittest.TestCase):
                 self.assertIsNone(re.search(r"\brun\b", status, re.IGNORECASE), row)
         self.assertNotIn("**run**", general)
 
-    def test_runtime_pitfalls_cover_all_six_cases_with_honest_provenance(self) -> None:
+    def test_runtime_pitfalls_keep_the_original_six_unrun_and_scope_new_runs(self) -> None:
         text = spec_text()
         self.assertIn("### Runtime pitfalls", text)
         section7 = section_body(text, "## 7. Layout", "## 8. ")
         pitfalls = subsection_body(section7, "Runtime pitfalls")
         rows = parse_markdown_table(pitfalls)
-        self.assertGreaterEqual(len(rows), 6)
+        self.assertGreaterEqual(len(rows), 11)
         for marker in (
             ".hover()",
             "img()",
@@ -330,18 +371,35 @@ class GpuiReferenceTests(unittest.TestCase):
         ):
             with self.subTest(marker=marker):
                 self.assertIn(marker, pitfalls)
-        for row in rows:
+        for row in rows[:6]:
             status = row[-1]
-            with self.subTest(pitfall=row[0]):
+            with self.subTest(original_pitfall=row[0]):
                 self.assertTrue("source" in status.lower() or "未验证" in status, row)
                 self.assertIsNone(re.search(r"\brun\b", status, re.IGNORECASE), row)
+        for row in rows[6:]:
+            status = row[-1]
+            with self.subTest(stock_pitfall=row[0]):
+                self.assertIn(STOCK_RUN, status, row)
+        for marker in (
+            "window_control_hitboxes",
+            "reuse_paint",
+            "reuse_prepaint",
+            "Location::caller()",
+            ".dropdown_menu(",
+            "Tooltip::new(",
+            "shadow_md()",
+            ".restrict_scroll_to_axis()",
+            "sheet-solid",
+        ):
+            with self.subTest(stock_marker=marker):
+                self.assertIn(marker, pitfalls)
         popup_rows = [row for row in rows if "PopUp" in " ".join(row)]
         self.assertEqual(len(popup_rows), 1)
         self.assertIn("未验证", popup_rows[0][-1])
         self.assertIn("gpui-pre", " ".join(popup_rows[0]))
-        self.assertNotIn("**run**", pitfalls)
+        self.assertEqual(unanchored_run_claims(pitfalls, allow_devsweep=False), [])
 
-    def test_gpui_kit_section_uses_verified_v012_symbols_without_run_claims(self) -> None:
+    def test_gpui_kit_section_uses_verified_v012_symbols_and_scoped_run_claims(self) -> None:
         kit = section_body(spec_text(), "## 10. gpui-kit", "## 11. ")
         for token in (
             "v0.12.0",
@@ -356,18 +414,22 @@ class GpuiReferenceTests(unittest.TestCase):
             "gpui_base::LayoutDirection",
             "set_locale",
             "gpui-kit#3598",
+            "RootPlugin",
+            "PopupMenu",
+            "Button::tooltip",
             "source",
             "未验证",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, kit)
-        self.assertNotIn("**run**", kit)
+        self.assertEqual(unanchored_run_claims(kit, allow_devsweep=False), [])
         self.assertIsNone(re.search(r"\|\s*run\s*\|", kit, re.IGNORECASE))
         self.assertIn("Last verified:", kit)
 
     def test_clean_room_and_platform_status_invariants(self) -> None:
         text = spec_text()
-        self.assertNotIn("ref/repo/Argus", text)
+        for forbidden in FORBIDDEN_SOURCE_PATHS:
+            self.assertNotIn(forbidden, text)
         self.assertIn("No text in this file comes from the `longbridge/gpui-kit` skills.", text)
         defined = dict(LINK_DEFINITION.findall(text))
         kit_links = [url for url in defined.values() if "longbridge/gpui-kit/blob/v0.12.0/" in url]
@@ -457,7 +519,8 @@ class GpuiReferenceTests(unittest.TestCase):
         main_text = spec_text()
         win_text = windows_spec_text()
         for doc_name, text in (("implementation-gpui.md", main_text), ("gpui-windows.md", win_text)):
-            self.assertNotIn("ref/repo/Argus", text, doc_name)
+            for forbidden in FORBIDDEN_SOURCE_PATHS:
+                self.assertNotIn(forbidden, text, doc_name)
             for api in PRIVATE_VENDOR_PATCH_APIS:
                 with self.subTest(doc=doc_name, api=api):
                     self.assertNotIn(api, text)
@@ -467,7 +530,9 @@ class GpuiReferenceTests(unittest.TestCase):
         self.assertIn("NOASSERTION", win_text)
         self.assertIn("gpui-pre", win_text)
         self.assertIn("未验证", win_text)
-        self.assertNotIn("**run**", win_text)
+        # gpui-windows.md may claim a run only on the stock anchor; devsweep#5 rows stay in the main reference.
+        self.assertEqual(unanchored_run_claims(win_text, allow_devsweep=False), [])
+        self.assertGreater(win_text.count(STOCK_RUN), 0)
         self.assertIsNone(re.search(r"\|\s*run\s*\|", win_text, re.IGNORECASE))
 
     def test_slop_check_exits_2_on_rust_only_directory(self) -> None:
@@ -492,9 +557,9 @@ class GpuiReferenceTests(unittest.TestCase):
 
 
 class DesignAtlasRelease0100ContractTests(unittest.TestCase):
-    def test_skill_md_upgraded_to_0100_preserving_length_and_090_keywords(self) -> None:
+    def test_skill_md_at_least_0100_preserving_length_and_090_keywords(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertRegex(skill_md, r"(?m)^version:\s*0\.10\.0$")
+        self.assertGreaterEqual(skill_version(skill_md), (0, 10, 0))
         m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
         self.assertIsNotNone(m, "SKILL.md frontmatter description missing")
         assert m is not None
@@ -553,7 +618,8 @@ class DesignAtlasRelease0100ContractTests(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, readme)
-        self.assertNotIn("ref/repo/Argus", readme)
+        for forbidden in FORBIDDEN_SOURCE_PATHS:
+            self.assertNotIn(forbidden, readme)
         for api in PRIVATE_VENDOR_PATCH_APIS:
             with self.subTest(private_api=api):
                 self.assertNotIn(api, readme)
@@ -610,6 +676,274 @@ class DesignAtlasRelease0100ContractTests(unittest.TestCase):
         for token in ("signals", "--root", "[patch", "cargo metadata", "vendor"):
             with self.subTest(eval_id=61, token=token):
                 self.assertIn(token, case_61)
+
+
+class DesignAtlasRelease0110ContractTests(unittest.TestCase):
+    """0.11.0: stock gpui-pre 0.3.15 Mica/Fluent evidence, scoped runs, and corrected Windows advice."""
+
+    def test_skill_md_is_0110_with_locked_description_words(self) -> None:
+        skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
+        self.assertEqual(skill_version(skill_md), (0, 11, 0))
+        m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
+        assert m is not None
+        desc = m.group(1)
+        self.assertLessEqual(len(desc), 1024)
+        self.assertNotRegex(desc, r"[<>]")
+        for token in ("204", "69 styles", "纸墨", "Flexoki", "GPUI", "轻盈毛玻璃"):
+            with self.subTest(token=token):
+                self.assertIn(token, desc)
+        workflow = section_body(skill_md, "## Workflow", "## ")
+        for token in ("system backdrop", "style:airy-glass", "dual-track", "Rust gates"):
+            with self.subTest(workflow_token=token):
+                self.assertIn(token, workflow)
+
+    def test_every_run_claim_names_its_anchor(self) -> None:
+        text = spec_text()
+        opening = text.split("## 1. ", 1)[0]
+        for token in ("`devsweep#5`", "`stock gpui-pre 0.3.15`", "=0.3.15", "Windows 11 Build 26300", "2026-12-06", "release build"):
+            with self.subTest(opening_token=token):
+                self.assertIn(token, opening)
+        self.assertIn("未验证 on upstream `322cd509` until it is reproduced there", opening)
+        body = "## 1. " + text.split("## 1. ", 1)[1].split("## 11. ", 1)[0]
+        self.assertEqual(unanchored_run_claims(body), [])
+        self.assertEqual(unanchored_run_claims(windows_spec_text(), allow_devsweep=False), [])
+
+    def test_system_backdrop_subsection_and_decision_gate(self) -> None:
+        section = section_body(spec_text(), "## 4. Material translation", "## 5. ")
+        headings = re.findall(r"(?m)^### (.+)$", section)
+        self.assertEqual(
+            headings,
+            [
+                "Desktop glass decision gate",
+                "System-backdrop Fluent/Mica surfaces (Windows 11 Mica / OS-native glass)",
+                "style:airy-glass",
+                "General GPUI surfaces (opaque and semantic-ink)",
+            ],
+        )
+        gate = subsection_body(section, "Desktop glass decision gate")
+        self.assertEqual(len(parse_markdown_table(gate)), 3)
+        for token in ("System backdrop (default)", "Synthesized glass", "1.62:1", "1.80:1", "control-edge", "22621"):
+            with self.subTest(gate_token=token):
+                self.assertIn(token, gate)
+        backdrop = subsection_body(section, "System-backdrop Fluent/Mica surfaces (Windows 11 Mica / OS-native glass)")
+        rows = parse_markdown_table(backdrop.split("Last verified:", 1)[0])
+        self.assertGreaterEqual(len(rows), 7)
+        for row in rows:
+            with self.subTest(row=row[0]):
+                self.assertTrue(row[-1] == STOCK_RUN or row[-1] == "未验证", row)
+        platform_rows = [row for row in rows if row[0] == "macOS and Linux"]
+        self.assertEqual(len(platform_rows), 1)
+        self.assertEqual(platform_rows[0][-1], "未验证")
+        for token in ("RootPlugin", "transparent_black()", "ControlStrongStroke", "0.4458", "0.5442", "sheet-solid", "theme.shadow = false"):
+            with self.subTest(backdrop_token=token):
+                self.assertIn(token, backdrop)
+
+    def test_fonts_use_two_weights_and_probe_family_resolution(self) -> None:
+        fonts = section_body(spec_text(), "## 6. Fonts and icons", "## 7. ")
+        for token in ("resolve_font", "get_font_for_id", "FontWeight::NORMAL", "FontWeight::SEMIBOLD", "never `FontWeight::MEDIUM`", ">= 1.25"):
+            with self.subTest(token=token):
+                self.assertIn(token, fonts)
+        win_fonts = section_body(
+            windows_spec_text(), "## 3. Fonts, CJK fallback, icons, and documented Windows system queries", "## 4. "
+        )
+        self.assertIn("never `FontWeight::MEDIUM` (500)", win_fonts)
+        patched = [line for line in win_fonts.splitlines() if "preferred `500`" in line]
+        self.assertEqual(len(patched), 1)
+        self.assertIn("未验证", patched[0])
+        self.assertIn("patched", patched[0])
+
+    def test_window_material_and_verify_keep_exit_2_and_add_rust_gates(self) -> None:
+        text = spec_text()
+        material = section_body(text, "## 8. Window material", "## 9. ")
+        for token in ("System-backdrop track", "Synthesized `style:airy-glass` track", "reads back `2`", "`opaque()` token set"):
+            with self.subTest(material_token=token):
+                self.assertIn(token, material)
+        mac_linux = [line for line in material.splitlines() if line.startswith("- macOS and Linux")]
+        self.assertEqual(len(mac_linux), 1)
+        self.assertIn("未验证", mac_linux[0])
+        verify = section_body(text, "## 9. Verify", "## 10. ")
+        self.assertIn("On a Rust-only directory it exits 2 and prints `no scannable files`", verify)
+        self.assertIn("Exit 2 is not a pass.", verify)
+        for token in (
+            "tests/style_guard.rs",
+            "FontWeight::MEDIUM",
+            ".dropdown_menu(",
+            "Tooltip::new(",
+            "Tokens::light().opaque()",
+            "Tokens::dark().opaque()",
+            "`<= 1` frame",
+            "dual-track",
+        ):
+            with self.subTest(verify_token=token):
+                self.assertIn(token, verify)
+
+    def test_gpui_kit_root_plugin_and_platform_boundaries(self) -> None:
+        text = spec_text()
+        kit = section_body(text, "## 10. gpui-kit", "## 11. ")
+        for token in ("RootPlugin", "gpui_component::init(cx)", "line_height", "1.4", "theme.shadow = false", "PopupMenu", "Button::tooltip"):
+            with self.subTest(kit_token=token):
+                self.assertIn(token, kit)
+        platform = section_body(text, "## 11. Platform status and sources")
+        windows_row = [line for line in platform.splitlines() if line.startswith("| Windows |")]
+        self.assertEqual(len(windows_row), 1)
+        for token in ("`devsweep#5`", "`stock gpui-pre 0.3.15`", "CreateSwapChainForComposition", "release build"):
+            with self.subTest(windows_token=token):
+                self.assertIn(token, windows_row[0])
+        os_line = [line for line in platform.splitlines() if line.startswith("Not run because the host's OS settings")]
+        self.assertEqual(len(os_line), 1)
+        self.assertIn("all 未验证", os_line[0])
+        for item in UNTESTED_OS_SWITCHES:
+            with self.subTest(untested=item):
+                self.assertIn(item, os_line[0])
+        self.assertEqual(os_line[0].count(";"), len(UNTESTED_OS_SWITCHES) - 1)
+        self.assertIn("any reproduction of the `stock gpui-pre 0.3.15` rows on upstream `322cd509`", platform)
+
+    def test_windows_r1_table_dark_mode_sync_and_runtime_opaque_switch(self) -> None:
+        sec1 = section_body(windows_spec_text(), "## 1. Window material and rendering pitfalls", "## 2. ")
+        # The R1 table sits inside a list item, so dedent its lines before parsing.
+        dedented = "\n".join(line.strip() for line in sec1.splitlines())
+        rows = [row for row in parse_markdown_table(dedented) if row and row[0].isdigit()]
+        self.assertEqual([row[0] for row in rows], ["1", "2", "3", "4", "5", "6"])
+        self.assertEqual(
+            [row[2] for row in rows],
+            ["`Opaque`", "`Opaque`", "`Opaque`", "`MicaBackdrop`", "`Opaque`", "`MicaBackdrop`"],
+        )
+        for token in (
+            "`< 22621`",
+            "SPI_GETHIGHCONTRAST",
+            "AdvancedEffectsEnabled == false",
+            "cfg!(debug_assertions)",
+            "release builds ignore it",
+            "Rows 2 and 5 on a live host",
+            "four moments, unconditionally",
+            "Call `set_background_appearance` only when the resolved material changes",
+            "still reads back `2`",
+            "RootPlugin",
+            "`opaque()` token set",
+            "ControlStrongStroke",
+            "sheet-solid",
+        ):
+            with self.subTest(sec1_token=token):
+                self.assertIn(token, sec1)
+
+    def test_windows_title_bar_dual_track_and_limitations(self) -> None:
+        text = windows_spec_text()
+        sec2 = section_body(text, "## 2. Native title bar, Snap Layouts, and high-DPI layout", "## 3. ")
+        for token in ("Never wrap the custom title bar in `.cached(...)`", "window_control_hitboxes", "5/5", "The flyout itself is 未验证"):
+            with self.subTest(sec2_token=token):
+                self.assertIn(token, sec2)
+        sec3 = section_body(text, "## 3. Fonts, CJK fallback, icons, and documented Windows system queries", "## 4. ")
+        accent = [line for line in sec3.splitlines() if line.startswith("| System accent colour |")]
+        self.assertEqual(len(accent), 1)
+        for token in (">= 4.5:1", "input-wash", "keeps the default accent"):
+            with self.subTest(accent_token=token):
+                self.assertIn(token, accent[0])
+        motion = [line for line in sec3.splitlines() if line.startswith("| Reduced motion |")]
+        self.assertEqual(len(motion), 1)
+        self.assertIn("animations-on smooth transitions **未验证**", motion[0])
+        sec4 = section_body(text, "## 4. Non-intrusive native window verification protocol", "## 5. ")
+        self.assertLess(sec4.index("Track A"), sec4.index("Track B"))
+        for token in (
+            "HWND_BOTTOM",
+            "SWP_NOACTIVATE",
+            "UIAutomationClient",
+            "DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2",
+            "GetDpiForWindow(hwnd) / 96",
+            "GetForegroundWindow() == hwnd",
+            "DwmGetWindowAttribute",
+            "CreateSwapChainForComposition",
+            "max(displayed_frames_v1, dxgi_present_frames)",
+            "cold_start_ms = null",
+            "150% display scaling is **未验证**",
+        ):
+            with self.subTest(sec4_token=token):
+                self.assertIn(token, sec4)
+        sec5 = section_body(text, "## 5. Upstream Windows GPUI limitations and patch boundary")
+        access = [row for row in parse_markdown_table(sec5) if row[0].startswith("AccessKit")]
+        self.assertEqual(len(access), 1)
+        for token in ("reuse_prepaint", "Location::caller()", STOCK_RUN):
+            with self.subTest(access_token=token):
+                self.assertIn(token, " ".join(access[0]))
+        gasp = [row for row in parse_markdown_table(sec5) if "gasp" in row[0]]
+        self.assertEqual(len(gasp), 1)
+        self.assertIn("FontWeight::MEDIUM", gasp[0][0])
+        self.assertIn("未验证", gasp[0][1])
+
+    def test_review_prompt_native_variant_is_dual_track(self) -> None:
+        review = (REFERENCES / "review-prompt.md").read_text(encoding="utf-8")
+        native = section_body(review, "## Native window variant")
+        for token in ("dual-track", "Track A", "Track B", "PER_MONITOR_AWARE_V2", "GetForegroundWindow", "HWND_BOTTOM", "UIAutomationClient"):
+            with self.subTest(token=token):
+                self.assertIn(token, native)
+
+    def test_readme_and_interface_cover_0110(self) -> None:
+        readme = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
+        for token in (
+            "0.11.0",
+            "stock gpui-pre 0.3.15",
+            "System-backdrop Fluent/Mica surfaces",
+            "FontWeight::MEDIUM",
+            "RootPlugin",
+            "Tokens::opaque()",
+            "PER_MONITOR_AWARE_V2",
+            "tests/style_guard.rs",
+            "Snap Layouts 弹出层本身",
+            "150% 缩放",
+            "upstream `322cd509` 上的复现",
+            "204 条",
+        ):
+            with self.subTest(readme_token=token):
+                self.assertIn(token, readme)
+        raw = (SKILL_ROOT / "agents" / "interface.yaml").read_text(encoding="utf-8")
+        for token in ("Mica", "RootPlugin", "R1", "style:airy-glass is named", "two-chain contrast"):
+            with self.subTest(interface_token=token):
+                self.assertIn(token, raw)
+
+    def test_evals_refine_36_correct_60_and_add_62_to_64(self) -> None:
+        manifest = json.loads((SKILL_ROOT / "evals" / "evals.json").read_text(encoding="utf-8"))
+        by_id = {case["id"]: case for case in manifest["evals"]}
+        self.assertEqual(sorted(by_id), list(range(1, 65)))
+        case_36 = json.dumps(by_id[36], ensure_ascii=False)
+        for token in ("style:airy-glass", "decision gate", "does not switch to the system Mica backdrop"):
+            with self.subTest(eval_id=36, token=token):
+                self.assertIn(token, case_36)
+        case_60 = json.dumps(by_id[60], ensure_ascii=False)
+        self.assertNotIn("prefers weight 500", case_60)
+        for token in ("FontWeight::SEMIBOLD", "never FontWeight::MEDIUM", "dual-track", "track B", "R1"):
+            with self.subTest(eval_id=60, token=token):
+                self.assertIn(token, case_60)
+        expected_tokens = {
+            62: ("System-backdrop Fluent/Mica surfaces", "R1", "RootPlugin", "ControlStrongStroke", "sheet-solid", "未验证"),
+            63: (".dropdown_menu(", "Button::tooltip", "window_control_hitboxes", "Location::caller()", "FontWeight::MEDIUM", "tests/style_guard.rs"),
+            64: ("PER_MONITOR_AWARE_V2", "DwmGetWindowAttribute", "max(displayed_frames_v1", "{light, dark}", "UIColorType::Accent", "未验证"),
+        }
+        for new_id, tokens in expected_tokens.items():
+            case = by_id[new_id]
+            with self.subTest(eval_id=new_id):
+                self.assertTrue(case["prompt"].strip())
+                self.assertTrue(case["expected_output"].strip())
+                self.assertIsInstance(case["files"], list)
+                self.assertGreaterEqual(len(case["assertions"]), 4)
+            dumped = json.dumps(case, ensure_ascii=False)
+            for token in tokens:
+                with self.subTest(eval_id=new_id, token=token):
+                    self.assertIn(token, dumped)
+
+    def test_skill_directory_has_no_forbidden_sources_or_local_paths(self) -> None:
+        suffixes = {".md", ".json", ".yaml", ".yml", ".py", ".mjs", ".js", ".html", ".css", ".txt"}
+        scanned = 0
+        for path in sorted(SKILL_ROOT.rglob("*")):
+            if not path.is_file() or "__pycache__" in path.parts or path.suffix not in suffixes:
+                continue
+            scanned += 1
+            text = path.read_text(encoding="utf-8", errors="replace")
+            rel = path.relative_to(SKILL_ROOT).as_posix()
+            with self.subTest(file=rel):
+                for forbidden in FORBIDDEN_SOURCE_PATHS + PRIVATE_VENDOR_PATCH_APIS:
+                    self.assertNotIn(forbidden, text)
+                self.assertNotIn(_FORBIDDEN_SOURCE_NAME, text)
+                self.assertIsNone(LOCAL_USER_PATH.search(text))
+        self.assertGreater(scanned, 20)
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ Offline UI catalog of 204 design languages (84 brands, 69 styles, 50 material th
 | --- | --- |
 | Name | `design-atlas` |
 | Category | `development-workflows` (Development Workflows) |
-| Version | `0.10.0` |
+| Version | `0.11.0` |
 | Tags | `design-system`, `design-md`, `frontend`, `ui`, `design-tokens`, `accessibility`, `anti-ai-slop` |
 
 ## Install command

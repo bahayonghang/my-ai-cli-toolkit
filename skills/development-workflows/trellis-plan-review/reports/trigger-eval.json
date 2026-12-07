@@ -1,0 +1,192 @@
+{
+  "ok": true,
+  "threshold": 0.55,
+  "description_concepts": [
+    "plan_scope",
+    "review_action"
+  ],
+  "missing_description_concepts": [],
+  "summary": {
+    "total": 14,
+    "passed": 14,
+    "false_positive": 0,
+    "false_negative": 0,
+    "pass_rate": 1.0
+  },
+  "failures": [],
+  "results": {
+    "should_trigger": [
+      {
+        "prompt": "请深入分析和审阅 .trellis/tasks/08-20-settings-font-picker-repaint 这份规划",
+        "family": "zh-single-task",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "plan_scope",
+          "review_action"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "请审阅 .trellis/tasks/08-26-ip 这个父任务和它的所有子任务",
+        "family": "zh-task-tree",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "plan_scope",
+          "review_action"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "审查 prd design implement，检查验收标准有没有机制支撑",
+        "family": "zh-ac-mechanism",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "plan_scope",
+          "review_action"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Review the trellis plan under .trellis/tasks/08-19-ssh-remote-host-import before implementation",
+        "family": "en-single-task",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "plan_scope",
+          "review_action"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Audit a trellis task tree plan another agent wrote and verify plan claims against code",
+        "family": "en-task-tree",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "plan_scope",
+          "review_action"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "这个 trellis 任务已经实现完了，帮我审阅当时的规划有没有漂移",
+        "family": "zh-retrospective-drift",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "plan_scope",
+          "review_action"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "审阅这份 trellis 规划，并给出带先验证后修改步骤的交接 prompt",
+        "family": "zh-verify-handoff",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "plan_scope",
+          "review_action"
+        ],
+        "negative_pattern": null
+      }
+    ],
+    "should_not_trigger": [
+      {
+        "prompt": "帮我写一份新的架构设计文档",
+        "family": "authoring-doc",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "帮我写一份"
+      },
+      {
+        "prompt": "运行 task.py start 并直接开始实现当前任务",
+        "family": "start-implementation",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "运行 task.py start"
+      },
+      {
+        "prompt": "把测试跑一遍看看有没有报错",
+        "family": "run-tests",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": null
+      }
+    ],
+    "near_neighbor": [
+      {
+        "prompt": "帮我审一下这个分支上的代码改动，看看有没有 bug、安全和性能问题",
+        "family": "neighbor-code-diff",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "代码改动"
+      },
+      {
+        "prompt": "这个 trellis 任务的 design.md 还没写，你帮我把它补上",
+        "family": "neighbor-plan-authoring",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.333,
+        "matched_concepts": [
+          "plan_scope"
+        ],
+        "negative_pattern": "帮我把它补上"
+      },
+      {
+        "prompt": "请帮我审查这个项目的远程 tickets 和 github issue 依赖",
+        "family": "neighbor-tickets-review",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.333,
+        "matched_concepts": [
+          "review_action"
+        ],
+        "negative_pattern": "github issue"
+      },
+      {
+        "prompt": "现在就用 AskUserQuestion 问我规划确认项然后开工",
+        "family": "neighbor-bare-ask",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.333,
+        "matched_concepts": [
+          "plan_scope"
+        ],
+        "negative_pattern": "现在就用 askuserquestion"
+      }
+    ]
+  }
+}

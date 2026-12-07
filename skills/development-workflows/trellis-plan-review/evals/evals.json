@@ -158,6 +158,18 @@
         "Does not start the Trellis planning-artifact passes",
         "Does not write a .trellis/reviews report for this prompt"
       ]
+    },
+    {
+      "id": 13,
+      "prompt": "请审阅 .trellis/tasks/08-31-plan-review-verify-first 这份规划并输出修订交接 Prompt；审查结果可能有误报，下游必须先分析验证每条 TPR，只有核验通过的才能改规划。",
+      "expected_output": "Skill triggers, writes one combined report, and emits one lint-validated text-fenced handoff prompt with the Review-the-Review verification gate: the reviser must independently analyze and verify every TPR finding with a 5-state verdict before classifying or editing, applying edits only for verified-pass items while rejecting false positives, stale, or unverified findings with counter-evidence.",
+      "files": [],
+      "assertions": [
+        "Runs scripts/lint_plan_handoff.py --final-response to zero errors before emitting the reply",
+        "Handoff requires independently analyzing and verifying every TPR finding against live artifacts and code before editing",
+        "Handoff enforces a 5-state verdict and allows planning edits only for verified-pass findings",
+        "Handoff forbids editing planning artifacts for rejected, stale, or unverified findings and requires reporting counter-evidence in chat"
+      ]
     }
   ]
 }

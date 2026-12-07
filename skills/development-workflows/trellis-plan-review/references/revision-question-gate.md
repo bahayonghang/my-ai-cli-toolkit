@@ -5,9 +5,36 @@ copyable prompt in `handoff-prompt.md`. It does not bind the reviewer
 who loaded this skill. The reviewer still does not ask, edit planning
 artifacts, or run `task.py start`.
 
+## Verify findings before classifying
+
+Before splitting blockers into three classes or editing any planning artifact,
+the handoff reviser must independently analyze and verify every `TPR-NN` finding
+against the live planning artifacts (`task.json`, `prd.md`, `design.md`,
+`implement.md`, `*.jsonl`), real repository code, tests, git state, AC-clause
+traceability, and math/unit recomputations. Treat each finding as an unverified
+hypothesis, never as a blind directive.
+
+Assign one of five verdicts per `TPR-NN` (without modifying the review report):
+
+- **Confirmed**: claim, evidence, and impact all hold -> enters three-class
+  triage, confirmation gate, and plan revision.
+- **Partially Confirmed**: core defect holds, but scope, location, severity, or
+  `Route` is inaccurate -> only the evidence-backed verified core enters triage
+  and revision; explicitly exclude the inaccurate part.
+- **Rejected**: false positive, misread plan/code, arithmetic error, or
+  contradicts a settled decision -> hard stop on editing planning artifacts;
+  do not escalate as a class-3 question; report firsthand counter-evidence.
+- **Stale**: already resolved or superseded since the review -> hard stop on
+  editing; record current live state.
+- **Unverified**: missing runtime surface/environment -> verify locally when
+  feasible; if still unverified, hard stop on speculative edits.
+
+Only `Confirmed` items (and the verified core of `Partially Confirmed` items)
+may proceed to classification, structured confirmation, and write-back.
+
 ## Classify before writing
 
-Split remaining blockers into three classes:
+Split verified-pass remaining blockers into three classes:
 
 1. Facts the repository can answer. Inspect the code, tests, configs, and
    artifacts. Do not ask.
@@ -30,6 +57,7 @@ Name the tool that actually exists on the host:
 | Host | Tool in the handoff text |
 | --- | --- |
 | Claude Code | `AskUserQuestion` |
+| Antigravity | `ask_question` |
 | Oh My Pi | `ask` |
 | Codex | `request_user_input` if that is the live tool, else the current equivalent; never invent a name |
 | Other / none | the actual available equivalent; if none, one concise numbered question |

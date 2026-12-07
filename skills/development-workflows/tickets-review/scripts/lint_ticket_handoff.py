@@ -29,6 +29,16 @@ READ_REPORT_RE = re.compile(
     r"(?:通读审阅报告|打开并通读|打开审阅报告|read\s+.+report.+in\s+full|read\s+reports/tickets-review/)",
     re.IGNORECASE,
 )
+VERIFY_FINDING_GATE_RE = re.compile(
+    r"(?:审查结果独立分析与验证|仅通过项允许修改|只有(?:经上述分析与验证)?判定为「核验通过」|仅对核验通过|"
+    r"review-the-review\s+gate|verify\s+before\s+any\s+edit|only\s+findings\s+judged\s+confirmed|only\s+verified-pass\s+findings)",
+    re.IGNORECASE,
+)
+REJECT_INACCURATE_RE = re.compile(
+    r"(?:核验不通过[・·]驳回|严禁修改对应票据|驳回.*?(?:严禁|不得)修改|"
+    r"rejected\s*\(false\s+positive|hard\s+stop\s+on\s+mutating\s+tickets|rejected,\s*stale,\s*and\s*unverified\s+findings\s+must\s+not\s+cause\s+ticket\s+edits)",
+    re.IGNORECASE,
+)
 CONFIRM_GATE_RE = re.compile(
     r"(?:结构化提问工具|确认门|AskUserQuestion|ask_question|request_user_input|confirmation gate|structured question tool)",
     re.IGNORECASE,
@@ -112,6 +122,18 @@ def lint_handoff(
 
     if not READ_REPORT_RE.search(stripped):
         err("missing_read_report_order", "prompt must instruct the downstream agent to read the persisted report first")
+
+    if not VERIFY_FINDING_GATE_RE.search(stripped):
+        err(
+            "missing_finding_verification_gate",
+            "prompt must require independently analyzing and verifying review findings before editing, allowing edits only for verified-pass findings",
+        )
+
+    if not REJECT_INACCURATE_RE.search(stripped):
+        err(
+            "missing_false_positive_rejection",
+            "prompt must explicitly reject inaccurate/stale/unverified findings and forbid blind ticket edits on them",
+        )
 
     if not CONFIRM_GATE_RE.search(stripped):
         err("missing_confirmation_gate", "prompt must include a structured confirmation gate for class-3 decisions")

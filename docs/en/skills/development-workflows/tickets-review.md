@@ -19,7 +19,7 @@ Review GitHub Issues or local .scratch spec tickets against code, tests, depende
 | --- | --- |
 | Name | `tickets-review` |
 | Category | `development-workflows` (Development Workflows) |
-| Version | `0.2.0` |
+| Version | `0.3.0` |
 | Tags | `tickets`, `github-issues`, `spec-audit`, `review`, `acceptance-criteria`, `handoff` |
 
 ## Install command

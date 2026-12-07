@@ -1,0 +1,70 @@
+{
+  "notes": "design-atlas 0.11.0 trigger boundary cases for qiaomu-meta trigger_eval.py. The scorer is a deterministic lexical proxy (concept overlap with the SKILL.md description), not a model routing run; provider-backed routing evidence is missing.",
+  "recommended_threshold": 0.34,
+  "description_required_concepts": [
+    "design_object",
+    "design_language",
+    "look_names",
+    "native_gpui",
+    "build_action",
+    "slop_audit"
+  ],
+  "positive_concepts": {
+    "design_object": ["UI", "page", "pages", "component", "workbench", "dashboard", "界面", "页面", "工作台", "控制台", "看板", "设置页"],
+    "design_language": ["DESIGN.md", "design language", "design languages", "style", "styles", "theme", "themes", "风格", "主题", "设计语言"],
+    "look_names": ["glassmorphism", "glass", "airy-glass", "轻盈毛玻璃", "毛玻璃", "纸墨", "Flexoki", "北欧", "Scandinavian", "minimal", "editorial", "brutalism", "Linear", "Vercel", "Stripe"],
+    "native_gpui": ["GPUI", "gpui-component", "gpui-kit", "Mica", "Fluent", "native window", "原生窗口"],
+    "build_action": ["build", "restyle", "implement", "implements", "实施", "改稿", "做一个", "生成", "重做", "统一"],
+    "slop_audit": ["AI slop", "anti-AI-slop", "AI 味", "AI 模板味", "audit", "审查", "验收"]
+  },
+  "negative_patterns": [
+    "这篇文章",
+    "文案",
+    "幻灯片",
+    "slides",
+    "报告",
+    "这张截图",
+    "backend",
+    "后端",
+    "video",
+    "视频",
+    "3D",
+    "translate",
+    "翻译"
+  ],
+  "should_trigger": [
+    {"text": "给这个 GPUI 桌面应用用轻盈毛玻璃做一个设置界面", "family": "zh_gpui_airy_named"},
+    {"text": "给这个 GPUI 桌面应用做一个轻盈毛玻璃的设置界面", "family": "zh_gpui_airy_named_de"},
+    {"text": "GPUI Windows 运维控制台想要毛玻璃半透明的 Windows 11 质感，表格和图表要清楚", "family": "zh_gpui_glass_default_mica"},
+    {"text": "GPUI 运维控制台想要毛玻璃的质感", "family": "zh_gpui_glass_default_mica_de"},
+    {"text": "Restyle our GPUI desktop workbench with a native Windows 11 Mica glass look", "family": "en_gpui_mica_restyle"},
+    {"text": "Build a settings page in style:airy-glass for this GPUI app", "family": "en_gpui_airy_named"},
+    {"text": "帮这个 GPUI 控制台去掉暗色 Mica 下菜单和提示的白色光晕，保持原来的风格", "family": "zh_gpui_pitfall_keep_look"},
+    {"text": "GPUI Windows 控制台已经接好 Mica，发布前做原生验收：截图要证明 Mica 生效，还要查对比度", "family": "zh_gpui_dual_track_verify"},
+    {"text": "用纸墨 Flexoki 风格给 GPUI 笔记应用做阅读和编辑工作台", "family": "zh_gpui_ink_paper"},
+    {"text": "做一个纸墨风格的数据看板", "family": "zh_ink_paper_dashboard_de"},
+    {"text": "按 DESIGN.md 实施这个 GPUI 应用的界面", "family": "zh_gpui_follow_design_md"},
+    {"text": "Pick a design language and write DESIGN.md for my dashboard", "family": "en_pick_design_language"},
+    {"text": "Audit this page for AI slop and keep its style", "family": "en_slop_audit"},
+    {"text": "页面去 AI 模板味，改稿保留原风格", "family": "zh_restyle_keep_look"}
+  ],
+  "should_not_trigger": [
+    {"text": "把这篇文章去 AI 味", "family": "prose_de_ai"},
+    {"text": "Translate this README into English", "family": "translate_only"},
+    {"text": "用 HTML 做一份季度经营报告", "family": "html_report"},
+    {"text": "Make slides about our Q3 roadmap", "family": "slides"},
+    {"text": "按这张截图还原一个页面", "family": "screenshot_recreation"},
+    {"text": "Fix the backend API timeout", "family": "backend"},
+    {"text": "给产品介绍写一段文案", "family": "copywriting"},
+    {"text": "做一个 3D 产品展示的灯光建模", "family": "three_d_asset"}
+  ],
+  "near_neighbor": [
+    {"text": "GPUI 窗口崩溃了，帮我查 panic 原因", "family": "gpui_debug_not_design"},
+    {"text": "Write a Rust unit test for the GPUI text layout", "family": "gpui_test_not_design"},
+    {"text": "Explain how the DWM Mica backdrop works in Win32", "family": "mica_explain_only"},
+    {"text": "把这份 PRD 做成幻灯片，风格简洁", "family": "slides_with_style_word"},
+    {"text": "Generate a hero video with glassmorphism transitions", "family": "video_with_look_word"},
+    {"text": "把这段中文文案的 AI 味去掉", "family": "prose_de_ai_neighbor"},
+    {"text": "复刻这张截图里的 Linear 风格设置页", "family": "screenshot_with_brand"}
+  ]
+}

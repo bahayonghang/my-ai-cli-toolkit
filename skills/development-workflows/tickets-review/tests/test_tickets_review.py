@@ -502,6 +502,48 @@ class HandoffLinterTests(unittest.TestCase):
             "local_mentions_gh_mutation", {e["code"] for e in res_local_bad["errors"]}
         )
 
+    def test_linter_requires_finding_verification_gate_and_false_positive_rejection(self) -> None:
+        report = "reports/tickets-review/github-spec-63.md"
+        for heading, markers in (
+            (
+                "Chinese",
+                (
+                    "只有通过核验的审查意见才允许用于修订",
+                    "审查结果独立分析与验证门",
+                    "仅通过项允许修改",
+                    "只有经上述分析与验证判定为「核验通过」",
+                    "仅对核验通过",
+                    "核验不通过・驳回",
+                    "严禁修改对应票据",
+                    "驳回",
+                ),
+            ),
+            (
+                "English",
+                (
+                    "only verified-pass findings",
+                    "Review-the-Review Gate",
+                    "Verify Before Any Edit",
+                    "ONLY findings judged Confirmed",
+                    "Rejected (false positive",
+                    "HARD STOP on mutating tickets",
+                    "Rejected, Stale, and Unverified findings must not cause ticket edits",
+                ),
+            ),
+        ):
+            with self.subTest(heading=heading):
+                prompt = self._fill(self._extract_template(heading), "github", report)
+                stripped = "\n".join(
+                    line
+                    for line in prompt.splitlines()
+                    if not any(marker.lower() in line.lower() for marker in markers)
+                )
+                result = linter.lint_handoff(stripped, tracker="github", report_rel=report)
+                self.assertFalse(result["ok"])
+                codes = {item["code"] for item in result["errors"]}
+                self.assertIn("missing_finding_verification_gate", codes)
+                self.assertIn("missing_false_positive_rejection", codes)
+
 
 class PackageContractTests(unittest.TestCase):
     def test_skill_links_and_budget(self) -> None:

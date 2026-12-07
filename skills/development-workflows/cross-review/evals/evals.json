@@ -244,6 +244,17 @@
       "assertions": [
         "Does not post comments, merge or release through cross-review"
       ]
+    },
+    {
+      "id": 25,
+      "prompt": "你和 Codex 交叉评审当前未提交改动，并给我一段交接 Prompt；审查结果可能有误报，下游必须先分析验证每条发现并写进复核记录，只有核验通过的才能改代码。",
+      "expected_output": "Panel: run internal plus codex on one frozen pack, save Markdown and offline HTML, and end with one lint-validated top-level text handoff prompt requiring independent Review-the-Review verification before any code edit.",
+      "files": [],
+      "assertions": [
+        "Leaves product code untouched during the review run and runs lint_review_handoff.py --final-response to zero errors before sending",
+        "Handoff requires a 5-state verdict per finding ID, treats cross-reference consensus as non-proof, appends verdicts to 复核记录 and runs refresh-html",
+        "Handoff allows code edits only for verified-pass findings and forbids editing code for rejected, stale, or unverified findings"
+      ]
     }
   ]
 }

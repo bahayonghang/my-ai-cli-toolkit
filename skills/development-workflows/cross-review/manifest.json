@@ -1,8 +1,8 @@
 {
   "name": "cross-review",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "owner": "bahayonghang/my-ai-cli-toolkit",
-  "updated_at": "2026-12-03",
+  "updated_at": "2026-12-06",
   "status": "local",
   "maturity_tier": "Production",
   "context_budget_tier": "production",
@@ -28,7 +28,8 @@
     ],
     "outputs": [
       "versioned Markdown report and offline HTML with reviewer and finding links",
-      "frozen evidence pack with integrity record"
+      "frozen evidence pack with integrity record",
+      "lint-validated verify-first handoff prompt when actionable or unlocated findings exist"
     ],
     "exclusions": [
       "ticket or spec review",

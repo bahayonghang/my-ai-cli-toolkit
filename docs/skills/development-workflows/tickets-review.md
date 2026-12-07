@@ -19,7 +19,7 @@ Review GitHub Issues or local .scratch spec tickets against code, tests, depende
 | --- | --- |
 | 名称 | `tickets-review` |
 | 分类 | `development-workflows` (开发工作流) |
-| 版本 | `0.2.0` |
+| 版本 | `0.3.0` |
 | 标签 | `tickets`, `github-issues`, `spec-audit`, `review`, `acceptance-criteria`, `handoff` |
 
 ## 安装命令
