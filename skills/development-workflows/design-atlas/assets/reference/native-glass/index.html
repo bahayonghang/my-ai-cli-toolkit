@@ -1,0 +1,2824 @@
+<!doctype html>
+<html lang="zh-CN" data-color-preset="fluent-blue" data-material="hyperglass" data-density="standard">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原生玻璃工作台参考样张 · Native Glass</title>
+<style>
+/* Offline interactive reference page for style:native-glass.
+   All 17 canonical token roles and all six curated presets match
+   `palette style:native-glass --format css` / `palettes.json` verbatim.
+   Zero external runtime requests; inline SVG icons only.
+   Layout architecture synthesized clean-room from MIT-licensed rustyfiles. */
+
+:root {
+  color-scheme: light;
+  --color-window-bg: #F3F3F3;
+  --color-content-bg: rgba(255,255,255,0.50);
+  --color-tile-bg: rgba(255,255,255,0.65);
+  --color-card-bg: rgba(255,255,255,0.75);
+  --color-bar-bg: rgba(255,255,255,0.70);
+  --color-hover: rgba(0,0,0,0.04);
+  --color-pressed: rgba(0,0,0,0.08);
+  --color-selection: rgba(0,95,184,0.12);
+  --color-border: rgba(0,0,0,0.08);
+  --color-divider: rgba(0,0,0,0.06);
+  --color-control-edge: rgba(0,0,0,0.52);
+  --color-ink: #1A1A1A;
+  --color-muted: #595959;
+  --color-accent: #005FB8;
+  --color-accent-text: #0054A6;
+  --color-on-accent: #FFFFFF;
+  --color-danger: #B91C1C;
+
+  /* Pre-composited opaque fallback tokens (alpha == 1.0) declared in token layer */
+  --opaque-window-bg: #F3F3F3;
+  --opaque-content-bg: #F9F9F9;
+  --opaque-tile-bg: #FBFBFB;
+  --opaque-card-bg: #FCFCFC;
+  --opaque-bar-bg: #FBFBFB;
+  --opaque-hover: #E9E9E9;
+  --opaque-pressed: #E0E0E0;
+  --opaque-selection: #DBE7F1;
+  --opaque-border: #E0E0E0;
+  --opaque-divider: #E4E4E4;
+  --opaque-control-edge: #757575;
+
+  --opaque-dark-window-bg: #202020;
+  --opaque-dark-content-bg: #292929;
+  --opaque-dark-tile-bg: #2D2D2D;
+  --opaque-dark-card-bg: #303030;
+  --opaque-dark-bar-bg: #242424;
+  --opaque-dark-hover: #323232;
+  --opaque-dark-pressed: #2B2B2B;
+  --opaque-dark-selection: #334750;
+  --opaque-dark-border: #343434;
+  --opaque-dark-divider: #303030;
+  --opaque-dark-control-edge: #9B9B9B;
+
+  /* Swatch preview tokens for curated presets */
+  --swatch-fluent-blue: #005FB8;
+  --swatch-terracotta: #9E3E14;
+  --swatch-emerald: #0E6B47;
+  --swatch-violet: #6B3FA0;
+  --swatch-rose: #A62C4B;
+  --swatch-graphite: #3B4D61;
+
+  /* Behind-window wallpaper & optical lens tokens (light) */
+  --wall-base: #DCE5EE;
+  --wall-shape-a: #C6D8E8;
+  --wall-shape-b: #DFD5C5;
+  --wall-shape-c: #B8CECA;
+  --wall-shape-d: #EAE3D7;
+  --glass-rim: rgba(255,255,255,0.68);
+  --lens-bg: rgba(255,255,255,0.62);
+  --lens-border: rgba(0,95,184,0.28);
+  --tint-veil: rgba(243,243,243,0.44);
+  --surface-veil: rgba(255,255,255,0.52);
+  --scrim-soft: rgba(26,26,26,0.06);
+
+  /* Typography, radii & geometry */
+  --font-display: "Segoe UI Variable Display", "SF Pro Display", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-body: "Segoe UI Variable Text", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-code: "Cascadia Mono", "SF Mono", Consolas, ui-monospace, monospace;
+  --radius-check: 4px;
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-pill: 999px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --h-tabs: 40px;
+  --h-address: 48px;
+  --h-command: 44px;
+
+  /* Live HyperGlass interactive optical custom properties */
+  --hg-blur: 18px;
+  --hg-sat: 124%;
+  --hg-refract-x: 4px;
+  --hg-refract-y: -2px;
+  --hg-tint-opacity: 0.34;
+  --hg-surface-opacity: 0.50;
+}
+
+:root[data-color-preset="terracotta"] {
+  --color-selection: rgba(158,62,20,0.12);
+  --color-accent: #9E3E14;
+  --color-accent-text: #8C3510;
+  --opaque-selection: #EEE3DE;
+  --opaque-dark-selection: #4D3E36;
+  --lens-border: rgba(158,62,20,0.30);
+}
+:root[data-color-preset="emerald"] {
+  --color-selection: rgba(14,107,71,0.12);
+  --color-accent: #0E6B47;
+  --color-accent-text: #0B5C3C;
+  --opaque-selection: #DDE8E4;
+  --opaque-dark-selection: #334940;
+  --lens-border: rgba(14,107,71,0.30);
+}
+:root[data-color-preset="violet"] {
+  --color-selection: rgba(107,63,160,0.12);
+  --color-accent: #6B3FA0;
+  --color-accent-text: #5E3590;
+  --opaque-selection: #E8E3EE;
+  --opaque-dark-selection: #453F50;
+  --lens-border: rgba(107,63,160,0.30);
+}
+:root[data-color-preset="rose"] {
+  --color-selection: rgba(166,44,75,0.12);
+  --color-accent: #A62C4B;
+  --color-accent-text: #922440;
+  --opaque-selection: #EFE0E4;
+  --opaque-dark-selection: #503C41;
+  --lens-border: rgba(166,44,75,0.30);
+}
+:root[data-color-preset="graphite"] {
+  --color-selection: rgba(59,77,97,0.12);
+  --color-accent: #3B4D61;
+  --color-accent-text: #314152;
+  --opaque-selection: #E2E4E7;
+  --opaque-dark-selection: #404347;
+  --lens-border: rgba(59,77,97,0.30);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="black"]) {
+    color-scheme: dark;
+    --color-window-bg: #202020;
+    --color-content-bg: rgba(255,255,255,0.04);
+    --color-tile-bg: rgba(255,255,255,0.06);
+    --color-card-bg: rgba(255,255,255,0.07);
+    --color-bar-bg: rgba(38,38,38,0.70);
+    --color-hover: rgba(255,255,255,0.08);
+    --color-pressed: rgba(255,255,255,0.05);
+    --color-selection: rgba(96,205,255,0.18);
+    --color-border: rgba(255,255,255,0.09);
+    --color-divider: rgba(255,255,255,0.07);
+    --color-control-edge: rgba(255,255,255,0.55);
+    --color-ink: #F3F3F3;
+    --color-muted: #B4B4B4;
+    --color-accent: #60CDFF;
+    --color-accent-text: #76D4FF;
+    --color-on-accent: #101418;
+    --color-danger: #FF99A4;
+    --opaque-window-bg: #202020;
+    --opaque-content-bg: #292929;
+    --opaque-tile-bg: #2D2D2D;
+    --opaque-card-bg: #303030;
+    --opaque-bar-bg: #242424;
+    --opaque-hover: #323232;
+    --opaque-pressed: #2B2B2B;
+    --opaque-selection: #334750;
+    --opaque-border: #343434;
+    --opaque-divider: #303030;
+    --opaque-control-edge: #9B9B9B;
+    --wall-base: #182028;
+    --wall-shape-a: #24384A;
+    --wall-shape-b: #3B3025;
+    --wall-shape-c: #1E3834;
+    --wall-shape-d: #2A2E35;
+    --glass-rim: rgba(255,255,255,0.16);
+    --lens-bg: rgba(255,255,255,0.10);
+    --lens-border: rgba(96,205,255,0.40);
+    --tint-veil: rgba(32,32,32,0.52);
+    --surface-veil: rgba(32,32,32,0.62);
+    --scrim-soft: rgba(0,0,0,0.22);
+  }
+  :root[data-color-preset="terracotta"]:not([data-theme="light"]):not([data-theme="black"]) {
+    --color-selection: rgba(242,160,114,0.18);
+    --color-accent: #F2A072;
+    --color-accent-text: #F6B089;
+    --opaque-selection: #4D3E36;
+    --lens-border: rgba(242,160,114,0.40);
+  }
+  :root[data-color-preset="emerald"]:not([data-theme="light"]):not([data-theme="black"]) {
+    --color-selection: rgba(98,217,166,0.18);
+    --color-accent: #62D9A6;
+    --color-accent-text: #78E1B4;
+    --opaque-selection: #334940;
+    --lens-border: rgba(98,217,166,0.40);
+  }
+  :root[data-color-preset="violet"]:not([data-theme="light"]):not([data-theme="black"]) {
+    --color-selection: rgba(198,161,255,0.18);
+    --color-accent: #C6A1FF;
+    --color-accent-text: #D2B4FF;
+    --opaque-selection: #453F50;
+    --lens-border: rgba(198,161,255,0.40);
+  }
+  :root[data-color-preset="rose"]:not([data-theme="light"]):not([data-theme="black"]) {
+    --color-selection: rgba(255,148,173,0.18);
+    --color-accent: #FF94AD;
+    --color-accent-text: #FFA6BC;
+    --opaque-selection: #503C41;
+    --lens-border: rgba(255,148,173,0.40);
+  }
+  :root[data-color-preset="graphite"]:not([data-theme="light"]):not([data-theme="black"]) {
+    --color-selection: rgba(168,188,210,0.18);
+    --color-accent: #A8BCD2;
+    --color-accent-text: #B9CBE0;
+    --opaque-selection: #404347;
+    --lens-border: rgba(168,188,210,0.40);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-window-bg: #202020;
+  --color-content-bg: rgba(255,255,255,0.04);
+  --color-tile-bg: rgba(255,255,255,0.06);
+  --color-card-bg: rgba(255,255,255,0.07);
+  --color-bar-bg: rgba(38,38,38,0.70);
+  --color-hover: rgba(255,255,255,0.08);
+  --color-pressed: rgba(255,255,255,0.05);
+  --color-selection: rgba(96,205,255,0.18);
+  --color-border: rgba(255,255,255,0.09);
+  --color-divider: rgba(255,255,255,0.07);
+  --color-control-edge: rgba(255,255,255,0.55);
+  --color-ink: #F3F3F3;
+  --color-muted: #B4B4B4;
+  --color-accent: #60CDFF;
+  --color-accent-text: #76D4FF;
+  --color-on-accent: #101418;
+  --color-danger: #FF99A4;
+  --wall-base: #182028;
+  --wall-shape-a: #24384A;
+  --wall-shape-b: #3B3025;
+  --wall-shape-c: #1E3834;
+  --wall-shape-d: #2A2E35;
+  --glass-rim: rgba(255,255,255,0.16);
+  --lens-bg: rgba(255,255,255,0.10);
+  --lens-border: rgba(96,205,255,0.40);
+  --tint-veil: rgba(32,32,32,0.52);
+  --surface-veil: rgba(32,32,32,0.62);
+  --scrim-soft: rgba(0,0,0,0.22);
+}
+:root[data-color-preset="terracotta"][data-theme="dark"] {
+  --color-selection: rgba(242,160,114,0.18);
+  --color-accent: #F2A072;
+  --color-accent-text: #F6B089;
+  --lens-border: rgba(242,160,114,0.40);
+}
+:root[data-color-preset="emerald"][data-theme="dark"] {
+  --color-selection: rgba(98,217,166,0.18);
+  --color-accent: #62D9A6;
+  --color-accent-text: #78E1B4;
+  --lens-border: rgba(98,217,166,0.40);
+}
+:root[data-color-preset="violet"][data-theme="dark"] {
+  --color-selection: rgba(198,161,255,0.18);
+  --color-accent: #C6A1FF;
+  --color-accent-text: #D2B4FF;
+  --lens-border: rgba(198,161,255,0.40);
+}
+:root[data-color-preset="rose"][data-theme="dark"] {
+  --color-selection: rgba(255,148,173,0.18);
+  --color-accent: #FF94AD;
+  --color-accent-text: #FFA6BC;
+  --lens-border: rgba(255,148,173,0.40);
+}
+:root[data-color-preset="graphite"][data-theme="dark"] {
+  --color-selection: rgba(168,188,210,0.18);
+  --color-accent: #A8BCD2;
+  --color-accent-text: #B9CBE0;
+  --lens-border: rgba(168,188,210,0.40);
+}
+
+:root[data-theme="black"] {
+  color-scheme: dark;
+  --color-window-bg: #000000;
+  --color-content-bg: #0B0B0B;
+  --color-tile-bg: #121212;
+  --color-card-bg: #161616;
+  --color-bar-bg: #0A0A0A;
+  --color-hover: #1E1E1E;
+  --color-pressed: #141414;
+  --color-selection: #1A2E37;
+  --color-border: #262626;
+  --color-divider: #1F1F1F;
+  --color-control-edge: #8A8A8A;
+  --color-ink: #F5F5F5;
+  --color-muted: #ADADAD;
+  --color-accent: #60CDFF;
+  --color-accent-text: #76D4FF;
+  --color-on-accent: #101418;
+  --color-danger: #FF99A4;
+  --wall-base: #000000;
+  --wall-shape-a: #0A0A0A;
+  --wall-shape-b: #0F0F0F;
+  --wall-shape-c: #0C0C0C;
+  --wall-shape-d: #121212;
+  --glass-rim: #262626;
+  --lens-bg: #161616;
+  --lens-border: #60CDFF;
+  --tint-veil: #000000;
+  --surface-veil: #0B0B0B;
+  --scrim-soft: #121212;
+}
+:root[data-color-preset="terracotta"][data-theme="black"] {
+  --color-selection: #35261E;
+  --color-accent: #F2A072;
+  --color-accent-text: #F6B089;
+  --lens-border: #F2A072;
+}
+:root[data-color-preset="emerald"][data-theme="black"] {
+  --color-selection: #1B3027;
+  --color-accent: #62D9A6;
+  --color-accent-text: #78E1B4;
+  --lens-border: #62D9A6;
+}
+:root[data-color-preset="violet"][data-theme="black"] {
+  --color-selection: #2D2637;
+  --color-accent: #C6A1FF;
+  --color-accent-text: #D2B4FF;
+  --lens-border: #C6A1FF;
+}
+:root[data-color-preset="rose"][data-theme="black"] {
+  --color-selection: #372428;
+  --color-accent: #FF94AD;
+  --color-accent-text: #FFA6BC;
+  --lens-border: #FF94AD;
+}
+:root[data-color-preset="graphite"][data-theme="black"] {
+  --color-selection: #272B2F;
+  --color-accent: #A8BCD2;
+  --color-accent-text: #B9CBE0;
+  --lens-border: #A8BCD2;
+}
+
+:root[data-surface="opaque"]:not([data-theme="dark"]):not([data-theme="black"]) {
+  --color-window-bg: var(--opaque-window-bg);
+  --color-content-bg: var(--opaque-content-bg);
+  --color-tile-bg: var(--opaque-tile-bg);
+  --color-card-bg: var(--opaque-card-bg);
+  --color-bar-bg: var(--opaque-bar-bg);
+  --color-hover: var(--opaque-hover);
+  --color-pressed: var(--opaque-pressed);
+  --color-selection: var(--opaque-selection);
+  --color-border: var(--opaque-border);
+  --color-divider: var(--opaque-divider);
+  --color-control-edge: var(--opaque-control-edge);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-surface="opaque"]:not([data-theme="light"]):not([data-theme="black"]) {
+    --color-window-bg: var(--opaque-dark-window-bg);
+    --color-content-bg: var(--opaque-dark-content-bg);
+    --color-tile-bg: var(--opaque-dark-tile-bg);
+    --color-card-bg: var(--opaque-dark-card-bg);
+    --color-bar-bg: var(--opaque-dark-bar-bg);
+    --color-hover: var(--opaque-dark-hover);
+    --color-pressed: var(--opaque-dark-pressed);
+    --color-selection: var(--opaque-dark-selection);
+    --color-border: var(--opaque-dark-border);
+    --color-divider: var(--opaque-dark-divider);
+    --color-control-edge: var(--opaque-dark-control-edge);
+  }
+}
+
+:root[data-theme="dark"][data-surface="opaque"] {
+  --color-window-bg: var(--opaque-dark-window-bg);
+  --color-content-bg: var(--opaque-dark-content-bg);
+  --color-tile-bg: var(--opaque-dark-tile-bg);
+  --color-card-bg: var(--opaque-dark-card-bg);
+  --color-bar-bg: var(--opaque-dark-bar-bg);
+  --color-hover: var(--opaque-dark-hover);
+  --color-pressed: var(--opaque-dark-pressed);
+  --color-selection: var(--opaque-dark-selection);
+  --color-border: var(--opaque-dark-border);
+  --color-divider: var(--opaque-dark-divider);
+  --color-control-edge: var(--opaque-dark-control-edge);
+}
+
+:root[data-density="compact"] {
+  --h-tabs: 32px;
+  --h-address: 40px;
+  --h-command: 38px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-ink);
+  background-color: var(--color-window-bg);
+}
+
+h1, h2, h3, p, ul, ol {
+  margin: 0;
+}
+
+button, input, select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+button:disabled,
+input:disabled,
+select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Stage & simulated live behind-window backdrop */
+.stage {
+  position: relative;
+  min-height: 100vh;
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  background-color: var(--wall-base);
+}
+
+:root[data-surface="opaque"] .stage,
+:root[data-theme="black"] .stage,
+:root[data-material="solid"] .stage {
+  background-color: var(--color-window-bg);
+}
+
+.backdrop-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.backdrop-scene {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform: translate3d(var(--hg-refract-x), var(--hg-refract-y), 0) scale(1.04);
+  filter: blur(var(--hg-blur)) saturate(var(--hg-sat));
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-material="mica"] .backdrop-scene {
+  filter: blur(42px) saturate(110%);
+  transform: scale(1.06);
+}
+
+:root[data-material="mica_alt"] .backdrop-scene {
+  filter: blur(36px) saturate(122%);
+  transform: scale(1.08);
+}
+
+:root[data-material="acrylic"] .backdrop-scene {
+  filter: blur(22px) saturate(135%);
+  transform: scale(1.04);
+}
+
+:root[data-material="solid"] .backdrop-scene,
+:root[data-surface="opaque"] .backdrop-scene,
+:root[data-theme="black"] .backdrop-scene {
+  opacity: 0;
+}
+
+.backdrop-tint {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--tint-veil);
+  opacity: var(--hg-tint-opacity);
+  transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-material="solid"] .backdrop-tint,
+:root[data-surface="opaque"] .backdrop-tint,
+:root[data-theme="black"] .backdrop-tint {
+  background-color: var(--color-window-bg);
+  opacity: 1;
+}
+
+/* Preview toolbar outside the desktop shell */
+.preview-controls {
+  position: relative;
+  z-index: 2;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 10px var(--space-lg);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bar-bg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.control-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.cluster-label {
+  font-size: 12px;
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-content-bg);
+}
+
+.seg-btn {
+  border: 0;
+  background-color: transparent;
+  color: var(--color-ink);
+  padding: 5px 10px;
+  border-radius: var(--radius-check);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 400;
+  transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1), color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.seg-btn:hover {
+  background-color: var(--color-hover);
+}
+
+.seg-btn:active {
+  background-color: var(--color-pressed);
+  transform: scale(0.98);
+}
+
+.seg-btn[aria-pressed="true"] {
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+.swatch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-border);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), border-color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.swatch-btn:hover {
+  transform: scale(1.08);
+}
+
+.swatch-btn:active {
+  transform: scale(0.94);
+}
+
+.swatch-btn[aria-pressed="true"] {
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 2px var(--color-card-bg);
+}
+
+.swatch-fluent-blue { background-color: var(--swatch-fluent-blue); }
+.swatch-terracotta { background-color: var(--swatch-terracotta); }
+.swatch-emerald { background-color: var(--swatch-emerald); }
+.swatch-violet { background-color: var(--swatch-violet); }
+.swatch-rose { background-color: var(--swatch-rose); }
+.swatch-graphite { background-color: var(--swatch-graphite); }
+
+/* Desktop shell container */
+.app-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  background-color: color-mix(in srgb, var(--color-window-bg) calc(var(--hg-surface-opacity) * 100%), transparent);
+  box-shadow: inset 0 1px 0 var(--glass-rim);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+:root[data-surface="opaque"] .app-shell,
+:root[data-theme="black"] .app-shell,
+:root[data-material="solid"] .app-shell {
+  background-color: var(--color-window-bg);
+  box-shadow: none;
+}
+
+/* Layer 1: Transparent title/tab strip (40px / 32px compact) */
+.chrome-tabs {
+  min-height: var(--h-tabs);
+  padding: 0 var(--space-sm) 0 var(--space-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  border-bottom: 1px solid var(--color-divider);
+  background-color: transparent;
+}
+
+.shell-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.shell-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.tab-strip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.tab-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1), color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tab-pill:hover {
+  background-color: var(--color-hover);
+  color: var(--color-ink);
+}
+
+.tab-pill:active {
+  background-color: var(--color-pressed);
+}
+
+.tab-pill[aria-selected="true"] {
+  background-color: var(--color-card-bg);
+  border-color: var(--color-border);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.caption-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.caption-btn {
+  width: 34px;
+  height: 26px;
+  border: 0;
+  border-radius: var(--radius-check);
+  background-color: transparent;
+  color: var(--color-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.caption-btn:hover {
+  background-color: var(--color-hover);
+}
+
+.caption-btn:active {
+  background-color: var(--color-pressed);
+}
+
+/* Address / breadcrumb row (48px / 40px compact) */
+.chrome-address {
+  min-height: var(--h-address);
+  padding: 6px var(--space-md);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  background-color: var(--color-bar-bg);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.address-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 260px;
+  padding: 4px 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-content-bg);
+}
+
+.crumb-btn {
+  border: 0;
+  background-color: transparent;
+  color: var(--color-ink);
+  padding: 2px 6px;
+  border-radius: var(--radius-check);
+  cursor: pointer;
+  font-size: 12px;
+  transition: background-color 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.crumb-btn:hover {
+  background-color: var(--color-hover);
+}
+
+.crumb-btn:active {
+  background-color: var(--color-pressed);
+}
+
+.crumb-sep {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.status-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.metric-value {
+  font-family: var(--font-code);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--color-ink);
+}
+
+/* Command bar (44px / 38px compact) */
+.chrome-commands {
+  min-height: var(--h-command);
+  padding: 6px var(--space-md);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  background-color: var(--color-bar-bg);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.cmd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card-bg);
+  color: var(--color-ink);
+  cursor: pointer;
+  font-size: 12px;
+  transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1), border-color 140ms cubic-bezier(0.16, 1, 0.3, 1), transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cmd-btn:hover {
+  background-color: var(--color-hover);
+}
+
+.cmd-btn:active {
+  background-color: var(--color-pressed);
+  transform: scale(0.98);
+}
+
+.cmd-btn.is-primary {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+.cmd-btn.is-danger {
+  color: var(--color-danger);
+}
+
+/* Layer 2: Two-pane Settings layout (232px rail + 980px max detail canvas) */
+.settings-layout {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 620px;
+  flex: 1 1 auto;
+}
+
+.settings-layout.is-rail-collapsed {
+  grid-template-columns: 56px minmax(0, 1fr);
+}
+
+.settings-rail {
+  padding: var(--space-md) var(--space-sm);
+  border-right: 1px solid var(--color-divider);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  background-color: transparent;
+  min-width: 0;
+}
+
+.rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-sm);
+  gap: var(--space-xs);
+}
+
+.rail-heading {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-ink);
+  overflow-wrap: break-word;
+}
+
+.settings-layout.is-rail-collapsed .rail-heading,
+.settings-layout.is-rail-collapsed .rail-search-wrap,
+.settings-layout.is-rail-collapsed .nav-text,
+.settings-layout.is-rail-collapsed .rail-footnote {
+  display: none;
+}
+
+.rail-search-wrap {
+  position: relative;
+  padding: 0 4px;
+}
+
+.search-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px 0 30px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-control-edge);
+  background-color: var(--color-card-bg);
+  color: var(--color-ink);
+  font-size: 13px;
+}
+
+.search-input::placeholder {
+  color: var(--color-muted);
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+.search-results {
+  margin-top: 6px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card-bg);
+  max-height: 240px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.search-results[hidden] {
+  display: none;
+}
+
+.search-hit-btn {
+  border: 0;
+  border-bottom: 1px solid var(--color-divider);
+  background-color: transparent;
+  padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: background-color 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.search-hit-btn:last-child {
+  border-bottom: 0;
+}
+
+.search-hit-btn:hover {
+  background-color: var(--color-hover);
+}
+
+.search-hit-btn:active {
+  background-color: var(--color-pressed);
+}
+
+.search-hit-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.search-hit-path {
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+/* Left nav list with Optical Lens gliding pill + 3px accent indicator */
+.nav-list {
+  position: relative;
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.optical-lens {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 38px;
+  border-radius: var(--radius-control);
+  background-color: var(--lens-bg);
+  border: 1px solid var(--lens-border);
+  box-shadow: inset 0 1px 0 var(--glass-rim);
+  pointer-events: none;
+  z-index: 0;
+  transform: translate3d(0, var(--lens-y, 0px), 0);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root:not([data-material="hyperglass"]) .optical-lens,
+:root[data-surface="opaque"] .optical-lens,
+:root[data-theme="black"] .optical-lens {
+  display: none;
+}
+
+.nav-item {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1), color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.settings-layout.is-rail-collapsed .nav-item {
+  justify-content: center;
+  padding: 8px;
+}
+
+.nav-item:hover {
+  background-color: var(--color-hover);
+}
+
+.nav-item:active {
+  background-color: var(--color-pressed);
+}
+
+.nav-item[aria-current="page"] {
+  background-color: var(--color-selection);
+  font-weight: 600;
+}
+
+/* 3 px left-edge accent pill (8 px outer inset for single selection) */
+.nav-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent);
+}
+
+.rail-footnote {
+  margin-top: auto;
+  padding: 8px;
+  font-size: 12px;
+  color: var(--color-muted);
+  border-top: 1px solid var(--color-divider);
+}
+
+/* Right detail pane (max-width 980px scrolling container) */
+.settings-detail {
+  background-color: var(--color-content-bg);
+  overflow-y: auto;
+  padding: var(--space-xl);
+  min-width: 0;
+}
+
+.detail-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.subpage-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.back-nav {
+  display: flex;
+  align-items: center;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background-color: transparent;
+  color: var(--color-accent-text);
+  padding: 4px 6px;
+  margin-left: -6px;
+  border-radius: var(--radius-check);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.back-btn:hover {
+  background-color: var(--color-hover);
+}
+
+.back-btn:active {
+  background-color: var(--color-pressed);
+}
+
+.detail-heading {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-ink);
+  overflow-wrap: break-word;
+}
+
+.detail-lead {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.section-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.group-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+/* Setting Card (64 px min-height, 8 px radius, 1 px border, wrapping below 120 px label width) */
+.setting-card {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card-bg);
+  overflow: hidden;
+  transition: border-color 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.setting-row {
+  min-height: 64px;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.setting-lead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 220px;
+  min-width: 120px;
+}
+
+.row-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--color-ink);
+}
+
+.row-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 120px;
+}
+
+.row-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.row-desc {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.row-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Whole-row clickable expander header + 56px indented 48px child rows */
+.expander-head {
+  display: flex;
+  align-items: stretch;
+  min-height: 64px;
+}
+
+.expander-toggle {
+  flex: 1 1 auto;
+  min-height: 64px;
+  padding: 12px 16px;
+  border: 0;
+  background-color: transparent;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  text-align: left;
+  transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.expander-toggle:hover {
+  background-color: var(--color-hover);
+}
+
+.expander-toggle:active {
+  background-color: var(--color-pressed);
+}
+
+.expander-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.chevron {
+  width: 16px;
+  height: 16px;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.expander-toggle[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.expander-body {
+  border-top: 1px solid var(--color-divider);
+}
+
+.expander-body[hidden] {
+  display: none;
+}
+
+.expander-row {
+  min-height: 48px;
+  padding: 10px 16px 10px 56px;
+  border-top: 1px solid var(--color-divider);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.expander-row:first-child {
+  border-top: 0;
+}
+
+.expander-row[hidden] {
+  display: none;
+}
+
+.inline-note {
+  padding: 10px 16px 10px 56px;
+  border-top: 1px solid var(--color-divider);
+  font-size: 12px;
+  color: var(--color-muted);
+  background-color: var(--scrim-soft);
+}
+
+.is-search-hit {
+  background-color: var(--color-selection);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+/* Liquid Controls: refractive capsule switch, range slider, and select */
+.liquid-switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-control-edge);
+  background-color: var(--color-content-bg);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.liquid-switch:hover {
+  background-color: var(--color-hover);
+}
+
+.liquid-switch[aria-checked="true"] {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.liquid-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-ink);
+  transform: translate3d(3px, 0, 0);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.liquid-switch[aria-checked="true"] .liquid-thumb {
+  background-color: var(--color-on-accent);
+  transform: translate3d(23px, 0, 0);
+}
+
+.liquid-switch:active .liquid-thumb {
+  transform: translate3d(3px, 0, 0) scaleX(1.22);
+}
+
+.liquid-switch[aria-checked="true"]:active .liquid-thumb {
+  transform: translate3d(20px, 0, 0) scaleX(1.22);
+}
+
+.liquid-select {
+  min-width: 164px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-control-edge);
+  background-color: var(--color-card-bg);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.liquid-select:hover {
+  background-color: var(--color-hover);
+}
+
+.liquid-select:active {
+  background-color: var(--color-pressed);
+}
+
+.slider-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 210px;
+}
+
+.liquid-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 156px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-border);
+  border: 1px solid var(--color-control-edge);
+  cursor: pointer;
+}
+
+.liquid-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent);
+  border: 2px solid var(--color-card-bg);
+  box-shadow: 0 0 0 1px var(--color-control-edge);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.liquid-range:active::-webkit-slider-thumb {
+  transform: scaleX(1.24) scaleY(0.92);
+}
+
+.liquid-range::-moz-range-thumb {
+  width: 20px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent);
+  border: 2px solid var(--color-card-bg);
+  box-shadow: 0 0 0 1px var(--color-control-edge);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.slider-readout {
+  min-width: 34px;
+  text-align: right;
+  font-family: var(--font-code);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--color-ink);
+}
+
+/* Home view: Dismissible 2-column Quick Setup + Quick Access tiles + contiguous multi-select */
+.onboarding-box {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card-bg);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.onboarding-box[hidden] {
+  display: none;
+}
+
+.onboarding-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.onboarding-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.onboarding-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.onboarding-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-tile-bg);
+  cursor: pointer;
+  transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.onboarding-step:hover {
+  background-color: var(--color-hover);
+}
+
+.onboarding-step input[type="checkbox"] {
+  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-check);
+  accent-color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--space-sm);
+}
+
+.access-tile {
+  position: relative;
+  min-height: 64px;
+  padding: 12px 14px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-tile-bg);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.access-tile:hover {
+  background-color: var(--color-hover);
+}
+
+.access-tile:active {
+  background-color: var(--color-pressed);
+}
+
+/* Contiguous multi-selection 3px left-edge joined accent pill showcase */
+.joined-list {
+  list-style: none;
+  padding: 4px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.joined-row {
+  position: relative;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  color: var(--color-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.joined-row:hover {
+  background-color: var(--color-hover);
+}
+
+.joined-row:active {
+  background-color: var(--color-pressed);
+}
+
+.joined-row[aria-selected="true"] {
+  background-color: var(--color-selection);
+}
+
+.joined-row[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 3px;
+  background-color: var(--color-accent);
+  top: 8px;
+  bottom: 8px;
+  border-radius: var(--radius-pill);
+}
+
+.joined-row[data-join="start"]::before {
+  top: 8px;
+  bottom: 1px;
+  border-radius: 999px 999px 1px 1px;
+}
+
+.joined-row[data-join="middle"]::before {
+  top: 1px;
+  bottom: 1px;
+  border-radius: 1px;
+}
+
+.joined-row[data-join="end"]::before {
+  top: 1px;
+  bottom: 8px;
+  border-radius: 1px 1px 999px 999px;
+}
+
+/* 17-token live swatch grid */
+.token-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: var(--space-sm);
+}
+
+.token-cell {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card-bg);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.token-chip {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-control-edge);
+  flex-shrink: 0;
+}
+
+.token-chip-window-bg { background-color: var(--color-window-bg); }
+.token-chip-content-bg { background-color: var(--color-content-bg); }
+.token-chip-tile-bg { background-color: var(--color-tile-bg); }
+.token-chip-card-bg { background-color: var(--color-card-bg); }
+.token-chip-bar-bg { background-color: var(--color-bar-bg); }
+.token-chip-hover { background-color: var(--color-hover); }
+.token-chip-pressed { background-color: var(--color-pressed); }
+.token-chip-selection { background-color: var(--color-selection); }
+.token-chip-border { background-color: var(--color-border); }
+.token-chip-divider { background-color: var(--color-divider); }
+.token-chip-control-edge { background-color: var(--color-control-edge); }
+.token-chip-ink { background-color: var(--color-ink); }
+.token-chip-muted { background-color: var(--color-muted); }
+.token-chip-accent { background-color: var(--color-accent); }
+.token-chip-accent-text { background-color: var(--color-accent-text); }
+.token-chip-on-accent { background-color: var(--color-on-accent); }
+.token-chip-danger { background-color: var(--color-danger); }
+
+.token-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.token-role {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.token-hex {
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.pane-section[hidden] {
+  display: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 760px) {
+  .stage {
+    padding: var(--space-sm);
+  }
+  .settings-layout {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .rail-heading,
+  .rail-search-wrap,
+  .nav-text,
+  .rail-footnote {
+    display: none;
+  }
+  .nav-item {
+    justify-content: center;
+    padding: 8px;
+  }
+  .settings-detail {
+    padding: var(--space-md);
+  }
+  .expander-row,
+  .inline-note {
+    padding-left: 16px;
+  }
+  .onboarding-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <!-- Simulated desktop wallpaper behind glass (inline SVG, zero external assets) -->
+  <div class="backdrop-canvas" aria-hidden="true">
+    <svg class="backdrop-scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="1440" height="900" fill="var(--wall-base)"></rect>
+      <path d="M-80 680 C240 520 520 790 880 560 C1140 390 1320 480 1520 340 L1520 960 L-80 960 Z" fill="var(--wall-shape-a)"></path>
+      <circle cx="290" cy="210" r="240" fill="var(--wall-shape-b)"></circle>
+      <circle cx="1140" cy="270" r="280" fill="var(--wall-shape-c)"></circle>
+      <path d="M-60 220 C310 340 620 110 1020 260 C1230 340 1360 210 1500 180 L1500 -40 L-60 -40 Z" fill="var(--wall-shape-d)" opacity="0.65"></path>
+    </svg>
+  </div>
+  <div class="backdrop-tint" aria-hidden="true"></div>
+
+  <div class="stage">
+    <!-- Interactive preview controls for Theme / Material / Opaque / Preset -->
+    <header class="preview-controls" aria-label="离线预览控制台">
+      <div class="control-cluster">
+        <span class="cluster-label">主题模式</span>
+        <div class="segmented" role="group" aria-label="主题模式切换">
+          <button type="button" class="seg-btn" data-set-theme="light" aria-pressed="true">浅色 Light</button>
+          <button type="button" class="seg-btn" data-set-theme="dark" aria-pressed="false">深色 Dark</button>
+          <button type="button" class="seg-btn" data-set-theme="black" aria-pressed="false">OLED 纯黑</button>
+        </div>
+
+        <span class="cluster-label">材质层级</span>
+        <div class="segmented" role="group" aria-label="材质层级切换">
+          <button type="button" class="seg-btn" data-set-material="mica" aria-pressed="false">Mica</button>
+          <button type="button" class="seg-btn" data-set-material="mica_alt" aria-pressed="false">Mica Alt</button>
+          <button type="button" class="seg-btn" data-set-material="acrylic" aria-pressed="false">Acrylic</button>
+          <button type="button" class="seg-btn" data-set-material="solid" aria-pressed="false">Solid</button>
+          <button type="button" class="seg-btn" data-set-material="hyperglass" aria-pressed="true">HyperGlass</button>
+        </div>
+
+        <button type="button" class="cmd-btn" id="opaqueToggleBtn" aria-pressed="false">不透明回退 Opaque</button>
+      </div>
+
+      <div class="control-cluster">
+        <span class="cluster-label">强调色板</span>
+        <div class="swatch-row" role="group" aria-label="策划预设色板">
+          <button type="button" class="swatch-btn swatch-fluent-blue" data-set-preset="fluent-blue" aria-label="Fluent Blue 流光蓝" title="Fluent Blue" aria-pressed="true"></button>
+          <button type="button" class="swatch-btn swatch-terracotta" data-set-preset="terracotta" aria-label="Terracotta 陶土暖橙" title="Terracotta" aria-pressed="false"></button>
+          <button type="button" class="swatch-btn swatch-emerald" data-set-preset="emerald" aria-label="Emerald 祖母绿" title="Emerald" aria-pressed="false"></button>
+          <button type="button" class="swatch-btn swatch-violet" data-set-preset="violet" aria-label="Violet 紫罗兰" title="Violet" aria-pressed="false"></button>
+          <button type="button" class="swatch-btn swatch-rose" data-set-preset="rose" aria-label="Rose 玫瑰绯红" title="Rose" aria-pressed="false"></button>
+          <button type="button" class="swatch-btn swatch-graphite" data-set-preset="graphite" aria-label="Graphite 石墨灰蓝" title="Graphite" aria-pressed="false"></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Native Glass Desktop Shell -->
+    <main class="app-shell">
+      <!-- Transparent title / tab strip (40 px / 32 px compact) -->
+      <div class="chrome-tabs">
+        <div class="shell-brand">
+          <svg class="row-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <rect x="2.5" y="3.5" width="15" height="13" rx="2.5"></rect>
+            <path d="M7.5 3.5v13"></path>
+          </svg>
+          <span class="shell-title">Native Glass 工作台</span>
+        </div>
+
+        <div class="tab-strip" role="tablist" aria-label="工作区标签">
+          <button type="button" class="tab-pill" role="tab" data-open-pane="appearance" aria-selected="true">外观设置</button>
+          <button type="button" class="tab-pill" role="tab" data-open-pane="home" aria-selected="false">主页引导</button>
+          <button type="button" class="tab-pill" role="tab" data-open-pane="tokens" aria-selected="false">17 令牌校验</button>
+        </div>
+
+        <div class="caption-group" aria-label="示例窗口控制区">
+          <button type="button" class="caption-btn" id="densityToggleBtn" aria-label="切换标准与紧凑密度" title="切换密度">
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M3 6h14M3 10h14M3 14h14"></path>
+            </svg>
+          </button>
+          <button type="button" class="caption-btn" id="railToggleBtn" aria-label="折叠或展开左侧导航栏" title="折叠导航栏">
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="3" y="4" width="14" height="12" rx="2"></rect>
+              <path d="M8 4v12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Address / breadcrumb row (48 px / 40 px compact) -->
+      <div class="chrome-address">
+        <div class="address-crumbs" aria-label="路径地址栏">
+          <button type="button" class="crumb-btn" data-open-pane="home">工作台</button>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <button type="button" class="crumb-btn" id="crumbCurrentBtn" data-open-pane="appearance">设置</button>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <span id="crumbLeafLabel">外观</span>
+        </div>
+        <div class="status-summary">
+          <span>当前材质</span>
+          <span class="metric-value" id="activeMaterialReadout">HyperGlass</span>
+          <span>密度</span>
+          <span class="metric-value" id="densityReadout">40/48/44 px</span>
+        </div>
+      </div>
+
+      <!-- Command bar (44 px / 38 px compact) -->
+      <div class="chrome-commands">
+        <div class="control-cluster">
+          <button type="button" class="cmd-btn" id="jumpClosedExpanderBtn">检索折叠项示例 (text_size)</button>
+          <button type="button" class="cmd-btn" id="resetHyperGlassTopBtn">重置 HyperGlass 参数</button>
+          <button type="button" class="cmd-btn" disabled>只读操作（禁用态示例）</button>
+        </div>
+        <div class="status-summary">
+          <span>对比度基线</span>
+          <span class="metric-value"><abbr title="Web Content Accessibility Guidelines">WCAG</abbr> 2.2 AA</span>
+        </div>
+      </div>
+
+      <!-- Two-pane Settings layout (232 px rail + 980 px max-width right detail pane) -->
+      <div class="settings-layout" id="settingsLayout">
+        <aside class="settings-rail" aria-label="设置分类导航">
+          <div class="rail-head">
+            <h1 class="rail-heading">设置</h1>
+          </div>
+
+          <div class="rail-search-wrap">
+            <svg class="search-icon" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5"></circle>
+              <path d="M13.2 13.2L17 17"></path>
+            </svg>
+            <input type="search" id="settingsSearch" class="search-input" placeholder="搜索设置与折叠子项..." aria-label="搜索设置与折叠子项">
+            <div class="search-results" id="searchResults" role="listbox" aria-label="设置搜索结果" hidden></div>
+          </div>
+
+          <nav aria-label="设置分类列表">
+            <ul class="nav-list" id="railNavList">
+              <li class="optical-lens" id="opticalLens" aria-hidden="true"></li>
+              <li>
+                <button type="button" class="nav-item" data-pane="appearance" aria-current="page" title="外观 Appearance">
+                  <svg class="row-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <circle cx="10" cy="10" r="6.5"></circle>
+                    <path d="M10 3.5v13"></path>
+                  </svg>
+                  <span class="nav-text">外观</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="nav-item" data-pane="home" title="主页与快速配置 Home">
+                  <svg class="row-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M3.5 9.5L10 4l6.5 5.5v6.5h-4.5v-4.5H8V16H3.5z"></path>
+                  </svg>
+                  <span class="nav-text">主页与引导</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="nav-item" data-pane="controls" title="交互控件与多选 Controls">
+                  <svg class="row-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <rect x="3" y="6" width="14" height="8" rx="4"></rect>
+                    <circle cx="13" cy="10" r="2.2"></circle>
+                  </svg>
+                  <span class="nav-text">流体控件</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="nav-item" data-pane="tokens" title="17 项标准色板令牌 Tokens">
+                  <svg class="row-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <rect x="3" y="3" width="6" height="6" rx="1.5"></rect>
+                    <rect x="11" y="3" width="6" height="6" rx="1.5"></rect>
+                    <rect x="3" y="11" width="6" height="6" rx="1.5"></rect>
+                    <rect x="11" y="11" width="6" height="6" rx="1.5"></rect>
+                  </svg>
+                  <span class="nav-text">令牌与对比</span>
+                </button>
+              </li>
+            </ul>
+          </nav>
+
+          <p class="rail-footnote">提示：尝试搜索 <span class="metric-value">solid_cleartype</span> 或 <span class="metric-value">ui_scale</span> 跳转到折叠子项。</p>
+        </aside>
+
+        <section class="settings-detail" id="detailPane" aria-label="设置详情区域">
+          <div class="detail-inner">
+            <div class="sr-only" id="liveAnnouncer" aria-live="polite"></div>
+
+            <!-- PANE 1: APPEARANCE -->
+            <div class="pane-section" data-pane-content="appearance">
+              <div class="subpage-header">
+                <nav class="back-nav" aria-label="子页返回导航">
+                  <button type="button" class="back-btn" data-open-pane="home">&lt; 外观</button>
+                </nav>
+                <h2 class="detail-heading">外观与桌面材质</h2>
+                <p class="detail-lead">统一配置键覆盖主题模式、OS 分层材质、不透明回退及按需开启的 HyperGlass 光学层。</p>
+              </div>
+
+              <!-- Theme & Icon Theme Card -->
+              <div class="section-group">
+                <h3 class="group-title">主题与色板</h3>
+                <div class="setting-card" id="setting-theme" data-search="theme 主题 浅色 深色 black OLED 纯黑">
+                  <div class="setting-row">
+                    <div class="setting-lead">
+                      <svg class="row-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <circle cx="10" cy="10" r="4"></circle>
+                        <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2"></path>
+                      </svg>
+                      <div class="row-copy">
+                        <span class="row-title">主题模式 (theme)</span>
+                        <span class="row-desc">切换浅色、深色或 OLED 纯黑 (black)，纯黑模式强制所有表面 alpha == 1.0。</span>
+                      </div>
+                    </div>
+                    <div class="row-control">
+                      <select id="themeSelect" class="liquid-select" aria-label="主题模式">
+                        <option value="light">浅色 (light)</option>
+                        <option value="dark">深色 (dark)</option>
+                        <option value="black">OLED 纯黑 (black)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="setting-card" id="setting-accent" data-search="accent 强调色 预设色板 fluent-blue terracotta emerald violet rose graphite accent_follow_os accent_custom">
+                  <div class="setting-row">
+                    <div class="setting-lead">
+                      <svg class="row-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path d="M10 3a7 7 0 1 0 7 7c0-1.1-.9-2-2-2h-1.5a1.5 1.5 0 0 1 0-3H15"></path>
+                      </svg>
+                      <div class="row-copy">
+                        <span class="row-title">强调色与系统跟随 (accent)</span>
+                        <span class="row-desc">从六套通过六组 <abbr title="Web Content Accessibility Guidelines">WCAG</abbr> 2.2 AA 门禁的色板中选择，或跟随系统强调色。</span>
+                      </div>
+                    </div>
+                    <div class="row-control">
+                      <button type="button" class="liquid-switch" id="osAccentSwitch" role="switch" aria-checked="false" aria-label="跟随操作系统强调色">
+                        <span class="liquid-thumb"></span>
+                      </button>
+                      <span class="row-desc">跟随系统</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Backdrop & Material Whole-Row Expander -->
+              <div class="section-group">
+                <h3 class="group-title">窗口材质与弹层策略</h3>
+                <div class="setting-card" id="expander-backdrop" data-expander="backdrop">
+                  <div class="expander-head">
+                    <button type="button" class="expander-toggle" aria-expanded="true" aria-controls="body-backdrop">
+                      <span class="setting-lead">
+                        <svg class="row-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                          <rect x="3" y="4" width="14" height="12" rx="2.5"></rect>
+                          <path d="M3 9h14"></path>
+                        </svg>
+                        <span class="row-copy">
+                          <span class="row-title">窗口背景材质 (backdrop)</span>
+                          <span class="row-desc">按宿主 OS 能力诚实分层：Mica、Mica Alt、Acrylic、Solid 与 HyperGlass。</span>
+                        </span>
+                      </span>
+                      <span class="expander-meta">
+                        <span id="backdropSummary">HyperGlass</span>
+                        <svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                          <path d="M5.5 7.5L10 12l4.5-4.5"></path>
+                        </svg>
+                      </span>
+                    </button>
+                  </div>
+                  <div class="expander-body" id="body-backdrop">
+                    <div class="expander-row" id="row-backdrop-select" data-search="backdrop 材质 mica mica_alt acrylic solid hyperglass">
+                      <div class="row-copy">
+                        <span class="row-title">主窗口材质 (backdrop)</span>
+                        <span class="row-desc">切换当前预览壳层的模拟材质层级，观察背景模糊与边界清晰度。</span>
+                      </div>
+                      <div class="row-control">
+                        <select id="backdropSelect" class="liquid-select" aria-label="主窗口材质">
+                          <option value="mica">Mica (Win11 默认)</option>
+                          <option value="mica_alt">Mica Alt (标签窗)</option>
+                          <option value="acrylic">Acrylic (半透明)</option>
+                          <option value="solid">Solid (纯色不透明)</option>
+                          <option value="hyperglass" selected>HyperGlass (实时折射)</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="inline-note" id="backdropCapabilityNote">
+                      当前预览模式：HyperGlass 实时磨砂与折射层。真实 Windows 宿主自动按 24H2 WGC 排除列表或 DXGI 桌面复制降级；高对比度、降低透明与 OLED 纯黑下无条件回退不透明 Solid。
+                    </div>
+
+                    <div class="expander-row" id="row-solid-cleartype" data-search="solid_cleartype cleartype 次像素 文本渲染 不透明" hidden>
+                      <div class="row-copy">
+                        <span class="row-title">不透明模式启用 ClearType (solid_cleartype)</span>
+                        <span class="row-desc">仅在 Solid 或不透明回退生效时显示，提升 Windows 纯色底上的中英文锐度。</span>
+                      </div>
+                      <div class="row-control">
+                        <button type="button" class="liquid-switch" id="solidCleartypeSwitch" role="switch" aria-checked="true" aria-label="不透明模式启用 ClearType">
+                          <span class="liquid-thumb"></span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="expander-row" id="row-menu-material" data-search="menu_material 菜单材质 弹层 浮层 popup">
+                      <div class="row-copy">
+                        <span class="row-title">菜单与弹层材质 (menu_material)</span>
+                        <span class="row-desc">Windows 10、高对比度与 OLED 纯黑模式下强制固定为不透明 Solid。</span>
+                      </div>
+                      <div class="row-control">
+                        <select id="menuMaterialSelect" class="liquid-select" aria-label="菜单与弹层材质">
+                          <option value="solid">不透明 Solid（推荐无光晕）</option>
+                          <option value="auto">跟随系统 (auto)</option>
+                          <option value="acrylic">Acrylic（仅 Win11 支持）</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Conditional HyperGlass 5-Slider Optical Panel + Reset + Freeze Behind -->
+              <div class="section-group" id="hyperglassSection">
+                <h3 class="group-title">HyperGlass 光学参数</h3>
+                <div class="setting-card" id="expander-hyperglass" data-expander="hyperglass">
+                  <div class="expander-head">
+                    <button type="button" class="expander-toggle" aria-expanded="true" aria-controls="body-hyperglass">
+                      <span class="setting-lead">
+                        <svg class="row-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                          <path d="M4 14l4-8 4 5 4-6"></path>
+                        </svg>
+                        <span class="row-copy">
+                          <span class="row-title">五维光学调优 (HyperGlass)</span>
+                          <span class="row-desc">实时调节磨砂、着色、折射、饱和度与表面洗色 (Surface Wash)，仅在支持的宿主显示。</span>
+                        </span>
+                      </span>
+                      <span class="expander-meta">
+                        <span class="metric-value" id="hgSummaryReadout">52 / 50 / 67 / 62 / 50</span>
+                        <svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                          <path d="M5.5 7.5L10 12l4.5-4.5"></path>
+                        </svg>
+                      </span>
+                    </button>
+                  </div>
+                  <div class="expander-body" id="body-hyperglass">
+                    <div class="expander-row" id="row-hg-frost" data-search="hg_frost 磨砂 模糊 hyperglass">
+                      <div class="row-copy">
+                        <span class="row-title">磨砂强度 (hg_frost)</span>
+                        <span class="row-desc">控制背后画面的多级模糊扩散半径（默认 52）。</span>
+                      </div>
+                      <div class="slider-control">
+                        <input type="range" id="hg_frost" name="hg_frost" class="liquid-range" min="0" max="100" value="52" aria-label="磨砂强度 hg_frost">
+                        <output class="slider-readout" for="hg_frost" id="val-hg_frost">52</output>
+                      </div>
+                    </div>
+
+                    <div class="expander-row" id="row-hg-tint" data-search="hg_tint 着色 平衡 hyperglass">
+                      <div class="row-copy">
+                        <span class="row-title">中性着色 (hg_tint)</span>
+                        <span class="row-desc">平衡窗后桌面明暗反差，避免文字底色跳变（默认 50）。</span>
+                      </div>
+                      <div class="slider-control">
+                        <input type="range" id="hg_tint" name="hg_tint" class="liquid-range" min="0" max="100" value="50" aria-label="中性着色 hg_tint">
+                        <output class="slider-readout" for="hg_tint" id="val-hg_tint">50</output>
+                      </div>
+                    </div>
+
+                    <div class="expander-row" id="row-hg-refraction" data-search="hg_refraction 折射 光学透镜 hyperglass">
+                      <div class="row-copy">
+                        <span class="row-title">边缘折射 (hg_refraction)</span>
+                        <span class="row-desc">调节玻璃边缘与 Optical Lens 胶囊的光学位移（默认 67）。</span>
+                      </div>
+                      <div class="slider-control">
+                        <input type="range" id="hg_refraction" name="hg_refraction" class="liquid-range" min="0" max="100" value="67" aria-label="边缘折射 hg_refraction">
+                        <output class="slider-readout" for="hg_refraction" id="val-hg_refraction">67</output>
+                      </div>
+                    </div>
+
+                    <div class="expander-row" id="row-hg-saturation" data-search="hg_saturation 饱和度 色彩 hyperglass">
+                      <div class="row-copy">
+                        <span class="row-title">背后饱和度 (hg_saturation)</span>
+                        <span class="row-desc">调节透过玻璃的壁纸色彩鲜艳程度（默认 62）。</span>
+                      </div>
+                      <div class="slider-control">
+                        <input type="range" id="hg_saturation" name="hg_saturation" class="liquid-range" min="0" max="100" value="62" aria-label="背后饱和度 hg_saturation">
+                        <output class="slider-readout" for="hg_saturation" id="val-hg_saturation">62</output>
+                      </div>
+                    </div>
+
+                    <div class="expander-row" id="row-hg-surface" data-search="hg_surface 表面洗色 surface wash 可读性 hyperglass">
+                      <div class="row-copy">
+                        <span class="row-title">表面洗色 (hg_surface)</span>
+                        <span class="row-desc">控制 Surface Wash 柔光底幕不透明度，守住前景 4.5:1 对比底线（默认 50）。</span>
+                      </div>
+                      <div class="slider-control">
+                        <input type="range" id="hg_surface" name="hg_surface" class="liquid-range" min="0" max="100" value="50" aria-label="表面洗色 hg_surface">
+                        <output class="slider-readout" for="hg_surface" id="val-hg_surface">50</output>
+                      </div>
+                    </div>
+
+                    <div class="expander-row" id="row-hg-reset" data-search="reset 重置 hyperglass 默认参数">
+                      <div class="row-copy">
+                        <span class="row-title">恢复默认光学参数</span>
+                        <span class="row-desc">将五项参数一键还原为 52 / 50 / 67 / 62 / 50。</span>
+                      </div>
+                      <div class="row-control">
+                        <button type="button" class="cmd-btn" id="resetHyperGlassBtn">重置为默认</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="setting-card" id="setting-hg-freeze" data-search="hg_freeze_behind 冻结背景 静态快照 省电 hyperglass">
+                  <div class="setting-row">
+                    <div class="setting-lead">
+                      <svg class="row-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path d="M10 3v14M4 6.5l12 7M16 6.5l-12 7"></path>
+                      </svg>
+                      <div class="row-copy">
+                        <span class="row-title">冻结背后捕获帧 (hg_freeze_behind)</span>
+                        <span class="row-desc">窗后桌面静止时锁定当前采样画面，显著降低空转 GPU 负载。</span>
+                      </div>
+                    </div>
+                    <div class="row-control">
+                      <button type="button" class="liquid-switch" id="hgFreezeSwitch" role="switch" aria-checked="false" aria-label="冻结背后捕获帧 hg_freeze_behind">
+                        <span class="liquid-thumb"></span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Closed Expander 1: Typography & Scale (starts CLOSED to test search jump!) -->
+              <div class="section-group">
+                <h3 class="group-title">排版、图标与目录</h3>
+                <div class="setting-card" id="expander-typography" data-expander="typography">
+                  <div class="expander-head">
+                    <button type="button" class="expander-toggle" aria-expanded="false" aria-controls="body-typography">
+                      <span class="setting-lead">
+                        <svg class="row-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                          <path d="M4 5.5h12M10 5.5v10M7.5 15.5h5"></path>
+                        </svg>
+                        <span class="row-copy">
+                          <span class="row-title">字体与缩放 (Typography &amp; Scale)</span>
+                          <span class="row-desc">默认折叠：包含 font_family、text_size、ui_scale 三个子项，供检索跳转测试。</span>
+                        </span>
+                      </span>
+                      <span class="expander-meta">
+                        <span>3 项设置</span>
+                        <svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                          <path d="M5.5 7.5L10 12l4.5-4.5"></path>
+                        </svg>
+                      </span>
+                    </button>
+                  </div>
+                  <div class="expander-body" id="body-typography" hidden>
+                    <div class="expander-row" id="row-font-family" data-search="font_family 字体 排版 segoe sf pro">
+                      <div class="row-copy">
+                        <span class="row-title">界面字体 (font_family)</span>
+                        <span class="row-desc">优先使用宿主系统可变无衬线字体，Windows DirectWrite 仅使用 400 与 600 字重。</span>
+                      </div>
+                      <div class="row-control">
+                        <select id="fontFamilySelect" class="liquid-select" aria-label="界面字体">
+                          <option value="system">宿主原生栈 (Segoe UI Variable / SF Pro)</option>
+                          <option value="cjk">中文优先回退 (PingFang SC / YaHei UI)</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="expander-row" id="row-text-size" data-search="text_size 字号 文本大小 13px 14px">
+                      <div class="row-copy">
+                        <span class="row-title">正文字号 (text_size)</span>
+                        <span class="row-desc">正文基准字号，数字计数统一开启等宽表格数字 (tnum)。</span>
+                      </div>
+                      <div class="row-control">
+                        <select id="textSizeSelect" class="liquid-select" aria-label="正文字号">
+                          <option value="12">紧凑 12 px</option>
+                          <option value="13" selected>标准 13 px</option>
+                          <option value="14">舒适 14 px</option>
+                          <option value="15">大号 15 px</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="expander-row" id="row-ui-scale" data-search="ui_scale 界面缩放 dpi 100% 125% 150%">
+                      <div class="row-copy">
+                        <span class="row-title">界面缩放 (ui_scale)</span>
+                        <span class="row-desc">支持 80% 至 150% 分档缩放，并与系统 DPI 协同生效。</span>
+                      </div>
+                      <div class="row-control">
+                        <select id="uiScaleSelect" class="liquid-select" aria-label="界面缩放">
+                          <option value="90">90%</option>
+                          <option value="100" selected>100%</option>
+                          <option value="125">125%</option>
+                          <option value="150">150%</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Closed Expander 2: Background, Icon Theme & Theme Folder -->
+                <div class="setting-card" id="expander-assets" data-expander="assets">
+                  <div class="expander-head">
+                    <button type="button" class="expander-toggle" aria-expanded="false" aria-controls="body-assets">
+                      <span class="setting-lead">
+                        <svg class="row-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                          <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4l1.5 1.8h5.5A1.5 1.5 0 0 1 17 8.3v6.2a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 14.5z"></path>
+                        </svg>
+                        <span class="row-copy">
+                          <span class="row-title">背景画布与主题目录 (Background &amp; Theme Folder)</span>
+                          <span class="row-desc">默认折叠：包含 icon_theme、background_color、background_image 与 theme_folder。</span>
+                        </span>
+                      </span>
+                      <span class="expander-meta">
+                        <span>4 项设置</span>
+                        <svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                          <path d="M5.5 7.5L10 12l4.5-4.5"></path>
+                        </svg>
+                      </span>
+                    </button>
+                  </div>
+                  <div class="expander-body" id="body-assets" hidden>
+                    <div class="expander-row" id="row-icon-theme" data-search="icon_theme 图标主题 monochrome fluent">
+                      <div class="row-copy">
+                        <span class="row-title">图标主题 (icon_theme)</span>
+                        <span class="row-desc">单套统一 1.5 px 线宽单色图标，避免混用多套图标库。</span>
+                      </div>
+                      <div class="row-control">
+                        <select class="liquid-select" aria-label="图标主题">
+                          <option value="fluent">Fluent 线性单色</option>
+                          <option value="system">跟随系统符号</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="expander-row" id="row-bg-color" data-search="background_color 背景颜色">
+                      <div class="row-copy">
+                        <span class="row-title">自定义背景色 (background_color)</span>
+                        <span class="row-desc">无壁纸时覆盖默认参考底色，仍受对比度底幕保护。</span>
+                      </div>
+                      <div class="row-control">
+                        <span class="metric-value">跟随色板令牌</span>
+                      </div>
+                    </div>
+
+                    <div class="expander-row" id="row-bg-image" data-search="background_image 背景图片 壁纸">
+                      <div class="row-copy">
+                        <span class="row-title">自定义背景图 (background_image)</span>
+                        <span class="row-desc">本地图像叠加 Surface Wash 洗色层，保证正文可读。</span>
+                      </div>
+                      <div class="row-control">
+                        <button type="button" class="cmd-btn" id="toggleBackdropNoteBtn">切换示例说明</button>
+                      </div>
+                    </div>
+
+                    <div class="expander-row" id="row-theme-folder" data-search="theme_folder 主题目录 自定义主题">
+                      <div class="row-copy">
+                        <span class="row-title">主题目录 (theme_folder)</span>
+                        <span class="row-desc">运行时动态解析配置根目录，绝不硬编码本机绝对路径。</span>
+                      </div>
+                      <div class="row-control">
+                        <span class="metric-value">./themes</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANE 2: HOME (Quick Setup + Quick Access + Reversible Restore) -->
+            <div class="pane-section" data-pane-content="home" hidden>
+              <div class="subpage-header">
+                <h2 class="detail-heading">主页与快速配置</h2>
+                <p class="detail-lead">两列可关闭且可逆的快速配置卡片与 Quick Access 常用入口瓷砖网格。</p>
+              </div>
+
+              <div class="onboarding-box" id="quickSetupBox">
+                <div class="onboarding-head">
+                  <div>
+                    <h3 class="group-title">快速配置 (Quick Setup)</h3>
+                    <p class="row-desc">按需勾选以下建议项，关闭后随时可在下方开关恢复。</p>
+                  </div>
+                  <div class="onboarding-progress">
+                    <span class="metric-value" id="quickSetupCount">2 / 4</span>
+                    <button type="button" class="cmd-btn" id="dismissQuickSetupBtn">隐藏卡片</button>
+                  </div>
+                </div>
+                <div class="onboarding-grid">
+                  <label class="onboarding-step">
+                    <input type="checkbox" class="setup-check" checked>
+                    <span class="row-copy">
+                      <span class="row-title">确认主题模式</span>
+                      <span class="row-desc">按环境选择浅色、深色或 OLED 纯黑。</span>
+                    </span>
+                  </label>
+                  <label class="onboarding-step">
+                    <input type="checkbox" class="setup-check" checked>
+                    <span class="row-copy">
+                      <span class="row-title">选择窗口材质层级</span>
+                      <span class="row-desc">按宿主 OS 能力启用 Mica、Acrylic 或 HyperGlass。</span>
+                    </span>
+                  </label>
+                  <label class="onboarding-step">
+                    <input type="checkbox" class="setup-check">
+                    <span class="row-copy">
+                      <span class="row-title">绑定默认工作目录</span>
+                      <span class="row-desc">启动时直接定位常用工程或文档库。</span>
+                    </span>
+                  </label>
+                  <label class="onboarding-step">
+                    <input type="checkbox" class="setup-check">
+                    <span class="row-copy">
+                      <span class="row-title">核对键盘快捷键</span>
+                      <span class="row-desc">确认搜索与分栏跳转键位符合日常习惯。</span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="setting-card" id="setting-restore-setup" data-search="quick_setup_dismissed 快速配置 恢复 主页">
+                <div class="setting-row">
+                  <div class="setting-lead">
+                    <svg class="row-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                      <path d="M4.5 10a5.5 5.5 0 1 1 1.6 3.9M4.5 14v-3.5H8"></path>
+                    </svg>
+                    <div class="row-copy">
+                      <span class="row-title">在主页显示快速配置卡片</span>
+                      <span class="row-desc">可逆开关：隐藏后保留已完成勾选进度，重新开启即刻恢复。</span>
+                    </div>
+                  </div>
+                  <div class="row-control">
+                    <button type="button" class="liquid-switch" id="restoreSetupSwitch" role="switch" aria-checked="true" aria-label="在主页显示快速配置卡片">
+                      <span class="liquid-thumb"></span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section-group">
+                <h3 class="group-title">快速访问 (Quick Access)</h3>
+                <div class="tile-grid">
+                  <button type="button" class="access-tile" data-open-pane="appearance">
+                    <svg class="row-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                      <circle cx="10" cy="10" r="6"></circle>
+                      <path d="M10 4v12"></path>
+                    </svg>
+                    <span class="row-copy">
+                      <span class="row-title">外观与材质</span>
+                      <span class="row-desc">5 种材质 · 6 套色板</span>
+                    </span>
+                  </button>
+                  <button type="button" class="access-tile" data-open-pane="controls">
+                    <svg class="row-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                      <rect x="3" y="6" width="14" height="8" rx="4"></rect>
+                      <circle cx="13" cy="10" r="2"></circle>
+                    </svg>
+                    <span class="row-copy">
+                      <span class="row-title">流体控件与多选</span>
+                      <span class="row-desc">3 px 连续选中胶囊</span>
+                    </span>
+                  </button>
+                  <button type="button" class="access-tile" data-open-pane="tokens">
+                    <svg class="row-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                      <rect x="3" y="3" width="6" height="6" rx="1.5"></rect>
+                      <rect x="11" y="11" width="6" height="6" rx="1.5"></rect>
+                    </svg>
+                    <span class="row-copy">
+                      <span class="row-title">17 项令牌检视</span>
+                      <span class="row-desc">三主题双表面对比</span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANE 3: LIQUID CONTROLS & JOINED MULTI-SELECT -->
+            <div class="pane-section" data-pane-content="controls" hidden>
+              <div class="subpage-header">
+                <nav class="back-nav" aria-label="子页返回导航">
+                  <button type="button" class="back-btn" data-open-pane="appearance">&lt; 外观</button>
+                </nav>
+                <h2 class="detail-heading">Optical Lens 与 Liquid Control</h2>
+                <p class="detail-lead">点击下方行测试 3 px 左侧连续强调胶囊（8 px 外缩进与 1 px 相邻拼接），按住开关感受流体胶囊形变。</p>
+              </div>
+
+              <div class="section-group">
+                <h3 class="group-title">3 px 左侧连续选中胶囊 (Joined Selection Pill)</h3>
+                <ul class="joined-list" id="joinedList" role="listbox" aria-multiselectable="true" aria-label="连续多选胶囊示例">
+                  <li>
+                    <button type="button" class="joined-row" role="option" aria-selected="false" data-idx="0">
+                      <span>项目一：窗口壳层基线规范</span>
+                      <span class="metric-value">40 / 48 / 44 px</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="joined-row" role="option" aria-selected="true" data-idx="1" data-join="start">
+                      <span>项目二：连续多选首行（上 8 px，下 1 px）</span>
+                      <span class="metric-value">inset-top: 8px</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="joined-row" role="option" aria-selected="true" data-idx="2" data-join="middle">
+                      <span>项目三：连续多选中段（上 1 px，下 1 px）</span>
+                      <span class="metric-value">inset: 1px</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="joined-row" role="option" aria-selected="true" data-idx="3" data-join="end">
+                      <span>项目四：连续多选末行（上 1 px，下 8 px）</span>
+                      <span class="metric-value">inset-bottom: 8px</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="joined-row" role="option" aria-selected="false" data-idx="4">
+                      <span>项目五：未选中参考行</span>
+                      <span class="metric-value">hover / pressed</span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- PANE 4: 17 CANONICAL TOKENS INSPECTOR -->
+            <div class="pane-section" data-pane-content="tokens" hidden>
+              <div class="subpage-header">
+                <nav class="back-nav" aria-label="子页返回导航">
+                  <button type="button" class="back-btn" data-open-pane="appearance">&lt; 外观</button>
+                </nav>
+                <h2 class="detail-heading">17 项标准色彩令牌实时检视</h2>
+                <p class="detail-lead">所有卡片、表面、状态与文字角色均直接消费标准 CSS 自定义属性，随主题、不透明模式与六套预设实时更新。</p>
+              </div>
+
+              <div class="token-grid" id="tokenGrid">
+                <div class="token-cell"><span class="token-chip token-chip-window-bg"></span><span class="token-info"><span class="token-role">window-bg</span><span class="token-hex" data-token-readout="--color-window-bg"></span></span></div>
+                <div class="token-cell"><span class="token-chip token-chip-content-bg"></span><span class="token-info"><span class="token-role">content-bg</span><span class="token-hex" data-token-readout="--color-content-bg"></span></span></div>
+                <div class="token-cell"><span class="token-chip token-chip-tile-bg"></span><span class="token-info"><span class="token-role">tile-bg</span><span class="token-hex" data-token-readout="--color-tile-bg"></span></span></div>
+                <div class="token-cell"><span class="token-chip token-chip-card-bg"></span><span class="token-info"><span class="token-role">card-bg</span><span class="token-hex" data-token-readout="--color-card-bg"></span></span></div>
+                <div class="token-cell"><span class="token-chip token-chip-bar-bg"></span><span class="token-info"><span class="token-role">bar-bg</span><span class="token-hex" data-token-readout="--color-bar-bg"></span></span></div>
+                <div class="token-cell"><span class="token-chip token-chip-hover"></span><span class="token-info"><span class="token-role">hover</span><span class="token-hex" data-token-readout="--color-hover"></span></span></div>
+                <div class="token-cell"><span class="token-chip token-chip-pressed"></span><span class="token-info"><span class="token-role">pressed</span><span class="token-hex" data-token-readout="--color-pressed"></span></span></div>
+                <div class="token-cell"><span class="token-chip token-chip-selection"></span><span class="token-info"><span class="token-role">selection</span><span class="token-hex" data-token-readout="--color-selection"></span></span></div>
+                <div class="token-cell"><span class="token-chip token-chip-border"></span><span class="token-info"><span class="token-role">border</span><span class="token-hex" data-token-readout="--color-border"></span></span></div>
+                <div class="token-cell"><span class="token-chip token-chip-divider"></span><span class="token-info"><span class="token-role">divider</span><span class="token-hex" data-token-readout="--color-divider"></span></span></div>
+                <div class="token-cell"><span class="token-chip token-chip-control-edge"></span><span class="token-info"><span class="token-role">control-edge</span><span class="token-hex" data-token-readout="--color-control-edge"></span></span></div>
+                <div class="token-cell"><span class="token-chip token-chip-ink"></span><span class="token-info"><span class="token-role">ink</span><span class="token-hex" data-token-readout="--color-ink"></span></span></div>
+                <div class="token-cell"><span class="token-chip token-chip-muted"></span><span class="token-info"><span class="token-role">muted</span><span class="token-hex" data-token-readout="--color-muted"></span></span></div>
+                <div class="token-cell"><span class="token-chip token-chip-accent"></span><span class="token-info"><span class="token-role">accent</span><span class="token-hex" data-token-readout="--color-accent"></span></span></div>
+                <div class="token-cell"><span class="token-chip token-chip-accent-text"></span><span class="token-info"><span class="token-role">accent-text</span><span class="token-hex" data-token-readout="--color-accent-text"></span></span></div>
+                <div class="token-cell"><span class="token-chip token-chip-on-accent"></span><span class="token-info"><span class="token-role">on-accent</span><span class="token-hex" data-token-readout="--color-on-accent"></span></span></div>
+                <div class="token-cell"><span class="token-chip token-chip-danger"></span><span class="token-info"><span class="token-role">danger</span><span class="token-hex" data-token-readout="--color-danger"></span></span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+<script>
+(function () {
+  const root = document.documentElement;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const HG_DEFAULTS = {
+    hg_frost: 52,
+    hg_tint: 50,
+    hg_refraction: 67,
+    hg_saturation: 62,
+    hg_surface: 50,
+  };
+  const MATERIAL_LABELS = {
+    mica: 'Mica',
+    mica_alt: 'Mica Alt',
+    acrylic: 'Acrylic',
+    solid: 'Solid',
+    hyperglass: 'HyperGlass',
+  };
+  const PANE_LABELS = {
+    appearance: '外观',
+    home: '主页与引导',
+    controls: '流体控件',
+    tokens: '令牌与对比',
+  };
+
+  let currentTheme = 'light';
+  let currentMaterial = 'hyperglass';
+  let opaqueOverride = false;
+  let freezeBehind = false;
+
+  const themeButtons = document.querySelectorAll('[data-set-theme]');
+  const materialButtons = document.querySelectorAll('[data-set-material]');
+  const presetButtons = document.querySelectorAll('[data-set-preset]');
+  const opaqueToggleBtn = document.getElementById('opaqueToggleBtn');
+  const themeSelect = document.getElementById('themeSelect');
+  const backdropSelect = document.getElementById('backdropSelect');
+  const backdropSummary = document.getElementById('backdropSummary');
+  const activeMaterialReadout = document.getElementById('activeMaterialReadout');
+  const capabilityNote = document.getElementById('backdropCapabilityNote');
+  const solidClearTypeRow = document.getElementById('row-solid-cleartype');
+  const hyperglassSection = document.getElementById('hyperglassSection');
+  const hgSummaryReadout = document.getElementById('hgSummaryReadout');
+  const liveAnnouncer = document.getElementById('liveAnnouncer');
+
+  function announce(msg) {
+    if (liveAnnouncer) liveAnnouncer.textContent = msg;
+  }
+
+  function refreshTokenReadouts() {
+    const cs = getComputedStyle(root);
+    document.querySelectorAll('[data-token-readout]').forEach((el) => {
+      const prop = el.getAttribute('data-token-readout');
+      el.textContent = cs.getPropertyValue(prop).trim();
+    });
+  }
+
+  function syncThemeAndMaterial() {
+    root.setAttribute('data-theme', currentTheme);
+    const forcedOpaque = opaqueOverride || currentTheme === 'black' || currentMaterial === 'solid';
+    if (forcedOpaque) {
+      root.setAttribute('data-surface', 'opaque');
+    } else {
+      root.removeAttribute('data-surface');
+    }
+    root.setAttribute('data-material', currentMaterial);
+
+    themeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setTheme === currentTheme)));
+    materialButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setMaterial === currentMaterial)));
+    opaqueToggleBtn.setAttribute('aria-pressed', String(opaqueOverride));
+    themeSelect.value = currentTheme;
+    backdropSelect.value = currentMaterial;
+
+    const effectiveLabel = currentTheme === 'black'
+      ? 'OLED Solid (alpha 1.0)'
+      : (opaqueOverride ? MATERIAL_LABELS[currentMaterial] + ' / Opaque' : MATERIAL_LABELS[currentMaterial]);
+    backdropSummary.textContent = effectiveLabel;
+    activeMaterialReadout.textContent = effectiveLabel;
+
+    solidClearTypeRow.hidden = !(currentMaterial === 'solid' || forcedOpaque);
+    hyperglassSection.hidden = currentMaterial !== 'hyperglass';
+
+    if (currentTheme === 'black') {
+      capabilityNote.textContent = 'OLED 纯黑 (theme = "black") 已接管：无条件强制不透明 Solid（#000000 窗口底与全部 17 项 alpha == 1.0）。';
+    } else if (opaqueOverride || currentMaterial === 'solid') {
+      capabilityNote.textContent = '不透明 Solid 回退已启用：所有表面均预合成至 alpha == 1.0，可按需开启 solid_cleartype 子项。';
+    } else if (currentMaterial === 'hyperglass') {
+      capabilityNote.textContent = 'HyperGlass 实时磨砂与折射层已启用：Windows 11 24H2 优先 WGC 排除列表，旧版回退 DXGI 并披露截屏隐藏提示。';
+    } else {
+      capabilityNote.textContent = '系统级 System Backdrop 预览：' + MATERIAL_LABELS[currentMaterial] + ' 由 OS 合成器绘制，高对比度或降低透明时自动降级 Solid。';
+    }
+
+    refreshTokenReadouts();
+  }
+
+  themeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentTheme = btn.dataset.setTheme;
+      syncThemeAndMaterial();
+    });
+  });
+
+  themeSelect.addEventListener('change', () => {
+    currentTheme = themeSelect.value;
+    syncThemeAndMaterial();
+  });
+
+  materialButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentMaterial = btn.dataset.setMaterial;
+      syncThemeAndMaterial();
+    });
+  });
+
+  backdropSelect.addEventListener('change', () => {
+    currentMaterial = backdropSelect.value;
+    syncThemeAndMaterial();
+  });
+
+  opaqueToggleBtn.addEventListener('click', () => {
+    opaqueOverride = !opaqueOverride;
+    syncThemeAndMaterial();
+  });
+
+  presetButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const preset = btn.dataset.setPreset;
+      root.setAttribute('data-color-preset', preset);
+      presetButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setPreset === preset)));
+      refreshTokenReadouts();
+    });
+  });
+
+  // HyperGlass 5 optical sliders + Reset + Freeze Behind
+  function applyHyperGlassOptical() {
+    const frost = Number(document.getElementById('hg_frost').value);
+    const tint = Number(document.getElementById('hg_tint').value);
+    const refraction = Number(document.getElementById('hg_refraction').value);
+    const saturation = Number(document.getElementById('hg_saturation').value);
+    const surface = Number(document.getElementById('hg_surface').value);
+
+    document.getElementById('val-hg_frost').textContent = String(frost);
+    document.getElementById('val-hg_tint').textContent = String(tint);
+    document.getElementById('val-hg_refraction').textContent = String(refraction);
+    document.getElementById('val-hg_saturation').textContent = String(saturation);
+    document.getElementById('val-hg_surface').textContent = String(surface);
+    hgSummaryReadout.textContent = [frost, tint, refraction, saturation, surface].join(' / ');
+
+    root.style.setProperty('--hg-blur', (frost * 0.36).toFixed(1) + 'px');
+    root.style.setProperty('--hg-tint-opacity', (tint / 150).toFixed(2));
+    root.style.setProperty('--hg-sat', (60 + saturation * 1.1).toFixed(0) + '%');
+    root.style.setProperty('--hg-surface-opacity', (0.28 + surface * 0.0056).toFixed(2));
+    if (!freezeBehind) {
+      const shift = ((refraction - 50) * 0.24).toFixed(1);
+      root.style.setProperty('--hg-refract-x', shift + 'px');
+      root.style.setProperty('--hg-refract-y', (-Number(shift) * 0.5).toFixed(1) + 'px');
+    }
+  }
+
+  Object.keys(HG_DEFAULTS).forEach((id) => {
+    document.getElementById(id).addEventListener('input', applyHyperGlassOptical);
+  });
+
+  function resetHyperGlass() {
+    Object.entries(HG_DEFAULTS).forEach(([id, val]) => {
+      document.getElementById(id).value = String(val);
+    });
+    applyHyperGlassOptical();
+    announce('HyperGlass 光学参数已重置为默认值');
+  }
+
+  document.getElementById('resetHyperGlassBtn').addEventListener('click', resetHyperGlass);
+  document.getElementById('resetHyperGlassTopBtn').addEventListener('click', resetHyperGlass);
+
+  // Generic Liquid Control switch handler
+  document.querySelectorAll('.liquid-switch').forEach((sw) => {
+    sw.addEventListener('click', () => {
+      const next = sw.getAttribute('aria-checked') !== 'true';
+      sw.setAttribute('aria-checked', String(next));
+      if (sw.id === 'hgFreezeSwitch') {
+        freezeBehind = next;
+        announce(next ? '背后捕获帧已冻结' : '背后捕获帧已恢复实时更新');
+      }
+      if (sw.id === 'restoreSetupSwitch') {
+        document.getElementById('quickSetupBox').hidden = !next;
+      }
+    });
+  });
+
+  // Density & rail collapse toggles
+  document.getElementById('densityToggleBtn').addEventListener('click', () => {
+    const compact = root.getAttribute('data-density') === 'compact';
+    root.setAttribute('data-density', compact ? 'standard' : 'compact');
+    document.getElementById('densityReadout').textContent = compact ? '40/48/44 px' : '32/40/38 px';
+  });
+
+  document.getElementById('railToggleBtn').addEventListener('click', () => {
+    document.getElementById('settingsLayout').classList.toggle('is-rail-collapsed');
+    positionOpticalLens();
+  });
+
+  // Pane navigation + Optical Lens gliding pill
+  const navItems = Array.from(document.querySelectorAll('.nav-item'));
+  const opticalLens = document.getElementById('opticalLens');
+  const tabPills = document.querySelectorAll('.tab-pill');
+  const paneSections = document.querySelectorAll('[data-pane-content]');
+  const crumbLeafLabel = document.getElementById('crumbLeafLabel');
+
+  function positionOpticalLens() {
+    const active = navItems.find((n) => n.getAttribute('aria-current') === 'page');
+    if (!active || !opticalLens) return;
+    opticalLens.style.setProperty('--lens-y', active.offsetTop + 'px');
+  }
+
+  function openPane(paneId) {
+    paneSections.forEach((sec) => {
+      sec.hidden = sec.getAttribute('data-pane-content') !== paneId;
+    });
+    navItems.forEach((item) => {
+      if (item.dataset.pane === paneId) {
+        item.setAttribute('aria-current', 'page');
+      } else {
+        item.removeAttribute('aria-current');
+      }
+    });
+    tabPills.forEach((tab) => {
+      tab.setAttribute('aria-selected', String(tab.dataset.openPane === paneId));
+    });
+    crumbLeafLabel.textContent = PANE_LABELS[paneId] || paneId;
+    positionOpticalLens();
+  }
+
+  navItems.forEach((item) => {
+    item.addEventListener('click', () => openPane(item.dataset.pane));
+  });
+
+  document.querySelectorAll('[data-open-pane]').forEach((el) => {
+    el.addEventListener('click', () => openPane(el.dataset.openPane));
+  });
+
+  // Whole-row clickable expanders
+  function setExpander(expanderCard, open) {
+    const toggle = expanderCard.querySelector('.expander-toggle');
+    const body = expanderCard.querySelector('.expander-body');
+    if (!toggle || !body) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    body.hidden = !open;
+  }
+
+  document.querySelectorAll('.expander-toggle').forEach((toggle) => {
+    toggle.addEventListener('click', () => {
+      const card = toggle.closest('[data-expander]');
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      setExpander(card, !expanded);
+    });
+  });
+
+  // Live search indexing inside open and closed expanders
+  const searchInput = document.getElementById('settingsSearch');
+  const searchResults = document.getElementById('searchResults');
+  const searchIndex = Array.from(document.querySelectorAll('[data-search]')).map((el) => {
+    const paneEl = el.closest('[data-pane-content]');
+    const expanderEl = el.closest('[data-expander]');
+    const titleEl = el.querySelector('.row-title');
+    return {
+      el,
+      pane: paneEl ? paneEl.getAttribute('data-pane-content') : 'appearance',
+      expander: expanderEl,
+      title: titleEl ? titleEl.textContent.trim() : el.id,
+      keywords: (el.getAttribute('data-search') + ' ' + (titleEl ? titleEl.textContent : '')).toLowerCase(),
+    };
+  });
+
+  let highlightTimer = null;
+  function jumpToSetting(entry) {
+    openPane(entry.pane);
+    if (entry.expander) {
+      setExpander(entry.expander, true);
+    }
+    if (entry.el.hidden) {
+      entry.el.hidden = false;
+    }
+    document.querySelectorAll('.is-search-hit').forEach((node) => node.classList.remove('is-search-hit'));
+    entry.el.classList.add('is-search-hit');
+    entry.el.scrollIntoView({ block: 'center', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    announce('已定位设置项：' + entry.title);
+    clearTimeout(highlightTimer);
+    highlightTimer = setTimeout(() => entry.el.classList.remove('is-search-hit'), 2000);
+    searchResults.hidden = true;
+  }
+
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLowerCase();
+    searchResults.innerHTML = '';
+    if (!q) {
+      searchResults.hidden = true;
+      return;
+    }
+    const hits = searchIndex.filter((item) => item.keywords.includes(q)).slice(0, 8);
+    if (!hits.length) {
+      searchResults.hidden = true;
+      return;
+    }
+    hits.forEach((hit) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'search-hit-btn';
+      btn.setAttribute('role', 'option');
+      const t = document.createElement('span');
+      t.className = 'search-hit-title';
+      t.textContent = hit.title;
+      const p = document.createElement('span');
+      p.className = 'search-hit-path';
+      p.textContent = (PANE_LABELS[hit.pane] || hit.pane) + (hit.expander ? ' / 折叠分组内' : '');
+      btn.appendChild(t);
+      btn.appendChild(p);
+      btn.addEventListener('click', () => jumpToSetting(hit));
+      searchResults.appendChild(btn);
+    });
+    searchResults.hidden = false;
+  });
+
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      searchInput.value = '';
+      searchResults.hidden = true;
+    } else if (e.key === 'Enter' && !searchResults.hidden) {
+      const first = searchResults.querySelector('.search-hit-btn');
+      if (first) first.click();
+    }
+  });
+
+  document.getElementById('jumpClosedExpanderBtn').addEventListener('click', () => {
+    const hit = searchIndex.find((item) => item.el.id === 'row-text-size');
+    if (hit) jumpToSetting(hit);
+  });
+
+  // Home Quick Setup checklist (completed / total) + reversible dismiss
+  const setupChecks = Array.from(document.querySelectorAll('.setup-check'));
+  const setupCount = document.getElementById('quickSetupCount');
+  function updateSetupCount() {
+    const done = setupChecks.filter((c) => c.checked).length;
+    setupCount.textContent = done + ' / ' + setupChecks.length;
+  }
+  setupChecks.forEach((c) => c.addEventListener('change', updateSetupCount));
+  document.getElementById('dismissQuickSetupBtn').addEventListener('click', () => {
+    document.getElementById('quickSetupBox').hidden = true;
+    document.getElementById('restoreSetupSwitch').setAttribute('aria-checked', 'false');
+    announce('快速配置卡片已隐藏，可随时通过开关恢复');
+  });
+
+  // Contiguous multi-selection 3px left-edge joined accent pill demo
+  const joinedRows = Array.from(document.querySelectorAll('.joined-row'));
+  function recomputeJoinedPills() {
+    joinedRows.forEach((row, i) => {
+      const sel = row.getAttribute('aria-selected') === 'true';
+      if (!sel) {
+        row.removeAttribute('data-join');
+        return;
+      }
+      const prev = i > 0 && joinedRows[i - 1].getAttribute('aria-selected') === 'true';
+      const next = i < joinedRows.length - 1 && joinedRows[i + 1].getAttribute('aria-selected') === 'true';
+      if (prev && next) row.setAttribute('data-join', 'middle');
+      else if (next) row.setAttribute('data-join', 'start');
+      else if (prev) row.setAttribute('data-join', 'end');
+      else row.removeAttribute('data-join');
+    });
+  }
+  joinedRows.forEach((row) => {
+    row.addEventListener('click', () => {
+      const sel = row.getAttribute('aria-selected') === 'true';
+      row.setAttribute('aria-selected', String(!sel));
+      recomputeJoinedPills();
+    });
+  });
+
+  // Initialize
+  applyHyperGlassOptical();
+  syncThemeAndMaterial();
+  recomputeJoinedPills();
+  updateSetupCount();
+  positionOpticalLens();
+  window.addEventListener('resize', positionOpticalLens);
+})();
+</script>
+</body>
+</html>

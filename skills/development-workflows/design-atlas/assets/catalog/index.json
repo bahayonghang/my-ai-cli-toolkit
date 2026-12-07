@@ -1712,6 +1712,18 @@
       "cluster": "terminal-mono"
     },
     {
+      "id": "style:native-glass",
+      "kind": "style",
+      "slug": "native-glass",
+      "name": "原生玻璃工作台 · Native Glass",
+      "category": "style-tactile-depth",
+      "description": "原生玻璃工作台（native-glass）是跨平台原生桌面毛玻璃设计语言，覆盖 Windows 11 Mica / Mica Alt / Acrylic、Windows 10 分层降级、macOS Liquid Glass 与可选 HyperGlass 实时磨砂，支持亮色/暗色/OLED 纯黑三态色板拨盘与六组 WCAG 2.2 AA 门禁。",
+      "format": "stitch",
+      "path": "styles/native-glass.md",
+      "source": "first-party",
+      "upstream_path": "assets/catalog/first-party/native-glass.md"
+    },
+    {
       "id": "style:neobrutalism",
       "kind": "style",
       "slug": "neobrutalism",

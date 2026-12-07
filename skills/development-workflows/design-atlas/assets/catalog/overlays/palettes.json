@@ -778,5 +778,126 @@
         "keywords_zh": ["瑞士工程", "极地石板", "运维台", "可观测性", "研发手册", "冷调工作台", "系统架构"]
       }
     }
+  },
+  "style:native-glass": {
+    "model": "native-glass",
+    "default": "fluent-blue",
+    "match_degrees": 20,
+    "min_accent_chroma": 0.03,
+    "min_accent_lightness": 0.25,
+    "fixed": {
+      "selection-alpha-light": 0.12,
+      "selection-alpha-dark": 0.18,
+      "light": {
+        "window-bg": "#F3F3F3",
+        "content-bg": "rgba(255,255,255,0.50)",
+        "tile-bg": "rgba(255,255,255,0.65)",
+        "card-bg": "rgba(255,255,255,0.75)",
+        "bar-bg": "rgba(255,255,255,0.70)",
+        "hover": "rgba(0,0,0,0.04)",
+        "pressed": "rgba(0,0,0,0.08)",
+        "border": "rgba(0,0,0,0.08)",
+        "divider": "rgba(0,0,0,0.06)",
+        "control-edge": "rgba(0,0,0,0.52)",
+        "ink": "#1A1A1A",
+        "muted": "#595959",
+        "on-accent": "#FFFFFF",
+        "danger": "#B91C1C"
+      },
+      "dark": {
+        "window-bg": "#202020",
+        "content-bg": "rgba(255,255,255,0.04)",
+        "tile-bg": "rgba(255,255,255,0.06)",
+        "card-bg": "rgba(255,255,255,0.07)",
+        "bar-bg": "rgba(38,38,38,0.70)",
+        "hover": "rgba(255,255,255,0.08)",
+        "pressed": "rgba(255,255,255,0.05)",
+        "border": "rgba(255,255,255,0.09)",
+        "divider": "rgba(255,255,255,0.07)",
+        "control-edge": "rgba(255,255,255,0.55)",
+        "ink": "#F3F3F3",
+        "muted": "#B4B4B4",
+        "on-accent": "#101418",
+        "danger": "#FF99A4"
+      },
+      "oled": {
+        "window-bg": "#000000",
+        "content-bg": "#0B0B0B",
+        "tile-bg": "#121212",
+        "card-bg": "#161616",
+        "bar-bg": "#0A0A0A",
+        "hover": "#1E1E1E",
+        "pressed": "#141414",
+        "border": "#262626",
+        "divider": "#1F1F1F",
+        "control-edge": "#8A8A8A",
+        "ink": "#F5F5F5",
+        "muted": "#ADADAD",
+        "on-accent": "#101418",
+        "danger": "#FF99A4"
+      }
+    },
+    "presets": {
+      "fluent-blue": {
+        "anchor": 248,
+        "label": {"zh": "流光蓝 · Fluent Blue", "en": "Fluent Blue"},
+        "accent": "#005FB8",
+        "accent-text": "#0054A6",
+        "accent-dark": "#60CDFF",
+        "accent-text-dark": "#76D4FF",
+        "keywords_en": ["file manager", "explorer", "windows 11", "fluent", "system utility", "settings"],
+        "keywords_zh": ["文件管理", "资源管理器", "系统工具", "设置中心", "流畅蓝"]
+      },
+      "terracotta": {
+        "anchor": 38,
+        "label": {"zh": "陶土暖橙 · Terracotta", "en": "Terracotta"},
+        "accent": "#9E3E14",
+        "accent-text": "#8C3510",
+        "accent-dark": "#F2A072",
+        "accent-text-dark": "#F6B089",
+        "keywords_en": ["studio", "photography", "audio", "craft", "warm desktop", "media library"],
+        "keywords_zh": ["摄影", "音频工作站", "素材库", "陶土", "暖色工作台"]
+      },
+      "emerald": {
+        "anchor": 155,
+        "label": {"zh": "祖母绿 · Emerald", "en": "Emerald"},
+        "accent": "#0E6B47",
+        "accent-text": "#0B5C3C",
+        "accent-dark": "#62D9A6",
+        "accent-text-dark": "#78E1B4",
+        "keywords_en": ["finance", "backup", "sync", "monitoring", "telemetry", "battery"],
+        "keywords_zh": ["备份", "同步工具", "监控台", "能耗", "祖母绿"]
+      },
+      "violet": {
+        "anchor": 290,
+        "label": {"zh": "紫罗兰 · Violet", "en": "Violet"},
+        "accent": "#6B3FA0",
+        "accent-text": "#5E3590",
+        "accent-dark": "#C6A1FF",
+        "accent-text-dark": "#D2B4FF",
+        "keywords_en": ["creative suite", "notes", "podcast", "synth", "video editor", "shader"],
+        "keywords_zh": ["剪辑", "着色器", "合成器", "创意套件", "紫罗兰"]
+      },
+      "rose": {
+        "anchor": 352,
+        "label": {"zh": "玫瑰绯红 · Rose", "en": "Rose"},
+        "accent": "#A62C4B",
+        "accent-text": "#922440",
+        "accent-dark": "#FF94AD",
+        "accent-text-dark": "#FFA6BC",
+        "keywords_en": ["music player", "playlist", "design review", "color picker", "gallery"],
+        "keywords_zh": ["音乐播放", "歌单", "画廊", "取色器", "玫瑰红"]
+      },
+      "graphite": {
+        "anchor": 220,
+        "label": {"zh": "石墨灰蓝 · Graphite", "en": "Graphite"},
+        "accent": "#3B4D61",
+        "accent-text": "#314152",
+        "accent-dark": "#A8BCD2",
+        "accent-text-dark": "#B9CBE0",
+        "keywords_en": ["hex editor", "profiler", "debugger", "cad", "engineering", "neutral"],
+        "keywords_zh": ["调试器", "性能分析", "工程软件", "中性灰", "石墨"]
+      }
+    }
   }
 }

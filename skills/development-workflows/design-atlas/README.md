@@ -6,7 +6,7 @@
 
 A complete UI design skill: pick a design language from an offline catalog (automatically when the project has none), write it as the project-root `DESIGN.md`, build or restyle UI from it, and check the result against anti-AI-slop gates.
 
-目录共 204 个可见条目：84 个受真实产品启发的品牌、69 个通用风格、50 个材质主题（来自 hallmark）、1 个业务场景。用 `list --all` 可查看含旧 `style:riso` 的全部 205 项，其中有 70 个通用风格。
+目录共 205 个可见条目：84 个受真实产品启发的品牌、70 个通用风格、50 个材质主题（来自 hallmark）、1 个业务场景。用 `list --all` 可查看含旧 `style:riso` 的全部 206 项，其中有 71 个通用风格。
 
 ## 适用场景
 
@@ -70,11 +70,13 @@ python skills/development-workflows/design-atlas/scripts/design_catalog.py palet
 python skills/development-workflows/design-atlas/scripts/design_catalog.py apply style:airy-glass --root . --palette sky
 python skills/development-workflows/design-atlas/scripts/design_catalog.py apply style:ink-paper --root . --palette flexoki
 python skills/development-workflows/design-atlas/scripts/design_catalog.py palette style:ink-paper --palette stone-brass --format css
+python skills/development-workflows/design-atlas/scripts/design_catalog.py apply style:native-glass --root . --palette fluent-blue
+python skills/development-workflows/design-atlas/scripts/design_catalog.py palette style:native-glass --palette terracotta --format css
 node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 ```
 
 - `apply` 写入 `<root>/DESIGN.md`（UTF-8、LF），并在 frontmatter 后加一行来源注释。根目录已有任何大小写形式的 `design.md` 时拒绝写入（退出码 3）；加 `--force` 会先把旧文件改名为 `design.md.bak-<时间戳>`。
-- `palette` 只读：打印某个项目会得到的色板、选择理由，以及浅色和深色两组的色值和对比度表（`--format json` 输出 JSON，深色组在 `dark` 字段里；`--format css` 输出可直接落入 token 层的 `:root`、系统暗色与 `[data-theme="dark"]` 变量块）。`--format css` 在任一对比度门禁失败时 **stdout 严格留空**、stderr 输出全部失败门禁并以退出码 1 结束，防止重定向写坏样式表。目前 `style:airy-glass` 与 `style:ink-paper` 有色板拨盘；对无拨盘条目使用 `palette` / `--palette` / `apply --prompt`，或对 curated-only 的 `style:ink-paper` 传入 `--palette hue:<0-359>`，均以退出码 2 结束且不写文件。
+- `palette` 只读：打印某个项目会得到的色板、选择理由，以及浅色和深色两组的色值和对比度表（`--format json` 输出 JSON，深色组在 `dark` 字段里；`--format css` 输出可直接落入 token 层的 `:root`、系统暗色与 `[data-theme="dark"]` 变量块，`style:native-glass` 额外输出 OLED Pure Black 与 opaque-fallback 组）。`--format css` 在任一对比度门禁失败时 **stdout 严格留空**、stderr 输出全部失败门禁并以退出码 1 结束，防止重定向写坏样式表。目前 `style:airy-glass`、`style:ink-paper` 与 `style:native-glass` 有色板拨盘；对无拨盘条目使用 `palette` / `--palette` / `apply --prompt`，或对 curated-only 的 `style:ink-paper` 传入 `--palette hue:<0-359>`，均以退出码 2 结束且不写文件。
 - `route` 结果确定可复现：同一需求、同一项目得到同一结果；`--reroll 1` 换下一组。中英文需求都能路由；brand 条目只在点名或 `--include-brands` 时参与。
 - `slop_check.mjs` 退出码 0 表示没有未处理的 FAIL/REFLEX，1 表示有，2 表示参数错误，或路径下没有脚本会读的文件（见「限制」）。豁免写在 `DESIGN.md` 的 `## Anti-slop Waivers` 章节。
 
@@ -137,10 +139,20 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 
 - **主参考（`references/implementation-gpui.md`）**：解耦通用 GPUI 实现与 `style:airy-glass` 四层材质配方，同时覆盖不透明多表面工作台（包括 `style:ink-paper` 的 `semantic-ink` 双模 `palette --format json` 消费）与 `style:airy-glass`（完整保留 `devsweep#5` A–F 实测记录）；提供 `zed-industries/zed` `322cd509` 与 `longbridge/gpui-kit` `v0.12.0`（锚定 `gpui-pre =0.3.15`）双能力探针表，实证重构 `gpui-kit` 单源主题映射、根表面排版注入与 6 项高频运行时陷阱清单。
 - **Windows 专项参考（`references/gpui-windows.md`）**：仅面向 Windows GPUI 目标按需加载，覆盖 `RtlGetVersion`（Build ≥ 22621）Mica 守卫与 `Opaque` 回退、`DWMWA_USE_IMMERSIVE_DARK_MODE` 主题同步、半透明窗口浮层禁投影、原生 `WindowControlArea` 与 Snap Layouts、显式 CJK `FontFallbacks`、文档化 Win32/WinRT 系统查询、非侵入式原生窗口验收协议（`HWND_BOTTOM` / `SWP_NOACTIVATE`、WGC/`PrintWindow`、125%/150% 分数 DPI、`UIAutomationClient`）以及 7 项上游 Windows GPUI 限制与补丁边界归因。
-- **桌面玻璃态双轨决策门**：GPUI 桌面工作台请求毛玻璃、半透明或 Mica 时，默认走系统材质（`### System-backdrop Fluent/Mica surfaces`：`RootPlugin` 透明根、极浅中性层、`ControlStrongStroke` 控件边界 `>= 3:1`、4/6/8 px 圆角、卡片/菜单/提示零投影、图表画布不透明）；只有点名 `style:airy-glass` / 轻盈毛玻璃或 `DESIGN.md` 已是该条目时才走合成光斑场，并用一句话说明 4 项 GPUI 权衡。不新增目录条目，仍为 204 条。
+- **桌面玻璃态双轨决策门**：GPUI 桌面工作台请求毛玻璃、半透明或 Mica 时，默认走系统材质（`### System-backdrop Fluent/Mica surfaces`：`RootPlugin` 透明根、极浅中性层、`ControlStrongStroke` 控件边界 `>= 3:1`、4/6/8 px 圆角、卡片/菜单/提示零投影、图表画布不透明）；只有点名 `style:airy-glass` / 轻盈毛玻璃或 `DESIGN.md` 已是该条目时才走合成光斑场，并用一句话说明 4 项 GPUI 权衡。0.11.0 未新增目录条目，0.12.0 正式新增第一方条目 `style:native-glass` 后目录增至 205 条。
 - **0.11.0 的 5 处纠偏**：① stock DirectWrite 只用 `FontWeight::NORMAL` / `SEMIBOLD`，禁用 `FontWeight::MEDIUM`（旧的「500 优于 600」只属于第三方 patched 引擎，保持 `未验证`），单字重 CJK 字族靠字号比 `>= 1.25`、`ink`/`muted` 或「2 px + 独占首行」分层；② `DWMWA_USE_IMMERSIVE_DARK_MODE` 在首帧前、外观回调、窗口激活、设置变更 4 个时机无条件写入，`set_background_appearance` 只在材质变化时调用；③ 运行期 `Mica -> Opaque` 必须 `RootPlugin` 实色根 + `Tokens::opaque()` 一起切（DWM 读回仍为 `2`，不代表失败）；④ 自定义标题栏不得 `.cached(...)`（`reuse_paint` 丢 `window_control_hitboxes`），共享 helper 里的 `Label::new` 必须补 `.id(...)`；⑤ Windows 原生验收改为双轨：轨 A 非激活 `HWND_BOTTOM` / `SWP_NOACTIVATE` 做实色与 `UIAutomationClient`，轨 B 前台激活 + 取证进程 `PER_MONITOR_AWARE_V2` + DWM 读回 + 标题栏像素多样性做 Mica 视觉，PresentMon 取 `max(v1, dxgi)` 上界。
 - **Rust 工程门禁**：项目自有 `tests/style_guard.rs`（禁 `FontWeight::MEDIUM`、`.dropdown_menu(`、helper 外的 `Tooltip::new(`、散落的字号/字族/颜色字面量）、`{light, dark} × {Mica 参考底, opaque}` 双链对比度单测、release 构建 60 s 空闲呈现帧 `<= 1`。这些由项目 `cargo test` 运行，`slop_check.mjs` 不扫描 Rust。
 - **Cargo workspace 与 vendored/patched 探测（`signals`）**：根 `Cargo.toml` 未直接声明 GPUI 时，对 `[workspace] members`（含通配路径与 `exclude`）与第一层子目录取并集并输出精确 `--root` 提示；检出 `gpui-kit` 时提示单源主题映射；检出根清单或成员向上回溯到的祖先 workspace `Cargo.toml` 中存在针对 `gpui*` 的 `[patch.*]` 或本地 `path =` 依赖时发出警示，提醒先执行 `cargo metadata` 探测实际解析源码（不读取 `.cargo/config.toml`）。
+
+## 原生玻璃工作台与跨平台桌面三栈（0.12.0）
+
+0.12.0 新增第一方目录条目 `style:native-glass`（原生玻璃工作台 · Native Glass，使可见目录增至 205 条、含旧项 206 条）以及四份按需加载的跨平台桌面参考文档：
+
+- **色板拨盘与 6 组 WCAG 2.2 AA 门禁**：内置 17 个规范角色，提供 6 套精选色系（`fluent-blue` 默认、`terracotta`、`emerald`、`violet`、`rose`、`graphite`）与任意 `hue:<0-359>` 动态推导；同步生成 Light、Dark、OLED Pure Black（`#000000`，`alpha == 1.0`）以及 3 组不透明回退色值（全部 `alpha == 1.0`），并支持 fail-closed `--format css` 导出。离线交互参考页见 [assets/reference/native-glass/index.html](assets/reference/native-glass/index.html)（零外链，含 Light / Dark / OLED 切换、6 套预设色板、5 级材质层级与 Opaque 回退切换、双栏设置页、HyperGlass 五参数滑块及 Optical Lens / Liquid Control 演示）。
+- **桌面壳层与双栏设置页规范（`references/desktop-shell-settings.md`）**：沉淀三层中性透光洗色、`3 px` 左侧连体选中胶囊、232 px 导航轨 + 980 px 详情区双栏设置页、展开卡与实时过滤语法以及紧凑密度回退。
+- **跨平台毛玻璃分层矩阵与完整 HyperGlass 总纲（`references/desktop-materials.md`）**：按宿主 OS 诚实分层（Win11 `>= 22621` Mica/Mica Alt/Acrylic、Win10 `< 22621` 分层降级与弹窗强制不透明、macOS 26+ `NSGlassEffectView` vs macOS 13–15 `NSVisualEffectView` 无录屏权限提示、Linux 强制不透明），并定义 opt-in **HyperGlass** 五参数面板（`hg_frost` / `hg_tint` / `hg_refraction` / `hg_saturation` / `hg_surface`，默认 `52 / 50 / 67 / 62 / 50`）、**Optical Lens** 与 **Liquid Control**，坚守外挂合成、不 fork 上游 GPUI 原则。
+- **Tauri/WebView 与 macOS Swift/AppKit 双栈扩展**：`signals` 新增 `tauri`（含 `src-tauri` 根目录例外）与 `swift-appkit` 确定性探测，并按需路由至 `references/implementation-tauri.md`（Tauri 原生窗口材质同时保留 Web CSS/Tailwind token 层，跳过 `implementation-gpui.md`）与 `references/implementation-macos.md`（Swift/AppKit/SwiftUI 原生材质与外观同步）。
+- **来源致谢与证据分级**：Windows 外挂 DComp / 双栏设置页观察参考 `rustyfiles`（MIT，所有来自 patched `gpui-pre` 的运行期观察严格标 `未验证`）；跨平台实时玻璃光学参数命名参考 [tomacco/amazing-glass](https://github.com/tomacco/amazing-glass)（MIT）。Win10 实机、macOS 26 / 13–15、Tauri 与实机 HyperGlass 管线在本仓均标 `未验证`。
 
 ## Anti-AI-slop
 
@@ -173,7 +185,7 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 | 编辑与印刷 / Editorial & Print | 9 | editorial, ink-paper, paper, terracotta |
 | 产品与企业系统 / Product & Enterprise Systems | 11 | shadcn, material, ant, bento |
 | 高对比与表现力 / Bold & Expressive | 11 | bold, brutalism, neobrutalism, gradient |
-| 质感与空间深度 / Tactile & Depth | 7 | glassmorphism, claymorphism, neumorphism, airy-glass |
+| 质感与空间深度 / Tactile & Depth | 8 | glassmorphism, claymorphism, neumorphism, airy-glass, native-glass |
 | 科技与暗色 / Tech & Dark | 8 | cosmic, neon, matrix, codex |
 | 复古与游戏 / Retro & Game | 7 | retro, pacman, sega, tetris |
 | 亲和与手绘 / Friendly & Hand-drawn | 6 | friendly, doodle, sketch, lingo |
@@ -219,6 +231,8 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 | [sainnhe/everforest](https://github.com/sainnhe/everforest) | `85a86eb` | MIT, Copyright (c) 2019 sainnhe（`everforest` 预设 AA 校准参考） |
 | [rebelot/kanagawa.nvim](https://github.com/rebelot/kanagawa.nvim) | `bb85e4b` | MIT, Copyright (c) 2021 Tommaso Laurenzi（`kanagawa` 预设 AA 校准参考） |
 | [nordtheme/nord](https://github.com/nordtheme/nord) | `1cef716` | MIT, Copyright (c) 2016-present Sven Greb（`nord-slate` 预设 AA 校准参考） |
+| `rustyfiles` | — | MIT（Windows 桌面壳层、双栏设置页与外挂 DComp 架构观察参考，相关 patched `gpui-pre` 结论标 `未验证`） |
+| [tomacco/amazing-glass](https://github.com/tomacco/amazing-glass) | — | MIT（实时光学折射/色散参数与液态控件思路参考） |
 
 [LearnPrompt/vibecoding-humanizer](https://github.com/LearnPrompt/vibecoding-humanizer) commit `51f8b09`：思路参考；上游未附许可证，未复制文本。
 
