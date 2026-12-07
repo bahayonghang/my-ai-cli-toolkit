@@ -1,0 +1,541 @@
+{
+  "ok": true,
+  "threshold": 0.34,
+  "description_concepts": [
+    "build_action",
+    "design_language",
+    "design_object",
+    "look_names",
+    "native_desktop",
+    "slop_audit"
+  ],
+  "missing_description_concepts": [],
+  "summary": {
+    "total": 39,
+    "passed": 39,
+    "false_positive": 0,
+    "false_negative": 0,
+    "pass_rate": 1.0
+  },
+  "failures": [],
+  "results": {
+    "should_trigger": [
+      {
+        "prompt": "给这个 GPUI 桌面应用用轻盈毛玻璃做一个设置界面",
+        "family": "zh_gpui_airy_named",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.8,
+        "matched_concepts": [
+          "build_action",
+          "design_object",
+          "look_names",
+          "native_desktop"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "给这个 GPUI 桌面应用做一个轻盈毛玻璃的设置界面",
+        "family": "zh_gpui_airy_named_de",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.8,
+        "matched_concepts": [
+          "build_action",
+          "design_object",
+          "look_names",
+          "native_desktop"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "GPUI Windows 运维控制台想要毛玻璃半透明的 Windows 11 质感，表格和图表要清楚",
+        "family": "zh_gpui_glass_default_mica",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "design_object",
+          "look_names",
+          "native_desktop"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "GPUI 运维控制台想要毛玻璃的质感",
+        "family": "zh_gpui_glass_default_mica_de",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "design_object",
+          "look_names",
+          "native_desktop"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Restyle our GPUI desktop workbench with a native Windows 11 Mica glass look",
+        "family": "en_gpui_mica_restyle",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.8,
+        "matched_concepts": [
+          "build_action",
+          "design_object",
+          "look_names",
+          "native_desktop"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Build a settings page in style:airy-glass for this GPUI app",
+        "family": "en_gpui_airy_named",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "build_action",
+          "design_language",
+          "design_object",
+          "look_names",
+          "native_desktop"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "帮这个 GPUI 控制台去掉暗色 Mica 下菜单和提示的白色光晕，保持原来的风格",
+        "family": "zh_gpui_pitfall_keep_look",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "design_language",
+          "design_object",
+          "native_desktop"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "GPUI Windows 控制台已经接好 Mica，发布前做原生验收：截图要证明 Mica 生效，还要查对比度",
+        "family": "zh_gpui_dual_track_verify",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "design_object",
+          "native_desktop",
+          "slop_audit"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "用纸墨 Flexoki 风格给 GPUI 笔记应用做阅读和编辑工作台",
+        "family": "zh_gpui_ink_paper",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.8,
+        "matched_concepts": [
+          "design_language",
+          "design_object",
+          "look_names",
+          "native_desktop"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "做一个纸墨风格的数据看板",
+        "family": "zh_ink_paper_dashboard_de",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.8,
+        "matched_concepts": [
+          "build_action",
+          "design_language",
+          "design_object",
+          "look_names"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "按 DESIGN.md 实施这个 GPUI 应用的界面",
+        "family": "zh_gpui_follow_design_md",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.8,
+        "matched_concepts": [
+          "build_action",
+          "design_language",
+          "design_object",
+          "native_desktop"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Pick a design language and write DESIGN.md for my dashboard",
+        "family": "en_pick_design_language",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.4,
+        "matched_concepts": [
+          "design_language",
+          "design_object"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Audit this page for AI slop and keep its style",
+        "family": "en_slop_audit",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "design_language",
+          "design_object",
+          "slop_audit"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "页面去 AI 模板味，改稿保留原风格",
+        "family": "zh_restyle_keep_look",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.8,
+        "matched_concepts": [
+          "build_action",
+          "design_language",
+          "design_object",
+          "slop_audit"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "用 style:native-glass 给桌面应用做一套带双栏设置页和 OLED 纯黑模式的界面",
+        "family": "zh_native_glass_settings_oled",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "design_language",
+          "design_object",
+          "look_names"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Tauri 桌面客户端想要 Windows 11 Mica 和 Acrylic 原生毛玻璃设置页",
+        "family": "zh_tauri_native_glass_backdrop",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "design_object",
+          "look_names",
+          "native_desktop"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "macOS Swift/AppKit 原生工作台按 DESIGN.md 实施毛玻璃外观与双栏设置页",
+        "family": "zh_macos_swift_appkit_workbench",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "build_action",
+          "design_language",
+          "design_object",
+          "look_names",
+          "native_desktop"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "在桌面工作台里用 native-glass 做一个可选的 HyperGlass 实时毛玻璃设置页",
+        "family": "zh_native_glass_hyperglass",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.8,
+        "matched_concepts": [
+          "build_action",
+          "design_object",
+          "look_names",
+          "native_desktop"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Build a Tauri settings page with native-glass Mica and Acrylic fallback",
+        "family": "en_tauri_native_glass",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.8,
+        "matched_concepts": [
+          "build_action",
+          "design_object",
+          "look_names",
+          "native_desktop"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Restyle our Swift/AppKit macOS workbench using style:native-glass",
+        "family": "en_macos_swift_native_glass",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "build_action",
+          "design_language",
+          "design_object",
+          "look_names",
+          "native_desktop"
+        ],
+        "negative_pattern": null
+      }
+    ],
+    "should_not_trigger": [
+      {
+        "prompt": "把这篇文章去 AI 味",
+        "family": "prose_de_ai",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.2,
+        "matched_concepts": [
+          "slop_audit"
+        ],
+        "negative_pattern": "这篇文章"
+      },
+      {
+        "prompt": "Translate this README into English",
+        "family": "translate_only",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "translate"
+      },
+      {
+        "prompt": "用 HTML 做一份季度经营报告",
+        "family": "html_report",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "报告"
+      },
+      {
+        "prompt": "Make slides about our Q3 roadmap",
+        "family": "slides",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "slides"
+      },
+      {
+        "prompt": "按这张截图还原一个页面",
+        "family": "screenshot_recreation",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.2,
+        "matched_concepts": [
+          "design_object"
+        ],
+        "negative_pattern": "这张截图"
+      },
+      {
+        "prompt": "Fix the backend API timeout",
+        "family": "backend",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "backend"
+      },
+      {
+        "prompt": "给产品介绍写一段文案",
+        "family": "copywriting",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "文案"
+      },
+      {
+        "prompt": "做一个 3D 产品展示的灯光建模",
+        "family": "three_d_asset",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.2,
+        "matched_concepts": [
+          "build_action"
+        ],
+        "negative_pattern": "3D"
+      }
+    ],
+    "near_neighbor": [
+      {
+        "prompt": "GPUI 窗口崩溃了，帮我查 panic 原因",
+        "family": "gpui_debug_not_design",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.2,
+        "matched_concepts": [
+          "native_desktop"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Write a Rust unit test for the GPUI text layout",
+        "family": "gpui_test_not_design",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.2,
+        "matched_concepts": [
+          "native_desktop"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Explain how the DWM Mica backdrop works in Win32",
+        "family": "mica_explain_only",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.2,
+        "matched_concepts": [
+          "native_desktop"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "把这份 PRD 做成幻灯片，风格简洁",
+        "family": "slides_with_style_word",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.2,
+        "matched_concepts": [
+          "design_language"
+        ],
+        "negative_pattern": "幻灯片"
+      },
+      {
+        "prompt": "Generate a hero video with glassmorphism transitions",
+        "family": "video_with_look_word",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.2,
+        "matched_concepts": [
+          "look_names"
+        ],
+        "negative_pattern": "video"
+      },
+      {
+        "prompt": "把这段中文文案的 AI 味去掉",
+        "family": "prose_de_ai_neighbor",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.2,
+        "matched_concepts": [
+          "slop_audit"
+        ],
+        "negative_pattern": "文案"
+      },
+      {
+        "prompt": "复刻这张截图里的 Linear 风格设置页",
+        "family": "screenshot_with_brand",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "design_language",
+          "design_object",
+          "look_names"
+        ],
+        "negative_pattern": "这张截图"
+      },
+      {
+        "prompt": "Tauri 后端 Rust 命令调用报错，帮我修一下 IPC 权限",
+        "family": "tauri_backend_ipc_debug",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.2,
+        "matched_concepts": [
+          "native_desktop"
+        ],
+        "negative_pattern": "后端"
+      },
+      {
+        "prompt": "Explain macOS ScreenCaptureKit permission APIs in Swift",
+        "family": "swift_screencapture_explain",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.2,
+        "matched_concepts": [
+          "native_desktop"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Debug DirectComposition swap chain crash on Windows 10",
+        "family": "dcomp_crash_debug",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Compare Windows 10 DWM Acrylic registry flags in C++",
+        "family": "win10_acrylic_explain_only",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.2,
+        "matched_concepts": [
+          "native_desktop"
+        ],
+        "negative_pattern": null
+      }
+    ]
+  }
+}
