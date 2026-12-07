@@ -111,7 +111,7 @@ python "<skill-dir>/scripts/review.py" refresh-html "<报告.md>"
 ## 验证与证据
 
 - 各后端的验证级别、真实运行记录与未实测原因见[交付记录](reports/creation-handoff.md)。
-- `python -m unittest discover -s skills/development-workflows/cross-review/tests -v` 用真实 Git 与替身 CLI 检查送审输入、每个后端的参数、失败、分批及状态。
+- `python -m unittest discover -s skills/development-workflows/cross-review/tests -v` 用真实 Git 与替身 CLI 检查送审输入、每个后端的参数、失败、分批及状态。这样串行跑约 9 分钟；`tests/.unittest-parallel` 标记让 `just python-test` 把各测试模块作为并行进程运行。
 - 项目验收运行 `just ci`；作者工具的 `validate_skill.py` 用于检查技能包。0.1.0 的开发范围见[规格与 tickets](planning/spec.md)，0.2.0 的规格是 [#76](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/76)。方法参考和取舍见[调研记录](reports/prior-art-research.md)。
 
 创作方法来源：qiaomu-meta-skill，Copyright (c) 向阳乔木。[X](https://x.com/vista8) · [GitHub](https://github.com/joeseesun/)

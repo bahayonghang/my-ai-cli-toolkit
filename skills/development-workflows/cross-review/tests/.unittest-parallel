@@ -1,0 +1,3 @@
+Marker read by scripts/run_python_tests.py: the test modules in this directory are independent
+(each test works in its own temporary repository and stand-in bin directory), so `just python-test`
+runs them as parallel processes. Remove this file to go back to one serial `unittest discover`.
