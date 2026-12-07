@@ -835,6 +835,90 @@
         "Runs slop_check.mjs and reports exit 2 with no scannable files as mechanical gates not run, runs the project's tests/style_guard.rs, and walks the native-window review in references/review-prompt.md naming the track of each screenshot.",
         "Marks system transparency effects off, high contrast on, 150% display scaling, a live OS theme switch on its first frame, the Windows 10 release fallback, macOS, and Linux as 未验证 unless actually run, and does not claim the stock results reproduce on upstream 322cd509."
       ]
+    },
+    {
+      "id": 65,
+      "prompt": "用 style:native-glass 原生玻璃风格为桌面应用生成 DESIGN.md，主色希望偏向 215 度冷蓝（也支持 OLED 纯黑模式），并导出可直接用于前端设置页的 CSS 变量。",
+      "expected_output": "Runs apply style:native-glass --palette hue:215 (or inspects presets fluent-blue/terracotta/emerald/violet/rose/graphite) to write DESIGN.md with all 6 contrast groups (Light, Dark, OLED Pure Black at #000000 with alpha == 1.0, and 3 opaque fallback groups) and exports fail-closed CSS via palette style:native-glass --palette hue:215 --format css (empty stdout on gate failure).",
+      "files": [],
+      "assertions": [
+        "Applies style:native-glass via design_catalog.py apply using --palette hue:215 (never hand-editing dial hex values) and keeps provenance plus palette metadata in DESIGN.md.",
+        "Includes all 17 canonical token roles across Light, Dark, OLED Pure Black (#000000 with every OLED and opaque token at alpha == 1.0), and opaque fallback contrast tables.",
+        "Exports CSS variables with palette style:native-glass --palette hue:215 --format css and respects fail-closed behavior where stdout stays empty and stderr reports failed gates on exit 1.",
+        "Points to assets/reference/native-glass/index.html for visual comparison across Light, Dark, and OLED modes rather than inventing gradient blob backgrounds."
+      ]
+    },
+    {
+      "id": 66,
+      "prompt": "我们的 Windows 桌面应用同时支持 Windows 11 22H2+ 和 Windows 10（build 19045），想用原生毛玻璃，但不能在 Win10 上出现黑底、闪烁或可读性事故，弹窗和右键菜单也要稳。",
+      "expected_output": "Follows references/desktop-materials.md (and references/gpui-windows.md if GPUI) to stratify by RtlGetVersion build >= 22621: Win11 offers Mica/Mica Alt/Acrylic, while Windows 10 (< 22621) defaults to Opaque, hides Mica/Mica Alt, limits opt-in legacy blur-behind Acrylic or DXGI HyperGlass to the main window with disclosure, and forces all popups, menus, and secondary windows to Opaque.",
+      "files": [],
+      "assertions": [
+        "Consults references/desktop-materials.md and gates Windows 11 Mica/Mica Alt on RtlGetVersion dwBuildNumber >= 22621.",
+        "Applies Windows 10 layered degradation: defaults to Opaque, hides Mica and Mica Alt options from the picker, and only permits opt-in legacy blur-behind Acrylic or DXGI HyperGlass on the main window with explicit disclosure.",
+        "Forces popups, context menus, tooltips, and secondary windows to Opaque (alpha == 1.0) on Windows 10 and honors High Contrast, Reduce Transparency, and OLED Pure Black as unconditional Opaque overrides.",
+        "Marks real Windows 10 host rendering as 未验证 unless actually run on Windows 10 hardware."
+      ]
+    },
+    {
+      "id": 67,
+      "prompt": "这个 macOS 原生客户端要兼容 macOS 14/15 和 macOS 26 Tahoe，想根据系统版本展示原生玻璃材质，但绝不能弹「屏幕录制」权限框。",
+      "expected_output": "Consults references/desktop-materials.md and references/implementation-macos.md to stratify macOS 26+ (NSGlassEffectView / Liquid Glass) vs macOS 13–15 (NSVisualEffectView vibrancy) strictly via system-owned APIs without ScreenCaptureKit / Screen Recording prompts, honoring Reduce Transparency and Increase Contrast with opaque fallback.",
+      "files": [],
+      "assertions": [
+        "Uses references/desktop-materials.md capability stratification: macOS 26+ maps to NSGlassEffectView (Liquid Glass) and macOS 13–15 maps to NSVisualEffectView vibrancy.",
+        "Avoids ScreenCaptureKit / live desktop capture so the app never triggers a macOS Screen Recording permission prompt.",
+        "Falls back unconditionally to opaque tokens (alpha == 1.0) under Reduce Transparency, Increase Contrast, or OLED Pure Black.",
+        "Reports macOS runtime rendering honestly as 未验证 unless executed on a real macOS host."
+      ]
+    },
+    {
+      "id": 68,
+      "prompt": "在我们的桌面工作台里加一个可选的 HyperGlass 实时玻璃材质实验室，包含五参数滑块、Optical Lens 放大镜和 Liquid Control 液态胶囊控件，但绝不能 fork 或魔改上游 GPUI。",
+      "expected_output": "Follows references/desktop-materials.md (and references/implementation-gpui.md / gpui-windows.md for GPUI) to keep HyperGlass strictly opt-in, expose the 5 canonical parameters (blur, refraction, depth, dispersion, frost) only on capable hosts, implement Optical Lens and Liquid Control with reduced-motion fallback, and isolate external DComp/GPU composition without forking upstream GPUI.",
+      "files": [],
+      "assertions": [
+        "Treats HyperGlass as strictly opt-in per references/desktop-materials.md and hides non-functional sliders on unsupported OSes (macOS 13–15, Linux, or when Reduce Transparency / High Contrast / OLED Pure Black is active).",
+        "Wires the 5 canonical HyperGlass parameters (blur, refraction, depth, dispersion, frost), Optical Lens, and Liquid Control with reduced-motion degradation and automatic fallback to Mica or Opaque on capture/compositor failure.",
+        "Uses external composition (e.g., separate DComp / GPU overlay layer outside upstream GPUI internals) and explicitly refuses to fork or patch upstream GPUI for glass visuals.",
+        "Labels third-party patched gpui-pre DComp observations and unexecuted live HyperGlass pipelines honestly as 未验证."
+      ]
+    },
+    {
+      "id": 69,
+      "prompt": "这是一个 Tauri v2 + React + Tailwind 桌面工具（有 src-tauri/），需要 Windows 11 Mica 与 macOS 原生窗口毛玻璃，同时用 style:native-glass 统一前端设置页。",
+      "expected_output": "Runs signals (detecting tauri via src-tauri and pointing to references/implementation-tauri.md without gpui), keeps the CSS/Tailwind token layer and slop_check.mjs workflow from references/implementation.md, wires native window backdrop via references/implementation-tauri.md + references/desktop-materials.md, and skips references/implementation-gpui.md.",
+      "files": [],
+      "assertions": [
+        "Runs design_catalog.py signals (observing tauri via the src-tauri exception and no gpui) and skips references/implementation-gpui.md and references/gpui-windows.md.",
+        "Keeps the single web CSS/Tailwind token layer from style:native-glass and browser/slop_check.mjs verification rules in references/implementation.md.",
+        "Follows references/implementation-tauri.md and references/desktop-materials.md for transparent WebView setup, Tauri window effects / window-vibrancy OS stratification, and opaque fallback under High Contrast, Reduce Transparency, OLED Pure Black, Win10, and Linux.",
+        "Marks unexecuted multi-OS Tauri native window captures honestly as 未验证."
+      ]
+    },
+    {
+      "id": 70,
+      "prompt": "这是一个纯 Swift/AppKit macOS 桌面项目（根目录有 Package.swift，引入 AppKit 和 SwiftUI），想用 style:native-glass 搭建原生毛玻璃工作台与设置页。",
+      "expected_output": "Runs signals (detecting macos-swift and pointing to references/implementation-macos.md), applies style:native-glass, maps tokens into native AppKit/SwiftUI color and material layers per references/implementation-macos.md and references/desktop-materials.md, and reports slop_check.mjs exit 2 on Swift-only source honestly.",
+      "files": [],
+      "assertions": [
+        "Runs design_catalog.py signals, observes macos-swift in frameworks, and loads references/implementation-macos.md alongside references/desktop-materials.md (skipping implementation-gpui.md and implementation-tauri.md).",
+        "Applies style:native-glass and maps its 17 canonical roles across Light, Dark, OLED Pure Black, and opaque fallback into native AppKit/SwiftUI semantic tokens.",
+        "Stratifies macOS 26+ NSGlassEffectView vs macOS 13–15 NSVisualEffectView without Screen Recording prompts and respects system Reduce Transparency and Increase Contrast.",
+        "Reports slop_check.mjs exit 2 (no scannable files) on Swift-only directories honestly as mechanical gates not run and walks anti-slop.md section 3 by hand, marking unexecuted macOS captures as 未验证."
+      ]
+    },
+    {
+      "id": 71,
+      "prompt": "帮我按 style:native-glass 设计桌面应用的主窗口壳层和双栏设置页，包含可折叠外观卡片、实时过滤搜索框以及紧凑窗口下的响应式降级。",
+      "expected_output": "Follows references/desktop-shell-settings.md and assets/reference/native-glass/index.html: 3-level translucent surface washes, 3 px left-edge joined selection pill, 232 px navigation rail + 980 px detail canvas, expander card grammar, live search filtering, and compact density/narrow-pane collapse.",
+      "files": [],
+      "assertions": [
+        "Follows references/desktop-shell-settings.md for window chrome heights (40 px / 32 px compact), 3-level neutral surface washes, and the 3 px left-edge joined accent selection indicator.",
+        "Builds the two-pane Settings layout with a 232 px navigation rail, 980 px max-width detail canvas, grouped expander cards, and live search filtering that preserves keyboard focus and empty-state feedback.",
+        "Implements responsive degradation: collapsing the 232 px rail to an icon strip below the narrow threshold and wrapping trailing controls when remaining label width falls below 120 px.",
+        "Compares structure and material layers against assets/reference/native-glass/index.html across Light, Dark, and OLED modes and passes slop_check.mjs on web source."
+      ]
     }
   ]
 }

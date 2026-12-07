@@ -568,7 +568,7 @@ class DesignAtlasRelease0100ContractTests(unittest.TestCase):
         assert m is not None
         desc = m.group(1)
         self.assertLessEqual(len(desc), 1024, f"SKILL.md description is {len(desc)} chars (> 1024)")
-        for token in ("204", "69 styles", "纸墨", "Flexoki", "GPUI"):
+        for token in ("205", "70 styles", "纸墨", "Flexoki", "GPUI"):
             with self.subTest(token=token):
                 self.assertIn(token, desc)
 
@@ -587,8 +587,9 @@ class DesignAtlasRelease0100ContractTests(unittest.TestCase):
                 keys.append(line.strip().split(":", 1)[0])
         self.assertEqual(keys, ["display_name", "short_description", "default_prompt"])
         self.assertNotIn("203", raw)
+        self.assertNotIn("204", raw)
         for token in (
-            "204",
+            "205",
             "style:ink-paper",
             "Flexoki",
             "references/implementation-gpui.md",
@@ -686,13 +687,13 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
 
     def test_skill_md_is_0110_with_locked_description_words(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertEqual(skill_version(skill_md), (0, 11, 0))
+        self.assertEqual(skill_version(skill_md), (0, 12, 0))
         m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
         assert m is not None
         desc = m.group(1)
         self.assertLessEqual(len(desc), 1024)
         self.assertNotRegex(desc, r"[<>]")
-        for token in ("204", "69 styles", "纸墨", "Flexoki", "GPUI", "轻盈毛玻璃"):
+        for token in ("205", "70 styles", "纸墨", "Flexoki", "GPUI", "轻盈毛玻璃"):
             with self.subTest(token=token):
                 self.assertIn(token, desc)
         workflow = section_body(skill_md, "## Workflow", "## ")
@@ -904,7 +905,7 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
             "Snap Layouts 弹出层本身",
             "150% 缩放",
             "upstream `322cd509` 上的复现",
-            "204 条",
+            "205 条",
         ):
             with self.subTest(readme_token=token):
                 self.assertIn(token, readme)
@@ -916,7 +917,7 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
     def test_evals_refine_36_correct_60_and_add_62_to_64(self) -> None:
         manifest = json.loads((SKILL_ROOT / "evals" / "evals.json").read_text(encoding="utf-8"))
         by_id = {case["id"]: case for case in manifest["evals"]}
-        self.assertEqual(sorted(by_id), list(range(1, 65)))
+        self.assertEqual(sorted(by_id), list(range(1, 72)))
         case_36 = json.dumps(by_id[36], ensure_ascii=False)
         for token in ("style:airy-glass", "decision gate", "does not switch to the system Mica backdrop"):
             with self.subTest(eval_id=36, token=token):

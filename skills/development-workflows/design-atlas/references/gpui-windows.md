@@ -1,6 +1,6 @@
 # Windows GPUI engineering reference
 
-Read this file on demand only when targeting Windows in a GPUI project (`signals` reports `gpui` in `frameworks`), alongside [implementation-gpui.md](implementation-gpui.md). Non-Windows GPUI targets and Web/Tauri stacks skip this file.
+Read this file on demand only when targeting Windows in a GPUI project (`signals` reports `gpui` in `frameworks`), alongside [implementation-gpui.md](implementation-gpui.md). Non-Windows GPUI targets and Web/Tauri stacks skip this file (Tauri native window backdrop guidance lives in [implementation-tauri.md](implementation-tauri.md)).
 
 This file follows the evidence policy in [implementation-gpui.md](implementation-gpui.md):
 

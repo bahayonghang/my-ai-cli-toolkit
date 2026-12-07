@@ -48,6 +48,15 @@ python "<skill-dir>/scripts/design_catalog.py" route --prompt "<the user's reque
   ancestor workspace), `notes` adds a vendored/patched GPUI warning instructing
   the agent to run `cargo metadata` to inspect the resolved crate source
   instead of assuming standard upstream GPUI APIs.
+  `signals` also detects two additional desktop stacks deterministically:
+  `tauri` (from root `package.json` `@tauri-apps/*`, root `src-tauri/tauri.conf.json`
+  or `src-tauri/Cargo.toml` — the sole `src-tauri` exception when `--root` is the
+  repo root — or root `Cargo.toml` `tauri` dependency), emitting a note pointing to
+  `references/implementation-tauri.md` while keeping the web CSS/Tailwind token layer
+  in `references/implementation.md` and never emitting `gpui`; and `macos-swift`
+  (from root `Package.swift` or top-level `*.xcodeproj` / `*.xcworkspace` with
+  macOS/AppKit/SwiftUI markers), emitting a note pointing to
+  `references/implementation-macos.md` alongside `references/desktop-materials.md`.
 - `route` prints the top 3 with a score breakdown
   (`kw`, `genre`, `scene`, `palette`, `deps`), the matched keywords, and
   `confidence: high|low`. Options: `--n N`, `--reroll K` (skip the entries
@@ -92,7 +101,7 @@ Picks
   phrase about the material.
 - Alternates are #2 and #3 from the same `route` run. They come from
   different clusters, so they are real alternatives.
-- When the chosen entry has a colourway dial (`style:airy-glass` or `style:ink-paper`), add the
+- When the chosen entry has a colourway dial (`style:airy-glass`, `style:ink-paper`, or `style:native-glass`), add the
   `palette:` line that `apply` printed, as the name and the reason:
   `- Palette: sky — accent --color-primary #2563EB. Switch with --palette <preset|hue:N>.`
   In Chinese: `- 色板：sky（依据：--color-primary #2563EB），可用 --palette 切换。`
@@ -125,6 +134,24 @@ Picks
   any contrast gate failure, `--format css` keeps stdout strictly empty and
   prints full diagnostics to stderr (exit 1) so redirected files are never
   corrupted.
+- "换个原生玻璃色板" / "switch native-glass palette" on `style:native-glass`:
+  `apply style:native-glass --root <project-root> --force --palette <preset|hue:N>`.
+  Presets: `fluent-blue` (default), `terracotta`, `emerald`, `violet`, `rose`,
+  `graphite`, or `hue:<0-359>`. `palette style:native-glass --root <project-root>`
+  previews Light, Dark, OLED Pure Black, and opaque-fallback tables; `--format css`
+  exports fail-closed CSS custom properties (empty stdout on any gate failure).
+- Glass & workbench disambiguation:
+  - `style:native-glass` (`native-desktop-glass` cluster): native desktop glass
+    workbenches and Settings UI using OS System Backdrops (Mica/Mica Alt/Acrylic,
+    macOS Liquid Glass/Vibrancy) and opt-in HyperGlass with OLED Pure Black and
+    opaque fallbacks.
+  - `style:airy-glass` (`glass` cluster): Web/UI synthesized frosted glass built
+    on a two-stop gradient field and three radial blobs.
+  - `style:glassmorphism` / `theme:refract`: general decorative CSS glassmorphism
+    or optical refractive atmospheric web pages rather than OS-native desktop chrome.
+  - `scene:bi`: business-intelligence / 经营分析 / 数据看板 workbenches; when
+    BI intent is named, `scene:bi` wins over glass styles (and if both a scene and
+    a style are named, list candidates and wait).
 
 ## How scores are built
 

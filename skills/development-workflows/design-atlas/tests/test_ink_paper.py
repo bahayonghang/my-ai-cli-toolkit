@@ -560,7 +560,7 @@ class InkPaperRelease090ContractTests(unittest.TestCase):
         self.assertIsNotNone(m, "SKILL.md frontmatter description missing")
         desc = m.group(1)
         self.assertLessEqual(len(desc), 1024, f"SKILL.md description is {len(desc)} chars (> 1024)")
-        for token in ("204", "69 styles", "纸墨", "Flexoki"):
+        for token in ("205", "70 styles", "纸墨", "Flexoki"):
             self.assertIn(token, desc)
         for token in ("style:ink-paper", "--format css", "stdout"):
             self.assertIn(token, skill_md)
@@ -568,7 +568,7 @@ class InkPaperRelease090ContractTests(unittest.TestCase):
             self.assertIn(preset, skill_md)
 
         readme = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
-        for token in ("204", "69", "205", "style:ink-paper", "--format css", "stdout"):
+        for token in ("205", "70", "206", "style:ink-paper", "--format css", "stdout"):
             self.assertIn(token, readme)
         for preset in EXPECTED_PRESETS:
             self.assertIn(preset, readme)
@@ -580,7 +580,8 @@ class InkPaperRelease090ContractTests(unittest.TestCase):
             if line.startswith("  ") and not line.startswith("    ") and ":" in line:
                 keys.append(line.strip().split(":", 1)[0])
         self.assertEqual(keys, ["display_name", "short_description", "default_prompt"])
-        self.assertIn("204", raw)
+        self.assertIn("205", raw)
+        self.assertNotIn("204", raw)
         self.assertNotIn("203", raw)
         self.assertIn("style:ink-paper", raw)
         self.assertIn("Flexoki", raw)
