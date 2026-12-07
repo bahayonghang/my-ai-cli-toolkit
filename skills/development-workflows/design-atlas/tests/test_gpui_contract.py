@@ -452,8 +452,10 @@ class GpuiReferenceTests(unittest.TestCase):
 
     def test_a_project_without_gpui_gets_no_gpui_note(self) -> None:
         data = signals(TAURI_MANIFEST)
-        self.assertEqual(data["frameworks"], [])
+        self.assertEqual(data["frameworks"], ["tauri"])
+        self.assertNotIn("gpui", data["frameworks"])
         self.assertFalse([note for note in data["notes"] if "implementation-gpui" in note], data["notes"])
+        self.assertTrue([note for note in data["notes"] if dc.TAURI_SPEC in note], data["notes"])
 
     def test_windows_spec_exists_and_is_reachable_from_skill_gpui_and_review_only(self) -> None:
         self.assertTrue(GPUI_WINDOWS_SPEC.is_file(), "references/gpui-windows.md must exist")
