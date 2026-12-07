@@ -77,6 +77,7 @@ WINDOWS_SECTIONS = (
     "Fonts, CJK fallback, icons, and documented Windows system queries",
     "Non-intrusive native window verification protocol",
     "Upstream Windows GPUI limitations and patch boundary",
+    "Opt-in HyperGlass external composition and Windows 10 layered fallback",
 )
 WINDOWS_DOCUMENTED_SYMBOLS = (
     "SPI_GETCLIENTAREAANIMATION",
@@ -473,7 +474,7 @@ class GpuiReferenceTests(unittest.TestCase):
     def test_windows_spec_has_the_five_sections_in_order(self) -> None:
         headings = re.findall(r"^## (\d+)\. (.+)$", windows_spec_text(), re.MULTILINE)
         self.assertEqual([title for _number, title in headings], list(WINDOWS_SECTIONS))
-        self.assertEqual([int(number) for number, _title in headings], list(range(1, 6)))
+        self.assertEqual([int(number) for number, _title in headings], list(range(1, 7)))
 
     def test_windows_spec_external_links_and_dated_sources_are_valid(self) -> None:
         text = windows_spec_text()
@@ -716,12 +717,13 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
             [
                 "Desktop glass decision gate",
                 "System-backdrop Fluent/Mica surfaces (Windows 11 Mica / OS-native glass)",
+                "Opt-in HyperGlass (external DirectComposition, Optical Lens & Liquid Control)",
                 "style:airy-glass",
                 "General GPUI surfaces (opaque and semantic-ink)",
             ],
         )
         gate = subsection_body(section, "Desktop glass decision gate")
-        self.assertEqual(len(parse_markdown_table(gate)), 3)
+        self.assertEqual(len(parse_markdown_table(gate)), 4)
         for token in ("System backdrop (default)", "Synthesized glass", "1.62:1", "1.80:1", "control-edge", "22621"):
             with self.subTest(gate_token=token):
                 self.assertIn(token, gate)
@@ -803,10 +805,20 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
         # The R1 table sits inside a list item, so dedent its lines before parsing.
         dedented = "\n".join(line.strip() for line in sec1.splitlines())
         rows = [row for row in parse_markdown_table(dedented) if row and row[0].isdigit()]
-        self.assertEqual([row[0] for row in rows], ["1", "2", "3", "4", "5", "6"])
+        self.assertEqual([row[0] for row in rows], ["1", "2", "3", "4", "5", "6", "7", "8", "9"])
         self.assertEqual(
             [row[2] for row in rows],
-            ["`Opaque`", "`Opaque`", "`Opaque`", "`MicaBackdrop`", "`Opaque`", "`MicaBackdrop`"],
+            [
+                "`Opaque`",
+                "`Opaque`",
+                "`Opaque`",
+                "`Opaque`",
+                "`Opaque` (default; opt-in main-window `Blurred` or `Transparent` + external DComp)",
+                "`MicaBackdrop` / `Opaque` placeholder → `Transparent` + external DComp",
+                "`Blurred`",
+                "`MicaBackdrop` / `MicaAltBackdrop`",
+                "`MicaBackdrop` (or `Opaque` when `solid_cleartype = true`)",
+            ],
         )
         for token in (
             "`< 22621`",
