@@ -21,7 +21,7 @@ A **run** holds only for its anchor's engine, build type, and Windows build. A `
 - When the root `Cargo.toml` already reports `gpui` (including through `[workspace.dependencies]`), use that directory as `--root` directly. When the root manifest does not declare GPUI, `signals` checks the union of `[workspace] members` (explicit paths and globs, respecting `workspace.exclude` and skipped build or vendor directories) and direct 1-level child directories, and prints a note naming each candidate `--root`. Rerun with the UI crate's `--root`.
 - If `signals` warns that the crate manifest or its enclosing workspace root uses `[patch.*]` or a local `path =` dependency for `gpui*`, do not assume upstream GPUI APIs match—run `cargo metadata` (section 2) and probe the resolved source first.
 - A `design.md` in the repository root that is not a design contract (for example a product plan) is not this project's `DESIGN.md`. The UI crate directory is the root, so that file is out of scope.
-- `signals` does not read Rust source, so it cannot see an accent token in `.rs` files. For entries with a colourway dial (`style:airy-glass` or `style:ink-paper`), choose a colourway with `--prompt` or `--palette` (`style:ink-paper` is curated-only and rejects `hue:N`).
+- `signals` does not read Rust source, so it cannot see an accent token in `.rs` files. For entries with a colourway dial (`style:native-glass`, `style:airy-glass`, or `style:ink-paper`), choose a colourway with `--prompt` or `--palette` (`style:ink-paper` is curated-only and rejects `hue:N`; `style:native-glass` ships 6 curated accents plus `hue:<0-359>` shaded separately across Light, Dark, and OLED Pure Black).
 
 ## 2. Probe capabilities
 
@@ -83,14 +83,37 @@ Record the probe in the final report: the GPUI package name, version or commit, 
 
 ## 3. Token layer
 
-1. Put every token in one Rust module (for example `src/theme.rs`). It holds one struct with `light()` and `dark()` constructors (or one constructor for a single-mode `DESIGN.md`). Field names follow the `DESIGN.md` role names: `colors.sheet-edge` becomes `sheet_edge`, and `colors.surface-raised` becomes `surface_raised`. The dark constructor takes its values from the `-dark` tokens. Fonts, radii, spacing, and motion values are constants in the same module.
-2. A translucent token (such as an `airy-glass` sheet or scrim) is a colour plus an alpha. Keep them together in one type (`Tint`), so a fill and its alpha cannot drift apart. Opaque entries (such as `style:ink-paper`) store solid colours directly.
+1. Put every token in one Rust module (for example `src/theme.rs`). It holds one struct with `light()` and `dark()` constructors (plus `oled()` and `opaque()` for `style:native-glass`, or one constructor for a single-mode `DESIGN.md`). Field names follow the `DESIGN.md` role names: `colors.sheet-edge` becomes `sheet_edge`, `colors.content-bg` becomes `content_bg`, and `colors.surface-raised` becomes `surface_raised`. The dark constructor takes its values from the `-dark` tokens (and OLED Pure Black from `-oled`). Fonts, radii, spacing, and motion values are constants in the same module.
+2. A translucent token (such as a `native-glass` surface wash or an `airy-glass` sheet or scrim) is a colour plus an alpha. Keep them together in one type (`Tint`), so a fill and its alpha cannot drift apart. Opaque entries (such as `style:ink-paper`, `style:native-glass` OLED Pure Black, and pre-composited `opaque()` sets) store solid colours directly.
 3. Components take `&Tokens` (or read the mapped `gpui-kit` theme in section 10). No other file contains a colour literal.
 4. Switching theme swaps the token struct and calls `cx.notify()` (or updates the mapped `gpui-kit` theme, which refreshes windows). Follow the system appearance, and let an explicit user choice win. Following the system appearance through `observe_window_appearance` is 未验证; the spike switched with a key.
 5. Read dial-enabled colourways from `palette --format json`, not from memory, and read dial-free entries directly from `DESIGN.md`:
+   - **`native-glass` model** (`style:native-glass`): `model` is `"native-glass"`. Defines 17 canonical roles across six gated colour groups: translucent-reference `colors` (Light over `#F3F3F3`) and `dark.colors` (Dark over `#202020`), opaque `oled.colors` (OLED Pure Black `#000000`, `alpha == 1.0`), and pre-composited opaque fallbacks `opaque.{light,dark,oled}` (every surface `alpha == 1.0`). Measured WCAG 2.2 AA 6-group contrast gates live in `contrast`, `dark.contrast`, `oled.contrast`, and `opaque` contrast tables (see [desktop-materials.md](desktop-materials.md) and [desktop-shell-settings.md](desktop-shell-settings.md)).
    - **`airy-glass` model** (`style:airy-glass`): top-level `colors` is the light group (`field-start`, `field-end`, `blob-*`, `input`, `input-wash`, `output`, `output-wash`) and `dark.colors` is the dark group; translucent alphas come from `DESIGN.md`.
    - **`semantic-ink` model** (`style:ink-paper`): `model` is `"semantic-ink"`. Both `colors` (light) and `dark.colors` (dark) carry 33 opaque roles: three stepped surface tiers (`canvas`, `surface`, `surface-raised`), six neutral/boundary roles (`border-subtle`, `subtle`, `control-edge`, `muted`, `ink`, `on-accent`), and eight semantic ink families (`accent`, `danger`, `warning`, `success`, `info`, `code`, `syntax`, `series`), each with `-fill`, `-text`, and `-wash` roles. Measured WCAG 2.2 AA tables live in `contrast` and `dark.contrast`.
    - **Dial-free entries**: map every colour, typography, radius, and spacing token from `DESIGN.md` frontmatter (or tables for `scene:*`) into the same single Rust token module.
+
+When migrating or implementing `style:native-glass` on top of the `0.11.0` run-anchored Fluent/Mica surface grammar (section 4), map the 17 canonical `style:native-glass` roles onto the `0.11.0` Fluent roles once in the single token module:
+
+| `style:native-glass` canonical role | `0.11.0` run-anchored Fluent role | GPUI surface and opaque-fallback mapping |
+| --- | --- | --- |
+| `window-bg` | `window-bg` | Opaque backing reference (`#F3F3F3` Light, `#202020` Dark, `#000000` OLED); root paints `transparent_black()` over active glass and solid `window-bg` under `Opaque`. |
+| `content-bg` | `sheet` | Primary scrollable canvas / main surface wash over the active backdrop; pre-composites into `opaque.{light,dark,oled}` when opaque. |
+| `tile-bg` | `well`, `control-face` | Quick Access tiles, recessed wells, and neutral secondary control faces. |
+| `card-bg` | `layer-strong`, `sheet-solid` | Elevated `64 px` setting cards and expanders (`layer-strong`); use opaque `sheet-solid` (`alpha == 1.0`) for chart plot areas in both translucent and opaque modes. |
+| `bar-bg` | `flyout` (opaque popups) / chrome wash | Transparent title/address/command strip wash (enforcing the `0.40–0.70` bar wash floor under **HyperGlass**); menus, dropdowns, and tooltips paint opaque `flyout` (`alpha == 1.0`, `.shadow_none()`). |
+| `hover` | `hover` | Neutral pointer-hover wash on navigation rows, tiles, and secondary controls. |
+| `pressed` | `press` | Active / pointer-pressed wash on navigation rows, tiles, and secondary controls. |
+| `selection` | *(accent selection wash)* | Selected navigation/list row tint paired with the `3 px` left-edge joined accent pill ([desktop-shell-settings.md](desktop-shell-settings.md) section 1). |
+| `border` | `sheet-edge`, `stroke-strong` | Decorative `1 px` card/tile hairline (`sheet-edge`, exempt from `3:1`); menus and popovers use `stroke-strong`. |
+| `divider` | `sheet-edge` | Decorative `1 px` section, list, and expander separator (exempt from `3:1`). |
+| `control-edge` | `control-edge` | Enabled inputs, unchecked checkboxes, radios, and switch tracks (`>= 3:1`, Fluent `ControlStrongStroke` equivalent). Never substitute `border` or `divider`. |
+| `ink` | `ink` | Primary readable text and primary monochrome icons (`>= 4.5:1`). |
+| `muted` | `muted` | Secondary descriptions and metadata (`>= 4.5:1`; no unreadable `ink-3`). |
+| `accent` | *(accent fill)* | Primary action fills, focus rings (`>= 3:1`), and the `3 px` left-edge joined selection pill. |
+| `accent-text` | *(accent text)* | Inline links and accent-coloured text gated `>= 4.5:1` across all 6 colour groups. |
+| `on-accent` | *(foreground on accent)* | Text and icons over `accent` fills (`>= 4.5:1`). |
+| `danger` | *(destructive ink)* | Destructive actions and error states paired with text or an icon (`>= 4.5:1` / `>= 3:1`). |
 
 Check that no colour literal lives outside the token module:
 
@@ -105,7 +128,7 @@ Last verified: 2026-11-18 against [color.rs][g-color] (`rgb(hex: u32)`, `rgba(he
 
 ## 4. Material translation
 
-Choose the subsection through the decision gate below. Use `### System-backdrop Fluent/Mica surfaces (Windows 11 Mica / OS-native glass)` for desktop glass by default, `### style:airy-glass` only for the explicitly chosen translucent four-layer glass, and `### General GPUI surfaces (opaque and semantic-ink)` for opaque multi-surface workbenches such as `style:ink-paper` and other catalog entries.
+Choose the subsection through the decision gate below. Use `### System-backdrop Fluent/Mica surfaces (Windows 11 Mica / OS-native glass)` for desktop glass by default, `### Opt-in HyperGlass (external DirectComposition, Optical Lens & Liquid Control)` only when the user explicitly opts into real-time frosted/refractive **HyperGlass** without forking GPUI, `### style:airy-glass` only for the explicitly chosen translucent four-layer glass, and `### General GPUI surfaces (opaque and semantic-ink)` for opaque multi-surface workbenches such as `style:ink-paper` and other catalog entries.
 
 ### Desktop glass decision gate
 
@@ -113,7 +136,8 @@ GPUI has no element-level `backdrop-filter` (section 2), so a CSS glass recipe c
 
 | Request or project state | Track | Subsection |
 | --- | --- | --- |
-| A desktop workbench, console, or tool asks for 毛玻璃, frosted glass, translucent, Mica, Fluent, or a native Windows feel, and `DESIGN.md` does not name `style:airy-glass` | System backdrop (default) | System-backdrop Fluent/Mica surfaces |
+| A desktop workbench, console, or tool asks for 毛玻璃, frosted glass, translucent, Mica, Fluent, `style:native-glass`, or a native Windows feel, and `DESIGN.md` does not name `style:airy-glass` | System backdrop (default) | System-backdrop Fluent/Mica surfaces |
+| The user explicitly opts into real-time behind-window frosted/refractive glass (**HyperGlass**, **Optical Lens**, or **Liquid Control**) over `style:native-glass` | Opt-in HyperGlass | Opt-in HyperGlass (external DirectComposition, Optical Lens & Liquid Control) |
 | The user names `style:airy-glass` / 轻盈毛玻璃 (the tinted blob field), or `DESIGN.md` already holds an `airy-glass` entry | Synthesized glass | `style:airy-glass` |
 | `style:ink-paper` or any other opaque entry | Opaque | General GPUI surfaces |
 
@@ -144,6 +168,22 @@ The operating system owns the material: on Windows 11 build `>= 22621`, `MicaBac
 The values are the stock project's Fluent reference. Map them once to the project's own `DESIGN.md` roles in the token module (section 3). Because the wallpaper behind Mica is unknown at build time, gate text and edges on both token chains in section 9 rather than on one screenshot.
 
 Last verified: 2026-12-06 against [platform.rs][g-platform] (`MicaBackdrop`), [base/root.rs][kit-base-root] (`RootPlugin`, `register_plugin`), and [styles.rs][g-macros] (`shadow_none`) (**source**); the run rows in that table use the `stock gpui-pre 0.3.15` anchor.
+
+For cross-platform OS stratification (`style:native-glass`), the 17-role mapping in section 3 pairs directly with [desktop-materials.md](desktop-materials.md) and [desktop-shell-settings.md](desktop-shell-settings.md).
+
+### Opt-in HyperGlass (external DirectComposition, Optical Lens & Liquid Control)
+
+**HyperGlass** is strictly opt-in and never the default. Keep the full shader pipeline, piecewise slider mappings, capture fallback details, and power governance in [desktop-materials.md](desktop-materials.md), and keep the Settings schema and inline disclosures in [desktop-shell-settings.md](desktop-shell-settings.md); this subsection covers only how to wire them into stock GPUI without forking the engine:
+
+- **External `DirectComposition` mounting (`topmost = false` behind stock GPUI `topmost = true`)**: create a separate D3D11/DXGI swap chain and bind an external `DirectComposition` target via `IDCompositionDevice::CreateTargetForHwnd(hwnd, FALSE)` (`topmost = false`, **source**) behind stock GPUI's `CreateSwapChainForComposition` target (`topmost = true`, **source**). Mounting this external `DirectComposition` target behind stock GPUI without modifying `gpui` / `gpui_windows` is **未验证** (`observed in a third-party app using patched gpui-pre; not reproduced on upstream GPUI`). Never vendor or patch GPUI crates to inject backdrop passes.
+- **Startup placeholder and automatic failure fallback**: open the window on `MicaBackdrop` (Windows 11 `>= 22621`) or `Opaque` (Windows 10 / fallback) during `Initializing`; switch to `WindowBackgroundAppearance::Transparent` with a transparent `RootPlugin` only after the first composited frame transitions the external backend to `Running`. On any startup, capture, or `DXGI_ERROR_DEVICE_REMOVED` failure, automatically fall back to `MicaBackdrop` (when allowed) or `Opaque` with `opaque()` tokens and surface the error in settings (**未验证**).
+- **Canonical `hg_*` appearance schema**: bind the conditional HyperGlass settings card to the canonical keys defined in [desktop-materials.md](desktop-materials.md) section 1 and [desktop-shell-settings.md](desktop-shell-settings.md) section 4 — `hg_frost` (`52`), `hg_tint` (`50`), `hg_refraction` (`67`), `hg_saturation` (`62`), `hg_surface` (`50`), one-click Reset, and `hg_freeze_behind` — visible only when `backdrop == "hyperglass"` on Windows (**未验证**).
+- **Optical Lens boxes via GPUI `canvas` probes**: report up to `MAX_LENSES = 8` active row capsules, tabs, and circle buttons to the external `PSGlass` constant buffer by reading painted element bounds from GPUI `canvas` probes (without patching GPUI's scene graph). To hide 1-frame scroll or resize drift between GPUI and the external target, drive the 3-state stand-in phase machine (`Rest` -> `Moving` UI-layer stand-in pill with `140 ms` quiet timer -> `Settling` `70 ms` overlap cross-fade -> `Rest`) (**未验证**; `observed in a third-party app using patched gpui-pre; not reproduced on upstream GPUI`).
+- **Liquid Control switches, sliders, and dropdowns**: enable refractive **Liquid Control** capsule morphing (`46×20` switch with `1.3×` press/drag thumb expansion, refractive slider thumb, bevel-lifted dropdown trigger) **only** when glass is active (`HyperGlass` or macOS native glass) and `App::reduce_motion()` is `false`. Under `Opaque`, High Contrast, Reduce Transparency, or OLED Pure Black (`theme = "black"`), render flat opaque controls; under reduced motion, snap immediately to steady states (**未验证**).
+
+For Windows-specific R1 priority ordering, Win11 24H2 WGC experimental COM vs DXGI fallback, Win10 `< 22621` layered fallback, independent `menu_material`, light-Acrylic `0.8` popup veils, `DWMWCP_DEFAULT` corner restoration, and `solid_cleartype`, read [gpui-windows.md](gpui-windows.md) sections 1 and 6.
+
+Last verified: 2026-12-07 against [CreateTargetForHwnd][ms-dcomp-target] and [directx_renderer.rs][g-win-dx] (**source** for DComp/swap-chain APIs; GPUI external composition, **Optical Lens**, and **Liquid Control** are **未验证**).
 
 ### style:airy-glass
 
@@ -323,6 +363,7 @@ Last verified: 2026-11-18 against [devsweep#5][spike] (row D), [text_system.rs][
 - Set a default size and a minimum size in `WindowOptions` (`window_bounds`, `window_min_size`). The spike used 1280×1040 logical pixels by default and a 960×600 minimum; these are its choices, not tokens.
 - GPUI lengths are logical pixels. At 125% scaling a 1px border is one physical pixel (B, **run**). Other scale factors are 未验证.
 - Blob centres are percentages and blob radii are fixed pixels. When the window widens from 960 to 1600, the blobs stay in their corners and the middle shows the plain gradient; nothing shifts or clips (A, **run**, measured after the resize; a continuous drag was not observed).
+- Desktop workbenches using `style:native-glass` follow the chrome geometry (`40 px` / `32 px` title strip, `232 px` sidebar collapsing below `760 px`), `3 px` left-edge joined accent selection pill, `64 px` setting cards, and whole-row expanders in [desktop-shell-settings.md](desktop-shell-settings.md), paired with the cross-platform material matrix in [desktop-materials.md](desktop-materials.md) (**未验证**).
 - Narrow window: below the width at which two papers no longer fit, stack the papers in one column and keep the gaps, so the field still shows. Choose the layout from the window's width in `render`. Set `window_min_size` no smaller than the narrowest width you have checked. The one-column layout in GPUI is 未验证.
 
 Last verified: 2026-11-18 against [devsweep#5][spike] (rows A and B) and [platform.rs][g-platform] (`window_min_size`).
@@ -351,6 +392,7 @@ Last verified: 2026-11-18 against [devsweep#5][spike] (rows A and B) and [platfo
 The default depends on the track chosen in section 4:
 
 - **System-backdrop track (desktop glass default)**: the window requests `MicaBackdrop` only when the R1 table in [gpui-windows.md](gpui-windows.md) section 1 resolves Mica (Windows 11 build `>= 22621`, no high contrast, transparency allowed). Everywhere else it is `Opaque`, the root paints the solid `window-bg`, and every translucent token is pre-composited onto its parent so each surface has `alpha == 1.0` (an `opaque()` token set). Under Mica the root is transparent and the neutral layers sit on the system material. (**run** (stock gpui-pre 0.3.15): foreground Mica in light and dark, and a flat opaque fallback with a zero-pixel background difference.)
+- **Opt-in HyperGlass track**: follows the cross-platform capability and override rules in [desktop-materials.md](desktop-materials.md) and appearance settings schema in [desktop-shell-settings.md](desktop-shell-settings.md), plus the 9-row Windows R1 table and Win10 layered fallback in [gpui-windows.md](gpui-windows.md) sections 1 and 6. Starts on a safe `MicaBackdrop` or `Opaque` placeholder until `Running`, mounts external `DirectComposition` (`topmost = false`) without forking GPUI (**未验证**; `observed in a third-party app using patched gpui-pre; not reproduced on upstream GPUI`), and unconditionally yields to `Opaque` under High Contrast, Reduce Transparency, OLED Pure Black (`theme = "black"`), or capture failure.
 - **Synthesized `style:airy-glass` track**: the window is `WindowBackgroundAppearance::Opaque`, and the application paints an opaque field. That material does not depend on the system backdrop: with the field at alpha 1, none of the values below changes the interface. (E, **run**) The system backdrop is not where this look comes from; do not use it to make paper look frosted.
 - Use only the public API: `WindowOptions { window_background, .. }` and `window.set_background_appearance(...)`. Do not vendor or patch a platform crate for looks.
 - The public API returns nothing, so the application cannot tell whether the material took effect. Decide from conditions you can read: the OS build, the system transparency setting, high contrast, an in-app reduce-transparency choice, and a composited swap chain.
@@ -378,7 +420,12 @@ These steps replace the browser steps in [implementation.md](implementation.md) 
 
 1. Build and run the application.
 2. Take native screenshots at the default window size and at the minimum width, once in the light group and once in the dark group: four screenshots (or two screenshots for a single-mode `DESIGN.md`). Wait one frame after launch, because images decode in the background. On Windows, follow the dual-track protocol in [gpui-windows.md](gpui-windows.md) section 4: track A (non-activating `HWND_BOTTOM | SWP_NOACTIVATE`, isolated app data, WGC/`PrintWindow` capture, `UIAutomationClient` audit) for opaque colours, layout, and the accessibility tree; track B (foreground, unobstructed, a `PER_MONITOR_AWARE_V2` capture host, DWM read-back, title-bar tint sampling) for any Mica screenshot and for frame counts. An inactive Mica window shows a flat colour by design, so a track A capture never proves Mica.
-3. When the entry ships a reference page (`assets/reference/<slug>/index.html` in the skill directory; both `style:airy-glass` and `style:ink-paper` ship one, as does `style:scandinavian`), open it in a browser at the same sizes and take the same screenshots. Put each pair side by side and walk the entry's checklist:
+3. When the entry ships a reference page (`assets/reference/<slug>/index.html` in the skill directory; `style:native-glass`, `style:airy-glass`, and `style:ink-paper` ship one, as does `style:scandinavian`), open it in a browser at the same sizes and take the same screenshots. Put each pair side by side and walk the entry's checklist:
+   - For `style:native-glass` (`native-glass` model):
+     - Does hierarchy come from neutral translucent washes (`content-bg`, `tile-bg`, `card-bg`, `bar-bg`) and crisp `1 px` hairlines rather than gradient blobs or card shadows?
+     - Do enabled form controls use `control-edge` (`>= 3:1`) while `border` and `divider` stay decorative, and do selected navigation/list rows render the `3 px` left-edge joined accent pill?
+     - Are menus, popups, tooltips, and chart plot areas opaque (`alpha == 1.0`) under overrides, Windows 10, and OLED Pure Black (`theme = "black"`), and does OLED Pure Black resolve `#000000` with zero translucency?
+     - When opt-in **HyperGlass** is enabled, does the startup placeholder transition cleanly to `Running`, do **Optical Lens** stand-ins (`Rest` / `Moving` / `Settling`) avoid 1-frame scroll drift, and does failure fall back automatically?
    - For `style:airy-glass`:
      - Is the field visible between the papers and at the window edge?
      - Are the blobs soft, with no hard edge, seam, or diamond shape?
@@ -398,13 +445,13 @@ These steps replace the browser steps in [implementation.md](implementation.md) 
      - Do inputs, checkboxes, radios, and switch tracks use `control-edge`, and is every chart plot area opaque?
 
    The reference page shows the default colourway and placeholder content. Compare material and structure, not hue or copy.
-4. Contrast: for dial-enabled entries (`airy-glass` and `semantic-ink` models), take the measured tables from `palette --format json` (`contrast` and `dark.contrast`) and check that every colour in the token module equals the value in `colors` and `dark.colors`—a token that differs has no measured contrast. For dial-free `DESIGN.md` entries, verify every text-on-surface (`>= 4.5:1`) and control-edge (`>= 3.0:1`) pair used in the app against `DESIGN.md`.
+4. Contrast: for dial-enabled entries (`native-glass`, `airy-glass`, and `semantic-ink` models), take the measured tables from `palette --format json` (`contrast` and `dark.contrast`, plus `oled.contrast` and `opaque` 6-group contrast gates for `style:native-glass`) and check that every colour in the token module equals the value in `colors` and `dark.colors` (plus `oled.colors` and `opaque.{light,dark,oled}` for `style:native-glass`)—a token that differs has no measured contrast. For dial-free `DESIGN.md` entries, verify every text-on-surface (`>= 4.5:1`) and control-edge (`>= 3.0:1`) pair used in the app against `DESIGN.md`.
 5. Walk the focus order with the keyboard: every control is reached and shows the ring. Look at one hover, one disabled, and one error state.
 6. Turn on the system's reduced-motion setting and look once. Turn on high contrast and look once.
 7. Run `slop_check.mjs` on the source directory. On a Rust-only directory it exits 2 and prints `no scannable files` on stderr. Write 「机械门禁未运行」 in the report with that reason, then walk every gate in [anti-slop.md](anti-slop.md) section 3 by hand. Exit 2 is not a pass. The judged checklist in section 6 of that file and the native-window review in [review-prompt.md](review-prompt.md) still run.
 8. Run the project's own Rust gates with `cargo test`. They replace no step above, and `slop_check.mjs` does not run them. Add the three gates when the project lacks them:
    - **Style guard (`tests/style_guard.rs`)**: walk `src/**/*.rs`, skip test files and code after `#[cfg(test)]`, and fail on `text_size(` outside the typography module; font-family literals outside the typography and font modules; `FontWeight::MEDIUM` anywhere; `.dropdown_menu(` anywhere; `Tooltip::new(` outside the one flat-tooltip helper; colour literals outside the token module (the grep in section 3). Keep project-specific bans (record id formats, domain terms) in the project, not in this list.
-   - **Two-chain contrast tests**: run one suite over `{light, dark} × {Mica reference, opaque}`. The Mica reference composes the translucent layers over the opaque `window-bg` (`window-bg → sheet → well / control-face`, and `window-bg → sheet → scrim → flyout → chart / tooltip` for modal content). Readable text, placeholders, disabled labels, selected navigation, and the primary action need `>= 4.5:1`; control edges and focus rings need `>= 3:1`; decorative hairlines are exempt. Also assert that `opaque()` leaves every surface at `alpha == 1.0` and that the chart canvas is opaque in both modes.
+   - **Two-chain contrast tests**: run one suite over `{light, dark} × {Mica reference, opaque}` (and extend to all 6 groups with `Tokens::oled()` and `Tokens::oled().opaque()` for `style:native-glass`). The Mica reference composes the translucent layers over the opaque `window-bg` (`window-bg → sheet → well / control-face`, and `window-bg → sheet → scrim → flyout → chart / tooltip` for modal content). Readable text, placeholders, disabled labels, selected navigation, and the primary action need `>= 4.5:1`; control edges and focus rings need `>= 3:1`; decorative hairlines are exempt. Also assert that `opaque()` leaves every surface at `alpha == 1.0` and that the chart canvas is opaque in both modes.
 
      ```rust
      #[test]
@@ -453,14 +500,14 @@ API symbols and defaults in this section are **source**-verified at `longbridge/
 | macOS | 未验证. No recipe here was run. `WindowBackgroundAppearance::Blurred` with a transparent root is an architecture reference only. |
 | Linux | 未验证. No recipe here was run. A fixed `Opaque` window with the neutral layers is an architecture reference only. |
 
-Not run on any platform: gpui-ce `backdrop_blur`; a continuous window-edge drag; idle CPU or power in a release build (idle presented frames were counted; CPU was not); `hover`, `active`, `focus_visible`, `with_animation`, and `svg()` measured at runtime; the one-column narrow layout; opaque and `semantic-ink` (`style:ink-paper`) GPUI surfaces; the first six runtime pitfalls (rows 1–6 of section 7) at runtime; the section 10 items not marked **run**; any reproduction of the `stock gpui-pre 0.3.15` rows on upstream `322cd509`.
+Not run on any platform: gpui-ce `backdrop_blur`; a continuous window-edge drag; idle CPU or power in a release build (idle presented frames were counted; CPU was not); `hover`, `active`, `focus_visible`, `with_animation`, and `svg()` measured at runtime; the one-column narrow layout; opaque and `semantic-ink` (`style:ink-paper`) GPUI surfaces; `style:native-glass` OLED Pure Black, Win10 layered fallback, opt-in **HyperGlass** external `DirectComposition` mounting, **Optical Lens**, and **Liquid Control**; the first six runtime pitfalls (rows 1–6 of section 7) at runtime; the section 10 items not marked **run**; any reproduction of the `stock gpui-pre 0.3.15` rows on upstream `322cd509`.
 
 Not run because the host's OS settings were not changed (all 未验证): a live OS light/dark switch under a pinned app theme, captured on its first frame; system transparency effects off (follow-system and explicit-allow modes); Windows high contrast on; contrast sampled over the default Windows 11 Bloom wallpapers; the Windows 10 or 11 21H2 release fallback (only a debug build-number override ran); en-US native screenshots (only the unit-tested fallback order); 150% display scaling (the host ran 125%); the Snap Layouts flyout itself (only `WM_NCHITTEST` returning `HTMAXBUTTON`); animation effects on (only the animations-off jump to the end state).
 
 Sources. The GPUI links point at the pinned commit `322cd509` (checked on 2026-11-18, expanded on 2026-12-01, and on 2026-12-06 for the reuse, background, settings-change, and swap-chain paths, directly against upstream files). The `gpui-kit` links point at the pinned `v0.12.0` tag (checked on 2026-12-01 and 2026-12-06 directly against public Rust crate sources and `Cargo.toml` only). The `stock gpui-pre 0.3.15` anchor has no public link; its mechanisms were cross-checked against the published `gpui-pre` 0.3.15 and `gpui-component` 0.12.0 crate sources (Apache-2.0).
 
 - [devsweep#5][spike]: the conclusions table (A–F), its recipes, and its list of items not verified.
-- GPUI source at `322cd509`: [gpui.rs][g-gpui], [color.rs][g-color], [style.rs][g-style], [styled.rs][g-styled], [styles.rs][g-macros] (`gpui_macros`), [div.rs][g-div], [animation.rs][g-anim], [img.rs][g-img], [svg.rs][g-svg], [deferred.rs][g-deferred], [anchored.rs][g-anchored], [view.rs][g-view], [font_features.rs][g-fontfeatures], [font_fallbacks.rs][g-fontfallbacks], [app.rs][g-app], [window.rs][g-window], [platform.rs][g-platform], [text_system.rs][g-text], [direct_write.rs][g-dwrite] (`gpui_windows`), [events.rs][g-win-events] (`gpui_windows`), [window.rs][g-win-window] (`gpui_windows`).
+- GPUI source at `322cd509`: [gpui.rs][g-gpui], [color.rs][g-color], [style.rs][g-style], [styled.rs][g-styled], [styles.rs][g-macros] (`gpui_macros`), [div.rs][g-div], [animation.rs][g-anim], [img.rs][g-img], [svg.rs][g-svg], [deferred.rs][g-deferred], [anchored.rs][g-anchored], [view.rs][g-view], [font_features.rs][g-fontfeatures], [font_fallbacks.rs][g-fontfallbacks], [app.rs][g-app], [window.rs][g-window], [platform.rs][g-platform], [text_system.rs][g-text], [direct_write.rs][g-dwrite] (`gpui_windows`), [events.rs][g-win-events] (`gpui_windows`), [window.rs][g-win-window] (`gpui_windows`), [directx_renderer.rs][g-win-dx] (`gpui_windows`).
 - `longbridge/gpui-kit` source at `v0.12.0`: [Cargo.toml][kit-cargo], [kit/lib.rs][kit-lib], [component/lib.rs][kit-comp-lib], [theme/mod.rs][kit-theme], [theme_color.rs][kit-theme-color], [schema.rs][kit-theme-schema], [component/root.rs][kit-comp-root], [ui.yml][kit-locales], [base/root.rs][kit-base-root], [theme_tokens.rs][kit-base-tokens], [layout_direction.rs][kit-direction], [label.rs][kit-label], [button.rs][kit-button], [dropdown_button.rs][kit-dropdown], [popup_menu.rs][kit-popup], [styled.rs][kit-styled], [tooltip.rs][kit-tooltip], plus issue [gpui-kit#3598][kit-blur].
 
 No text in this file comes from the `longbridge/gpui-kit` skills.
@@ -487,6 +534,8 @@ No text in this file comes from the `longbridge/gpui-kit` skills.
 [g-dwrite]: https://github.com/zed-industries/zed/blob/322cd509dcccaee1f6bc44725d270598ae8171ad/crates/gpui_windows/src/direct_write.rs
 [g-win-events]: https://github.com/zed-industries/zed/blob/322cd509dcccaee1f6bc44725d270598ae8171ad/crates/gpui_windows/src/events.rs
 [g-win-window]: https://github.com/zed-industries/zed/blob/322cd509dcccaee1f6bc44725d270598ae8171ad/crates/gpui_windows/src/window.rs
+[g-win-dx]: https://github.com/zed-industries/zed/blob/322cd509dcccaee1f6bc44725d270598ae8171ad/crates/gpui_windows/src/directx_renderer.rs
+[ms-dcomp-target]: https://learn.microsoft.com/en-us/windows/win32/api/dcomp/nf-dcomp-idcompositiondevice-createtargetforhwnd
 [kit-cargo]: https://github.com/longbridge/gpui-kit/blob/v0.12.0/Cargo.toml
 [kit-lib]: https://github.com/longbridge/gpui-kit/blob/v0.12.0/crates/kit/src/lib.rs
 [kit-comp-lib]: https://github.com/longbridge/gpui-kit/blob/v0.12.0/crates/component/src/lib.rs
