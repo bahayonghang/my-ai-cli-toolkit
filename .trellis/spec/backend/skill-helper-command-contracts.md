@@ -461,6 +461,33 @@ design_catalog.py palette <id> [--root DIR] [--prompt TEXT] [--palette ...] [--f
     do not trigger the warning. When triggered, `notes` appends one warning
     instructing `cargo metadata` inspection of the resolved crate source
     instead of assuming standard upstream GPUI APIs.
+  - **Tauri & native macOS Swift/AppKit detection** (extended in 0.12.0 via
+    `bahayonghang/my-ai-cli-toolkit#123`):
+    - **Tauri (`tauri`) & explicit `src-tauri` exception**: `signals` adds
+      `"tauri"` (deduplicated) to `frameworks` and appends one guidance note
+      referencing `references/implementation-tauri.md` (`TAURI_SPEC`) when ANY
+      of the following hold: (a) any npm dependency in `package.json` starts
+      with `"@tauri-apps/"`, (b) root `Cargo.toml` declares `"tauri"` (by key
+      or `package = "tauri"`) in `_cargo_dep_tables`, (c) root
+      `tauri.conf.json` exists, or (d) the explicit `src-tauri` exception
+      matches (`src-tauri/tauri.conf.json` exists, or `src-tauri/Cargo.toml`
+      exists and declares `"tauri"` in its `_cargo_dep_tables`; TOML/OS errors
+      in `src-tauri/Cargo.toml` are recorded as `src-tauri/Cargo.toml skipped: ...`
+      without duplicating the note). `TAURI_CARGO_PACKAGES` is strictly
+      isolated from `CARGO_FRAMEWORKS` and `_is_gpui_package`, so Tauri
+      `[patch.*]` or `path =` entries never trigger vendored/patched GPUI
+      warnings. Generic non-Tauri nested Cargo sub-crates keep their hint-only
+      behavior unchanged.
+    - **Native macOS Swift/AppKit (`swift-appkit`)**: `signals` adds
+      `"swift-appkit"` (deduplicated) to `frameworks` and appends one guidance
+      note referencing `references/implementation-macos.md` (`MACOS_SPEC`) ONLY
+      when root `Package.swift` matches `\.macOS\s*\(` (excluding iOS-only
+      `.iOS(` and Linux/server Swift packages) or a sorted root
+      `*.xcodeproj/project.pbxproj` matches `\bSDKROOT\s*=\s*macosx\b`
+      (excluding `iphoneos` / iOS-only targets). When no CSS token layer is
+      found, `"gpui"` is absent from Cargo frameworks, and `"tauri"` is absent
+      from `frameworks`, `"no CSS token layer found"` is replaced by
+      `"Swift/AppKit project: tokens live in Swift source, which this script does not read; choose the colourway with --palette or --prompt"`.
   - The 9 keys of the `signals` object do not change, `signals` stays
     read-only, and `route` scoring does not read Cargo dependencies.
   - Inference, not confirmed by the original 0.7.0 ticket: `gpui-fast` is in
@@ -607,7 +634,14 @@ glob) unioned with one-level child scanning, `workspace.exclude` / `SKIP_DIRS`
 `GPUI_SPEC`, root and member upward-lookup vendored/patched GPUI warnings (and
 non-triggering registry/`git`/`dev-dependencies`/`.cargo/config.toml`/non-GPUI
 sibling cases) — and `SignalTests` must keep `frameworks == ["next"]` for the
-npm fixture.
+npm fixture. `tests/test_desktop_signals_stacks.py` must cover all five Tauri
+detection fixtures (root `@tauri-apps/*`, root `Cargo.toml`, root
+`tauri.conf.json`, nested `src-tauri/Cargo.toml`, nested
+`src-tauri/tauri.conf.json`), Tauri `[patch.*]` / `path =` isolation from
+vendored GPUI warnings, unchanged generic nested Cargo scanning, positive and
+negative Swift/AppKit fixtures plus Swift-only token note replacement, 9-key
+read-only CLI invariance, and contract checks on
+`references/implementation-tauri.md` and `references/implementation-macos.md`.
 
 `tests/test_semantic_ink_engine.py` and `tests/test_ink_paper.py` must keep asserting:
 
