@@ -300,15 +300,16 @@ Source: `bahayonghang/my-ai-cli-toolkit#93` (`#94`–`#98`).
   baseline/candidate model outputs and human blind review. Pending output or
   runtime cases remain `missing evidence` with no inferred winner.
 
-### GPUI implementation reference (design-atlas 0.7.0, expanded in 0.10.0)
+### GPUI implementation reference (design-atlas 0.7.0, expanded in 0.10.0 and 0.11.0)
 
-Source: `bahayonghang/my-ai-cli-toolkit#52`, parent `#47` (D3, D4, D10); updated by `#99` (`#100`–`#103`).
+Source: `bahayonghang/my-ai-cli-toolkit#52`, parent `#47` (D3, D4, D10); updated by `#99` (`#100`–`#103`); 0.11.0 by a user-approved handoff (2026-12-06) carrying first-party MIT evidence from a stock `gpui-pre =0.3.15` desktop console, with no ticket.
 
 - Two-layer on-demand routing. General GPUI guidance lives in
   `references/implementation-gpui.md` (read only when `signals` reports `gpui`),
-  and Windows-specific GPUI guidance (DWM backdrop guards, Snap Layouts, CJK
-  fallbacks, documented Win32/WinRT queries, non-intrusive native verification,
-  and upstream engine limitations) lives in `references/gpui-windows.md` (read
+  and Windows-specific GPUI guidance (the R1 material table, DWM dark-mode
+  sync, the runtime `Mica -> Opaque` switch, Snap Layouts, CJK fallbacks and
+  the two-weight rule, documented Win32/WinRT queries, dual-track native
+  verification, and upstream engine limitations) lives in `references/gpui-windows.md` (read
   on demand only for Windows GPUI targets). `references/implementation.md`
   routes only to `references/implementation-gpui.md` from the stack table and
   section 5 and does not copy GPUI recipes or link `gpui-windows.md`.
@@ -324,9 +325,17 @@ Source: `bahayonghang/my-ai-cli-toolkit#52`, parent `#47` (D3, D4, D10); updated
   symbol that was not found in source is written as 「未验证」, never as a
   remembered API name.
 - Three-tier evidence labels and dated sources.
-  - **run**: rendered and measured on Windows in `bahayonghang/devsweep#5`
-    (rows A–F in `references/implementation-gpui.md`; `references/gpui-windows.md`
-    makes no standalone `**run**` claims).
+  - **run**: rendered and measured on Windows on one of two MIT anchors, and
+    valid only for that anchor's engine, build type, and Windows build.
+    `devsweep#5` (upstream `gpui` 0.2.2 at `322cd509`, debug, 2026-11-16) is
+    cited by its conclusions-table letter, as in `(B, **run**)`, and appears
+    only in `references/implementation-gpui.md`. `stock gpui-pre 0.3.15`
+    (unpatched `gpui-pre =0.3.15` + `gpui-kit` `v0.12.0`, release, Windows 11
+    Build 26300 at 125% DPI, 2026-12-06) is local evidence with no public link:
+    every such claim is written `**run** (stock gpui-pre 0.3.15)` and its
+    `Last verified` line cites the public source of the mechanism. It is the
+    only run anchor `references/gpui-windows.md` may use, and its results stay
+    「未验证」 on upstream `322cd509` until reproduced there.
   - **source**: API/symbol contracts read first-hand from pinned upstream
     source (`zed-industries/zed` `322cd509`, `longbridge/gpui-kit` `v0.12.0`)
     or official Microsoft Learn documentation, each carrying
@@ -336,13 +345,23 @@ Source: `bahayonghang/my-ai-cli-toolkit#52`, parent `#47` (D3, D4, D10); updated
     Microsoft Learn), and runtime observations from third-party apps using
     patched `gpui-pre` (explicitly attributed as not reproduced on upstream
     GPUI).
-- Platform status is stated. Windows is verified only for the `devsweep#5` rows
-  marked **run**, with the date and the GPUI version; macOS and Linux remain
+- Platform status is stated. Windows is verified only for rows marked **run**,
+  per anchor, with the date and the GPUI version. Section 11 lists the nine OS
+  switches the stock run did not change (all 「未验证」); macOS and Linux remain
   「未验证」.
+- Desktop glass goes through a decision gate (section 4). A GPUI desktop
+  workbench that asks for glass, frosted, translucent, Mica, or Fluent material
+  takes the system backdrop (`### System-backdrop Fluent/Mica surfaces`, the R1
+  opaque fallback, a `RootPlugin` root, shadow-free surfaces). The synthesized
+  `style:airy-glass` field is used only when it is named or already in
+  `DESIGN.md`, with its four GPUI trade-offs stated. This is a GPUI adapter,
+  not a catalog entry; the catalog stays at 204 entries.
 - Strict clean-room firewall. Never read or copy text, code, shaders, or config
   from AGPL-3.0 third-party repositories (including local gitignored checkouts)
   or from `longbridge/gpui-kit` skills (`NOASSERTION`). Never list or recommend
-  private vendor patch APIs as standard upstream GPUI calls.
+  private vendor patch APIs as standard upstream GPUI calls. The forbidden
+  source paths and private patch API names never appear literally under the
+  skill directory, test files included.
 - When `collect_signals` reports `gpui` for the root, `notes` carries one line
   that names `references/implementation-gpui.md` (`GPUI_SPEC` in
   `scripts/design_catalog.py`). When the root manifest does not declare `gpui`,
@@ -353,12 +372,18 @@ Source: `bahayonghang/my-ai-cli-toolkit#52`, parent `#47` (D3, D4, D10); updated
   (including `SKILL.md` -> `references/gpui-windows.md`), local links, section
   structures, external reference links and dated stamps, clean-room/anti-hallucination
   boundaries, the `signals` note path, the `slop_check.mjs` exit-2 contract on
-  Rust-only directories, and the 0.10.0 entrypoint/eval release contract
-  (`DesignAtlasRelease0100ContractTests`). It does not check that a recipe
-  renders.
-- Rust source has no mechanical gate. On Rust-only source `slop_check.mjs`
+  Rust-only directories, the 0.10.0 entrypoint/eval release contract
+  (`DesignAtlasRelease0100ContractTests`, version `>= 0.10.0`), and the 0.11.0
+  contract (`DesignAtlasRelease0110ContractTests`: anchored run claims, the
+  original six runtime pitfalls kept unrun, the system-backdrop subsection,
+  the R1 table, the two-weight rule, dual-track verification, evals 62–64, and
+  a whole-directory scan for forbidden sources and local user paths). It does
+  not check that a recipe renders.
+- The skill ships no Rust mechanical gate. On Rust-only source `slop_check.mjs`
   exits 2 with empty stdout and `no scannable files` on stderr, and the report
-  says the mechanical gates did not run.
+  says the mechanical gates did not run. The GPUI reference asks the project
+  for its own `cargo test` gates (`tests/style_guard.rs`, two-chain contrast
+  tests, an idle frame budget); they do not turn exit 2 into a pass.
 
 Choices the ticket did not confirm (inference):
 
@@ -377,6 +402,9 @@ Choices the ticket did not confirm (inference):
   token layer is also present.
 - The native review is a variant section in `references/review-prompt.md`
   that lists replacements for the web prompt, not a second full prompt.
+- 0.11.0: the contract test assembles its clean-room blacklist from string
+  fragments so the directory scan finds no literal hit; the original six
+  runtime pitfalls are identified by table position (rows 1–6).
 
 ### Task-aware visual judgments (design-atlas 0.8.0)
 
