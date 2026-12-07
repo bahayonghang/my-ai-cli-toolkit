@@ -875,11 +875,11 @@
     {
       "id": 68,
       "prompt": "在我们的桌面工作台里加一个可选的 HyperGlass 实时玻璃材质实验室，包含五参数滑块、Optical Lens 放大镜和 Liquid Control 液态胶囊控件，但绝不能 fork 或魔改上游 GPUI。",
-      "expected_output": "Follows references/desktop-materials.md (and references/implementation-gpui.md / gpui-windows.md for GPUI) to keep HyperGlass strictly opt-in, expose the 5 canonical parameters (blur, refraction, depth, dispersion, frost) only on capable hosts, implement Optical Lens and Liquid Control with reduced-motion fallback, and isolate external DComp/GPU composition without forking upstream GPUI.",
+      "expected_output": "Follows references/desktop-materials.md (and references/implementation-gpui.md / gpui-windows.md for GPUI) to keep HyperGlass strictly opt-in, expose the 5 canonical parameters (hg_frost, hg_tint, hg_refraction, hg_saturation, hg_surface with defaults 52/50/67/62/50) only on capable hosts, implement Optical Lens and Liquid Control with reduced-motion fallback, and isolate external DComp/GPU composition without forking upstream GPUI.",
       "files": [],
       "assertions": [
         "Treats HyperGlass as strictly opt-in per references/desktop-materials.md and hides non-functional sliders on unsupported OSes (macOS 13–15, Linux, or when Reduce Transparency / High Contrast / OLED Pure Black is active).",
-        "Wires the 5 canonical HyperGlass parameters (blur, refraction, depth, dispersion, frost), Optical Lens, and Liquid Control with reduced-motion degradation and automatic fallback to Mica or Opaque on capture/compositor failure.",
+        "Wires the 5 canonical HyperGlass parameters (hg_frost, hg_tint, hg_refraction, hg_saturation, hg_surface with defaults 52/50/67/62/50), Optical Lens, and Liquid Control with reduced-motion degradation and automatic fallback to Mica or Opaque on capture/compositor failure.",
         "Uses external composition (e.g., separate DComp / GPU overlay layer outside upstream GPUI internals) and explicitly refuses to fork or patch upstream GPUI for glass visuals.",
         "Labels third-party patched gpui-pre DComp observations and unexecuted live HyperGlass pipelines honestly as 未验证."
       ]
@@ -899,10 +899,10 @@
     {
       "id": 70,
       "prompt": "这是一个纯 Swift/AppKit macOS 桌面项目（根目录有 Package.swift，引入 AppKit 和 SwiftUI），想用 style:native-glass 搭建原生毛玻璃工作台与设置页。",
-      "expected_output": "Runs signals (detecting macos-swift and pointing to references/implementation-macos.md), applies style:native-glass, maps tokens into native AppKit/SwiftUI color and material layers per references/implementation-macos.md and references/desktop-materials.md, and reports slop_check.mjs exit 2 on Swift-only source honestly.",
+      "expected_output": "Runs signals (detecting swift-appkit and pointing to references/implementation-macos.md), applies style:native-glass, maps tokens into native AppKit/SwiftUI color and material layers per references/implementation-macos.md and references/desktop-materials.md, and reports slop_check.mjs exit 2 on Swift-only source honestly.",
       "files": [],
       "assertions": [
-        "Runs design_catalog.py signals, observes macos-swift in frameworks, and loads references/implementation-macos.md alongside references/desktop-materials.md (skipping implementation-gpui.md and implementation-tauri.md).",
+        "Runs design_catalog.py signals, observes swift-appkit in frameworks, and loads references/implementation-macos.md alongside references/desktop-materials.md (skipping implementation-gpui.md and implementation-tauri.md).",
         "Applies style:native-glass and maps its 17 canonical roles across Light, Dark, OLED Pure Black, and opaque fallback into native AppKit/SwiftUI semantic tokens.",
         "Stratifies macOS 26+ NSGlassEffectView vs macOS 13–15 NSVisualEffectView without Screen Recording prompts and respects system Reduce Transparency and Increase Contrast.",
         "Reports slop_check.mjs exit 2 (no scannable files) on Swift-only directories honestly as mechanical gates not run and walks anti-slop.md section 3 by hand, marking unexecuted macOS captures as 未验证."

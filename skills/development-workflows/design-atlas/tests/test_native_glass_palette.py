@@ -197,23 +197,36 @@ class NativeGlassCliAndCatalogTests(unittest.TestCase):
 
             res_css = run("palette", ENTRY, "--root", tmp, "--palette", "hue:210", "--format", "css")
             self.assertEqual(res_css.returncode, 0, res_css.stderr)
+            light_opq_sel = ':root[data-surface="opaque"]:not([data-theme="dark"]):not([data-theme="black"])'
+            media_opq_sel = ':root[data-surface="opaque"]:not([data-theme="light"]):not([data-theme="black"])'
+            dark_opq_sel = ':root[data-theme="dark"][data-surface="opaque"]'
             for selector in (
                 ":root {",
                 "@media (prefers-color-scheme: dark)",
                 ':root[data-theme="dark"] {',
                 ':root[data-theme="black"] {',
-                ':root[data-surface="opaque"] {',
-                ':root[data-theme="dark"][data-surface="opaque"] {',
+                f"{light_opq_sel} {{",
+                f"{media_opq_sel} {{",
+                f"{dark_opq_sel} {{",
             ):
                 self.assertIn(selector, res_css.stdout)
+            # OLED Pure Black must not be overridden by a bare :root[data-surface="opaque"] rule,
+            # and system-dark opaque must appear after light opaque to beat it in cascade order.
+            self.assertNotIn(':root[data-surface="opaque"] {', res_css.stdout)
+            self.assertLess(res_css.stdout.index(light_opq_sel), res_css.stdout.index(media_opq_sel))
             # Ensure opaque selector blocks contain no pure #ffffff/#000000 (slop_check Gate 7a)
-            for sel in (':root[data-surface="opaque"]', ':root[data-theme="dark"][data-surface="opaque"]'):
+            for sel in (light_opq_sel, media_opq_sel, dark_opq_sel):
                 m = re.search(rf"{re.escape(sel)}\s*\{{([^}}]*)\}}", res_css.stdout)
                 self.assertIsNotNone(m, sel)
                 assert m is not None
                 block_lower = m.group(1).lower()
                 self.assertNotIn("#ffffff", block_lower)
                 self.assertNotIn("#000000", block_lower)
+            # _preset and _preset_dark parity for native-glass
+            spec = palette.spec_for(ENTRY)
+            assert spec is not None
+            self.assertEqual(palette._preset("fluent-blue", spec)["window-bg"], "#F3F3F3")
+            self.assertEqual(palette._preset_dark("fluent-blue", spec)["window-bg"], "#202020")
 
             res_text = run("palette", ENTRY, "--root", tmp, "--palette", "terracotta", "--format", "text")
             self.assertEqual(res_text.returncode, 0, res_text.stderr)

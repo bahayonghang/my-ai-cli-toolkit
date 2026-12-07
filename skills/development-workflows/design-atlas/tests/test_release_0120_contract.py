@@ -168,7 +168,7 @@ class Release0120EntrypointContractTests(unittest.TestCase):
             *EXPECTED_NATIVE_GLASS_PRESETS,
             "hue:<0-359>",
             "src-tauri",
-            "macos-swift",
+            "swift-appkit",
             "style:airy-glass",
             "style:glassmorphism",
             "theme:refract",
@@ -207,9 +207,9 @@ class Release0120EvalsAndCleanRoomTests(unittest.TestCase):
             65: ("style:native-glass", "hue:", "OLED", "--format css", "stdout"),
             66: ("22621", "Windows 10", "Opaque", "desktop-materials.md"),
             67: ("NSGlassEffectView", "NSVisualEffectView", "Screen Recording", "desktop-materials.md"),
-            68: ("HyperGlass", "Optical Lens", "Liquid Control", "desktop-materials.md"),
+            68: ("HyperGlass", "hg_frost", "hg_tint", "hg_refraction", "hg_saturation", "hg_surface", "Optical Lens", "Liquid Control", "desktop-materials.md"),
             69: ("Tauri", "implementation-tauri.md", "implementation.md", "implementation-gpui.md"),
-            70: ("Swift", "AppKit", "macos-swift", "implementation-macos.md"),
+            70: ("Swift", "AppKit", "swift-appkit", "implementation-macos.md"),
             71: ("desktop-shell-settings.md", "232", "assets/reference/native-glass/index.html"),
         }
         for eval_id, tokens in expected_new.items():

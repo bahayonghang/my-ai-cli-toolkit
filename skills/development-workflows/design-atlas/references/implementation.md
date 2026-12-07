@@ -15,7 +15,7 @@ Read the project before you write code:
 | Component library with its own tokens (shadcn/ui, Ant Design)    | map DESIGN.md roles onto the library's token names; do not run two parallel token sets |
 | GPUI (`signals` reports `gpui` in `frameworks`)                  | one Rust token module; follow [implementation-gpui.md](implementation-gpui.md)         |
 | Tauri / WebView (`signals` reports `tauri` in `frameworks`)      | keep the web CSS/Tailwind token layer above; load [implementation-tauri.md](implementation-tauri.md) on demand for native window backdrop (skip `implementation-gpui.md`) |
-| macOS Swift / AppKit (`signals` reports `macos-swift`)           | AppKit/SwiftUI native token layer; follow [implementation-macos.md](implementation-macos.md) |
+| macOS Swift / AppKit (`signals` reports `swift-appkit`)           | AppKit/SwiftUI native token layer; follow [implementation-macos.md](implementation-macos.md) |
 | Other native or UI frameworks                                    | the platform's theme or style resource file                                            |
 
 If the project already has a token layer, extend or replace it. Do not add a second one.

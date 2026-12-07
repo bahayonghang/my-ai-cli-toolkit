@@ -348,7 +348,7 @@
   --lens-border: #A8BCD2;
 }
 
-:root[data-surface="opaque"] {
+:root[data-surface="opaque"]:not([data-theme="dark"]):not([data-theme="black"]) {
   --color-window-bg: var(--opaque-window-bg);
   --color-content-bg: var(--opaque-content-bg);
   --color-tile-bg: var(--opaque-tile-bg);
@@ -360,6 +360,22 @@
   --color-border: var(--opaque-border);
   --color-divider: var(--opaque-divider);
   --color-control-edge: var(--opaque-control-edge);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-surface="opaque"]:not([data-theme="light"]):not([data-theme="black"]) {
+    --color-window-bg: var(--opaque-dark-window-bg);
+    --color-content-bg: var(--opaque-dark-content-bg);
+    --color-tile-bg: var(--opaque-dark-tile-bg);
+    --color-card-bg: var(--opaque-dark-card-bg);
+    --color-bar-bg: var(--opaque-dark-bar-bg);
+    --color-hover: var(--opaque-dark-hover);
+    --color-pressed: var(--opaque-dark-pressed);
+    --color-selection: var(--opaque-dark-selection);
+    --color-border: var(--opaque-dark-border);
+    --color-divider: var(--opaque-dark-divider);
+    --color-control-edge: var(--opaque-dark-control-edge);
+  }
 }
 
 :root[data-theme="dark"][data-surface="opaque"] {

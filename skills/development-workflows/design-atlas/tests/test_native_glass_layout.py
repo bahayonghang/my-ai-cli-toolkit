@@ -195,7 +195,8 @@ class NativeGlassReferencePageTests(unittest.TestCase):
             "@media (prefers-color-scheme: dark)",
             ':root[data-theme="dark"] {',
             ':root[data-theme="black"] {',
-            ':root[data-surface="opaque"] {',
+            ':root[data-surface="opaque"]:not([data-theme="dark"]):not([data-theme="black"]) {',
+            ':root[data-surface="opaque"]:not([data-theme="light"]):not([data-theme="black"]) {',
             ':root[data-theme="dark"][data-surface="opaque"] {',
         ):
             self.assertIn(selector, self.css, f"missing required selector: {selector}")
@@ -211,8 +212,15 @@ class NativeGlassReferencePageTests(unittest.TestCase):
             media_css, r':root:not\(\[data-theme="light"\]\):not\(\[data-theme="black"\]\)'
         )
         base_oled = extract_css_vars(self.css, r':root\[data-theme="black"\]')
-        opaque_light_rules = extract_css_vars(self.css, r':root\[data-surface="opaque"\]')
+        light_opq_sel = ':root[data-surface="opaque"]:not([data-theme="dark"]):not([data-theme="black"])'
+        media_opq_sel = ':root[data-surface="opaque"]:not([data-theme="light"]):not([data-theme="black"])'
+        self.assertNotIn(':root[data-surface="opaque"] {', self.css)
+        self.assertIn(media_opq_sel, self.css)
+        self.assertLess(self.css.index(light_opq_sel), self.css.index(media_opq_sel))
+        opaque_light_rules = extract_css_vars(self.css, re.escape(light_opq_sel))
         opaque_dark_rules = extract_css_vars(self.css, r':root\[data-theme="dark"\]\[data-surface="opaque"\]')
+        opaque_media_dark_rules = extract_css_vars(self.css, re.escape(media_opq_sel))
+        self.assertEqual(opaque_media_dark_rules, opaque_dark_rules)
 
         # Ensure opaque blocks never contain pure #000000/#FFFFFF literals (Gate 7a)
         for sel_label, block in (("opaque-light", opaque_light_rules), ("opaque-dark", opaque_dark_rules)):

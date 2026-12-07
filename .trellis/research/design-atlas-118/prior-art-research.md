@@ -42,7 +42,7 @@
 - `invent`：
   - `native-glass` 6 组 WCAG 2.2 AA 色板拨盘引擎（17 规范角色 × 6 精选预设 + 全 360° 色相推导 × Light/Dark/OLED Pure Black `#000000` + 3 组 `alpha == 1.0` 不透明回退 + fail-closed `--format css`）；
   - 离线零外链交互预览页 `assets/reference/native-glass/index.html`（通过 `slop_check.mjs` 零告警）；
-  - `signals` 对 `tauri`（`src-tauri` 例外）与 `macos-swift` 的确定性探测；
+  - `signals` 对 `tauri`（`src-tauri` 例外）与 `swift-appkit` 的确定性探测；
   - Windows 10 `< 22621` 分层降级 + 弹窗强制不透明、macOS 无录屏权限分层及 opt-in **HyperGlass** 外挂合成总纲。
 
 ## 缺失证据

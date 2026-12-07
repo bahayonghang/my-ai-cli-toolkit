@@ -53,9 +53,9 @@ python "<skill-dir>/scripts/design_catalog.py" route --prompt "<the user's reque
   or `src-tauri/Cargo.toml` — the sole `src-tauri` exception when `--root` is the
   repo root — or root `Cargo.toml` `tauri` dependency), emitting a note pointing to
   `references/implementation-tauri.md` while keeping the web CSS/Tailwind token layer
-  in `references/implementation.md` and never emitting `gpui`; and `macos-swift`
-  (from root `Package.swift` or top-level `*.xcodeproj` / `*.xcworkspace` with
-  macOS/AppKit/SwiftUI markers), emitting a note pointing to
+  in `references/implementation.md` and never emitting `gpui`; and `swift-appkit`
+  (from root `Package.swift` matching `.macOS(` or root `*.xcodeproj/project.pbxproj`
+  matching `SDKROOT = macosx`), emitting a note pointing to
   `references/implementation-macos.md` alongside `references/desktop-materials.md`.
 - `route` prints the top 3 with a score breakdown
   (`kw`, `genre`, `scene`, `palette`, `deps`), the matched keywords, and

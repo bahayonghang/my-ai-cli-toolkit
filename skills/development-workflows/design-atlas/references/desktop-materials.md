@@ -63,8 +63,8 @@ On macOS 26+ (`NSGlassEffectView`, `hasShadow = false`), the single **Surface Wa
 
 | Polarity | Slider `0` | Slider `50` (panel / chrome) | Slider `100` (panel / chrome) | Design rationale |
 | --- | --- | --- | --- | --- |
-| Light mode | `0.00 / 0.00` (chrome still respects readability floor) | `0.62 / 0.78` | `0.85 / 0.92` | High bright veil preserves dark-ink contrast (`>= 4.5:1`) over saturated wallpapers without muddying text. |
-| Dark mode | `0.00 / 0.00` (chrome still respects readability floor) | `0.18 / 0.22` | `0.40 / 0.45` | Restrained dark veil preserves luminous depth while preventing washed-out grey fog. |
+| Light mode | `0.00 / 0.40` (panel / chrome floor) | `0.62 / 0.78` | `0.85 / 0.92` | High bright veil preserves dark-ink contrast (`>= 4.5:1`) over saturated wallpapers without muddying text. |
+| Dark mode | `0.00 / 0.12` (panel / chrome floor) | `0.18 / 0.22` | `0.40 / 0.45` | Restrained dark veil preserves luminous depth while preventing washed-out grey fog. |
 
 ### Shared cross-host integration map
 
@@ -128,7 +128,7 @@ Each of the five **HyperGlass** sliders uses a two-segment piecewise linear mapp
 | `hg_saturation` | `62` | `0.00` (monochrome) | `1.15` chroma preserve | `1.85` vivid | `PSGlass` backdrop luma-chroma saturation |
 | `hg_surface` | `50` | `0.00` (bare body) | `0.45` light / `0.25` dark | `0.85` light / `0.55` dark | Body **Surface Wash** veil alpha |
 
-- **Bar Surface Wash readability floor (`0.40–0.70`)**: Chrome strips carrying primary navigation, titles, or controls (title bar, toolbar, tab bar, status bar) enforce a dedicated **Surface Wash** floor in the `0.40–0.70` range (never dropping below `0.40` even if `hg_surface == 0`) so text and icon legibility hold against high-contrast behind-window content (**未验证**).
+- **Bar Surface Wash readability floor (`0.40–0.70`)**: Windows **HyperGlass** and light-mode chrome strips carrying primary navigation, titles, or controls (title bar, toolbar, tab bar, status bar) enforce a dedicated **Surface Wash** floor in the `0.40–0.70` range (never dropping below `0.40` even if `hg_surface == 0`) so text and icon legibility hold against high-contrast behind-window content; on macOS dark `NSGlassEffectView` chrome, the asymmetric dark curve uses a `0.12` floor (Section 2 and [implementation-macos.md](implementation-macos.md) Section 3) (**未验证**).
 
 ## 4. Lifecycle, power governance, and backdrop luma readback
 

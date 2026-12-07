@@ -148,11 +148,11 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 
 0.12.0 新增第一方目录条目 `style:native-glass`（原生玻璃工作台 · Native Glass，使可见目录增至 205 条、含旧项 206 条）以及四份按需加载的跨平台桌面参考文档：
 
-- **色板拨盘与 6 组 WCAG 2.2 AA 门禁**：内置 17 个规范角色，提供 6 套精选色系（`fluent-blue` 默认、`terracotta`、`emerald`、`violet`、`rose`、`graphite`）与任意 `hue:<0-359>` 动态推导；同步生成 Light、Dark、OLED Pure Black（`#000000`，`alpha == 1.0`）以及 3 组不透明回退色值（全部 `alpha == 1.0`），并支持 fail-closed `--format css` 导出。离线交互参考页见 [assets/reference/native-glass/index.html](assets/reference/native-glass/index.html)（零外链，含 Light / Dark / OLED 切换、6 预设 + 自由色相拨盘、OS 能力分层视图、双栏设置页与 HyperGlass 五参数演示）。
+- **色板拨盘与 6 组 WCAG 2.2 AA 门禁**：内置 17 个规范角色，提供 6 套精选色系（`fluent-blue` 默认、`terracotta`、`emerald`、`violet`、`rose`、`graphite`）与任意 `hue:<0-359>` 动态推导；同步生成 Light、Dark、OLED Pure Black（`#000000`，`alpha == 1.0`）以及 3 组不透明回退色值（全部 `alpha == 1.0`），并支持 fail-closed `--format css` 导出。离线交互参考页见 [assets/reference/native-glass/index.html](assets/reference/native-glass/index.html)（零外链，含 Light / Dark / OLED 切换、6 套预设色板、5 级材质层级与 Opaque 回退切换、双栏设置页、HyperGlass 五参数滑块及 Optical Lens / Liquid Control 演示）。
 - **桌面壳层与双栏设置页规范（`references/desktop-shell-settings.md`）**：沉淀三层中性透光洗色、`3 px` 左侧连体选中胶囊、232 px 导航轨 + 980 px 详情区双栏设置页、展开卡与实时过滤语法以及紧凑密度回退。
-- **跨平台毛玻璃分层矩阵与完整 HyperGlass 总纲（`references/desktop-materials.md`）**：按宿主 OS 诚实分层（Win11 `>= 22621` Mica/Mica Alt/Acrylic、Win10 `< 22621` 分层降级与弹窗强制不透明、macOS 26+ `NSGlassEffectView` vs macOS 13–15 `NSVisualEffectView` 无录屏权限提示、Linux 强制不透明），并定义 opt-in **HyperGlass** 五参数面板（`blur` / `refraction` / `depth` / `dispersion` / `frost`）、**Optical Lens** 与 **Liquid Control**，坚守外挂合成、不 fork 上游 GPUI 原则。
-- **Tauri/WebView 与 macOS Swift/AppKit 双栈扩展**：`signals` 新增 `tauri`（含 `src-tauri` 根目录例外）与 `macos-swift` 确定性探测，并按需路由至 `references/implementation-tauri.md`（Tauri 原生窗口材质同时保留 Web CSS/Tailwind token 层，跳过 `implementation-gpui.md`）与 `references/implementation-macos.md`（Swift/AppKit/SwiftUI 原生材质与外观同步）。
-- **来源致谢与证据分级**：Windows 外挂 DComp / 双栏设置页观察参考 [rustyfiles](https://github.com/dsh/rustyfiles)（MIT，所有来自 patched `gpui-pre` 的运行期观察严格标 `未验证`）；跨平台实时玻璃光学参数命名参考 [tomacco/amazing-glass](https://github.com/tomacco/amazing-glass)（MIT）。Win10 实机、macOS 26 / 13–15、Tauri 与实机 HyperGlass 管线在本仓均标 `未验证`。
+- **跨平台毛玻璃分层矩阵与完整 HyperGlass 总纲（`references/desktop-materials.md`）**：按宿主 OS 诚实分层（Win11 `>= 22621` Mica/Mica Alt/Acrylic、Win10 `< 22621` 分层降级与弹窗强制不透明、macOS 26+ `NSGlassEffectView` vs macOS 13–15 `NSVisualEffectView` 无录屏权限提示、Linux 强制不透明），并定义 opt-in **HyperGlass** 五参数面板（`hg_frost` / `hg_tint` / `hg_refraction` / `hg_saturation` / `hg_surface`，默认 `52 / 50 / 67 / 62 / 50`）、**Optical Lens** 与 **Liquid Control**，坚守外挂合成、不 fork 上游 GPUI 原则。
+- **Tauri/WebView 与 macOS Swift/AppKit 双栈扩展**：`signals` 新增 `tauri`（含 `src-tauri` 根目录例外）与 `swift-appkit` 确定性探测，并按需路由至 `references/implementation-tauri.md`（Tauri 原生窗口材质同时保留 Web CSS/Tailwind token 层，跳过 `implementation-gpui.md`）与 `references/implementation-macos.md`（Swift/AppKit/SwiftUI 原生材质与外观同步）。
+- **来源致谢与证据分级**：Windows 外挂 DComp / 双栏设置页观察参考 `rustyfiles`（MIT，所有来自 patched `gpui-pre` 的运行期观察严格标 `未验证`）；跨平台实时玻璃光学参数命名参考 [tomacco/amazing-glass](https://github.com/tomacco/amazing-glass)（MIT）。Win10 实机、macOS 26 / 13–15、Tauri 与实机 HyperGlass 管线在本仓均标 `未验证`。
 
 ## Anti-AI-slop
 
@@ -231,7 +231,7 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 | [sainnhe/everforest](https://github.com/sainnhe/everforest) | `85a86eb` | MIT, Copyright (c) 2019 sainnhe（`everforest` 预设 AA 校准参考） |
 | [rebelot/kanagawa.nvim](https://github.com/rebelot/kanagawa.nvim) | `bb85e4b` | MIT, Copyright (c) 2021 Tommaso Laurenzi（`kanagawa` 预设 AA 校准参考） |
 | [nordtheme/nord](https://github.com/nordtheme/nord) | `1cef716` | MIT, Copyright (c) 2016-present Sven Greb（`nord-slate` 预设 AA 校准参考） |
-| [rustyfiles](https://github.com/dsh/rustyfiles) | — | MIT（Windows 桌面壳层、双栏设置页与外挂 DComp 架构观察参考，相关 patched `gpui-pre` 结论标 `未验证`） |
+| `rustyfiles` | — | MIT（Windows 桌面壳层、双栏设置页与外挂 DComp 架构观察参考，相关 patched `gpui-pre` 结论标 `未验证`） |
 | [tomacco/amazing-glass](https://github.com/tomacco/amazing-glass) | — | MIT（实时光学折射/色散参数与液态控件思路参考） |
 
 [LearnPrompt/vibecoding-humanizer](https://github.com/LearnPrompt/vibecoding-humanizer) commit `51f8b09`：思路参考；上游未附许可证，未复制文本。
