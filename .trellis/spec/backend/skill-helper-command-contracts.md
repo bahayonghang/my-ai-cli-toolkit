@@ -367,10 +367,11 @@ design_catalog.py palette <id> [--root DIR] [--prompt TEXT] [--palette ...] [--f
   `derive(hue, spec)`, `choose(spec, *, signal, prompt, project, override)`,
   `replacements(choice)`, `format_css(entry_id, choice, spec)`,
   `render(template, choice, spec)`. Pure functions; no project writes.
-- Dual-engine models (design-atlas 0.9.0, `bahayonghang/my-ai-cli-toolkit#93`):
+- Multi-engine models (design-atlas 0.9.0 `bahayonghang/my-ai-cli-toolkit#93`; extended in 0.12.0 via `bahayonghang/my-ai-cli-toolkit#119`):
   - `airy-glass` (default when `model` is omitted): two 9-role translucent-field groups (`style:airy-glass`), supporting both presets and `hue:<0-359>` derivation.
   - `semantic-ink`: two 33-role opaque paper-and-ink groups (`style:ink-paper`), curated-only (`derive` / `parse_override` reject `hue:<0-359>` with `ValueError` → exit `2`).
-- Data: `assets/catalog/overlays/palettes.json`, keyed by entry id (`style:airy-glass`, `style:ink-paper`).
+  - `native-glass`: 17 canonical token roles (`window-bg`, `content-bg`, `tile-bg`, `card-bg`, `bar-bg`, `hover`, `pressed`, `selection`, `border`, `divider`, `control-edge`, `ink`, `muted`, `accent`, `accent-text`, `on-accent`, `danger`) across 6 gated groups (`{light, dark, oled} × {translucent-reference, opaque-fallback}`, composited over `#F3F3F3` / `#202020` / `#000000`), supporting 6 curated presets (`fluent-blue` default, `terracotta`, `emerald`, `violet`, `rose`, `graphite`) plus `hue:<0-359>` accent derivation shaded separately for light and dark/OLED grounds. JSON emits `colors`, `contrast`, `dark`, `oled`, and `opaque.{light,dark,oled}`; CSS emits `:root`, `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="black"]) { ... } }`, `:root[data-theme="dark"]`, `:root[data-theme="black"]`, `:root[data-surface="opaque"]`, and `:root[data-theme="dark"][data-surface="opaque"]` (keeping `#000000` / `#FFFFFF` out of `[data-surface="opaque"]` blocks); `DESIGN.md` rewrites frontmatter by `(mode, role)` and validates all 8 managed blocks (`colourway`, `colourway-dark`, `colourway-oled`, `colourway-opaque`, `contrast`, `contrast-dark`, `contrast-oled`, `contrast-opaque`). Both `apply` and `palette` fail closed across all 6 groups (including `alpha == 1.0` on opaque/OLED), with strictly empty stdout on CSS export failure.
+- Data: `assets/catalog/overlays/palettes.json`, keyed by entry id (`style:airy-glass`, `style:ink-paper`, `style:native-glass`).
 
 ### 3. Contracts
 

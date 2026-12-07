@@ -235,6 +235,8 @@ def apply(
                 choice["dark"],
                 spec.get("fixed"),
                 model=colourway.model_of(spec),
+                oled=choice.get("oled"),
+                opaque=choice.get("opaque"),
             )
             if failed:
                 raise ValueError(
@@ -302,7 +304,14 @@ def show_colourway(entry: dict, spec: dict, args: argparse.Namespace) -> int:
         return 1
     model = colourway.model_of(spec)
     fixed = spec.get("fixed")
-    failed_rows = colourway.failed_gate_rows(choice["colors"], choice["dark"], fixed, model=model)
+    failed_rows = colourway.failed_gate_rows(
+        choice["colors"],
+        choice["dark"],
+        fixed,
+        model=model,
+        oled=choice.get("oled"),
+        opaque=choice.get("opaque"),
+    )
     failed = [name for name, _ in failed_rows]
     if args.format == "css":
         if failed_rows:

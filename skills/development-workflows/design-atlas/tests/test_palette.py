@@ -439,7 +439,7 @@ class ColourMathTests(unittest.TestCase):
 class PresetDataTests(unittest.TestCase):
     def test_structure(self) -> None:
         data = json.loads((CATALOG / "overlays" / "palettes.json").read_text(encoding="utf-8"))
-        self.assertEqual(list(data), [ENTRY, "style:ink-paper"])
+        self.assertEqual(list(data), [ENTRY, "style:ink-paper", "style:native-glass"])
         self.assertEqual(
             set(SPEC),
             {"default", "match_degrees", "min_accent_chroma", "min_accent_lightness",
@@ -2694,7 +2694,7 @@ class OtherEntriesTests(unittest.TestCase):
 
     def test_only_registered_dials_have_a_dial(self) -> None:
         dials = list(palette.load_palettes())
-        self.assertEqual(dials, [ENTRY, "style:ink-paper"])
+        self.assertEqual(dials, [ENTRY, "style:ink-paper", "style:native-glass"])
         self.assertIsNone(palette.spec_for("theme:riso"))
         ids = {entry["id"] for entry in self.index["entries"]}
         for dial in dials:

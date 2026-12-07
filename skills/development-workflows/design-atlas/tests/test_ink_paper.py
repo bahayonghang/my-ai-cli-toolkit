@@ -527,7 +527,7 @@ class InkPaperReferenceAndDocsTests(unittest.TestCase):
 
     def test_reference_docs_synced_for_ink_paper_and_stitch_count_144(self) -> None:
         fmt_doc = (REFERENCES / "design-md-format.md").read_text(encoding="utf-8")
-        self.assertIn("| `stitch` | 144 |", fmt_doc)
+        self.assertIn("| `stitch` | 145 |", fmt_doc)
         self.assertIn("| `theme` | 50 |", fmt_doc)
         self.assertIn("| `legacy` | 11 |", fmt_doc)
         self.assertIn("style:ink-paper", fmt_doc)

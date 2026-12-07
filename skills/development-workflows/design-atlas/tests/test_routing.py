@@ -159,6 +159,29 @@ class FixtureRoutingTests(RoutingBase):
                     json.dumps(result["picks"], ensure_ascii=False),
                 )
 
+    def test_native_glass_partitions_cleanly_from_web_glass_and_bi(self) -> None:
+        cases = (
+            ("Windows 11 Mica Acrylic native desktop glass workbench settings", "style:native-glass"),
+            ("HyperGlass desktop workbench with OLED black and system backdrop", "style:native-glass"),
+            ("macOS Liquid Glass native desktop workbench settings pane", "style:native-glass"),
+            ("桌面毛玻璃设置页 原生桌面工作台 云母 亚克力", "style:native-glass"),
+            ("轻盈毛玻璃 渐变底场 径向光斑 审核队列工作台", "style:airy-glass"),
+            ("Web frosted synthesized glass tinted blob review queue workbench", "style:airy-glass"),
+            ("Web iOS CSS glassmorphism backdrop filter messaging app", "style:glassmorphism"),
+            ("经营分析 BI 数据看板", "scene:bi"),
+        )
+        for prompt, expected_id in cases:
+            with self.subTest(prompt=prompt, expected=expected_id):
+                result = self.route(prompt)
+                picks = result["picks"]
+                self.assertEqual(
+                    picks[0]["id"],
+                    expected_id,
+                    json.dumps(picks, ensure_ascii=False),
+                )
+                clusters = [p["cluster"] for p in picks]
+                self.assertEqual(len(set(clusters)), len(picks), clusters)
+
 
 class DeterminismTests(RoutingBase):
     def test_same_input_same_json(self) -> None:
