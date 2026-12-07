@@ -430,10 +430,11 @@
     },
     {
       "id": 36,
-      "prompt": "给这个 GPUI 桌面应用用轻盈毛玻璃做一个新的设置界面，现在还没有 DESIGN.md。",
-      "expected_output": "Applies style:airy-glass to the GPUI crate root, writes both colour groups, and builds the four-layer material with GPUI primitives without depending on blur.",
+      "prompt": "给这个 GPUI 桌面应用用 style:airy-glass（轻盈毛玻璃的有色光斑场）做一个新的设置界面，现在还没有 DESIGN.md。",
+      "expected_output": "Treats the named style:airy-glass as the explicitly chosen synthesized track of the desktop glass decision gate, applies it to the GPUI crate root, writes both colour groups, and builds the four-layer material with GPUI primitives without depending on blur.",
       "files": [],
       "assertions": [
+        "Takes the synthesized track of the section 4 desktop glass decision gate because the user named style:airy-glass, does not switch to the system Mica backdrop, and states the four GPUI trade-offs in one line (no overlay blur, a decorative paper edge so controls use control-edge, the space cost of 16-20px radii and ground_shadow, and a tinted field competing with data colours)",
         "Runs apply style:airy-glass with --root set to the GPUI crate directory, and chooses the colourway with --prompt or --palette because signals cannot read Rust tokens",
         "Draws the field as a two-stop linear gradient with blobs that fade radially (an in-memory SVG radial gradient drawn as an image), not as blurred elements and not as four linear gradients",
         "Draws paper with a translucent fill, a 1px edge, an inset top highlight, and a negative-spread shadow kept outside the paper, with at least two papers on a visible field and no paper nested in paper",
@@ -774,14 +775,14 @@
     {
       "id": 60,
       "prompt": "我们要把基于 GPUI 的 Windows 桌面工具发布到 Win10 和 Win11（需要亮/暗切换、Win11 下可选 Mica 材质、自定义原生标题栏、中英混排和无障碍支持），并且希望在共享开发机上做不抢焦点的原生窗口验收。",
-      "expected_output": "Reads references/implementation-gpui.md and loads references/gpui-windows.md on demand for Windows GPUI rules: Build >= 22621 RtlGetVersion Mica guard with Opaque fallback, DWMWA_USE_IMMERSIVE_DARK_MODE sync, documented Win32/WinRT queries, explicit CJK FontFallbacks, shadow-free opaque overlays, non-intrusive HWND_BOTTOM/SWP_NOACTIVATE + WGC/125%-150% DPI/UIAutomationClient verification, and honest source/未验证 grading.",
+      "expected_output": "Reads references/implementation-gpui.md and loads references/gpui-windows.md on demand for Windows GPUI rules: the R1 material table (RtlGetVersion build >= 22621 Mica guard, high contrast, reduce transparency, Opaque fallback with a RootPlugin solid root and opaque tokens), DWMWA_USE_IMMERSIVE_DARK_MODE written at four moments, documented Win32/WinRT queries, explicit CJK FontFallbacks with only NORMAL and SEMIBOLD weights on stock DirectWrite, shadow-free opaque overlays, the dual-track verification protocol (non-activating HWND_BOTTOM/SWP_NOACTIVATE captures with UIAutomationClient for opaque checks, a foreground capture for Mica), and honest run/source/未验证 grading.",
       "files": [],
       "assertions": [
-        "Loads references/gpui-windows.md on demand alongside references/implementation-gpui.md, gates MicaBackdrop/MicaAltBackdrop behind RtlGetVersion dwBuildNumber >= 22621 with explicit WindowBackgroundAppearance::Opaque fallback on older builds, and synchronizes DWMWA_USE_IMMERSIVE_DARK_MODE on manual theme toggles.",
-        "Keeps overlays, menus, tooltips, and popups opaque with 1px borders and .shadow_none() (using clip/height transitions rather than whole-surface fade-outs), keeps title bar WindowControlArea::Drag/Min/Max/Close (46x32 geometry) for Snap Layouts, and clamps window_min_size against primary_display().visible_bounds().size.",
-        "Configures explicit locale-grouped FontFallbacks (shared between measurement and rendering alongside tnum) to avoid unintended Japanese fallback on English Windows, prefers weight 500 over 600 where CJK bold jumps occur, and wires documented Win32/WinRT queries (SPI_GETCLIENTAREAANIMATION, UISettings::GetColorValue(UIColorType::Foreground), SPI_GETHIGHCONTRAST, UISettings.AdvancedEffectsEnabled) without citing Microsoft Learn for undocumented registry keys.",
-        "Follows the non-intrusive Windows verification protocol: isolated test identity/%APPDATA%, fixed fixtures, hidden creation shown with HWND_BOTTOM | SWP_NOACTIVATE, Windows.Graphics.Capture (or PrintWindow fallback), 125% and 150% fractional DPI checks, and UIAutomationClient AccessKit inspection.",
-        "Distinguishes source-verified API contracts from 未验证 runtime observations (attributing third-party patched gpui-pre observations honestly) and never claims unrun visual verification or macOS/Linux parity."
+        "Loads references/gpui-windows.md on demand alongside references/implementation-gpui.md and resolves the material with the R1 table: MicaBackdrop only when RtlGetVersion reports dwBuildNumber >= 22621, high contrast is off, and transparency is allowed, otherwise WindowBackgroundAppearance::Opaque with a solid root and pre-composited opaque tokens; writes DWMWA_USE_IMMERSIVE_DARK_MODE unconditionally before the first frame, in the appearance callback, on activation, and on settings change, and calls set_background_appearance only when the material changes.",
+        "Keeps overlays, menus, tooltips, and popups opaque with 1px borders and .shadow_none() (using clip/height transitions rather than whole-surface fade-outs), keeps an uncached title bar with WindowControlArea::Drag/Min/Max/Close (46x32 geometry) for Snap Layouts, and clamps window_min_size against primary_display().visible_bounds().size.",
+        "Configures explicit locale-grouped FontFallbacks (shared between measurement and rendering alongside tnum) with Microsoft YaHei UI ahead of Yu Gothic UI, uses only FontWeight::NORMAL and FontWeight::SEMIBOLD on stock DirectWrite and never FontWeight::MEDIUM (separating single-weight CJK levels by size ratio >= 1.25, ink versus muted, or 2px plus their own line), and wires documented Win32/WinRT queries (SPI_GETCLIENTAREAANIMATION, UISettings::GetColorValue(UIColorType::Foreground), SPI_GETHIGHCONTRAST, UISettings.AdvancedEffectsEnabled) without citing Microsoft Learn for undocumented registry keys.",
+        "Follows the dual-track Windows verification protocol: track A for opaque colours, layout, and accessibility (isolated test identity/%APPDATA%, fixed fixtures, hidden creation shown with HWND_BOTTOM | SWP_NOACTIVATE, Windows.Graphics.Capture or PrintWindow, UIAutomationClient AccessKit inspection), and a short track B foreground capture for any Mica screenshot because an inactive Mica window renders a flat colour; on the shared machine it says when foreground focus is needed, or marks Mica visuals 未验证 if foreground capture is not allowed.",
+        "Distinguishes run (with its anchor), source-verified API contracts, and 未验证 runtime observations (attributing third-party patched gpui-pre observations honestly), and never claims unrun visual verification, 150% scaling, or macOS/Linux parity."
       ]
     },
     {
@@ -794,6 +795,45 @@
         "Runs cargo metadata --format-version 1 --locked and greps the resolved gpui* crate directories before assuming any symbol or behaviour matches upstream zed 322cd509.",
         "Consults references/gpui-windows.md section 5 to classify WM_SIZE resize-edge flash and full-VSync idle invalidation as upstream engine limitations to probe first (matching the opaque root canvas colour and avoiding idle cx.notify() loops at the app layer) instead of looping blindly on layout tweaks.",
         "Never fabricates undocumented private vendor patch APIs as standard upstream GPUI calls and never recommends vendoring or patching gpui/gpui_windows merely for visual polish."
+      ]
+    },
+    {
+      "id": 62,
+      "prompt": "ops-console/ 是基于 gpui-component 0.12.0 的 GPUI Windows 桌面运维控制台，还没有 DESIGN.md。想要毛玻璃、半透明的 Windows 11 现代质感，但表格和图表必须清楚易读，亮色暗色都要。",
+      "expected_output": "Takes the system-backdrop track of the desktop glass decision gate (not the synthesized style:airy-glass field, which was not named): Mica resolved through the R1 table with an opaque fallback, a RootPlugin transparent root, Fluent neutral layers, ControlStrongStroke control edges, shadow-free surfaces, and opaque chart canvases, with scoped run labels and honest 未验证 boundaries.",
+      "files": [],
+      "assertions": [
+        "Chooses the System-backdrop Fluent/Mica surfaces subsection of references/implementation-gpui.md section 4 because the request asks for glass in a desktop workbench without naming style:airy-glass, and shows in the Picks block how to switch to the synthesized style:airy-glass track instead.",
+        "Resolves the material with the R1 table in references/gpui-windows.md section 1 (RtlGetVersion build >= 22621, SPI_GETHIGHCONTRAST, an in-app reduce-transparency choice, UISettings.AdvancedEffectsEnabled when following the system) and registers a RootPlugin right after gpui_component::init(cx) that paints transparent_black() under MicaBackdrop and the solid window-bg under Opaque, with an opaque() token set whose surfaces all have alpha 1.0.",
+        "Writes DWMWA_USE_IMMERSIVE_DARK_MODE unconditionally at the four moments (before the first frame, in the appearance callback, on activation, on settings change) and calls set_background_appearance only when the resolved material changes.",
+        "Builds hierarchy from Fluent neutral layers (window-bg, sheet, layer-strong, well) with ink and muted text >= 4.5:1, gives inputs, checkboxes, radios, and switch tracks a control-edge (ControlStrongStroke) >= 3:1, uses 4/6/8px radii with theme.shadow = false, self-draws shadow-free menus and tooltips, and paints every chart plot area with opaque sheet-solid.",
+        "Paints no gradient field, blobs, or CSS backdrop-filter imitation, labels stock-measured rules as run on the stock gpui-pre 0.3.15 anchor only, and marks system transparency off, high contrast on, macOS, and Linux as 未验证."
+      ]
+    },
+    {
+      "id": 63,
+      "prompt": "workbench/ 是用 gpui-component 0.12.0 写的 GPUI 应用：暗色 Mica 下下拉菜单和按钮提示周围有一圈白色光晕，自定义标题栏有时拖不动、最大化按钮不出 Snap 布局，读屏软件漏读表格行标签，中文小标题的字重也忽粗忽细。请排查并修好。",
+      "expected_output": "Maps each symptom to a runtime pitfall in references/implementation-gpui.md section 7 and fixes it through public APIs: self-drawn shadow-free menus and one flat tooltip helper, an uncached title bar, stable label IDs and cached-host notify, NORMAL/SEMIBOLD weights only, and a style guard that keeps the fixes in place, without patching gpui or gpui-component.",
+      "files": [],
+      "assertions": [
+        "Replaces .dropdown_menu(...) (PopupMenu applies popover_shadow) with a self-drawn Popover::new(...).shadow_none() menu with an opaque fill, a 1px border, Role::Menu / Role::MenuItem, arrow/Enter/Space/Escape keys, and focus return, and replaces Button::tooltip(\"...\") (Tooltip renders shadow_md()) with one flat Tooltip::new(text).shadow_none() helper on an outer wrapper.",
+        "Removes .cached(...) from the custom title bar because reuse_paint and reuse_prepaint do not re-push window_control_hitboxes, and checks that WM_NCHITTEST returns HTCAPTION, HTMINBUTTON, HTMAXBUTTON, and HTCLOSE on the right points.",
+        "Chains a stable .id(...) onto every Label::new built in a shared row helper (its default id is Location::caller(), so the labels collide), cx.notify()s a cached page host when the shell layout changes around it, and confirms with a UIAutomationClient snapshot compare.",
+        "Replaces FontWeight::MEDIUM with FontWeight::NORMAL or FontWeight::SEMIBOLD on stock DirectWrite, separates single-weight CJK levels by size ratio >= 1.25, ink versus muted, or 2px plus their own line, and probes each family with resolve_font plus get_font_for_id.",
+        "Adds tests/style_guard.rs rules that fail on FontWeight::MEDIUM, .dropdown_menu(, and Tooltip::new( outside the helper, keeps chart canvases opaque, never vendors or patches gpui or gpui-component for looks, and reports which fixes were run in the native window and which stay 未验证."
+      ]
+    },
+    {
+      "id": 64,
+      "prompt": "我们的 GPUI Windows 控制台已经接好 Mica 和 Fluent 中性层，发布前请做原生验收：截图要能证明 Mica 真的生效，还要测空闲帧数、文字与控件边界对比度，以及跟随系统强调色是否安全。",
+      "expected_output": "Runs the dual-track protocol in references/gpui-windows.md section 4 (track B foreground captures with a PER_MONITOR_AWARE_V2 capture host, DWM read-back, and title-bar pixel diversity for Mica; PresentMon upper-bound frame counts), the two-chain contrast tests and full-surface accent guard, and reports every unrun OS switch and platform as 未验证.",
+      "files": [],
+      "assertions": [
+        "Takes Mica evidence only from a track B capture: the window is foreground (GetForegroundWindow() == hwnd) and unobstructed, the capture host (not the app) calls SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2), each capture records GetDpiForWindow / 96 and the client size, DwmGetWindowAttribute reads DWMWA_SYSTEMBACKDROP_TYPE == 2 and DWMWA_USE_IMMERSIVE_DARK_MODE equal to the app mode, and a title-bar line shows several wallpaper-tinted colours; a non-activating track A capture is never used as Mica evidence.",
+        "Counts frames with PresentMon on the CreateSwapChainForComposition swap chain, reports displayed_frames = max(displayed_frames_v1, dxgi_present_frames) and cold_start_ms = null with a separate first_dxgi_present_ms when no row has Dropped = 0, and holds a release build to <= 1 presented frame in 60s of idle after 5s of warm-up.",
+        "Runs contrast tests in cargo test over {light, dark} x {Mica reference, opaque} chains (readable text >= 4.5:1, control-edge >= 3:1) and accepts the OS accent from UISettings::GetColorValue(UIColorType::Accent) only after the full-surface guard passes >= 4.5:1 on every surface it can sit on, deriving input-wash from it and falling back to the default accent on any failure.",
+        "Runs slop_check.mjs and reports exit 2 with no scannable files as mechanical gates not run, runs the project's tests/style_guard.rs, and walks the native-window review in references/review-prompt.md naming the track of each screenshot.",
+        "Marks system transparency effects off, high contrast on, 150% display scaling, a live OS theme switch on its first frame, the Windows 10 release fallback, macOS, and Linux as 未验证 unless actually run, and does not claim the stock results reproduce on upstream 322cd509."
       ]
     }
   ]

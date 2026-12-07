@@ -4,9 +4,13 @@ Read this file only when `signals` reports `gpui` in `frameworks`. It replaces t
 
 Three labels mark how far each statement was checked:
 
-- **run**: rendered on Windows in the `bahayonghang/devsweep` material spike and measured from screenshots. The letter (A–F) names the row of the conclusions table in [devsweep#5][spike].
+- **run**: rendered on Windows and measured. Every **run** names one of two MIT run anchors, `devsweep#5` or `stock gpui-pre 0.3.15`:
+  - `devsweep#5`: the `bahayonghang/devsweep` material spike ([devsweep#5][spike]) on upstream `gpui` 0.2.2 at `zed-industries/zed` `322cd509`, debug build, Windows 10.0.26300 at 125%, 2026-11-16, measured from screenshots. A letter (A–F) names the row of its conclusions table, as in `(B, **run**)`.
+  - `stock gpui-pre 0.3.15`: the first-party MIT project `quanergy_client_rs` (its GPUI desktop console) on unpatched `gpui-pre =0.3.15` + `gpui-base =0.12.0` + `gpui-component =0.12.0` (the `gpui-kit` `v0.12.0` line), release build, Windows 11 Build 26300 at 125% DPI, 2026-12-06, measured from native captures, DWM read-back, UI Automation, and PresentMon. This is local evidence with no public link: such rows are written `**run** (stock gpui-pre 0.3.15)`, and their `Last verified` line cites the public source of the mechanism instead.
 - **source**: read first-hand from pinned upstream source (`zed-industries/zed` `322cd509` or `longbridge/gpui-kit` `v0.12.0`) or official Microsoft Learn documentation. Nothing was run.
 - **未验证**: neither proven by a local run nor verified as an API contract in pinned upstream source or official documentation. Behaviours observed only in a third-party app using patched `gpui-pre` (and not reproduced on upstream GPUI) stay **未验证** with that provenance stated explicitly. Treat every **未验证** recipe as a starting point, run it, and report what happened.
+
+A **run** holds only for its anchor's engine, build type, and Windows build. A `stock gpui-pre 0.3.15` result is 未验证 on upstream `322cd509` until it is reproduced there, and every result is 未验证 on macOS and Linux.
 
 `Last verified: <date> against <link>` gives the day a statement was checked against that source. A statement about another GPUI or `gpui-kit` version is 未验证 until you probe it (section 2).
 
@@ -101,7 +105,45 @@ Last verified: 2026-11-18 against [color.rs][g-color] (`rgb(hex: u32)`, `rgba(he
 
 ## 4. Material translation
 
-Choose the subsection that matches the active `DESIGN.md` entry. Use `### style:airy-glass` only for translucent four-layer glass; use `### General GPUI surfaces (opaque and semantic-ink)` for opaque multi-surface workbenches such as `style:ink-paper` and other catalog entries.
+Choose the subsection through the decision gate below. Use `### System-backdrop Fluent/Mica surfaces (Windows 11 Mica / OS-native glass)` for desktop glass by default, `### style:airy-glass` only for the explicitly chosen translucent four-layer glass, and `### General GPUI surfaces (opaque and semantic-ink)` for opaque multi-surface workbenches such as `style:ink-paper` and other catalog entries.
+
+### Desktop glass decision gate
+
+GPUI has no element-level `backdrop-filter` (section 2), so a CSS glass recipe cannot be moved into GPUI as written. Pick the track before writing a surface:
+
+| Request or project state | Track | Subsection |
+| --- | --- | --- |
+| A desktop workbench, console, or tool asks for 毛玻璃, frosted glass, translucent, Mica, Fluent, or a native Windows feel, and `DESIGN.md` does not name `style:airy-glass` | System backdrop (default) | System-backdrop Fluent/Mica surfaces |
+| The user names `style:airy-glass` / 轻盈毛玻璃 (the tinted blob field), or `DESIGN.md` already holds an `airy-glass` entry | Synthesized glass | `style:airy-glass` |
+| `style:ink-paper` or any other opaque entry | Opaque | General GPUI surfaces |
+
+On the synthesized track, state the four GPUI trade-offs in one line in the Picks block or the report, measured when the stock project dropped that recipe (**run** (stock gpui-pre 0.3.15)):
+
+1. `overlay-blur` has no GPUI equivalent, so a card over the field is a flat alpha blend of a static gradient, not frosted glass.
+2. The paper edge (`sheet-edge` plus highlight) is decorative: composited, it measured `1.62:1` (light) and `1.80:1` (dark). Enabled controls take `control-edge` (`>= 3:1`), never the paper edge.
+3. 16–20 px radii and `ground_shadow` cost space in a dense workbench, and outer shadows on translucent overlays drew bright halos under DirectComposition.
+4. A tinted field competes with data, status, and identity colours.
+
+Off Windows, or on Windows below build 22621, the system-backdrop track resolves to its opaque fallback (section 8).
+
+### System-backdrop Fluent/Mica surfaces (Windows 11 Mica / OS-native glass)
+
+The operating system owns the material: on Windows 11 build `>= 22621`, `MicaBackdrop` samples the wallpaper and tints it. The application paints no gradient field, no blobs, and no card shadows. Hierarchy comes from very light neutral layers, 1 px hairlines, and small radii. The Windows rules (the R1 material table, dark-mode sync, the runtime `Mica -> Opaque` switch) live in [gpui-windows.md](gpui-windows.md) section 1; this subsection names the surfaces.
+
+| Surface or role | GPUI recipe | Status |
+| --- | --- | --- |
+| Window and root | `window_background: MicaBackdrop` when the R1 table resolves Mica, else `Opaque`. A `gpui-kit` `Root` paints the opaque theme background, which hides Mica: register a `RootPlugin` right after `gpui_component::init(cx)` that paints `transparent_black()` under Mica and the solid `window-bg` token under `Opaque` (section 10). | **run** (stock gpui-pre 0.3.15) |
+| Neutral layers | Roles `window-bg` (opaque reference `#F3F3F3` light, `#202020` dark), `sheet` (white at 0.50 light, white at 0.035 dark), `layer-strong` (white 0.78 / 0.06), `well` (black 0.04 / white 0.045), `control-face`, `hover`, `press`. Hierarchy is `window-bg → sheet → layer-strong / well / control-face`. No `ink-3`: readable text is `ink` or `muted`, both `>= 4.5:1`. | **run** (stock gpui-pre 0.3.15) |
+| Edges | Decorative hairlines (`sheet-edge`, `stroke-strong`) are exempt from `3:1`. Inputs, unchecked checkboxes, radios, and switch tracks use `control-edge`, the Fluent `ControlStrongStroke` (black at 0.4458 light, white at 0.5442 dark), gated `>= 3:1`. A double hairline is never a control boundary. | **run** (stock gpui-pre 0.3.15) |
+| Radius and elevation | 4 px controls and tooltips, 6 px wells and segmented tracks, 8 px cards, menus, and dialogs, `rounded_full()` for pills. Cards, menus, tooltips, and notices carry no shadow (`theme.shadow = false` under `gpui-kit`); only a modal dialog keeps a flyout shadow over an opaque `scrim`. | **run** (stock gpui-pre 0.3.15) |
+| Menus, tooltips, notices | Opaque `flyout` or `tip` fill (`alpha == 1.0`), 1 px `stroke-strong` (menus) or `sheet-edge` (tooltips), `.shadow_none()`. Library menus and tooltips that hard-code a shadow need the replacements in the section 7 pitfalls. | **run** (stock gpui-pre 0.3.15) |
+| Charts and dense data | The plot area is opaque `sheet-solid` (`alpha == 1.0`) under Mica and `Opaque` alike, so neither the wallpaper nor a `scrim` shows behind data. | **run** (stock gpui-pre 0.3.15) |
+| Colour | Keep hue for the accent, status, identity, and chart series. The window, cards, rules, navigation, and secondary buttons stay neutral. An OS accent replaces the default only after the full-surface guard in [gpui-windows.md](gpui-windows.md) section 3. | **run** (stock gpui-pre 0.3.15) |
+| macOS and Linux | Architecture reference only: macOS `WindowBackgroundAppearance::Blurred` (an `NSVisualEffectView` vibrancy) with the same transparent root and neutral layers, falling back to `Opaque` under Reduce Transparency or Increase Contrast; Linux (Wayland or X11) keeps `Opaque` with the same neutral layers, because compositors share no blur protocol. | 未验证 |
+
+The values are the stock project's Fluent reference. Map them once to the project's own `DESIGN.md` roles in the token module (section 3). Because the wallpaper behind Mica is unknown at build time, gate text and edges on both token chains in section 9 rather than on one screenshot.
+
+Last verified: 2026-12-06 against [platform.rs][g-platform] (`MicaBackdrop`), [base/root.rs][kit-base-root] (`RootPlugin`, `register_plugin`), and [styles.rs][g-macros] (`shadow_none`) (**source**); the run rows in that table use the `stock gpui-pre 0.3.15` anchor.
 
 ### style:airy-glass
 
@@ -257,10 +299,23 @@ Last verified: 2026-11-18 against [animation.rs][g-anim] and [app.rs][g-app] (**
 - Ship the font's licence text beside the font file, and add the font to the project's third-party notices. Do not embed a licensed brand font ([brand-boundary.md](brand-boundary.md)).
 - Variable font weights snap to named instances. With the Figtree variable font, 400, 600, and 700 each render on their own, and 650 renders exactly as 700. Write the entry's 650 title role as 600, and record that in `Known Gaps`. (D, **run**)
 - Tabular figures: `.font_features(FontFeatures(Arc::new(vec![("tnum".into(), 1)])))`. (D, **run**)
-- Chinese text: do not embed a CJK font for this. On Windows, when a font lists fallbacks, `gpui_windows` maps those families first and then appends the system font fallback (`GetSystemFontFallback`), so glyphs missing from the Latin face come from a system font. This is **source** only. The spike window rendered Chinese labels under `Figtree`, but which face they used was not recorded, so the result is 未验证. Name preferred CJK families explicitly with `FontFallbacks::from_fonts(...)` (and verify primary family resolution with `resolve_font` + `get_font_for_id` when needed; **source**, runtime fallback choice 未验证). For Windows CJK fallback rules, weight 600 vs 500 caveats, and documented Win32/WinRT queries, read [gpui-windows.md](gpui-windows.md) section 3 on demand.
+- Chinese text: do not embed a CJK font for this. On Windows, when a font lists fallbacks, `gpui_windows` maps those families first and then appends the system font fallback (`GetSystemFontFallback`), so glyphs missing from the Latin face come from a system font. This is **source** only. The spike window rendered Chinese labels under `Figtree`, but which face they used was not recorded, so the result is 未验证. Name preferred CJK families explicitly with `FontFallbacks::from_fonts(...)`, and attach the same fallbacks to a user-chosen custom family as to the default one.
+- Probe a family before you rely on it. `TextSystem::resolve_font` does not report a missing family; it resolves to some other face. Treat a family as installed only when the face it resolves to carries that family name, and cache the answer once per process (**source** for the signatures; **run** (stock gpui-pre 0.3.15) for the silent fallback):
+
+  ```rust
+  fn family_installed(name: &str, cx: &App) -> bool {
+      let system = cx.text_system();
+      let id = system.resolve_font(&font(name.to_owned()));
+      system.get_font_for_id(id).is_some_and(|face| face.family.as_ref() == name)
+  }
+  ```
+
+- Weights on stock DirectWrite: use `FontWeight::NORMAL` (400) and `FontWeight::SEMIBOLD` (600) only, and never `FontWeight::MEDIUM` (500). Without a variable-`wght` DirectWrite patch, 500 on `Microsoft YaHei UI` and on single-weight CJK faces collapses to 400 or jumps unpredictably. Carry hierarchy with size steps and `ink` / `muted` instead (**run** (stock gpui-pre 0.3.15)). The older advice to prefer 500 over 600 for mixed Latin/CJK came from a third-party app on patched `gpui-pre`; it stays 未验证 and applies only to such a patched engine, which you find by probing (section 2).
+- A single-weight custom family (one that ships one weight, such as a CJK face named `… Medium`) cannot render bold: GPUI's DirectWrite path does not synthesize it. Two adjacent levels in one container must then differ by a size ratio `>= 1.25`, by `ink` versus `muted`, or by at least 2 px plus owning their own first line; weight only reinforces (**run** (stock gpui-pre 0.3.15)).
+- For the Windows family chain, CJK fallback order, the `tnum` and `line_height` baseline, and documented Win32/WinRT queries, read [gpui-windows.md](gpui-windows.md) section 3 on demand.
 - Icons: `svg().path("<asset path>")` or `svg().data(bytes)`, sized with `.size(px(...))` and coloured with `.text_color(...)`, so a monochrome icon follows the text colour as `currentColor` does. One set, one stroke width ([design-system-core.md](design-system-core.md), Icons). An icon-only control needs an accessible name. `svg()` was not run in the spike: 未验证.
 
-Last verified: 2026-11-18 against [devsweep#5][spike] (row D), [text_system.rs][g-text], [direct_write.rs][g-dwrite], and [svg.rs][g-svg]. Last verified: 2026-12-01 against [font_fallbacks.rs][g-fontfallbacks] and [text_system.rs][g-text] (`FontFallbacks::from_fonts`, `resolve_font`, `get_font_for_id`).
+Last verified: 2026-11-18 against [devsweep#5][spike] (row D), [text_system.rs][g-text], [direct_write.rs][g-dwrite], and [svg.rs][g-svg]. Last verified: 2026-12-06 against [font_fallbacks.rs][g-fontfallbacks] and [text_system.rs][g-text] (`FontFallbacks::from_fonts`, `resolve_font(&self, font: &Font) -> FontId`, `get_font_for_id(&self, id: FontId) -> Option<Font>`).
 
 ## 7. Layout
 
@@ -282,14 +337,26 @@ Last verified: 2026-11-18 against [devsweep#5][spike] (rows A and B) and [platfo
 | `WindowKind::PopUp` 7 px invisible border on Windows | On Windows, popup windows can carry a 7 px invisible non-client border on all four sides, throwing off outer-rect alignment. At `322cd509`, `gpui_windows/src/window.rs` creates `WindowKind::PopUp` with `WS_EX_TOOLWINDOW \| WS_EX_TOPMOST` and `WINDOW_STYLE(0x0)` and computes `WindowBorderOffset` dynamically from `GetWindowRect - GetClientRect`, so the 7 px figure is not confirmed by upstream source. | Position and size popups relative to client-area bounds and probe your resolved `gpui_windows` implementation rather than assuming zero border offset. | 未验证 (observed in a third-party app using patched `gpui-pre`; not reproduced on upstream GPUI; `gpui_windows` popup creation checked — Last verified: 2026-12-01 against [window.rs][g-win-window]) |
 | `use super::*;` in test modules shadows `#[test]` with `gpui::test` | `crates/gpui/src/gpui.rs` exports `gpui_macros::test` at the crate root, and `gpui-kit` preserves `#[gpui_kit::test]` through its wildcard facade. When a parent module has `use gpui::*;` (or `use gpui_kit::*;`), `use super::*;` inside `#[cfg(test)] mod tests` imports `test` and shadows Rust's standard `#[test]` attribute. | Import items explicitly in test modules instead of `use super::*;`, or write `#[core::prelude::v1::test]` vs `#[gpui::test]` explicitly. | **source**; Last verified: 2026-12-01 against [gpui.rs][g-gpui] and [kit/lib.rs][kit-lib] |
 | Uncached parent `cx.notify()` does not repaint a `.cached(...)` child view | `ViewElement` (`Entity::cached` / `AnyView::cached`) reuses the previous frame's prepaint whenever `bounds`, `content_mask`, and `text_style` match, `!window.dirty_views.contains(&entity_id)`, and `!window.refreshing`. Calling `cx.notify()` on an uncached parent sets neither `window.refreshing` nor the child's dirty flag. | Notify the cached child entity explicitly when shared state (theme, selection, data) changes, reflect the state in its cache key, or call `window.refresh()`. | **source**; Last verified: 2026-12-01 against [view.rs][g-view] |
+| A custom title bar inside `.cached(...)` loses caption hit-testing | `Window::reuse_prepaint` and `Window::reuse_paint` replay hitboxes, tooltips, element states, listeners, tab stops, and the scene, but never re-push `window_control_hitboxes`, which only a painting element adds. A cached title bar therefore stops answering `WM_NCHITTEST` with its `WindowControlArea` codes, which breaks dragging and Snap Layouts. | Never wrap the title-bar view in `.cached(...)`. | **source** (same reuse code at `322cd509` and in `gpui-pre` 0.3.15); uncached title bar **run** (stock gpui-pre 0.3.15): 5/5 `WM_NCHITTEST` probes and double-click maximize/restore. Last verified: 2026-12-06 against [window.rs][g-window] |
+| A cached page host drops its accessibility subtree | The same reuse path has no accessibility step, so a frame that reuses a cached host (same bounds, for example after a dock folds) leaves that host's AccessKit nodes out of the UI Automation tree until it paints again. | When shell layout changes while a cached host keeps its size, `cx.notify()` the host as well. Verify with a UI Automation snapshot (section 9). | **source**; **run** (stock gpui-pre 0.3.15): a nine-page UI Automation snapshot compare reported `unexpected = 0` after the fix. Last verified: 2026-12-06 against [window.rs][g-window] |
+| `gpui-component` `Label::new` IDs collide in shared helpers | `Label::new` is `#[track_caller]` and defaults its id to `ElementId::CodeLocation(*Location::caller())`. Every label a shared row helper builds from one call site gets the same id, and the duplicates silently drop UI Automation `Text` nodes. | Chain `.id(key)` with a stable key; prefix keys with a page scope when several pages share one host, so focus handles do not leak between pages. | **source**; **run** (stock gpui-pre 0.3.15). Last verified: 2026-12-06 against [label.rs][kit-label] |
+| `gpui-component` `Button` already sets its hover | `Button::render` calls `.hover(...)` on its own element, and `Button` implements `InteractiveElement`, so a `.hover(...)` chained onto a `Button` from outside collides with it (see the first row). | Put hover, press, and disabled fills in one shared button constructor or in theme slots. For a secondary button's stronger bottom edge, use a zero-blur inset `BoxShadow` with `offset: point(px(0.), px(-1.))` inside the button's own clip; do not add a second hover. | **source**; **run** (stock gpui-pre 0.3.15). Last verified: 2026-12-06 against [button.rs][kit-button] |
+| `.dropdown_menu(...)` menus carry a shadow you cannot remove | `gpui-component` `PopupMenu` styles its container with `popover_style(cx)`, which applies `popover_shadow`. A `.shadow_none()` on the trigger or wrapper does not reach it, and over dark Mica the shadow drew bright halos. | Draw menus on `Popover::new(...).shadow_none()` with an opaque `flyout` fill, 1 px `stroke-strong`, 8 px radius, `Role::Menu` / `Role::MenuItem`, and ↑ ↓ Enter Space Escape with focus returning to the trigger. Ban `.dropdown_menu(` in the style guard (section 9). | **source**; **run** (stock gpui-pre 0.3.15): seven menus replaced, no halo in light or dark Mica. Last verified: 2026-12-06 against [dropdown_button.rs][kit-dropdown], [popup_menu.rs][kit-popup] and [styled.rs][kit-styled] |
+| `Button::tooltip("...")` injects `shadow_md()` | The string shortcut builds `Tooltip::new(...)` inside `Button`, and `Tooltip` renders with `.shadow_md()`, so per-call styling never sees it. | Keep one shared flat-tooltip helper (`Tooltip::new(text).shadow_none()`, opaque `tip`, 1 px `sheet-edge`, 4 px radius) mounted on an outer wrapper; the wrapper also lets a disabled button show why it is disabled. Allow `Tooltip::new(` only in that helper. | **source**; **run** (stock gpui-pre 0.3.15). Last verified: 2026-12-06 against [button.rs][kit-button] and [tooltip.rs][kit-tooltip] |
+| Nested scroll axes fight over the wheel | A vertical page scroll and a horizontal table scroll both react to the wheel, so a narrow viewport hijacks one with the other; `.min_w_0()` chained after an outer cell's `.min_w(...)` cancels the table's minimum width. | Give both scroll containers `.restrict_scroll_to_axis()`. Keep `.min_w(...)` on outer table cells and do not chain `.min_w_0()` after it. | **source** (`restrict_scroll_to_axis` in `div.rs`); **run** (stock gpui-pre 0.3.15). Last verified: 2026-12-06 against [div.rs][g-div] |
+| Translucent chart canvas under Mica or a `scrim` | A plot area with a translucent fill lets the wallpaper (Mica) or a modal `scrim` show behind curves and grid lines. | Paint every plot area with opaque `sheet-solid` (`alpha == 1.0`) in both material modes and gate it in the token tests (section 9). | **run** (stock gpui-pre 0.3.15): 95.8% of sampled plot pixels matched `sheet-solid` exactly. |
 
 ## 8. Window material
 
-- Default: the window is `WindowBackgroundAppearance::Opaque`, and the application paints an opaque field. The material in section 4 does not depend on the system backdrop: with the field at alpha 1, none of the values below changes the interface. (E, **run**)
-- The system backdrop is not where the glass look comes from. Do not use it to make paper look frosted.
-- If the project still wants a backdrop, use only the public API: `WindowOptions { window_background, .. }` and `window.set_background_appearance(...)`. Do not vendor or patch a platform crate for looks.
-- The public API returns nothing, so the application cannot tell whether the material took effect. Decide from conditions you can read: a composited swap chain, the system transparency setting, high contrast, the window width.
-- Luminance check before shipping a backdrop: put a black surface and then a white surface behind the window and read the same field pixel on both. If the backdrop can darken the field below the contract's lightness, use `Opaque`. In the spike, `Blurred` with the light field at alpha 0.9 measured a relative luminance of 0.7184 and 0.6992 over black, against the devsweep project's own 0.70 floor. That is no margin.
+The default depends on the track chosen in section 4:
+
+- **System-backdrop track (desktop glass default)**: the window requests `MicaBackdrop` only when the R1 table in [gpui-windows.md](gpui-windows.md) section 1 resolves Mica (Windows 11 build `>= 22621`, no high contrast, transparency allowed). Everywhere else it is `Opaque`, the root paints the solid `window-bg`, and every translucent token is pre-composited onto its parent so each surface has `alpha == 1.0` (an `opaque()` token set). Under Mica the root is transparent and the neutral layers sit on the system material. (**run** (stock gpui-pre 0.3.15): foreground Mica in light and dark, and a flat opaque fallback with a zero-pixel background difference.)
+- **Synthesized `style:airy-glass` track**: the window is `WindowBackgroundAppearance::Opaque`, and the application paints an opaque field. That material does not depend on the system backdrop: with the field at alpha 1, none of the values below changes the interface. (E, **run**) The system backdrop is not where this look comes from; do not use it to make paper look frosted.
+- Use only the public API: `WindowOptions { window_background, .. }` and `window.set_background_appearance(...)`. Do not vendor or patch a platform crate for looks.
+- The public API returns nothing, so the application cannot tell whether the material took effect. Decide from conditions you can read: the OS build, the system transparency setting, high contrast, an in-app reduce-transparency choice, and a composited swap chain.
+- Switching `Mica -> Opaque` at runtime: the `Opaque` arm of `set_background_appearance` on Windows only calls `set_window_composition_attribute(hwnd, None, 0)` and never resets `DWMWA_SYSTEMBACKDROP_TYPE` (**source**, identical at `322cd509` and in `gpui-pre-windows` 0.3.15), so the DWM attribute still reads back `2` after the switch (**run** (stock gpui-pre 0.3.15)). Make the switch visible without a restart by repainting the root solid (`RootPlugin`, section 10) and swapping in the `opaque()` token set together. Do not read the stale attribute as a failed switch. Writing `DWMSBT_NONE` through `DwmSetWindowAttribute` yourself is documented but was not run (未验证).
+- Luminance check before shipping a translucent synthesized field over a backdrop: put a black surface and then a white surface behind the window and read the same field pixel on both. If the backdrop can darken the field below the contract's lightness, use `Opaque`. In the spike, `Blurred` with the light field at alpha 0.9 measured a relative luminance of 0.7184 and 0.6992 over black, against the devsweep project's own 0.70 floor. That is no margin.
+- macOS and Linux (architecture reference, 未验证): macOS can use `Blurred` (an `NSVisualEffectView` vibrancy) with the same transparent root and neutral layers, falling back to `Opaque` under Reduce Transparency or Increase Contrast; Linux keeps `Opaque` with the same neutral layers, since Wayland and X11 compositors share no blur protocol.
 
 Measured on Windows (E, **run**):
 
@@ -301,16 +368,16 @@ Measured on Windows (E, **run**):
 | `MicaBackdrop`, `MicaAltBackdrop` | Samples the wallpaper, not the content behind the window. Follows the system app mode, not the application's theme. Turns into a flat colour when the window loses focus. |
 | `Blurred` or Mica with DirectComposition disabled | No effect: transparent areas are black. |
 
-Under reduced transparency or system high contrast, paper and overlays use `sheet-solid` and the window is `Opaque`. GPUI has no API for either setting at `322cd509`; query the operating system. Behaviour with the system transparency setting off, and under high contrast, was not run: 未验证. On Windows, read [gpui-windows.md](gpui-windows.md) section 1 (build `>= 22621` Mica guard, `DWMWA_USE_IMMERSIVE_DARK_MODE`, translucent overlay pitfalls) and section 3 (documented Win32/WinRT queries) on demand.
+On either track, under reduced transparency or system high contrast the window is `Opaque` and every surface is opaque: `sheet-solid` for `style:airy-glass` paper and overlays, the `opaque()` token set on the system-backdrop track. GPUI has no API for either setting at `322cd509`; query the operating system. An in-app reduce-transparency switch ran (**run** (stock gpui-pre 0.3.15)). The system transparency effects switch turned off and Windows high contrast turned on were not run: 未验证. On Windows, read [gpui-windows.md](gpui-windows.md) section 1 (the R1 material table, the build `>= 22621` guard, four-moment `DWMWA_USE_IMMERSIVE_DARK_MODE` sync, shadow-free overlays) and section 3 (documented Win32/WinRT queries) on demand.
 
-Last verified: 2026-11-18 against [devsweep#5][spike] (row E) and [platform.rs][g-platform].
+Last verified: 2026-11-18 against [devsweep#5][spike] (row E) and [platform.rs][g-platform]. Last verified: 2026-12-06 against [window.rs][g-win-window] (`set_background_appearance`, `Opaque` arm).
 
 ## 9. Verify
 
 These steps replace the browser steps in [implementation.md](implementation.md) section 5. Compile success is not visual verification.
 
 1. Build and run the application.
-2. Take native screenshots at the default window size and at the minimum width, once in the light group and once in the dark group: four screenshots (or two screenshots for a single-mode `DESIGN.md`). Wait one frame after launch, because images decode in the background. On Windows, follow the non-intrusive native window verification protocol in [gpui-windows.md](gpui-windows.md) section 4 (isolated app data, `HWND_BOTTOM | SWP_NOACTIVATE`, WGC/`PrintWindow` capture, 125%/150% fractional DPI, and `UIAutomationClient` accessibility audit).
+2. Take native screenshots at the default window size and at the minimum width, once in the light group and once in the dark group: four screenshots (or two screenshots for a single-mode `DESIGN.md`). Wait one frame after launch, because images decode in the background. On Windows, follow the dual-track protocol in [gpui-windows.md](gpui-windows.md) section 4: track A (non-activating `HWND_BOTTOM | SWP_NOACTIVATE`, isolated app data, WGC/`PrintWindow` capture, `UIAutomationClient` audit) for opaque colours, layout, and the accessibility tree; track B (foreground, unobstructed, a `PER_MONITOR_AWARE_V2` capture host, DWM read-back, title-bar tint sampling) for any Mica screenshot and for frame counts. An inactive Mica window shows a flat colour by design, so a track A capture never proves Mica.
 3. When the entry ships a reference page (`assets/reference/<slug>/index.html` in the skill directory; both `style:airy-glass` and `style:ink-paper` ship one, as does `style:scandinavian`), open it in a browser at the same sizes and take the same screenshots. Put each pair side by side and walk the entry's checklist:
    - For `style:airy-glass`:
      - Is the field visible between the papers and at the window edge?
@@ -325,13 +392,31 @@ These steps replace the browser steps in [implementation.md](implementation.md) 
      - Do enabled form controls use `control-edge` while `border-subtle` stays decorative and `subtle` stays restricted to disabled cues?
      - Do semantic `-fill` (with `on-accent`), `-text`, and `-wash` roles keep their gated separation in both light and dark groups?
    - For entries without a reference page: compare the native screenshots directly against `DESIGN.md` (surface fills, accents, typography scale, radii, spacing rhythm, and mode parity).
+   - For the system-backdrop track (section 4), with no reference page:
+     - Under Mica (a track B capture), does the wallpaper tint show through the root and title bar, and does the `opaque()` fallback show one flat `window-bg` instead?
+     - Are cards, menus, tooltips, and notices shadow-free, with 1 px hairlines and 4 / 6 / 8 px radii?
+     - Do inputs, checkboxes, radios, and switch tracks use `control-edge`, and is every chart plot area opaque?
 
    The reference page shows the default colourway and placeholder content. Compare material and structure, not hue or copy.
 4. Contrast: for dial-enabled entries (`airy-glass` and `semantic-ink` models), take the measured tables from `palette --format json` (`contrast` and `dark.contrast`) and check that every colour in the token module equals the value in `colors` and `dark.colors`—a token that differs has no measured contrast. For dial-free `DESIGN.md` entries, verify every text-on-surface (`>= 4.5:1`) and control-edge (`>= 3.0:1`) pair used in the app against `DESIGN.md`.
 5. Walk the focus order with the keyboard: every control is reached and shows the ring. Look at one hover, one disabled, and one error state.
 6. Turn on the system's reduced-motion setting and look once. Turn on high contrast and look once.
 7. Run `slop_check.mjs` on the source directory. On a Rust-only directory it exits 2 and prints `no scannable files` on stderr. Write 「机械门禁未运行」 in the report with that reason, then walk every gate in [anti-slop.md](anti-slop.md) section 3 by hand. Exit 2 is not a pass. The judged checklist in section 6 of that file and the native-window review in [review-prompt.md](review-prompt.md) still run.
-8. For each of steps 1–7 write 「运行了」 with the evidence path, or 「没运行」 with the reason. Do not report the UI as verified when a step did not run.
+8. Run the project's own Rust gates with `cargo test`. They replace no step above, and `slop_check.mjs` does not run them. Add the three gates when the project lacks them:
+   - **Style guard (`tests/style_guard.rs`)**: walk `src/**/*.rs`, skip test files and code after `#[cfg(test)]`, and fail on `text_size(` outside the typography module; font-family literals outside the typography and font modules; `FontWeight::MEDIUM` anywhere; `.dropdown_menu(` anywhere; `Tooltip::new(` outside the one flat-tooltip helper; colour literals outside the token module (the grep in section 3). Keep project-specific bans (record id formats, domain terms) in the project, not in this list.
+   - **Two-chain contrast tests**: run one suite over `{light, dark} × {Mica reference, opaque}`. The Mica reference composes the translucent layers over the opaque `window-bg` (`window-bg → sheet → well / control-face`, and `window-bg → sheet → scrim → flyout → chart / tooltip` for modal content). Readable text, placeholders, disabled labels, selected navigation, and the primary action need `>= 4.5:1`; control edges and focus rings need `>= 3:1`; decorative hairlines are exempt. Also assert that `opaque()` leaves every surface at `alpha == 1.0` and that the chart canvas is opaque in both modes.
+
+     ```rust
+     #[test]
+     fn contrast_across_light_dark_mica_reference_and_opaque_chains() {
+         for t in [Tokens::light(), Tokens::dark(), Tokens::light().opaque(), Tokens::dark().opaque()] {
+             check_contrast_suite(t);
+         }
+     }
+     ```
+
+   - **Idle frame budget**: in a release build, after 5 s of warm-up, 60 s with no input presents `<= 1` frame. Count presents as [gpui-windows.md](gpui-windows.md) section 4 track B describes. (**run** (stock gpui-pre 0.3.15): 0 idle frames on Mica, and 117 frames under load against a project budget of 600.)
+9. For each of steps 1–8 write 「运行了」 with the evidence path, or 「没运行」 with the reason. Do not report the UI as verified when a step did not run.
 
 ## 10. gpui-kit
 
@@ -342,9 +427,11 @@ When `frameworks` also contains `gpui-kit` (triggered by `gpui-kit` or `gpui-com
   - Apply only necessary component-specific overrides on `theme.colors` (`ThemeColor` fields such as `table`, `table_head`, `title_bar`, `title_bar_border`, `popover`, `popover_foreground`, `overlay`, `info`, `warning`, `success`) inside the same `Theme::update` closure—for example matching `table` and `title_bar` to the workbench ground or keeping `popover` opaque so popup surfaces do not self-darken over translucent windows. (**source** for `ThemeColor` fields; visual override recipes are **未验证**.)
   - Always apply edits through `Theme::update` (or call `Theme::sync_base(cx)` after `Theme::global_mut`) so `Theme::tokens` and the `gpui_base::Theme` projection for scrollbars and resize handles stay in sync and windows refresh. Because `Theme::change` reloads the mode's registered theme config, switch mode first and apply custom token overrides afterward. (**source**: `Theme::update`, `Theme::sync_base`, `Theme::change`.)
   - Keep any `DESIGN.md` role with no library slot in your own token module under the `DESIGN.md` role name. Where a library component cannot express the entry's material, draw that surface directly with section 4. (**未验证**.)
-- **Global root surface typography injection**:
+  - On the system-backdrop track, the install sequence that ran was: start from `theme.semantic_tokens()`, overwrite the colour roles from the token module, call `theme.apply_semantic_tokens(&sem)`, set `theme.shadow = false`, `radius` 4 px and `radius_lg` 8 px, then call `Theme::sync_base(cx)` (**run** (stock gpui-pre 0.3.15)). `semantic_tokens` and the `shadow` field are **source** at `v0.12.0`.
+- **Global root surface (`RootPlugin`)**:
   - `gpui_base::Root` (re-exported as `gpui_component::Root`) implements `Styled`. Its component plugin sets `window.set_rem_size(cx.theme().font_size)` (default `16px`) and refines the root surface with `font_family`, `bg`, and `text_color`, but does not configure `FontFallbacks`, tabular figures (`tnum`), or a tighter desktop `line_height` (GPUI's `TextStyle::default()` sets `line_height: phi()` ≈ 1.618). (**source**: `base/root.rs`, `component/root.rs`, `style.rs`.)
-  - Drive `rem` from `DESIGN.md` via `theme.font_size`, and inject explicit `FontFallbacks`, `.font_features(FontFeatures(Arc::new(vec![("tnum".into(), 1)])))`, and your entry's desktop `line_height` once on `Root` or the top-level window container so every view inherits the same baseline. (**未验证**.)
+  - `gpui_base` exposes `pub trait RootPlugin: Render + Sized` with `fn style(&self, surface: &mut Stateful<Div>, window, cx)`, registered through `Root::register_plugin` (**source**). Register one plugin immediately after `gpui_component::init(cx)` (or `gpui_kit::init(cx)`) and set, in `style`: `text_style().font_fallbacks` (the locale-grouped chain), `text_style().font_features` (`tnum`), `text_style().line_height` (`line_height = 1.4` via `relative(1.4)` for a desktop rem), and the root `bg`: `transparent_black()` under Mica, the solid `window-bg` under `Opaque` (read from a global the material code updates). Drive `rem` from `DESIGN.md` via `theme.font_size` (13 px in the stock project). (**run** (stock gpui-pre 0.3.15).)
+- **Library shadows on menus and tooltips**: `PopupMenu` (behind `.dropdown_menu(...)`) and `Button::tooltip("...")` hard-code shadows that an outer style cannot clear. Replace them with a self-drawn `Popover::new(...).shadow_none()` menu and one flat-tooltip helper, as the section 7 pitfalls describe. (**source**; **run** (stock gpui-pre 0.3.15).)
 - **Cache derived palettes for high-frequency paint paths**:
   - In custom canvases, charts, or dense tables that derive extra shades or stroke colours from the active theme, cache a derived palette struct keyed on the theme mode and key semantic colours (`background`, `foreground`, `primary`, `border`) instead of recomputing blends every frame. (**未验证**.)
 - **Supply explicit copy for missing built-in locales**:
@@ -356,23 +443,25 @@ When `frameworks` also contains `gpui-kit` (triggered by `gpui-kit` or `gpui-com
 - **Backdrop blur port caveat**:
   - The backdrop-blur port in that library covers Metal and wgpu, not DirectX, according to `longbridge/gpui-kit#3598` (not rechecked since that date). Probe before use. Last verified: 2026-11-15 against [gpui-kit#3598][kit-blur]
 
-API symbols and defaults in this section are **source**-verified at `longbridge/gpui-kit` `v0.12.0` (Last verified: 2026-12-01 against [theme/mod.rs][kit-theme], [theme_color.rs][kit-theme-color], [theme_tokens.rs][kit-base-tokens], [base/root.rs][kit-base-root], [component/root.rs][kit-comp-root], [layout_direction.rs][kit-direction], [component/lib.rs][kit-comp-lib], [ui.yml][kit-locales] and [style.rs][g-style]); no `gpui-kit` integration or visual recipe here has been executed locally (**未验证** at runtime).
+API symbols and defaults in this section are **source**-verified at `longbridge/gpui-kit` `v0.12.0` (Last verified: 2026-12-01 against [theme/mod.rs][kit-theme], [theme_color.rs][kit-theme-color], [theme_tokens.rs][kit-base-tokens], [base/root.rs][kit-base-root], [component/root.rs][kit-comp-root], [layout_direction.rs][kit-direction], [component/lib.rs][kit-comp-lib], [ui.yml][kit-locales] and [style.rs][g-style]; Last verified: 2026-12-06 against [base/root.rs][kit-base-root] for `RootPlugin`). Only the items marked **run** (stock gpui-pre 0.3.15) were executed, in one project; every other recipe here is **source** or **未验证** at runtime, including the derived-palette cache, the locale copy, and the layout-direction lock.
 
 ## 11. Platform status and sources
 
 | Platform | Status |
 | --- | --- |
-| Windows | Verified for the rows marked **run**: Windows 10.0.26300, 120 dpi (125%), DirectX renderer, debug build, GPUI `gpui` 0.2.2 at `zed-industries/zed` `322cd509dcccaee1f6bc44725d270598ae8171ad`. The spike commits are dated 2026-11-16. For Windows-specific material guards, native title bar / Snap Layouts, CJK fallback, documented Win32/WinRT queries, non-intrusive verification, and upstream limitations, read [gpui-windows.md](gpui-windows.md) on demand. |
-| macOS | 未验证. No recipe here was run. |
-| Linux | 未验证. No recipe here was run. |
+| Windows | Verified only for rows marked **run**, per anchor. `devsweep#5` (A–F): Windows 10.0.26300, 120 dpi (125%), DirectX renderer, debug build, GPUI `gpui` 0.2.2 at `zed-industries/zed` `322cd509dcccaee1f6bc44725d270598ae8171ad`, spike commits dated 2026-11-16. `stock gpui-pre 0.3.15`: Windows 11 Build 26300, 120 dpi (125%), DirectX renderer through `CreateSwapChainForComposition`, release build, unpatched `gpui-pre =0.3.15` + `gpui-base =0.12.0` + `gpui-component =0.12.0`, first-party MIT project `quanergy_client_rs`, 2026-12-06. For Windows-specific material guards, native title bar / Snap Layouts, CJK fallback, documented Win32/WinRT queries, dual-track verification, and upstream limitations, read [gpui-windows.md](gpui-windows.md) on demand. |
+| macOS | 未验证. No recipe here was run. `WindowBackgroundAppearance::Blurred` with a transparent root is an architecture reference only. |
+| Linux | 未验证. No recipe here was run. A fixed `Opaque` window with the neutral layers is an architecture reference only. |
 
-Not run on any platform: gpui-ce `backdrop_blur`; a continuous window-edge drag; window material with system transparency off or under high contrast; Mica over a controlled wallpaper; idle CPU in a release build; `hover`, `active`, `focus_visible`, `with_animation`, and `svg()` at runtime; the one-column narrow layout; opaque and `semantic-ink` (`style:ink-paper`) GPUI surfaces; all six runtime pitfalls at runtime; everything in section 10 (`gpui-kit` `v0.12.0`).
+Not run on any platform: gpui-ce `backdrop_blur`; a continuous window-edge drag; idle CPU or power in a release build (idle presented frames were counted; CPU was not); `hover`, `active`, `focus_visible`, `with_animation`, and `svg()` measured at runtime; the one-column narrow layout; opaque and `semantic-ink` (`style:ink-paper`) GPUI surfaces; the first six runtime pitfalls (rows 1–6 of section 7) at runtime; the section 10 items not marked **run**; any reproduction of the `stock gpui-pre 0.3.15` rows on upstream `322cd509`.
 
-Sources. The GPUI links point at the pinned commit `322cd509` (checked on 2026-11-18 and expanded on 2026-12-01 directly against upstream files). The `gpui-kit` links point at the pinned `v0.12.0` tag (checked on 2026-12-01 directly against public Rust crate sources and `Cargo.toml` only).
+Not run because the host's OS settings were not changed (all 未验证): a live OS light/dark switch under a pinned app theme, captured on its first frame; system transparency effects off (follow-system and explicit-allow modes); Windows high contrast on; contrast sampled over the default Windows 11 Bloom wallpapers; the Windows 10 or 11 21H2 release fallback (only a debug build-number override ran); en-US native screenshots (only the unit-tested fallback order); 150% display scaling (the host ran 125%); the Snap Layouts flyout itself (only `WM_NCHITTEST` returning `HTMAXBUTTON`); animation effects on (only the animations-off jump to the end state).
+
+Sources. The GPUI links point at the pinned commit `322cd509` (checked on 2026-11-18, expanded on 2026-12-01, and on 2026-12-06 for the reuse, background, settings-change, and swap-chain paths, directly against upstream files). The `gpui-kit` links point at the pinned `v0.12.0` tag (checked on 2026-12-01 and 2026-12-06 directly against public Rust crate sources and `Cargo.toml` only). The `stock gpui-pre 0.3.15` anchor has no public link; its mechanisms were cross-checked against the published `gpui-pre` 0.3.15 and `gpui-component` 0.12.0 crate sources (Apache-2.0).
 
 - [devsweep#5][spike]: the conclusions table (A–F), its recipes, and its list of items not verified.
 - GPUI source at `322cd509`: [gpui.rs][g-gpui], [color.rs][g-color], [style.rs][g-style], [styled.rs][g-styled], [styles.rs][g-macros] (`gpui_macros`), [div.rs][g-div], [animation.rs][g-anim], [img.rs][g-img], [svg.rs][g-svg], [deferred.rs][g-deferred], [anchored.rs][g-anchored], [view.rs][g-view], [font_features.rs][g-fontfeatures], [font_fallbacks.rs][g-fontfallbacks], [app.rs][g-app], [window.rs][g-window], [platform.rs][g-platform], [text_system.rs][g-text], [direct_write.rs][g-dwrite] (`gpui_windows`), [events.rs][g-win-events] (`gpui_windows`), [window.rs][g-win-window] (`gpui_windows`).
-- `longbridge/gpui-kit` source at `v0.12.0`: [Cargo.toml][kit-cargo], [kit/lib.rs][kit-lib], [component/lib.rs][kit-comp-lib], [theme/mod.rs][kit-theme], [theme_color.rs][kit-theme-color], [schema.rs][kit-theme-schema], [component/root.rs][kit-comp-root], [ui.yml][kit-locales], [base/root.rs][kit-base-root], [theme_tokens.rs][kit-base-tokens], [layout_direction.rs][kit-direction], plus issue [gpui-kit#3598][kit-blur].
+- `longbridge/gpui-kit` source at `v0.12.0`: [Cargo.toml][kit-cargo], [kit/lib.rs][kit-lib], [component/lib.rs][kit-comp-lib], [theme/mod.rs][kit-theme], [theme_color.rs][kit-theme-color], [schema.rs][kit-theme-schema], [component/root.rs][kit-comp-root], [ui.yml][kit-locales], [base/root.rs][kit-base-root], [theme_tokens.rs][kit-base-tokens], [layout_direction.rs][kit-direction], [label.rs][kit-label], [button.rs][kit-button], [dropdown_button.rs][kit-dropdown], [popup_menu.rs][kit-popup], [styled.rs][kit-styled], [tooltip.rs][kit-tooltip], plus issue [gpui-kit#3598][kit-blur].
 
 No text in this file comes from the `longbridge/gpui-kit` skills.
 
@@ -409,4 +498,10 @@ No text in this file comes from the `longbridge/gpui-kit` skills.
 [kit-base-root]: https://github.com/longbridge/gpui-kit/blob/v0.12.0/crates/base/src/root.rs
 [kit-base-tokens]: https://github.com/longbridge/gpui-kit/blob/v0.12.0/crates/base/src/theme_tokens.rs
 [kit-direction]: https://github.com/longbridge/gpui-kit/blob/v0.12.0/crates/base/src/layout_direction.rs
+[kit-label]: https://github.com/longbridge/gpui-kit/blob/v0.12.0/crates/component/src/label.rs
+[kit-button]: https://github.com/longbridge/gpui-kit/blob/v0.12.0/crates/component/src/button/button.rs
+[kit-dropdown]: https://github.com/longbridge/gpui-kit/blob/v0.12.0/crates/component/src/button/dropdown_button.rs
+[kit-popup]: https://github.com/longbridge/gpui-kit/blob/v0.12.0/crates/component/src/menu/popup_menu.rs
+[kit-styled]: https://github.com/longbridge/gpui-kit/blob/v0.12.0/crates/component/src/styled.rs
+[kit-tooltip]: https://github.com/longbridge/gpui-kit/blob/v0.12.0/crates/component/src/tooltip.rs
 [kit-blur]: https://github.com/longbridge/gpui-kit/issues/3598
