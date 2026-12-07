@@ -29,7 +29,7 @@ features:
 
 Native instruction roots, skill discovery, hooks or extensions, delegation, permission, and verification bounds for Claude Code, Codex, Grok Build, Kimi Code CLI, and OMP are in the [harness fact table](/en/harnesses). That page labels official / repo contract / local probe / UNVERIFIED. Client load remains UNVERIFIED.
 
-Kimi means current Kimi Code CLI, not old kimi-cli. OMP does not borrow Pi capability conclusions. Goal lifecycle lives in `skills/developer-tools-integrations/goal-meta-skill/references/platform-goal-facts.md`. Do not copy that table here.
+Kimi means current Kimi Code CLI, not old kimi-cli. OMP does not borrow Pi capability conclusions.
 
 ## First release scope
 

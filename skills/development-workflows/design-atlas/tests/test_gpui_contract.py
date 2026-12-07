@@ -77,6 +77,7 @@ WINDOWS_SECTIONS = (
     "Fonts, CJK fallback, icons, and documented Windows system queries",
     "Non-intrusive native window verification protocol",
     "Upstream Windows GPUI limitations and patch boundary",
+    "Opt-in HyperGlass external composition and Windows 10 layered fallback",
 )
 WINDOWS_DOCUMENTED_SYMBOLS = (
     "SPI_GETCLIENTAREAANIMATION",
@@ -452,8 +453,10 @@ class GpuiReferenceTests(unittest.TestCase):
 
     def test_a_project_without_gpui_gets_no_gpui_note(self) -> None:
         data = signals(TAURI_MANIFEST)
-        self.assertEqual(data["frameworks"], [])
+        self.assertEqual(data["frameworks"], ["tauri"])
+        self.assertNotIn("gpui", data["frameworks"])
         self.assertFalse([note for note in data["notes"] if "implementation-gpui" in note], data["notes"])
+        self.assertTrue([note for note in data["notes"] if dc.TAURI_SPEC in note], data["notes"])
 
     def test_windows_spec_exists_and_is_reachable_from_skill_gpui_and_review_only(self) -> None:
         self.assertTrue(GPUI_WINDOWS_SPEC.is_file(), "references/gpui-windows.md must exist")
@@ -473,7 +476,7 @@ class GpuiReferenceTests(unittest.TestCase):
     def test_windows_spec_has_the_five_sections_in_order(self) -> None:
         headings = re.findall(r"^## (\d+)\. (.+)$", windows_spec_text(), re.MULTILINE)
         self.assertEqual([title for _number, title in headings], list(WINDOWS_SECTIONS))
-        self.assertEqual([int(number) for number, _title in headings], list(range(1, 6)))
+        self.assertEqual([int(number) for number, _title in headings], list(range(1, 7)))
 
     def test_windows_spec_external_links_and_dated_sources_are_valid(self) -> None:
         text = windows_spec_text()
@@ -565,7 +568,7 @@ class DesignAtlasRelease0100ContractTests(unittest.TestCase):
         assert m is not None
         desc = m.group(1)
         self.assertLessEqual(len(desc), 1024, f"SKILL.md description is {len(desc)} chars (> 1024)")
-        for token in ("204", "69 styles", "纸墨", "Flexoki", "GPUI"):
+        for token in ("205", "70 styles", "纸墨", "Flexoki", "GPUI"):
             with self.subTest(token=token):
                 self.assertIn(token, desc)
 
@@ -584,8 +587,9 @@ class DesignAtlasRelease0100ContractTests(unittest.TestCase):
                 keys.append(line.strip().split(":", 1)[0])
         self.assertEqual(keys, ["display_name", "short_description", "default_prompt"])
         self.assertNotIn("203", raw)
+        self.assertNotIn("204", raw)
         for token in (
-            "204",
+            "205",
             "style:ink-paper",
             "Flexoki",
             "references/implementation-gpui.md",
@@ -683,13 +687,13 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
 
     def test_skill_md_is_0110_with_locked_description_words(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertEqual(skill_version(skill_md), (0, 11, 0))
+        self.assertEqual(skill_version(skill_md), (0, 12, 0))
         m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
         assert m is not None
         desc = m.group(1)
         self.assertLessEqual(len(desc), 1024)
         self.assertNotRegex(desc, r"[<>]")
-        for token in ("204", "69 styles", "纸墨", "Flexoki", "GPUI", "轻盈毛玻璃"):
+        for token in ("205", "70 styles", "纸墨", "Flexoki", "GPUI", "轻盈毛玻璃"):
             with self.subTest(token=token):
                 self.assertIn(token, desc)
         workflow = section_body(skill_md, "## Workflow", "## ")
@@ -716,12 +720,13 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
             [
                 "Desktop glass decision gate",
                 "System-backdrop Fluent/Mica surfaces (Windows 11 Mica / OS-native glass)",
+                "Opt-in HyperGlass (external DirectComposition, Optical Lens & Liquid Control)",
                 "style:airy-glass",
                 "General GPUI surfaces (opaque and semantic-ink)",
             ],
         )
         gate = subsection_body(section, "Desktop glass decision gate")
-        self.assertEqual(len(parse_markdown_table(gate)), 3)
+        self.assertEqual(len(parse_markdown_table(gate)), 4)
         for token in ("System backdrop (default)", "Synthesized glass", "1.62:1", "1.80:1", "control-edge", "22621"):
             with self.subTest(gate_token=token):
                 self.assertIn(token, gate)
@@ -803,10 +808,20 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
         # The R1 table sits inside a list item, so dedent its lines before parsing.
         dedented = "\n".join(line.strip() for line in sec1.splitlines())
         rows = [row for row in parse_markdown_table(dedented) if row and row[0].isdigit()]
-        self.assertEqual([row[0] for row in rows], ["1", "2", "3", "4", "5", "6"])
+        self.assertEqual([row[0] for row in rows], ["1", "2", "3", "4", "5", "6", "7", "8", "9"])
         self.assertEqual(
             [row[2] for row in rows],
-            ["`Opaque`", "`Opaque`", "`Opaque`", "`MicaBackdrop`", "`Opaque`", "`MicaBackdrop`"],
+            [
+                "`Opaque`",
+                "`Opaque`",
+                "`Opaque`",
+                "`Opaque`",
+                "`Opaque` (default; opt-in main-window `Blurred` or `Transparent` + external DComp)",
+                "`MicaBackdrop` / `Opaque` placeholder → `Transparent` + external DComp",
+                "`Blurred`",
+                "`MicaBackdrop` / `MicaAltBackdrop`",
+                "`MicaBackdrop` (or `Opaque` when `solid_cleartype = true`)",
+            ],
         )
         for token in (
             "`< 22621`",
@@ -890,7 +905,7 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
             "Snap Layouts 弹出层本身",
             "150% 缩放",
             "upstream `322cd509` 上的复现",
-            "204 条",
+            "205 条",
         ):
             with self.subTest(readme_token=token):
                 self.assertIn(token, readme)
@@ -902,7 +917,7 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
     def test_evals_refine_36_correct_60_and_add_62_to_64(self) -> None:
         manifest = json.loads((SKILL_ROOT / "evals" / "evals.json").read_text(encoding="utf-8"))
         by_id = {case["id"]: case for case in manifest["evals"]}
-        self.assertEqual(sorted(by_id), list(range(1, 65)))
+        self.assertEqual(sorted(by_id), list(range(1, 72)))
         case_36 = json.dumps(by_id[36], ensure_ascii=False)
         for token in ("style:airy-glass", "decision gate", "does not switch to the system Mica backdrop"):
             with self.subTest(eval_id=36, token=token):

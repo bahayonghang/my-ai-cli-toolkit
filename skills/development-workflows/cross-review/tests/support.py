@@ -143,6 +143,17 @@ def isolated_env(bin_dir, receipts):
     return env
 
 
+REPO_CONFIG = "[user]\n\temail = fixture@example.test\n\tname = Fixture\n[commit]\n\tgpgsign = false\n"
+
+
+def init_repo(repo, env):
+    """``git init -b main`` plus fixture identity. The config is appended directly: three
+    ``git config`` calls cost a process each, and every test pays for them in setUp."""
+    subprocess.run(["git", "init", "-q", "-b", "main"], cwd=repo, env=env, capture_output=True, check=True)
+    with open(Path(repo, ".git", "config"), "a", encoding="utf-8", newline="\n") as handle:
+        handle.write(REPO_CONFIG)
+
+
 class Harness(unittest.TestCase):
     script = SKILL / "scripts" / "review.py"
 
@@ -156,10 +167,7 @@ class Harness(unittest.TestCase):
         for folder in (self.repo, self.bin, self.receipts_dir):
             folder.mkdir()
         self.env = isolated_env(self.bin, self.receipts_dir)
-        self.git("init", "-q", "-b", "main")
-        self.git("config", "user.email", "fixture@example.test")
-        self.git("config", "user.name", "Fixture")
-        self.git("config", "commit.gpgsign", "false")
+        init_repo(self.repo, self.env)
 
     # -- stand-in CLIs -------------------------------------------------------------------
     def fake(self, name, body, version=None):

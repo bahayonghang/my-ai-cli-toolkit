@@ -40,7 +40,7 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill cross-review
 | `skills/development-workflows/cross-review/references` | 目录 | 2 | 引用资料 |
 | `skills/development-workflows/cross-review/reports` | 目录 | 15 | 顶层目录 |
 | `skills/development-workflows/cross-review/scripts` | 目录 | 26 | 可执行脚本 |
-| `skills/development-workflows/cross-review/tests` | 目录 | 24 | 自动化测试 |
+| `skills/development-workflows/cross-review/tests` | 目录 | 25 | 自动化测试 |
 
 ## 脚本、引用与测试资源
 

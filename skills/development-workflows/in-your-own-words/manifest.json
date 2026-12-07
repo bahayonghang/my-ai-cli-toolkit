@@ -44,7 +44,7 @@
     "exclusions": [
       "Multi-round design-tree interrogation (grilling, laoyeye)",
       "Authoring full specs or tickets (/to-spec, /to-tickets)",
-      "Compiling fresh-session execution prompts (matt-implement-prompt) or /goal directives (goal-meta-skill)",
+      "Compiling fresh-session execution prompts (matt-implement-prompt)",
       "Prose polishing, copywriting, translation, or article summarization (write, renhua)",
       "Well-specified routine edits unless explicitly invoked"
     ]

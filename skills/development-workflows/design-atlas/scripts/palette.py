@@ -6,21 +6,29 @@ This module is pure: colour math, WCAG contrast gates, preset choice, hue
 derivation, and DESIGN.md rendering. It never reads or writes project files;
 design_catalog.py passes in the project signals and does the I/O.
 
-A colourway always pairs a light group and a dark group; both are chosen,
-gated, and rendered together. Two palette models are supported via the entry's
-optional ``model`` field:
+A colourway always pairs light and dark groups (plus OLED Pure Black and opaque
+fallback groups for ``native-glass``); all active groups are chosen, gated, and
+rendered together. Three palette models are supported via the entry's optional
+``model`` field:
 - ``airy-glass`` (default when omitted): translucent glass over a graded field
   with three radial blobs and nine roles per mode; supports presets and
   ``hue:<0-359>`` derivation.
 - ``semantic-ink`` (curated-only): three opaque paper/ink grounds (``canvas``,
   ``surface``, ``surface-raised``) and eight semantic ink families (33 roles
   per mode); renders strictly by ``(mode, role)`` without hex substitution.
+- ``native-glass``: cross-platform native desktop glass with 17 canonical roles
+  across six gated groups (Light/Dark translucent-reference, OLED Pure Black at
+  ``#000000`` with ``alpha == 1.0``, and three opaque fallback groups at
+  ``alpha == 1.0``); supports curated presets and ``hue:<0-359>`` derivation.
 
 Contrast method: for ``airy-glass``, every layer is mixed over the one below
 per sRGB channel with 8-bit rounding before WCAG 2.x relative luminance (eight
 field backgrounds, translucent paper, dark overlays, and worst-case rows). For
 ``semantic-ink``, solid surfaces, washes, fills, text, and ``on-accent`` pairs
-are checked directly with unrounded WCAG 2.x ratios.
+are checked directly with unrounded WCAG 2.x ratios. For ``native-glass``,
+translucent washes are composited over their light (``#F3F3F3``) / dark
+(``#202020``) reference bases while OLED and opaque groups enforce ``alpha == 1.0``
+before checking WCAG 2.2 AA contrast.
 """
 
 from __future__ import annotations
@@ -34,10 +42,58 @@ CATALOG = Path(__file__).resolve().parents[1] / "assets" / "catalog"
 PALETTES = CATALOG / "overlays" / "palettes.json"
 MODEL_AIRY_GLASS = "airy-glass"
 MODEL_SEMANTIC_INK = "semantic-ink"
-MODELS = (MODEL_AIRY_GLASS, MODEL_SEMANTIC_INK)
+MODEL_NATIVE_GLASS = "native-glass"
+MODELS = (MODEL_AIRY_GLASS, MODEL_SEMANTIC_INK, MODEL_NATIVE_GLASS)
 WHITE = "#FFFFFF"
 BLOBS = ("blob-start", "blob-end", "blob-mid")
 ROLES = ("field-start", "field-end", *BLOBS, "input", "input-wash", "output", "output-wash")
+NATIVE_GLASS_ROLES = (
+    "window-bg",
+    "content-bg",
+    "tile-bg",
+    "card-bg",
+    "bar-bg",
+    "hover",
+    "pressed",
+    "selection",
+    "border",
+    "divider",
+    "control-edge",
+    "ink",
+    "muted",
+    "accent",
+    "accent-text",
+    "on-accent",
+    "danger",
+)
+NATIVE_GLASS_SURFACE_LABELS = (
+    ("window-bg", "窗口参考底"),
+    ("content-bg", "内容画布"),
+    ("tile-bg", "瓷砖/入口面"),
+    ("card-bg", "设置卡片面"),
+    ("bar-bg", "顶栏/命令栏"),
+    ("hover", "悬停态"),
+    ("pressed", "按压态"),
+    ("selection", "选中态"),
+)
+NATIVE_GLASS_BASES = {
+    "light": "#F3F3F3",
+    "dark": "#202020",
+    "oled": "#000000",
+}
+NATIVE_GLASS_OPAQUE_OVERRIDE_ROLES = (
+    "window-bg",
+    "content-bg",
+    "tile-bg",
+    "card-bg",
+    "bar-bg",
+    "hover",
+    "pressed",
+    "selection",
+    "border",
+    "divider",
+    "control-edge",
+)
 SEMANTIC_SURFACES = ("canvas", "surface", "surface-raised")
 SEMANTIC_SURFACE_LABELS = (
     ("canvas", "主底"),
@@ -235,6 +291,100 @@ def over(fg: str, bg: str, alpha: float) -> str:
     )
 
 
+RGBA_RE = re.compile(
+    r"rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*([0-9]*\.?[0-9]+))?\s*\)",
+    re.I,
+)
+
+
+def _parse_color_rgba(value: str) -> tuple[str, float]:
+    """Parse '#RRGGBB', '#RRGGBBAA', or 'rgba(r,g,b,a)' into (uppercase '#RRGGBB', alpha)."""
+    raw = value.strip()
+    m = RGBA_RE.fullmatch(raw)
+    if m:
+        r, g, b = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if not all(0 <= c <= 255 for c in (r, g, b)):
+            raise ValueError(f"RGB channel out of range: {value}")
+        alpha = float(m.group(4)) if m.group(4) is not None else 1.0
+        if not 0.0 <= alpha <= 1.0:
+            raise ValueError(f"alpha out of range: {value}")
+        return rgb_to_hex((r, g, b)), alpha
+    h = raw.lstrip("#")
+    if len(h) == 6 and re.fullmatch(r"[0-9a-fA-F]{6}", h):
+        return f"#{h.upper()}", 1.0
+    if len(h) == 8 and re.fullmatch(r"[0-9a-fA-F]{8}", h):
+        return f"#{h[:6].upper()}", int(h[6:8], 16) / 255.0
+    raise ValueError(f"unsupported colour value: {value}")
+
+
+def _composite_over(value: str, base_hex: str) -> str:
+    """Composite a solid or translucent colour over an opaque #RRGGBB base."""
+    rgb_hex, alpha = _parse_color_rgba(value)
+    if alpha >= 1.0:
+        return rgb_hex
+    return over(rgb_hex, base_hex, alpha)
+
+
+def _opaque_from_native_glass(colors: dict, base_hex: str) -> dict:
+    """Pre-composite every native-glass token over its opaque reference ground (alpha == 1.0)."""
+    content_base = _composite_over(colors["content-bg"], base_hex)
+    out: dict[str, str] = {}
+    for role in NATIVE_GLASS_ROLES:
+        if role == "selection":
+            out[role] = _composite_over(colors[role], content_base)
+        else:
+            out[role] = _composite_over(colors[role], base_hex)
+    return out
+
+
+def _build_native_glass_groups(
+    spec: dict,
+    *,
+    light_accent: str,
+    light_accent_text: str,
+    dark_accent: str,
+    dark_accent_text: str,
+) -> dict:
+    """Assemble all six native-glass colour groups from fixed neutrals and accents."""
+    fixed = spec["fixed"]
+    light_base = fixed["light"]
+    dark_base = fixed["dark"]
+    oled_base = fixed["oled"]
+
+    light_colors = {
+        **light_base,
+        "selection": _rgba_css(light_accent, float(fixed.get("selection-alpha-light", 0.12))),
+        "accent": light_accent.upper(),
+        "accent-text": light_accent_text.upper(),
+    }
+    dark_colors = {
+        **dark_base,
+        "selection": _rgba_css(dark_accent, float(fixed.get("selection-alpha-dark", 0.18))),
+        "accent": dark_accent.upper(),
+        "accent-text": dark_accent_text.upper(),
+    }
+    oled_colors = {
+        **oled_base,
+        "selection": over(dark_accent.upper(), oled_base["content-bg"], float(fixed.get("selection-alpha-dark", 0.18))),
+        "accent": dark_accent.upper(),
+        "accent-text": dark_accent_text.upper(),
+    }
+    light_ordered = {role: light_colors[role] for role in NATIVE_GLASS_ROLES}
+    dark_ordered = {role: dark_colors[role] for role in NATIVE_GLASS_ROLES}
+    oled_ordered = {role: oled_colors[role] for role in NATIVE_GLASS_ROLES}
+    opaque = {
+        "light": _opaque_from_native_glass(light_ordered, NATIVE_GLASS_BASES["light"]),
+        "dark": _opaque_from_native_glass(dark_ordered, NATIVE_GLASS_BASES["dark"]),
+        "oled": _opaque_from_native_glass(oled_ordered, NATIVE_GLASS_BASES["oled"]),
+    }
+    return {
+        "colors": light_ordered,
+        "dark": dark_ordered,
+        "oled": oled_ordered,
+        "opaque": opaque,
+    }
+
+
 def hue_distance(a: float, b: float) -> float:
     d = abs(a - b) % 360
     return min(d, 360 - d)
@@ -387,22 +537,112 @@ def _semantic_ink_gates(colors: dict, theme: str) -> list[dict]:
     return out
 
 
+def _native_glass_gates(
+    colors: dict, theme: str, *, surface_mode: str = "translucent"
+) -> list[dict]:
+    """Contrast matrix for one native-glass group ({light,dark,oled} x {translucent,opaque})."""
+    if theme not in NATIVE_GLASS_BASES:
+        raise ValueError(f"theme must be light, dark, or oled; got {theme!r}")
+    if surface_mode not in ("translucent", "opaque"):
+        raise ValueError(f"surface_mode must be translucent or opaque; got {surface_mode!r}")
+
+    def tick(value: str) -> str:
+        return f"`{value}`"
+
+    base_hex = NATIVE_GLASS_BASES[theme]
+    out: list[dict] = []
+    if surface_mode == "opaque" or theme == "oled":
+        for role in NATIVE_GLASS_ROLES:
+            _, alpha = _parse_color_rgba(colors[role])
+            if alpha < 1.0:
+                out.append(
+                    {
+                        "id": f"alpha-opaque-{role}",
+                        "fg": colors[role],
+                        "bg": base_hex,
+                        "fg_label": tick(colors[role]),
+                        "bg_label": tick(base_hex),
+                        "ratio": round(alpha, 2),
+                        "min": 1.0,
+                        "pass": False,
+                        "use": f"不透明回退/OLED 纯黑强制 alpha==1.0 ({role})",
+                    }
+                )
+
+    surf_bg: dict[str, str] = {}
+    content_hex = _composite_over(colors["content-bg"], base_hex)
+    for surf, _ in NATIVE_GLASS_SURFACE_LABELS:
+        if surf == "selection" and surface_mode == "translucent":
+            surf_bg[surf] = _composite_over(colors[surf], content_hex)
+        else:
+            surf_bg[surf] = _composite_over(colors[surf], base_hex)
+
+    ink = _composite_over(colors["ink"], base_hex)
+    muted = _composite_over(colors["muted"], base_hex)
+    accent = _composite_over(colors["accent"], base_hex)
+    accent_text = _composite_over(colors["accent-text"], base_hex)
+    on_accent = _composite_over(colors["on-accent"], base_hex)
+    danger = _composite_over(colors["danger"], base_hex)
+
+    rows: list[tuple[str, str, str, float | None, str]] = []
+    for surf, surf_zh in NATIVE_GLASS_SURFACE_LABELS:
+        rows.append((f"ink-{surf}", ink, surf_bg[surf], TEXT_MIN, f"正文/标题,{surf_zh}"))
+    for surf, surf_zh in NATIVE_GLASS_SURFACE_LABELS:
+        rows.append((f"muted-{surf}", muted, surf_bg[surf], TEXT_MIN, f"次要文字,{surf_zh}"))
+    for surf, surf_zh in NATIVE_GLASS_SURFACE_LABELS:
+        rows.append((f"accent-text-{surf}", accent_text, surf_bg[surf], TEXT_MIN, f"强调链接/文字,{surf_zh}"))
+    rows.append(("on-accent-accent", on_accent, accent, TEXT_MIN, "主按钮/强调块前景字"))
+    for surf, surf_zh in NATIVE_GLASS_SURFACE_LABELS[:5]:
+        rows.append((f"danger-{surf}", danger, surf_bg[surf], TEXT_MIN, f"危险/报错文字,{surf_zh}"))
+    for surf, surf_zh in NATIVE_GLASS_SURFACE_LABELS[:7]:
+        edge_hex = _composite_over(colors["control-edge"], surf_bg[surf])
+        rows.append((f"control-edge-{surf}", edge_hex, surf_bg[surf], EDGE_MIN, f"控件边界,{surf_zh}"))
+    for surf, surf_zh in NATIVE_GLASS_SURFACE_LABELS[:5]:
+        rows.append((f"accent-focus-{surf}", accent, surf_bg[surf], EDGE_MIN, f"焦点环/选中指示,{surf_zh}"))
+    for role, label_zh in (("border", "装饰边框"), ("divider", "装饰分割线")):
+        for surf, surf_zh in (("window-bg", "窗口参考底"), ("card-bg", "设置卡片面")):
+            line_hex = _composite_over(colors[role], surf_bg[surf])
+            rows.append((f"{role}-{surf}", line_hex, surf_bg[surf], None, f"{label_zh},只报告,{surf_zh}"))
+
+    for gate_id, fg, bg, minimum, use in rows:
+        ratio = contrast(fg, bg)
+        out.append(
+            {
+                "id": gate_id,
+                "fg": fg,
+                "bg": bg,
+                "fg_label": tick(fg),
+                "bg_label": tick(bg),
+                "ratio": round(ratio, 2),
+                "min": minimum,
+                "pass": None if minimum is None else ratio >= minimum,
+                "use": use,
+            }
+        )
+    return out
+
+
 def gates(
     colors: dict,
     fixed: dict | None = None,
     theme: str = "light",
     *,
     model: str = MODEL_AIRY_GLASS,
+    surface_mode: str = "translucent",
 ) -> list[dict]:
     """The contrast pairs for one group of a colourway. Rows with min None are reported, not gated.
 
     For airy-glass, the dark group measures the same pairs on its own paper, with the
     paper colour as the opaque fallback, then repeats the text and control-edge pairs on
     overlays. For semantic-ink, opaque surfaces (canvas, surface, surface-raised) and
-    eight semantic families are measured directly without alpha blending.
+    eight semantic families are measured directly without alpha blending. For native-glass,
+    six groups ({light, dark, oled} x {translucent, opaque}) are composited over opaque
+    reference grounds (#F3F3F3 / #202020 / #000000) and gated unrounded.
     """
     if model == MODEL_SEMANTIC_INK:
         return _semantic_ink_gates(colors, theme)
+    if model == MODEL_NATIVE_GLASS:
+        return _native_glass_gates(colors, theme, surface_mode=surface_mode)
     if model != MODEL_AIRY_GLASS:
         raise ValueError(f"unsupported palette model {model!r}; expected {', '.join(MODELS)}")
     if fixed is None:
@@ -527,8 +767,27 @@ def failed_gate_rows(
     fixed: dict | None = None,
     *,
     model: str = MODEL_AIRY_GLASS,
+    oled: dict | None = None,
+    opaque: dict | None = None,
 ) -> list[tuple[str, dict]]:
-    """Failed (prefixed_id, row) pairs for both groups of one colourway."""
+    """Failed (prefixed_id, row) pairs for all groups of one colourway."""
+    if model == MODEL_NATIVE_GLASS:
+        if oled is None or opaque is None:
+            raise ValueError("native-glass contrast gates require oled and opaque groups")
+        groups = (
+            ("", colors, "light", "translucent"),
+            ("dark ", dark, "dark", "translucent"),
+            ("oled ", oled, "oled", "opaque"),
+            ("opaque-light ", opaque["light"], "light", "opaque"),
+            ("opaque-dark ", opaque["dark"], "dark", "opaque"),
+            ("opaque-oled ", opaque["oled"], "oled", "opaque"),
+        )
+        failed: list[tuple[str, dict]] = []
+        for prefix, grp_colors, grp_theme, grp_mode in groups:
+            for row in _native_glass_gates(grp_colors, grp_theme, surface_mode=grp_mode):
+                if row["pass"] is False:
+                    failed.append((f"{prefix}{row['id']}", row))
+        return failed
     light_rows = gates(colors, fixed, "light", model=model)
     dark_rows = gates(dark, fixed, "dark", model=model)
     return [
@@ -544,9 +803,16 @@ def failed_gates(
     fixed: dict | None = None,
     *,
     model: str = MODEL_AIRY_GLASS,
+    oled: dict | None = None,
+    opaque: dict | None = None,
 ) -> list[str]:
-    """Failed gate ids of both groups of one colourway. A dark id is prefixed with 'dark '."""
-    return [name for name, _ in failed_gate_rows(colors, dark, fixed, model=model)]
+    """Failed gate ids of all groups of one colourway."""
+    return [
+        name
+        for name, _ in failed_gate_rows(
+            colors, dark, fixed, model=model, oled=oled, opaque=opaque
+        )
+    ]
 
 
 def format_failed_gate_diagnostics(
@@ -624,17 +890,116 @@ def _dark(hue: int, out_hue: int) -> dict:
     }
 
 
-def derive(hue: int, spec: dict) -> dict:
-    """A full colourway for one input hue, light and dark. Every gate passes or ValueError.
+def _search_oklch_hex(
+    hue: int,
+    c_values: list[float],
+    l_values: list[float],
+    predicate,
+    error_message: str,
+) -> str:
+    """Return the first OKLCH (L, C, hue) hex satisfying predicate, or raise ValueError."""
+    for C in c_values:
+        for L in l_values:
+            cand = oklch_to_hex(L, C, hue)
+            if predicate(cand):
+                return cand
+    raise ValueError(error_message)
 
-    Blobs are tints of the field: one at the input hue, one at the output hue,
-    one halfway between. The dark group uses the same three hues. A colourway
-    that fails a gate in either group is refused; paper is never made more
-    opaque to rescue it.
+
+def _derive_native_glass(hue: int, spec: dict) -> dict:
+    """Derive a 6-group native-glass colourway for one hue. Every gate passes or ValueError."""
+    hue = int(hue) % 360
+    fixed = spec["fixed"]
+    on_accent_light = fixed["light"]["on-accent"]
+    on_accent_dark = fixed["dark"]["on-accent"]
+    surface_roles = ("window-bg", "content-bg", "tile-bg", "card-bg", "bar-bg", "hover", "pressed")
+
+    light_surfaces = [
+        _composite_over(fixed["light"][s], NATIVE_GLASS_BASES["light"]) for s in surface_roles
+    ]
+    light_c = [0.15 - ci * 0.015 for ci in range(9)]
+    light_accent = _search_oklch_hex(
+        hue,
+        light_c,
+        [0.52 - li * 0.01 for li in range(28)],
+        lambda cand: contrast(on_accent_light, cand) >= TEXT_MIN
+        and all(contrast(cand, bg) >= EDGE_MIN for bg in light_surfaces),
+        f"no light accent at hue {hue} reaches contrast gates",
+    )
+
+    light_sel_t = _composite_over(
+        _rgba_css(light_accent, float(fixed.get("selection-alpha-light", 0.12))),
+        _composite_over(fixed["light"]["content-bg"], NATIVE_GLASS_BASES["light"]),
+    )
+    light_text_surfaces = [*light_surfaces, light_sel_t]
+    light_accent_text = _search_oklch_hex(
+        hue,
+        light_c,
+        [0.48 - li * 0.01 for li in range(30)],
+        lambda cand: all(contrast(cand, bg) >= TEXT_MIN for bg in light_text_surfaces),
+        f"no light accent-text at hue {hue} reaches {TEXT_MIN}:1",
+    )
+
+    dark_surfaces = [
+        _composite_over(fixed["dark"][s], NATIVE_GLASS_BASES["dark"]) for s in surface_roles
+    ]
+    oled_surfaces = [fixed["oled"][s] for s in surface_roles]
+    dark_c = [0.13 - ci * 0.014 for ci in range(8)]
+    dark_accent = _search_oklch_hex(
+        hue,
+        dark_c,
+        [0.77 + li * 0.01 for li in range(18)],
+        lambda cand: contrast(on_accent_dark, cand) >= TEXT_MIN
+        and all(contrast(cand, bg) >= EDGE_MIN for bg in (*dark_surfaces, *oled_surfaces)),
+        f"no dark accent at hue {hue} reaches contrast gates",
+    )
+
+    dark_sel_t = _composite_over(
+        _rgba_css(dark_accent, float(fixed.get("selection-alpha-dark", 0.18))),
+        _composite_over(fixed["dark"]["content-bg"], NATIVE_GLASS_BASES["dark"]),
+    )
+    oled_sel = over(dark_accent, fixed["oled"]["content-bg"], float(fixed.get("selection-alpha-dark", 0.18)))
+    dark_text_surfaces = [*dark_surfaces, dark_sel_t, *oled_surfaces, oled_sel]
+    dark_accent_text = _search_oklch_hex(
+        hue,
+        dark_c,
+        [0.78 + li * 0.01 for li in range(18)],
+        lambda cand: all(contrast(cand, bg) >= TEXT_MIN for bg in dark_text_surfaces),
+        f"no dark accent-text at hue {hue} reaches {TEXT_MIN}:1",
+    )
+
+    groups = _build_native_glass_groups(
+        spec,
+        light_accent=light_accent,
+        light_accent_text=light_accent_text,
+        dark_accent=dark_accent,
+        dark_accent_text=dark_accent_text,
+    )
+    failed = failed_gates(
+        groups["colors"],
+        groups["dark"],
+        fixed,
+        model=MODEL_NATIVE_GLASS,
+        oled=groups["oled"],
+        opaque=groups["opaque"],
+    )
+    if failed:
+        raise ValueError(f"derived hue {hue} fails {', '.join(failed)}")
+    return {"hue": hue, **groups}
+
+
+def derive(hue: int, spec: dict) -> dict:
+    """A full colourway for one input hue, light and dark (plus oled/opaque for native-glass).
+
+    Every gate passes or ValueError. For airy-glass, blobs are tints of the field.
+    For native-glass, light and dark/OLED accents are shaded separately against all six groups.
     """
-    if model_of(spec) != MODEL_AIRY_GLASS:
+    model = model_of(spec)
+    if model == MODEL_NATIVE_GLASS:
+        return _derive_native_glass(hue, spec)
+    if model != MODEL_AIRY_GLASS:
         raise ValueError(
-            f"model {model_of(spec)!r} is curated-only and does not support hue derivation"
+            f"model {model!r} is curated-only and does not support hue derivation"
         )
     hue = int(hue) % 360
     out_hue = output_hue(hue, spec)
@@ -717,17 +1082,34 @@ def _lightness(candidate: dict) -> float | None:
     return hex_to_oklch(value)[0] if value else None
 
 
-def _preset(name: str, spec: dict) -> dict:
+def _native_glass_preset_groups(name: str, spec: dict) -> dict:
     preset = spec["presets"][name]
-    if model_of(spec) == MODEL_SEMANTIC_INK:
+    return _build_native_glass_groups(
+        spec,
+        light_accent=preset["accent"],
+        light_accent_text=preset["accent-text"],
+        dark_accent=preset["accent-dark"],
+        dark_accent_text=preset["accent-text-dark"],
+    )
+
+
+def _preset(name: str, spec: dict) -> dict:
+    model = model_of(spec)
+    if model == MODEL_NATIVE_GLASS:
+        return _native_glass_preset_groups(name, spec)["colors"]
+    preset = spec["presets"][name]
+    if model == MODEL_SEMANTIC_INK:
         light = preset["light"]
         return {role: light[role] for role in SEMANTIC_INK_ROLES}
     return {role: preset[role] for role in ROLES}
 
 
 def _preset_dark(name: str, spec: dict) -> dict:
+    model = model_of(spec)
+    if model == MODEL_NATIVE_GLASS:
+        return _native_glass_preset_groups(name, spec)["dark"]
     dark = spec["presets"][name]["dark"]
-    roles = SEMANTIC_INK_ROLES if model_of(spec) == MODEL_SEMANTIC_INK else ROLES
+    roles = SEMANTIC_INK_ROLES if model == MODEL_SEMANTIC_INK else ROLES
     return {role: dark[role] for role in roles}
 
 
@@ -756,12 +1138,35 @@ def choose(
         )
 
     def preset_result(name: str, reason: str) -> dict:
+        if model_of(spec) == MODEL_NATIVE_GLASS:
+            preset = spec["presets"][name]
+            groups = _native_glass_preset_groups(name, spec)
+            return {
+                "palette": name,
+                "kind": "preset",
+                "hue": preset["anchor"],
+                "reason": reason,
+                "notes": notes,
+                **groups,
+            }
         return {"palette": name, "kind": "preset", "hue": spec["presets"][name]["anchor"],
                 "reason": reason, "colors": _preset(name, spec),
                 "dark": _preset_dark(name, spec), "notes": notes}
 
     def derived_result(hue: int, reason: str) -> dict:
         derived = derive(hue, spec)
+        if model_of(spec) == MODEL_NATIVE_GLASS:
+            return {
+                "palette": f"hue:{derived['hue']}",
+                "kind": "derived",
+                "hue": derived["hue"],
+                "reason": reason,
+                "colors": derived["colors"],
+                "dark": derived["dark"],
+                "oled": derived["oled"],
+                "opaque": derived["opaque"],
+                "notes": notes,
+            }
         return {"palette": f"hue:{derived['hue']}", "kind": "derived", "hue": derived["hue"],
                 "output_hue": derived["output_hue"], "reason": reason,
                 "colors": derived["colors"], "dark": derived["dark"], "notes": notes}
@@ -1087,14 +1492,69 @@ def _fill_blocks(template: str, blocks: dict[str, str]) -> str:
     return text
 
 
+def _native_glass_css_decls(colors: dict, roles: tuple[str, ...] = NATIVE_GLASS_ROLES) -> list[tuple[str, str]]:
+    return [(f"--color-{role}", colors[role]) for role in roles]
+
+
+def _native_glass_css_blocks(choice: dict) -> str:
+    def body(indent: str, scheme: str | None, decls: list[tuple[str, str]]) -> list[str]:
+        lines = [f"{indent}color-scheme: {scheme};"] if scheme else []
+        lines.extend(f"{indent}{k}: {v};" for k, v in decls)
+        return lines
+
+    light_decls = _native_glass_css_decls(choice["colors"])
+    dark_decls = _native_glass_css_decls(choice["dark"])
+    oled_decls = _native_glass_css_decls(choice["oled"])
+    opaque_light_decls = _native_glass_css_decls(
+        choice["opaque"]["light"], NATIVE_GLASS_OPAQUE_OVERRIDE_ROLES
+    )
+    opaque_dark_decls = _native_glass_css_decls(
+        choice["opaque"]["dark"], NATIVE_GLASS_OPAQUE_OVERRIDE_ROLES
+    )
+    lines = [
+        ":root {",
+        *body("  ", "light", light_decls),
+        "}",
+        "@media (prefers-color-scheme: dark) {",
+        '  :root:not([data-theme="light"]):not([data-theme="black"]) {',
+        *body("    ", "dark", dark_decls),
+        "  }",
+        "}",
+        ':root[data-theme="dark"] {',
+        *body("  ", "dark", dark_decls),
+        "}",
+        ':root[data-theme="black"] {',
+        *body("  ", "dark", oled_decls),
+        "}",
+        ':root[data-surface="opaque"]:not([data-theme="dark"]):not([data-theme="black"]) {',
+        *body("  ", None, opaque_light_decls),
+        "}",
+        "@media (prefers-color-scheme: dark) {",
+        '  :root[data-surface="opaque"]:not([data-theme="light"]):not([data-theme="black"]) {',
+        *body("    ", None, opaque_dark_decls),
+        "  }",
+        "}",
+        ':root[data-theme="dark"][data-surface="opaque"] {',
+        *body("  ", None, opaque_dark_decls),
+        "}",
+    ]
+    return "\n".join(lines)
+
+
 def format_css(entry_id: str, choice: dict, spec: dict) -> str:
-    """Dual-mode CSS custom properties with source comment (plus AI replacements for semantic-ink)."""
+    """Multi-mode CSS custom properties with source comment (plus AI replacements for semantic-ink)."""
     model = model_of(spec)
     reason = _css_safe(choice["reason"])
     if model == MODEL_AIRY_GLASS:
         header = f"/* design-atlas: entry={entry_id}; palette={choice['palette']}; reason={reason} */"
         light_decls, dark_decls = _airy_glass_css_decls(choice, spec)
         return f"{header}\n{_css_blocks(light_decls, dark_decls)}"
+    if model == MODEL_NATIVE_GLASS:
+        header = (
+            f"/* design-atlas: entry={entry_id}; model={MODEL_NATIVE_GLASS}; "
+            f"palette={choice['palette']}; reason={reason} */"
+        )
+        return f"{header}\n{_native_glass_css_blocks(choice)}"
 
     preset = spec["presets"][choice["palette"]]
     header_lines = [
@@ -1206,24 +1666,20 @@ def _semantic_contrast_block(choice: dict, theme: str = "light") -> str:
     return "\n".join(lines)
 
 
-def _rewrite_frontmatter_colors(template: str, choice: dict) -> str:
-    """Rewrite YAML frontmatter colors strictly by (mode, role) key name — never by old hex."""
+def _rewrite_frontmatter_color_map(template: str, expected: dict[str, str], label: str) -> str:
+    """Rewrite YAML frontmatter colors strictly by key name — never by old hex."""
     if not template.startswith("---\n"):
-        raise ValueError("semantic-ink template has no YAML frontmatter")
+        raise ValueError(f"{label} template has no YAML frontmatter")
     end = template.find("\n---\n", 4)
     if end == -1:
-        raise ValueError("semantic-ink template has unclosed YAML frontmatter")
+        raise ValueError(f"{label} template has unclosed YAML frontmatter")
     fm_lines = template[4:end].split("\n")
-    expected = {
-        **{role: choice["colors"][role] for role in SEMANTIC_INK_ROLES},
-        **{f"{role}-dark": choice["dark"][role] for role in SEMANTIC_INK_ROLES},
-    }
     colors_idx = next(
         (i for i, line in enumerate(fm_lines) if re.fullmatch(r"colors:\s*", line)),
         None,
     )
     if colors_idx is None:
-        raise ValueError("semantic-ink template has no frontmatter colors block")
+        raise ValueError(f"{label} template has no frontmatter colors block")
     key_re = re.compile(r'^(\s+)([a-z0-9-]+):(\s*)(?:"[^"]*"|\'[^\']*\'|[^\s#]+)(\s*(?:#.*)?)$')
     written: set[str] = set()
     i = colors_idx + 1
@@ -1246,6 +1702,15 @@ def _rewrite_frontmatter_colors(template: str, choice: dict) -> str:
     return "---\n" + "\n".join(fm_lines) + template[end:]
 
 
+def _rewrite_frontmatter_colors(template: str, choice: dict) -> str:
+    """Rewrite YAML frontmatter colors strictly by (mode, role) key name — never by old hex."""
+    expected = {
+        **{role: choice["colors"][role] for role in SEMANTIC_INK_ROLES},
+        **{f"{role}-dark": choice["dark"][role] for role in SEMANTIC_INK_ROLES},
+    }
+    return _rewrite_frontmatter_color_map(template, expected, MODEL_SEMANTIC_INK)
+
+
 def _render_semantic_ink(template: str, choice: dict, spec: dict) -> str:
     """Render a semantic-ink template strictly by (mode, role) without global hex replacement."""
     text = _rewrite_frontmatter_colors(template, choice)
@@ -1262,10 +1727,127 @@ def _render_semantic_ink(template: str, choice: dict, spec: dict) -> str:
     return _fill_blocks(text, blocks)
 
 
+def _native_glass_colourway_block(choice: dict, spec: dict, group: str) -> str:
+    if choice["kind"] == "preset":
+        label = spec["presets"][choice["palette"]]["label"]
+        title = f"`{choice['palette']}` ({label['zh']} / {label['en']})"
+    else:
+        title = f"`{choice['palette']}` (derived hue {choice['hue']})"
+
+    if group == "opaque":
+        lines = [
+            f"Opaque fallback groups (`alpha == 1.0`) for {title}.",
+            "",
+            "| Role | Light Opaque | Dark Opaque | OLED Pure Black |",
+            "| --- | --- | --- | --- |",
+        ]
+        for role in NATIVE_GLASS_ROLES:
+            lines.append(
+                f"| `{role}` | `{choice['opaque']['light'][role]}` | "
+                f"`{choice['opaque']['dark'][role]}` | `{choice['opaque']['oled'][role]}` |"
+            )
+        return "\n".join(lines)
+
+    if group == "light":
+        colors = choice["colors"]
+        head = f"Colourway: {title} — Light translucent-reference (composited over `#F3F3F3`)."
+    elif group == "dark":
+        colors = choice["dark"]
+        head = f"Dark translucent-reference of {title} (composited over `#202020`)."
+    elif group == "oled":
+        colors = choice["oled"]
+        head = f"OLED Pure Black (`#000000`, `alpha == 1.0`) of {title}."
+    else:
+        raise ValueError(f"unknown native-glass colourway group {group!r}")
+
+    lines = [head, ""]
+    if group == "light":
+        presets = ", ".join(f"`{name}`" for name in spec["presets"])
+        lines.append(f"- Available presets: {presets}, or `hue:<0-359>`.")
+        lines.append("")
+    lines.extend(["| Role | Value |", "| --- | --- |"])
+    for role in NATIVE_GLASS_ROLES:
+        lines.append(f"| `{role}` | `{colors[role]}` |")
+    return "\n".join(lines)
+
+
+def _native_glass_contrast_block(choice: dict, group: str) -> str:
+    def render_table(rows: list[dict], heading: str | None = None) -> list[str]:
+        out: list[str] = []
+        if heading:
+            out.extend([heading, ""])
+        out.extend(["| ID | 前景 | 背景 | 比值 | 门槛 | 用途 |", "| --- | --- | --- | --- | --- | --- |"])
+        for row in rows:
+            minimum = "只报告" if row["min"] is None else f"{row['min']:g}"
+            out.append(
+                f"| `{row['id']}` | {row['fg_label']} | {row['bg_label']} | "
+                f"{row['ratio']:.2f} | {minimum} | {row['use']} |"
+            )
+        return out
+
+    if group == "light":
+        rows = _native_glass_gates(choice["colors"], "light", surface_mode="translucent")
+        return "\n".join(render_table(rows, "Light translucent-reference contrast (composited over `#F3F3F3`):"))
+    if group == "dark":
+        rows = _native_glass_gates(choice["dark"], "dark", surface_mode="translucent")
+        return "\n".join(render_table(rows, "Dark translucent-reference contrast (composited over `#202020`):"))
+    if group == "oled":
+        rows = _native_glass_gates(choice["oled"], "oled", surface_mode="opaque")
+        return "\n".join(render_table(rows, "OLED Pure Black (`#000000`, `alpha == 1.0`) contrast:"))
+    if group == "opaque":
+        parts = [
+            *render_table(
+                _native_glass_gates(choice["opaque"]["light"], "light", surface_mode="opaque"),
+                "Opaque fallback — Light (`alpha == 1.0`):",
+            ),
+            "",
+            *render_table(
+                _native_glass_gates(choice["opaque"]["dark"], "dark", surface_mode="opaque"),
+                "Opaque fallback — Dark (`alpha == 1.0`):",
+            ),
+            "",
+            *render_table(
+                _native_glass_gates(choice["opaque"]["oled"], "oled", surface_mode="opaque"),
+                "Opaque fallback — OLED Pure Black (`alpha == 1.0`):",
+            ),
+        ]
+        return "\n".join(parts)
+    raise ValueError(f"unknown native-glass contrast group {group!r}")
+
+
+def _rewrite_frontmatter_native_glass_colors(template: str, choice: dict) -> str:
+    """Rewrite YAML frontmatter colors strictly by (mode, role) key name for native-glass."""
+    expected = {
+        **{role: choice["colors"][role] for role in NATIVE_GLASS_ROLES},
+        **{f"{role}-dark": choice["dark"][role] for role in NATIVE_GLASS_ROLES},
+        **{f"{role}-oled": choice["oled"][role] for role in NATIVE_GLASS_ROLES},
+    }
+    return _rewrite_frontmatter_color_map(template, expected, MODEL_NATIVE_GLASS)
+
+
+def _render_native_glass(template: str, choice: dict, spec: dict) -> str:
+    """Render a native-glass template strictly by (mode, role) and all 8 managed blocks."""
+    text = _rewrite_frontmatter_native_glass_colors(template, choice)
+    blocks = {
+        "colourway": _native_glass_colourway_block(choice, spec, "light"),
+        "colourway-dark": _native_glass_colourway_block(choice, spec, "dark"),
+        "colourway-oled": _native_glass_colourway_block(choice, spec, "oled"),
+        "colourway-opaque": _native_glass_colourway_block(choice, spec, "opaque"),
+        "contrast": _native_glass_contrast_block(choice, "light"),
+        "contrast-dark": _native_glass_contrast_block(choice, "dark"),
+        "contrast-oled": _native_glass_contrast_block(choice, "oled"),
+        "contrast-opaque": _native_glass_contrast_block(choice, "opaque"),
+    }
+    return _fill_blocks(text, blocks)
+
+
 def render(template: str, choice: dict, spec: dict) -> str:
     """Render a dial-enabled entry template for the chosen colourway."""
-    if model_of(spec) == MODEL_SEMANTIC_INK:
+    model = model_of(spec)
+    if model == MODEL_SEMANTIC_INK:
         return _render_semantic_ink(template, choice, spec)
+    if model == MODEL_NATIVE_GLASS:
+        return _render_native_glass(template, choice, spec)
     default = spec["default"]
     mapping = {
         **{_preset(default, spec)[role]: choice["colors"][role] for role in ROLES},
@@ -1291,15 +1873,31 @@ def comment(choice: dict) -> str:
 def format_text(entry_id: str, choice: dict, spec: dict) -> str:
     """The choice, then the colours and measured contrast rows of each group, light first."""
     model = model_of(spec)
-    roles = SEMANTIC_INK_ROLES if model == MODEL_SEMANTIC_INK else ROLES
-    role_width = max(len(role) for role in roles) if model == MODEL_SEMANTIC_INK else 12
+    if model == MODEL_NATIVE_GLASS:
+        roles = NATIVE_GLASS_ROLES
+        role_width = max(len(role) for role in roles)
+        sections = (
+            ("", choice["colors"], _native_glass_gates(choice["colors"], "light", surface_mode="translucent")),
+            ("dark ", choice["dark"], _native_glass_gates(choice["dark"], "dark", surface_mode="translucent")),
+            ("oled ", choice["oled"], _native_glass_gates(choice["oled"], "oled", surface_mode="opaque")),
+            ("opaque-light ", choice["opaque"]["light"], _native_glass_gates(choice["opaque"]["light"], "light", surface_mode="opaque")),
+            ("opaque-dark ", choice["opaque"]["dark"], _native_glass_gates(choice["opaque"]["dark"], "dark", surface_mode="opaque")),
+            ("opaque-oled ", choice["opaque"]["oled"], _native_glass_gates(choice["opaque"]["oled"], "oled", surface_mode="opaque")),
+        )
+    else:
+        roles = SEMANTIC_INK_ROLES if model == MODEL_SEMANTIC_INK else ROLES
+        role_width = max(len(role) for role in roles) if model == MODEL_SEMANTIC_INK else 12
+        sections = (
+            ("", choice["colors"], gates(choice["colors"], spec.get("fixed"), "light", model=model)),
+            ("dark ", choice["dark"], gates(choice["dark"], spec.get("fixed"), "dark", model=model)),
+        )
+
     lines = [f"entry: {entry_id}", f"palette: {choice['palette']} ({choice['reason']})"]
     lines.extend(f"note: {note}" for note in choice["notes"])
-    for prefix, colors, theme in (("", choice["colors"], "light"), ("dark ", choice["dark"], "dark")):
+    for prefix, colors, rows in sections:
         lines.append(f"{prefix}colors:")
         lines.extend(f"  {role:<{role_width}} {colors[role]}" for role in roles)
         lines.append(f"{prefix}contrast:")
-        rows = gates(colors, spec.get("fixed"), theme, model=model)
         width = max(len(row["id"]) for row in rows)
         for row in rows:
             verdict = "report" if row["pass"] is None else ("pass" if row["pass"] else "FAIL")
@@ -1325,14 +1923,47 @@ def format_text(entry_id: str, choice: dict, spec: dict) -> str:
 
 
 def as_json(entry_id: str, choice: dict, spec: dict) -> dict:
-    """The choice and both measured tables. The top-level colors and contrast are the light group."""
+    """The choice and measured tables. The top-level colors and contrast are the light group."""
     model = model_of(spec)
 
-    def table(colors: dict, theme: str) -> list[dict]:
+    def table(colors: dict, theme: str, *, surface_mode: str = "translucent") -> list[dict]:
         return [
             {k: row[k] for k in ("id", "fg", "bg", "ratio", "min", "pass")}
-            for row in gates(colors, spec.get("fixed"), theme, model=model)
+            for row in gates(colors, spec.get("fixed"), theme, model=model, surface_mode=surface_mode)
         ]
+
+    if model == MODEL_NATIVE_GLASS:
+        return {
+            "entry": entry_id,
+            "model": MODEL_NATIVE_GLASS,
+            "palette": choice["palette"],
+            "reason": choice["reason"],
+            "notes": choice["notes"],
+            "colors": choice["colors"],
+            "contrast": table(choice["colors"], "light", surface_mode="translucent"),
+            "dark": {
+                "colors": choice["dark"],
+                "contrast": table(choice["dark"], "dark", surface_mode="translucent"),
+            },
+            "oled": {
+                "colors": choice["oled"],
+                "contrast": table(choice["oled"], "oled", surface_mode="opaque"),
+            },
+            "opaque": {
+                "light": {
+                    "colors": choice["opaque"]["light"],
+                    "contrast": table(choice["opaque"]["light"], "light", surface_mode="opaque"),
+                },
+                "dark": {
+                    "colors": choice["opaque"]["dark"],
+                    "contrast": table(choice["opaque"]["dark"], "dark", surface_mode="opaque"),
+                },
+                "oled": {
+                    "colors": choice["opaque"]["oled"],
+                    "contrast": table(choice["opaque"]["oled"], "oled", surface_mode="opaque"),
+                },
+            },
+        }
 
     if model == MODEL_SEMANTIC_INK:
         preset = spec["presets"][choice["palette"]]

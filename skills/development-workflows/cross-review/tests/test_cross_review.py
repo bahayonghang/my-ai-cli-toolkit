@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 
-from support import isolated_env
+from support import init_repo, isolated_env
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "review.py"
 
@@ -24,9 +24,7 @@ class CrossReviewLegacyTest(unittest.TestCase):
         self.bin.mkdir()
         # Same isolation as support.Harness; this legacy harness keeps its single receipts file.
         self.env = isolated_env(self.bin, self.root / "calls")
-        self.git("init", "-q", "-b", "main")
-        self.git("config", "user.email", "fixture@example.test")
-        self.git("config", "user.name", "Fixture")
+        init_repo(self.repo, self.env)
         self.tool("codex", """
 import json, os, sys
 from pathlib import Path

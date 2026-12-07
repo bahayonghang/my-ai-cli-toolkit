@@ -4,12 +4,14 @@
 
 ## Purpose overview
 
-Offline UI catalog of 204 design languages (84 brands, 69 styles, 50 material themes, 1 business scene). Picks one automatically when none is set, writes DESIGN.md, implements or restyles production UI (web or GPUI), and checks anti-AI-slop gates.
+Offline UI catalog of 205 design languages (84 brands, 70 styles, 50 material themes, 1 business scene).
 
 ## Trigger scenarios
 
-- asked to build or restyle a page or component, list or compare styles or themes, design like a product (Linear, Vercel, Stripe, Apple), use a look such as minimal, Scandinavian / 北欧, 纸墨 / Flexoki, editorial, riso, newsprint, terminal, glassmorphism / 轻盈毛玻璃, or brutalism, build a BI / 经营分析 / 数据看板 workbench, create or follow DESIGN.md, audit for AI slop, or restyle while keeping its look / 自动选主题、生成 DESIGN.md、按 DESIGN.md 实施 UI、页面去 AI 模板味、审查 AI 味、改稿保留原风格
-- Not for prose de-AI rewriting (use write), HTML reports, plans, or slides (use html-artifact), screenshot/mockup recreation (use image-to-ui-skill), 3D/SVG asset work, code animation/video, or backend work
+- Offline UI catalog of 205 design languages (84 brands, 70 styles, 50 material themes, 1 business scene)
+- Picks one automatically when none is set, writes DESIGN.md, implements or restyles production UI (web, GPUI, Tauri, Swift/AppKit), and checks anti-AI-slop gates
+- Use to build or restyle a page, component, or desktop 设置页, list/compare styles or themes, design like Linear, Vercel, Stripe, or Apple, use minimal, Scandinavian / 北欧, 纸墨 / Flexoki, editorial, riso, newsprint, terminal, glassmorphism / 轻盈毛玻璃, native-glass / 原生玻璃 (Mica, Acrylic, HyperGlass), or brutalism, build a BI / 经营分析 / 数据看板 workbench, create/follow DESIGN.md, audit AI slop, or restyle while keeping its look / 自动选主题、生成 DESIGN.md、按 DESIGN.md 实施 UI、页面去 AI 模板味、审查 AI 味、改稿保留原风格
+- Not for prose de-AI (use write), HTML reports/plans/slides (use html-artifact), screenshot/mockup recreation (use image-to-ui-skill), 3D/SVG assets, animation/video, or backend
 
 ## Metadata
 
@@ -17,7 +19,7 @@ Offline UI catalog of 204 design languages (84 brands, 69 styles, 50 material th
 | --- | --- |
 | Name | `design-atlas` |
 | Category | `development-workflows` (Development Workflows) |
-| Version | `0.11.0` |
+| Version | `0.12.0` |
 | Tags | `design-system`, `design-md`, `frontend`, `ui`, `design-tokens`, `accessibility`, `anti-ai-slop` |
 
 ## Install command
@@ -31,12 +33,12 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill design-atlas
 | Path | Type | Files | Notes |
 | --- | --- | ---: | --- |
 | `skills/development-workflows/design-atlas/agents` | directory | 1 | Companion agents |
-| `skills/development-workflows/design-atlas/assets` | directory | 228 | Assets |
+| `skills/development-workflows/design-atlas/assets` | directory | 231 | Assets |
 | `skills/development-workflows/design-atlas/evals` | directory | 2 | Evaluation samples |
 | `skills/development-workflows/design-atlas/README.md` | file | 1 | Top-level file |
-| `skills/development-workflows/design-atlas/references` | directory | 12 | Reference material |
+| `skills/development-workflows/design-atlas/references` | directory | 16 | Reference material |
 | `skills/development-workflows/design-atlas/scripts` | directory | 4 | Executable scripts |
-| `skills/development-workflows/design-atlas/tests` | directory | 60 | Automated tests |
+| `skills/development-workflows/design-atlas/tests` | directory | 66 | Automated tests |
 
 ## Scripts, references, and test resources
 

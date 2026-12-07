@@ -108,5 +108,71 @@ class RunPythonTestsDiscoveryTests(unittest.TestCase):
         self.assertIn("unittest discover -s platforms/claude/hooks/tests", err.getvalue())
 
 
+def write_failing_test_file(directory: Path, filename: str) -> None:
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / filename).write_text(
+        "import unittest\n\nclass Sample(unittest.TestCase):\n    def test_bad(self):\n        self.fail('boom-marker')\n",
+        encoding="utf-8",
+    )
+
+
+class RunPythonTestsParallelTests(unittest.TestCase):
+    def run_main(self, root: Path, *argv: str) -> tuple[int, str]:
+        err = io.StringIO()
+        with (
+            patch.object(run_python_tests, "REPO_ROOT", root),
+            redirect_stdout(io.StringIO()),
+            redirect_stderr(err),
+        ):
+            code = run_python_tests.main(list(argv))
+        return code, err.getvalue()
+
+    def test_marked_directory_runs_each_module_as_its_own_process(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tests = root / "skills" / "cat-a" / "skill-a" / "tests"
+            write_test_file(tests, "test_one.py")
+            write_test_file(tests, "test_two.py")
+            (tests / run_python_tests.PARALLEL_MARKER).write_text("parallel\n", encoding="utf-8")
+            code, err = self.run_main(root, "--jobs", "2")
+        self.assertEqual(code, 0, err)
+        self.assertIn("unittest discover -s skills/cat-a/skill-a/tests (2 modules, 2 jobs)", err)
+        self.assertIn("skills/cat-a/skill-a/tests/test_one.py: Ran 1 test, OK", err)
+        self.assertIn("skills/cat-a/skill-a/tests/test_two.py: Ran 1 test, OK", err)
+
+    def test_failing_module_fails_the_run_after_every_module_finished(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tests = root / "skills" / "cat-a" / "skill-a" / "tests"
+            write_failing_test_file(tests, "test_bad.py")
+            write_test_file(tests, "test_good.py")
+            (tests / run_python_tests.PARALLEL_MARKER).write_text("parallel\n", encoding="utf-8")
+            write_test_file(root / "scripts" / "tests")
+            code, err = self.run_main(root, "--jobs", "4")
+        self.assertNotEqual(code, 0)
+        self.assertIn("test_bad.py: FAILED", err)
+        self.assertIn("boom-marker", err)
+        self.assertIn("test_good.py: Ran 1 test, OK", err)
+        self.assertNotIn("unittest discover -s scripts/tests", err)
+
+    def test_unmarked_directory_and_jobs_one_stay_serial(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            plain = root / "skills" / "cat-a" / "plain" / "tests"
+            marked = root / "skills" / "cat-b" / "marked" / "tests"
+            for directory in (plain, marked):
+                write_test_file(directory, "test_one.py")
+                write_test_file(directory, "test_two.py")
+            (marked / run_python_tests.PARALLEL_MARKER).write_text("parallel\n", encoding="utf-8")
+            with patch.object(
+                run_python_tests.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)
+            ) as mock_run:
+                code, err = self.run_main(root, "--jobs", "1")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(mock_run.call_count, 2)
+        for call in mock_run.call_args_list:
+            self.assertEqual(call.args[0][-1], "test_*.py")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -235,6 +235,8 @@ def apply(
                 choice["dark"],
                 spec.get("fixed"),
                 model=colourway.model_of(spec),
+                oled=choice.get("oled"),
+                opaque=choice.get("opaque"),
             )
             if failed:
                 raise ValueError(
@@ -302,7 +304,14 @@ def show_colourway(entry: dict, spec: dict, args: argparse.Namespace) -> int:
         return 1
     model = colourway.model_of(spec)
     fixed = spec.get("fixed")
-    failed_rows = colourway.failed_gate_rows(choice["colors"], choice["dark"], fixed, model=model)
+    failed_rows = colourway.failed_gate_rows(
+        choice["colors"],
+        choice["dark"],
+        fixed,
+        model=model,
+        oled=choice.get("oled"),
+        opaque=choice.get("opaque"),
+    )
     failed = [name for name, _ in failed_rows]
     if args.format == "css":
         if failed_rows:
@@ -415,6 +424,15 @@ FRAMEWORKS = (
 )
 # Named in a signals note when the root is a GPUI project. Relative to the skill directory.
 GPUI_SPEC = "references/implementation-gpui.md"
+# Named in a signals note when the root is a Tauri project. Relative to the skill directory.
+TAURI_SPEC = "references/implementation-tauri.md"
+# Named in a signals note when the root is a native macOS Swift/AppKit project. Relative to the skill directory.
+MACOS_SPEC = "references/implementation-macos.md"
+# Strictly separate from CARGO_FRAMEWORKS / _is_gpui_package so Tauri [patch.*] or path =
+# declarations never trigger vendored GPUI warnings.
+TAURI_CARGO_PACKAGES = frozenset({"tauri"})
+MACOS_PACKAGE_PLATFORM = re.compile(r"\.macOS\s*\(")
+MACOS_XCODE_SDKROOT = re.compile(r"\bSDKROOT\s*=\s*macosx\b")
 # Cargo package name (as published on crates.io) -> the frameworks it implies.
 # gpui-pre is the Zed snapshot that gpui-kit pins, gpui-fast its optional
 # renderer, gpui-ce the community fork.
@@ -993,6 +1011,71 @@ def _vendored_gpui_source(root: Path, root_manifest: dict | None, cargo: list[st
     return None
 
 
+def _cargo_has_packages(manifest: dict | None, packages: frozenset[str]) -> bool:
+    if not isinstance(manifest, dict):
+        return False
+    for table in _cargo_dep_tables(manifest):
+        for key, spec in table.items():
+            package = spec.get("package") if isinstance(spec, dict) else None
+            if any(isinstance(name, str) and name in packages for name in (key, package)):
+                return True
+    return False
+
+
+def _detect_tauri(
+    root: Path,
+    deps: list[str],
+    root_cargo_manifest: dict | None,
+    notes: list[str],
+) -> bool:
+    if any(dep.startswith("@tauri-apps/") for dep in deps):
+        return True
+    if _cargo_has_packages(root_cargo_manifest, TAURI_CARGO_PACKAGES):
+        return True
+    if (root / "tauri.conf.json").is_file():
+        return True
+    src_tauri = root / "src-tauri"
+    if (src_tauri / "tauri.conf.json").is_file():
+        return True
+    src_tauri_cargo = src_tauri / "Cargo.toml"
+    if src_tauri_cargo.is_file():
+        try:
+            nested_manifest = _read_toml(src_tauri_cargo)
+        except Exception as error:  # noqa: BLE001 - any parse failure is a note
+            note = f"src-tauri/Cargo.toml skipped: {error}"
+            if note not in notes:
+                notes.append(note)
+            return False
+        if _cargo_has_packages(nested_manifest, TAURI_CARGO_PACKAGES):
+            return True
+    return False
+
+
+def _detect_swift_appkit(root: Path, notes: list[str]) -> bool:
+    pkg_swift = root / "Package.swift"
+    if pkg_swift.is_file():
+        try:
+            text = pkg_swift.read_text(encoding="utf-8", errors="replace")
+        except OSError as error:
+            notes.append(f"Package.swift skipped: {error}")
+        else:
+            if MACOS_PACKAGE_PLATFORM.search(text):
+                return True
+    if root.is_dir():
+        for xcodeproj in sorted(root.glob("*.xcodeproj")):
+            pbxproj = xcodeproj / "project.pbxproj"
+            if not pbxproj.is_file():
+                continue
+            try:
+                text = pbxproj.read_text(encoding="utf-8", errors="replace")
+            except OSError as error:
+                notes.append(f"{xcodeproj.name}/project.pbxproj skipped: {error}")
+                continue
+            if MACOS_XCODE_SDKROOT.search(text):
+                return True
+    return False
+
+
 def collect_signals(root: Path) -> dict:
     """Read-only project scan. Missing or unreadable sources are recorded in notes."""
     notes: list[str] = []
@@ -1083,6 +1166,12 @@ def collect_signals(root: Path) -> dict:
             hints.append(hint)
     out["dependency_hints"] = hints
     out["frameworks"] = [f for f in FRAMEWORKS if f in deps] + cargo
+    has_tauri = _detect_tauri(root, deps, root_cargo_manifest, notes)
+    if has_tauri and "tauri" not in out["frameworks"]:
+        out["frameworks"].append("tauri")
+    has_swift_appkit = _detect_swift_appkit(root, notes)
+    if has_swift_appkit and "swift-appkit" not in out["frameworks"]:
+        out["frameworks"].append("swift-appkit")
 
     tailwind_files = [p.name for p in sorted(root.glob("tailwind.config.*"))]
     out["tailwind"] = bool(tailwind_files) or "tailwindcss" in deps
@@ -1144,6 +1233,11 @@ def collect_signals(root: Path) -> dict:
             "GPUI project: tokens live in Rust source, which this script does not read; "
             "choose the colourway with --palette or --prompt"
         )
+    elif has_swift_appkit and "tauri" not in out["frameworks"]:
+        notes.append(
+            "Swift/AppKit project: tokens live in Swift source, which this script does not read; "
+            "choose the colourway with --palette or --prompt"
+        )
     else:
         notes.append("no CSS token layer found")
     if "gpui" in cargo:
@@ -1156,6 +1250,16 @@ def collect_signals(root: Path) -> dict:
             "gpui-kit detected: map DESIGN.md roles into the component theme from one "
             "single-source token module (see the gpui-kit section of the GPUI reference); "
             "do not maintain parallel token sets"
+        )
+    if has_tauri:
+        notes.append(
+            f"Tauri project: follow {TAURI_SPEC} in the skill directory "
+            "for native window backdrops and WebView integration"
+        )
+    if has_swift_appkit:
+        notes.append(
+            f"macOS Swift/AppKit project: implement and verify by {MACOS_SPEC} "
+            "in the skill directory"
         )
     vendored_source = _vendored_gpui_source(root, root_cargo_manifest, cargo)
     if vendored_source is not None:

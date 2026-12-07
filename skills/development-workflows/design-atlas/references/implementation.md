@@ -14,6 +14,8 @@ Read the project before you write code:
 | CSS-in-JS (styled-components, Emotion, MUI, Chakra)              | the library's theme object                                                             |
 | Component library with its own tokens (shadcn/ui, Ant Design)    | map DESIGN.md roles onto the library's token names; do not run two parallel token sets |
 | GPUI (`signals` reports `gpui` in `frameworks`)                  | one Rust token module; follow [implementation-gpui.md](implementation-gpui.md)         |
+| Tauri / WebView (`signals` reports `tauri` in `frameworks`)      | keep the web CSS/Tailwind token layer above; load [implementation-tauri.md](implementation-tauri.md) on demand for native window backdrop (skip `implementation-gpui.md`) |
+| macOS Swift / AppKit (`signals` reports `swift-appkit`)           | AppKit/SwiftUI native token layer; follow [implementation-macos.md](implementation-macos.md) |
 | Other native or UI frameworks                                    | the platform's theme or style resource file                                            |
 
 If the project already has a token layer, extend or replace it. Do not add a second one.
@@ -93,7 +95,7 @@ Compile success is not visual verification. A GPUI project has no browser page: 
 
 1. Start the dev server or open the HTML file in a browser.
 2. Take screenshots at a desktop width (about 1440px) and a mobile width (about 390px).
-3. Compare with `DESIGN.md`: canvas and surface colors, primary action color, display and body fonts, radius, section spacing. When the entry ships a reference page (`assets/reference/<slug>/index.html` in the skill directory; `style:airy-glass` has one), that page is the target picture. Open it at the same window size, put it beside the result, and compare layer by layer. The reference page shows the default colourway and placeholder content, so compare material and structure, not hue or copy. The airy-glass page carries the light group and the dark group: it follows the system appearance, and its 外观 control switches by hand. Compare the result with it once in each group.
+3. Compare with `DESIGN.md`: canvas and surface colors, primary action color, display and body fonts, radius, section spacing. When the entry ships a reference page (`assets/reference/<slug>/index.html` in the skill directory; `style:airy-glass`, `style:ink-paper`, `style:scandinavian`, and `style:native-glass` ship one), that page is the target picture. Open it at the same window size, put it beside the result, and compare layer by layer. The reference page shows the default colourway and placeholder content, so compare material and structure, not hue or copy. The airy-glass page carries the light group and the dark group: it follows the system appearance, and its 外观 control switches by hand. Compare the result with it once in each group (and include OLED Pure Black for `style:native-glass`).
 4. Tab through the page: every control receives a visible focus indicator.
 5. Check contrast for text on each surface used.
 6. Check one hover, one disabled, and one error state.

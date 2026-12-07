@@ -10,7 +10,7 @@ Restate in your own words what you think the user's goals are, what underlying p
 
 - Restate in your own words what you think the user's goals are, what underlying problem they are trying to solve, what observable success looks like, and any high-leverage assumptions or open forks, then stop for confirmation before editing files or acting
 - Use for /in-your-own-words or when the user asks to restate or play back goals, problem, and understanding before starting or coding (用你自己的话复述目标和要解决的问题、动手前先对齐需求理解、先确认理解再开工)
-- Excludes multi-round design-tree interrogation (grilling, laoyeye), authoring full specs or tickets (/to-spec, /to-tickets), compiling execution prompts (matt-implement-prompt) or /goal directives (goal-meta-skill), paraphrasing or rewriting prose (write, renhua), translating or summarizing documents, and well-specified routine tasks unless explicitly invoked
+- Excludes multi-round design-tree interrogation (grilling, laoyeye), authoring full specs or tickets (/to-spec, /to-tickets), compiling execution prompts (matt-implement-prompt), paraphrasing or rewriting prose (write, renhua), translating or summarizing documents, and well-specified routine tasks unless explicitly invoked
 
 ## Metadata
 

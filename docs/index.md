@@ -29,7 +29,7 @@ features:
 
 Claude Code、Codex、Grok Build、Kimi Code CLI、OMP 的原生指令根、skill 发现、hook/扩展、代理、权限与验证边界见 [Harness 事实表](/harnesses)。该页标注 official / repo contract / local probe / UNVERIFIED。客户端加载保持 UNVERIFIED。
 
-Kimi 指当前 Kimi Code CLI，不是旧 kimi-cli。OMP 不借用 Pi 的能力结论。Goal 生命周期见 `skills/developer-tools-integrations/goal-meta-skill/references/platform-goal-facts.md`，不要复制那张表。
+Kimi 指当前 Kimi Code CLI，不是旧 kimi-cli。OMP 不借用 Pi 的能力结论。
 
 ## 首版范围
 
