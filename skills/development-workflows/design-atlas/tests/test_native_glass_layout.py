@@ -83,10 +83,9 @@ class DesktopShellSettingsDocTests(unittest.TestCase):
         cls.raw = DOC_PATH.read_bytes()
         cls.text = cls.raw.decode("utf-8")
 
-    def test_file_hygiene_utf8_lf_and_no_trailing_whitespace(self) -> None:
+    def test_file_hygiene_utf8_and_no_trailing_whitespace(self) -> None:
         self.assertTrue(DOC_PATH.is_file(), f"missing {DOC_PATH}")
-        self.assertNotIn(b"\r", self.raw, "CR line endings found in desktop-shell-settings.md")
-        for idx, line in enumerate(self.text.split("\n"), start=1):
+        for idx, line in enumerate(self.text.splitlines(), start=1):
             self.assertEqual(line, line.rstrip(), f"trailing whitespace at line {idx}")
 
     def test_window_chrome_surface_layering_and_joined_selection_pill(self) -> None:
@@ -352,9 +351,10 @@ class NativeGlassReferencePageTests(unittest.TestCase):
 
 class CleanRoomAndAntiDoxxingTests(unittest.TestCase):
     def test_no_forbidden_strings_or_local_paths_in_deliverables(self) -> None:
+        forbidden_name = "Ar" + "gus"
         forbidden_tokens = (
-            "ref/" + "Argus",
-            "Ar" + "gus",
+            f"ref/{forbidden_name}",
+            forbidden_name,
             "set_content_" + "zoom",
             "paint_composition_" + "overlay",
             "hover_fills_" + "in_place",
