@@ -2,10 +2,10 @@
 
 House standard for the skills in this directory: `agent-skill-review`,
 `codex-context-improver`, `ast-grep`,
-`file-sorter`, `goal-meta-skill`, `image-to-ui-skill`, `ripgrep`,
+`file-sorter`, `image-to-ui-skill`, `ripgrep`,
 `skill-session-review`, `storage-analyzer`, `windows-dev-process-cleanup`. These skills package
-agent-tooling capabilities (auditing guidance files, structural search, goal
-authoring and governed Goal handoff persistence, local file review plans, named-skill session review, disk hotspot reports). They drifted apart on script paths, evals, and
+agent-tooling capabilities (auditing guidance files, structural search,
+local file review plans, named-skill session review, disk hotspot reports). They drifted apart on script paths, evals, and
 interface files; new or edited skills here should match the conventions below so
 the suite does not drift again. This file mirrors
 `../git-github-collaboration/AGENTS.md`; where the two agree, that file is the
@@ -15,7 +15,7 @@ older reference.
 
 - **`codex-context-improver`** — exemplar for the audit/improver pattern (frontmatter,
   phased workflow, `references/` split, report-before-edit gate).
-- **`goal-meta-skill`** — exemplar for script-bearing skills after the script-path
+- **`file-sorter`** — exemplar for script-bearing skills after the script-path
   fix (see below).
 - Cross-category, `../git-github-collaboration/git-commit` remains the repo
   reference for script invocation and the evals schema.
@@ -24,7 +24,7 @@ older reference.
 
 - Refer to the skill's own directory as `` `<skill-dir>` `` and instruct the agent
   to substitute the literal path announced when the skill loads. Add a one-line
-  note where commands first appear, e.g. the blockquote in `goal-meta-skill`.
+  note where commands first appear, e.g. the blockquote in `file-sorter`.
 - **Do not** use a bare `$SKILL_DIR` — it is not set at runtime and expands to a
   broken path. Do **not** use a cwd-relative path like `python scripts/foo.py`;
   the working directory is normally the repo root, not the skill directory.
@@ -32,8 +32,8 @@ older reference.
   literal-substitution pattern above is portable and is what this suite uses.)
 - Bundled scripts self-locate via `Path(__file__)`, so only the script _path_ must
   resolve. Keep the Windows-friendly interpreter fallback (`python` / `py -3`)
-  that `goal-meta-skill` shows; do not assume a single interpreter name.
-- `goal-meta-skill`, `file-sorter`, `skill-session-review`, and `storage-analyzer` ship scripts. The
+  that `file-sorter` shows; do not assume a single interpreter name.
+- `file-sorter`, `skill-session-review`, and `storage-analyzer` ship scripts. The
   remaining read/audit skills may omit scripts. Every first-party skill still has at least one test
   collected by `just node-test` or `just python-test`.
 
@@ -51,18 +51,9 @@ bare `Bash` when the skill only runs a known command family.
 | ast-grep                   | `Read, Glob, Grep, Bash, Write`                                      | runs ast-grep, writes rule files             |
 | file-sorter                | `Read, Glob, Grep, Bash(python *), Bash(py *)`                      | scans one folder; apply --execute only after plan approval |
 | storage-analyzer           | `Read, Glob, Grep, Bash(python *), Bash(py *)`                      | hotspot scan and static HTML; server.py trash only after this-turn path approval |
-| goal-meta-skill            | `Read, Glob, Grep, Bash(python *), Bash(py *), Bash(git status *), Bash(git branch *), Bash(git rev-parse *)` | read-only reconnaissance; runs lint and the named writer under explicit save authorization, including same-turn creation |
 | image-to-ui-skill          | `Read, Write, Edit, Bash, Glob, Grep`                               | recreates UI from references: generates image2 assets, writes demo code, runs scripts/screenshots |
 | ripgrep                    | `Read, Glob, Grep, Bash, Write`                                      | runs rg, writes pattern/config files         |
 | skill-session-review       | `Read, Glob, Grep, Bash(python *), Bash(py *), Bash(git rev-parse *), Bash(git check-ignore *)` | scans local sessions; after exact confirmation, independent helpers govern the repo-root `.gitignore` and one payload at a time in the fixed report subtree, proof-clean the review JSON, and open HTML only after both reports succeed |
-
-The goal-meta Python grant covers exactly its documented linter and
-`persist_goal_contract.py` path. It is not a claim that the skill is wholly
-read-only: reconnaissance is read-only, while the named helper may write one
-authorized root Markdown contract. An explicit request to generate and save a new
-`GOAL.md` may complete in the same turn after root, scope, and create-only checks;
-conflicts or material scope changes require the missing decision. Git remains inspection-only; the helper must
-not add, commit, push, ignore, or delete the contract.
 
 ## Evals
 
@@ -83,7 +74,7 @@ not add, commit, push, ignore, or delete the contract.
 - If present: one **neutral** `agents/interface.yaml` (not a platform-named
   `openai.yaml`). Never ship both. Required fields: `display_name`,
   `short_description`, `default_prompt`. Richer `compatibility` / `trust` /
-  `degradation` blocks (as in `goal-meta-skill`) are allowed but optional.
+  `degradation` blocks are allowed but optional.
 - `agent-skill-review` (platform-named `openai.yaml` only) remains drift to normalize.
 
 ## Frontmatter
