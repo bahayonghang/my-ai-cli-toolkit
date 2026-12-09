@@ -11,6 +11,8 @@ Commands:
   signals [--root DIR] [--prompt TEXT]
   route  --prompt TEXT [--root DIR] [--n 3] [--reroll N] [--kind K ...]
          [--include-brands] [--format text|json]
+  validate [--design PATH] [--root DIR] [--check-drift] [--strict]
+         [--format text|json]
 
 list and search hide entries that a theme supersedes; --all shows them with a
 [superseded → theme:x] mark. show and apply still accept them and print a note
@@ -60,8 +62,9 @@ only with --include-brands) against the prompt and, with --root, the project
 signals, then picks n entries with distinct clusters. The result is
 deterministic: no date or random salt. See references/routing.md.
 
-Exit codes: 0 success, 1 search found nothing, nothing is routable, or a
-colourway failed its contrast gates, 2 bad input, 3 refused overwrite.
+Exit codes: 0 success, 1 search found nothing, nothing is routable, a
+colourway failed its contrast gates, or validate found errors, 2 bad input,
+3 refused overwrite.
 """
 
 from __future__ import annotations
@@ -707,6 +710,148 @@ def paper_band(lightness: float) -> str:
     return "light"
 
 
+def strip_css_comments(css: str) -> str:
+    """Remove CSS /* ... */ comments while preserving single- and double-quoted strings."""
+    out: list[str] = []
+    i = 0
+    n = len(css)
+    quote: str | None = None
+    while i < n:
+        ch = css[i]
+        if quote is not None:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                i += 1
+                out.append(css[i])
+            elif ch == quote:
+                quote = None
+            i += 1
+            continue
+        if ch in ('"', "'"):
+            quote = ch
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and css[i + 1] == "*":
+            end = css.find("*/", i + 2)
+            if end == -1:
+                break
+            i = end + 2
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _iter_css_blocks(css: str) -> list[tuple[str, str]]:
+    """Split CSS into top-level (header, body) brace blocks, skipping quoted strings."""
+    blocks: list[tuple[str, str]] = []
+    n = len(css)
+    i = 0
+    header_start = 0
+    quote: str | None = None
+    while i < n:
+        ch = css[i]
+        if quote is not None:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+            i += 1
+            continue
+        if ch in ('"', "'"):
+            quote = ch
+            i += 1
+            continue
+        if ch == ";":
+            header_start = i + 1
+            i += 1
+            continue
+        if ch == "{":
+            header = css[header_start:i].strip()
+            depth = 1
+            body_start = i + 1
+            i += 1
+            while i < n and depth > 0:
+                c = css[i]
+                if quote is not None:
+                    if c == "\\" and i + 1 < n:
+                        i += 2
+                        continue
+                    if c == quote:
+                        quote = None
+                    i += 1
+                    continue
+                if c in ('"', "'"):
+                    quote = c
+                elif c == "{":
+                    depth += 1
+                elif c == "}":
+                    depth -= 1
+                i += 1
+            body_end = i - 1 if depth == 0 else n
+            blocks.append((header, css[body_start:body_end]))
+            header_start = i
+            continue
+        i += 1
+    return blocks
+
+
+DARK_SELECTOR_RE = re.compile(
+    r"""(?<![\w-])\.dark(?![\w-])|\[\s*data-theme\s*=\s*(?:"dark"|'dark')\s*\]""",
+    re.IGNORECASE,
+)
+LIGHT_SELECTOR_RE = re.compile(
+    r"""(?<![\w-])\.light(?![\w-])|\[\s*data-theme\s*=\s*(?:"light"|'light')\s*\]""",
+    re.IGNORECASE,
+)
+DARK_MEDIA_RE = re.compile(
+    r"@media\b[^{]*prefers-color-scheme\s*:\s*dark\b",
+    re.IGNORECASE,
+)
+CSS_PROP_RE = re.compile(r"(--[\w-]+)\s*:\s*([^;{}]+)(?:;|$)")
+
+
+def _extract_css_props(body: str, target: dict[str, str]) -> None:
+    for name, value in CSS_PROP_RE.findall(body):
+        cleaned = value.strip()
+        if cleaned:
+            target.setdefault(name.lower(), cleaned)
+
+
+def dark_token_blocks(css: str) -> dict[str, str]:
+    """Custom properties declared in dark-mode CSS blocks after stripping comments.
+
+    Covers `.dark`, `[data-theme="dark"]`, `[data-theme='dark']`, and
+    `@media (prefers-color-scheme: dark)` blocks (including nested blocks).
+    """
+    cleaned = strip_css_comments(css)
+    found: dict[str, str] = {}
+
+    def walk_blocks(chunk: str, in_dark_media: bool = False) -> None:
+        for header, body in _iter_css_blocks(chunk):
+            if DARK_MEDIA_RE.search(header):
+                walk_blocks(body, in_dark_media=True)
+                continue
+            if header.lstrip().startswith(("@layer", "@supports")):
+                walk_blocks(body, in_dark_media=in_dark_media)
+                continue
+            if in_dark_media:
+                if LIGHT_SELECTOR_RE.search(header):
+                    continue
+                if "{" in body:
+                    walk_blocks(body, in_dark_media=True)
+                else:
+                    _extract_css_props(body, found)
+                continue
+            if DARK_SELECTOR_RE.search(header):
+                _extract_css_props(body, found)
+
+    walk_blocks(cleaned)
+    return found
+
+
 def token_blocks(css: str) -> dict[str, str]:
     """Custom properties declared in :root, @theme, [data-theme], and .dark blocks."""
     found: dict[str, str] = {}
@@ -720,6 +865,47 @@ def token_blocks(css: str) -> dict[str, str]:
                 continue
             found.setdefault(name.lower(), value.strip())
     return found
+
+
+def scan_css_tokens(root: Path) -> dict:
+    """Shared read-only CSS token scanner for signals and DESIGN.md drift checks."""
+    props: dict[str, str] = {}
+    sources: dict[str, str] = {}
+    dark_props: dict[str, str] = {}
+    dark_sources: dict[str, str] = {}
+    files: list[str] = []
+    notes: list[str] = []
+    tailwind = False
+    for path in _walk_css(root):
+        rel = path.relative_to(root).as_posix()
+        try:
+            if path.stat().st_size > MAX_CSS_BYTES:
+                notes.append(f"{rel} skipped: larger than 512 KB")
+                continue
+            css = path.read_text(encoding="utf-8", errors="replace")
+        except OSError as error:
+            notes.append(f"{path.name} skipped: {error}")
+            continue
+        files.append(rel)
+        if '@import "tailwindcss"' in css or "@tailwind" in css:
+            tailwind = True
+        for name, value in token_blocks(css).items():
+            if name not in props:
+                props[name] = value
+                sources[name] = rel
+        for name, value in dark_token_blocks(css).items():
+            if name not in dark_props:
+                dark_props[name] = value
+                dark_sources[name] = rel
+    return {
+        "props": props,
+        "sources": sources,
+        "dark_props": dark_props,
+        "dark_sources": dark_sources,
+        "tailwind": tailwind,
+        "files": files,
+        "notes": notes,
+    }
 
 
 def resolve_var(value: str, props: dict[str, str]) -> str:
@@ -1176,20 +1362,11 @@ def collect_signals(root: Path) -> dict:
     tailwind_files = [p.name for p in sorted(root.glob("tailwind.config.*"))]
     out["tailwind"] = bool(tailwind_files) or "tailwindcss" in deps
 
-    props: dict[str, str] = {}
-    for path in _walk_css(root):
-        try:
-            if path.stat().st_size > MAX_CSS_BYTES:
-                notes.append(f"{path.relative_to(root).as_posix()} skipped: larger than 512 KB")
-                continue
-            css = path.read_text(encoding="utf-8", errors="replace")
-        except OSError as error:
-            notes.append(f"{path.name} skipped: {error}")
-            continue
-        if "@import \"tailwindcss\"" in css or "@tailwind" in css:
-            out["tailwind"] = True
-        for name, value in token_blocks(css).items():
-            props.setdefault(name, value)
+    css_scan = scan_css_tokens(root)
+    notes.extend(css_scan["notes"])
+    if css_scan["tailwind"]:
+        out["tailwind"] = True
+    props = css_scan["props"]
     if props:
         paper = _pick_prop(props, PAPER_NAMES)
         # accent_* is the first accent-named token. accents lists every candidate, so a
@@ -1561,6 +1738,54 @@ def format_route(result: dict, root: str) -> str:
     return "\n".join(lines)
 
 
+def run_validate(args: argparse.Namespace) -> int:
+    """Validate a DESIGN.md file (read-only). Exit 0 ok, 1 errors, 2 bad input."""
+    import design_doc  # noqa: PLC0415
+
+    if args.design is not None:
+        design_path = args.design
+        if not design_path.is_file():
+            print(f"error: --design is not a file: {design_path}", file=sys.stderr)
+            return 2
+        if args.root is not None:
+            root = args.root
+            if not root.is_dir():
+                print(f"error: --root is not a directory: {root}", file=sys.stderr)
+                return 2
+        else:
+            root = design_path.resolve().parent
+    else:
+        root = args.root if args.root is not None else Path.cwd()
+        if not root.is_dir():
+            print(f"error: --root is not a directory: {root}", file=sys.stderr)
+            return 2
+        matches = sorted(
+            p for p in root.iterdir() if p.is_file() and p.name.lower() == "design.md"
+        )
+        if not matches:
+            print(f"error: no DESIGN.md found in {root}", file=sys.stderr)
+            return 2
+        design_path = matches[0]
+
+    try:
+        result = design_doc.validate_design_file(
+            design_path,
+            root=root,
+            check_drift=args.check_drift,
+            strict=args.strict,
+            catalog_dir=CATALOG,
+        )
+    except OSError as error:
+        print(f"error: cannot read {design_path}: {error}", file=sys.stderr)
+        return 2
+
+    if args.format == "json":
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(design_doc.format_validate_text(result))
+    return 0 if result["ok"] else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -1626,7 +1851,28 @@ def main(argv: list[str] | None = None) -> int:
     route_cmd.add_argument("--include-brands", action="store_true")
     route_cmd.add_argument("--format", choices=("text", "json"), default="text")
 
+    validate_cmd = commands.add_parser(
+        "validate",
+        help="validate a project DESIGN.md contract (read-only)",
+    )
+    validate_cmd.add_argument("--design", type=Path, help="path to DESIGN.md")
+    validate_cmd.add_argument("--root", type=Path, help="project root directory")
+    validate_cmd.add_argument(
+        "--check-drift",
+        action="store_true",
+        help="compare frontmatter tokens against project CSS custom properties",
+    )
+    validate_cmd.add_argument(
+        "--strict",
+        action="store_true",
+        help="escalate WARN diagnostics to ERROR (exit 1)",
+    )
+    validate_cmd.add_argument("--format", choices=("text", "json"), default="text")
+
     args = parser.parse_args(argv)
+    if args.command == "validate":
+        return run_validate(args)
+
     index = load_index()
     items = enrich(index)
 
