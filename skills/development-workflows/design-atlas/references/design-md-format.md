@@ -71,6 +71,15 @@ components: # optional
 - Quote hex values.
 - `components` values may reference other tokens with `{group.name}`.
 
+### 2.1 Project-scoped lifecycle & modular extensions
+
+Project-root **Design Contracts** (`DESIGN.md`) may add optional fields without breaking backward compatibility across any of the 205 catalog entries (`stitch`, `theme`, `legacy`) or default `apply` outputs (which omit them and pass default `validate` with 0 errors):
+
+- `mode`: `scratch | adapt | capture`. A contract with `mode: adapt` must include an `## Adaptation Boundary` section covering `Keep / Replace / Never Copy`.
+- `status`: `seed | draft | verified`. Tracks contract maturity from initial scaffold (`seed`) or captured CSS baseline (`draft`) to runtime-verified delivery (`verified`).
+- `omitted`: a YAML list of non-empty strings naming undecided tokens, font sources, or interactive states so agents never silently fabricate missing decisions.
+- `@design/<mod>.md` (and relative `@<relpath>.md`) mounts in the body for the 5 opt-in **Companion Modules** (`routes`, `components`, `icons`, `motion`, `interaction`). Companion modules are project-scoped only; they never modify catalog `theme:*` material entries. See [design-modules.md](design-modules.md).
+
 ## 3. Body sections (stitch order)
 
 1. `## Overview` — intent, key characteristics.
@@ -102,7 +111,16 @@ Edit `DESIGN.md` itself. Then change code. Do not let code drift from the file.
 
 ## 5. Write one from scratch
 
-Use the stitch frontmatter in section 2 and the section order in section 3. Follow `design-system-core.md` sections 2 to 6. Fill `Known Gaps` with what you did not decide.
+Use the stitch frontmatter in section 2 and the section order in section 3. Follow `design-system-core.md` sections 2 to 6. Fill `Known Gaps` (and frontmatter `omitted`) with what you did not decide.
+
+To scaffold a new project contract or validate an existing one (substitute `<skill-dir>` with the literal skill directory; use `py -3` on Windows when `python` is unavailable):
+
+```bash
+python "<skill-dir>/scripts/design_catalog.py" init --mode scratch|adapt|capture --root "<project-root>" [--source "<entry-id-or-desc>"] [--modules routes,components,icons,motion,interaction]
+python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>" [--check-drift] [--strict]
+```
+
+See [design-modules.md](design-modules.md) for the 1+5 **Companion Module** guide, mount security rules, lifecycle progression, **Adaptation Boundary** (`Keep / Replace / Never Copy`), conflict priority order, layered verification, and the 3-line Agent Quick-Ref Card.
 
 ## Source
 

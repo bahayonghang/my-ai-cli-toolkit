@@ -4,14 +4,19 @@ Use this file when you write, extend, or check design rules: a new `DESIGN.md`, 
 
 ## 1. Priorities
 
-1. Apply foundations first (tokens), then component rules, then page composition.
-2. When a rule conflicts with accessibility, accessibility wins. Record the conflict in `Known Gaps`.
-3. Prefer one system-wide rule over a local exception. A local exception must name the component and the reason.
-4. Give a concrete default. When an alternative exists, state the trade-off in one sentence.
+Apply foundations first (tokens), then component rules, then page composition. Prefer one system-wide rule over a local exception (a local exception must name the component and the reason), and give one concrete default with a one-sentence trade-off when an alternative exists.
+
+When rules conflict, resolve strictly in the unified 5-level conflict priority order (统一 5 级冲突取舍顺序; see [design-modules.md](design-modules.md) section 3):
+
+1. **Information accuracy & actionable reach (信息准确与操作可达)** — Keep task data, labels, errors, disclosures, and primary controls accurate and reachable.
+2. **Accessibility & WCAG 2.2 AA readability (无障碍可读性)** — Accessibility wins over aesthetic preferences; record any trade-off in `Known Gaps`.
+3. **Spatial hierarchy & zero overflow (空间层级与零溢出)** — Hold clear visual grouping, token-bound spacing cadence, and 0px horizontal page overflow.
+4. **Brand visual character (品牌视觉特征)** — Express brand identity through declared palette, typography, radius, and surface tokens without overriding levels 1–3.
+5. **Local micro-motion (局部微动效)** — Constrain micro-interactions to GPU-composited properties (`transform`, `opacity`) with reduced-motion fallbacks.
 
 ## 2. Authoring order
 
-1. State the design intent in one sentence before any rule.
+1. State the design intent and concrete **visual tone anchor (画面定调)** in one sentence before any rule, anchoring it to surface/ink/accent tokens and contrast floors rather than vague adjectives.
 2. Define tokens: color roles, type scale, spacing scale, radius scale, elevation. Name each token by role (`primary`, `surface-card`, `body-md`), not by value (`blue-500`).
 3. For each component, give anatomy, variants, states, and interaction behavior.
 4. Give accessibility acceptance criteria that a reviewer can test.
@@ -62,7 +67,7 @@ Inline icons that belong to one set follow one drawing rule.
 ## 6. Constraint language
 
 - "must" marks a non-negotiable rule. "should" marks a recommendation.
-- Anchor every rule to a token, a threshold, or an example. An adjective alone ("clean", "bold") is not a rule.
+- Anchor every rule to a concrete numeric threshold (`px`, `ms`, contrast ratio), colour literal/token (`{group.token}`, `--var`), or testable example. An unanchored subjective adjective ("clean and modern", "高级感", "bold") is not a rule and triggers warnings in `python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>"` (use `py -3` on Windows when `python` is unavailable).
 - Pair every Do with at least one concrete Don't.
 - When you add a new pattern, add a migration note for existing components.
 
