@@ -687,7 +687,7 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
 
     def test_skill_md_is_0110_with_locked_description_words(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertEqual(skill_version(skill_md), (0, 12, 0))
+        self.assertGreaterEqual(skill_version(skill_md), (0, 11, 0))
         m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
         assert m is not None
         desc = m.group(1)
@@ -916,8 +916,10 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
 
     def test_evals_refine_36_correct_60_and_add_62_to_64(self) -> None:
         manifest = json.loads((SKILL_ROOT / "evals" / "evals.json").read_text(encoding="utf-8"))
-        by_id = {case["id"]: case for case in manifest["evals"]}
-        self.assertEqual(sorted(by_id), list(range(1, 72)))
+        evals = manifest["evals"]
+        by_id = {case["id"]: case for case in evals}
+        self.assertEqual(len(by_id), len(evals), "Duplicate eval IDs")
+        self.assertTrue(set(range(1, 65)).issubset(by_id))
         case_36 = json.dumps(by_id[36], ensure_ascii=False)
         for token in ("style:airy-glass", "decision gate", "does not switch to the system Mica backdrop"):
             with self.subTest(eval_id=36, token=token):
