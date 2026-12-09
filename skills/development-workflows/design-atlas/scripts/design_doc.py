@@ -1082,6 +1082,29 @@ def _parse_alpha_token(raw: str) -> float | None:
     return None
 
 
+def _parse_func_color_alpha(
+    raw_value: str, inner: str, dc: object
+) -> tuple[str, float] | None:
+    alpha = 1.0
+    if "/" in inner:
+        _left, right = inner.split("/", 1)
+        parsed_alpha = _parse_alpha_token(right)
+        if parsed_alpha is None:
+            return None
+        alpha = parsed_alpha
+    else:
+        parts = [p for p in re.split(r"[\s,]+", inner) if p]
+        if len(parts) == 4:
+            parsed_alpha = _parse_alpha_token(parts[3])
+            if parsed_alpha is None:
+                return None
+            alpha = parsed_alpha
+    detail = dc.color_detail(raw_value)
+    if detail is None:
+        return None
+    return detail["hex"].upper(), alpha
+
+
 def _parse_color_with_alpha(value: str) -> tuple[str, float] | None:
     """Parse CSS color string into (uppercase #RRGGBB, alpha 0..1) or None."""
     if not isinstance(value, str):
@@ -1106,50 +1129,9 @@ def _parse_color_with_alpha(value: str) -> tuple[str, float] | None:
             return f"#{h.upper()}", 1.0
         return f"#{h[:6].upper()}", int(h[6:8], 16) / 255.0
 
-    m = re.fullmatch(r"rgba?\(([^)]+)\)", low)
+    m = re.fullmatch(r"(?:rgba?|hsla?)\(([^)]+)\)", low)
     if m:
-        inner = m.group(1).strip()
-        alpha = 1.0
-        if "/" in inner:
-            left, right = inner.split("/", 1)
-            parsed_alpha = _parse_alpha_token(right)
-            if parsed_alpha is None:
-                return None
-            alpha = parsed_alpha
-            rgb_parts = re.split(r"[\s,]+", left.strip())
-        else:
-            rgb_parts = [p for p in re.split(r"[\s,]+", inner) if p]
-            if len(rgb_parts) == 4:
-                parsed_alpha = _parse_alpha_token(rgb_parts[3])
-                if parsed_alpha is None:
-                    return None
-                alpha = parsed_alpha
-        detail = dc.color_detail(v)
-        if detail is None:
-            return None
-        return detail["hex"].upper(), alpha
-
-    m = re.fullmatch(r"hsla?\(([^)]+)\)", low)
-    if m:
-        inner = m.group(1).strip()
-        alpha = 1.0
-        if "/" in inner:
-            _left, right = inner.split("/", 1)
-            parsed_alpha = _parse_alpha_token(right)
-            if parsed_alpha is None:
-                return None
-            alpha = parsed_alpha
-        else:
-            parts = [p for p in re.split(r"[\s,]+", inner) if p]
-            if len(parts) == 4:
-                parsed_alpha = _parse_alpha_token(parts[3])
-                if parsed_alpha is None:
-                    return None
-                alpha = parsed_alpha
-        detail = dc.color_detail(v)
-        if detail is None:
-            return None
-        return detail["hex"].upper(), alpha
+        return _parse_func_color_alpha(v, m.group(1).strip(), dc)
 
     m = re.fullmatch(r"oklch\(([^)]+)\)", low)
     if m:
@@ -1476,13 +1458,18 @@ def _check_adaptation_boundary(
             break
         section_lines.append(line)
     structured = [line for line in section_lines if STRUCTURED_LINE_RE.match(line)]
-    structured_blob = "\n".join(structured)
+    subheadings = [
+        line
+        for line in section_lines
+        if (hm := ANY_HEADING_RE.match(line)) and len(hm.group(1)) > section_level
+    ]
+    pillar_blob = "\n".join(structured + subheadings)
     missing: list[str] = []
-    if not PILLAR_KEEP_RE.search(structured_blob):
+    if not PILLAR_KEEP_RE.search(pillar_blob):
         missing.append("Keep/保留")
-    if not PILLAR_REPLACE_RE.search(structured_blob):
+    if not PILLAR_REPLACE_RE.search(pillar_blob):
         missing.append("Replace/替换")
-    if not PILLAR_NEVER_COPY_RE.search(structured_blob):
+    if not PILLAR_NEVER_COPY_RE.search(pillar_blob):
         missing.append("Never Copy/禁止照搬")
     if not structured or missing:
         detail = (
@@ -1777,6 +1764,8 @@ def _check_token_drift(
             cand = f"--font-{key.lower()}"
             if cand in props:
                 css_val = dc.resolve_var(props[cand], props)
+                if not _is_font_family_css_var(key, css_val):
+                    continue
                 if _normalize_font_family(font_val) != _normalize_font_family(css_val):
                     css_file = sources.get(cand)
                     diagnostics.append(
@@ -2316,9 +2305,56 @@ def _extract_color_key(css_var: str) -> str | None:
     return key
 
 
-def capture_tokens_from_project(root: Path, *, catalog_module: object = None) -> dict:
+def _is_font_family_css_var(key: str, resolved_value: str) -> bool:
+    """Return True when a --font-<key> CSS var holds a font family rather than a dimension/weight."""
+    if not key or key.lower().startswith(_NON_FONT_FAMILY_PREFIXES):
+        return False
+    cleaned = re.sub(r"\s+", " ", resolved_value.strip())
+    if not cleaned or _PURE_DIMENSION_RE.fullmatch(cleaned):
+        return False
+    return True
+
+
+def _capture_dimension_vars(
+    props: dict[str, str],
+    prefixes: tuple[str, ...],
+    dc: object,
+) -> dict[str, str]:
+    captured: dict[str, str] = {}
+    for prefix in prefixes:
+        for var_name, raw_val in sorted(props.items()):
+            if not var_name.startswith(prefix):
+                continue
+            key = var_name[len(prefix) :]
+            if not key or key in captured or not _VALID_TOKEN_KEY_RE.fullmatch(key):
+                continue
+            resolved = dc.resolve_var(raw_val, props).strip()
+            if not resolved:
+                continue
+            captured[key] = _normalize_dimension(resolved)
+    return captured
+
+
+def _cap_and_record(
+    items: dict[str, str],
+    priority: tuple[str, ...],
+    cap: int,
+    *,
+    tag: str,
+    label: str,
+    omitted: list[str],
+    notes: list[str],
+) -> dict[str, str]:
+    kept, excess = _cap_ordered_map(items, priority, cap)
+    if excess:
+        omitted.append(f"{tag}: omitted {excess} extra {label} variable(s) (cap {cap})")
+        notes.append(f"{tag}: omitted {excess} extra {label} variables to avoid raw style dump")
+    return kept
+
+
+def capture_tokens_from_project(root: Path) -> dict:
     """Capture bounded, drift-aligned semantic tokens from project CSS (read-only)."""
-    dc = catalog_module or _dc()
+    dc = _dc()
     scan = dc.scan_css_tokens(root)
     props: dict[str, str] = scan["props"]
     sources: dict[str, str] = scan["sources"]
@@ -2379,100 +2415,63 @@ def capture_tokens_from_project(root: Path, *, catalog_module: object = None) ->
         key = var_name[len("--font-") :]
         if not key or not _VALID_TOKEN_KEY_RE.fullmatch(key):
             continue
-        if key.startswith(_NON_FONT_FAMILY_PREFIXES):
-            continue
         resolved = re.sub(r"\s+", " ", dc.resolve_var(raw_val, props).strip())
-        if not resolved or _PURE_DIMENSION_RE.fullmatch(resolved):
+        if not _is_font_family_css_var(key, resolved):
             continue
         raw_typography[key] = resolved
 
     # 3. Rounded (--radius-<key> takes precedence over --rounded-<key>)
-    raw_rounded: dict[str, str] = {}
-    for prefix in ("--radius-", "--rounded-"):
-        for var_name, raw_val in sorted(props.items()):
-            if not var_name.startswith(prefix):
-                continue
-            key = var_name[len(prefix) :]
-            if not key or key in raw_rounded or not _VALID_TOKEN_KEY_RE.fullmatch(key):
-                continue
-            resolved = dc.resolve_var(raw_val, props).strip()
-            if not resolved:
-                continue
-            raw_rounded[key] = _normalize_dimension(resolved)
+    raw_rounded = _capture_dimension_vars(props, ("--radius-", "--rounded-"), dc)
 
     # 4. Spacing (--space-<key> takes precedence over --spacing-<key>)
-    raw_spacing: dict[str, str] = {}
-    for prefix in ("--space-", "--spacing-"):
-        for var_name, raw_val in sorted(props.items()):
-            if not var_name.startswith(prefix):
-                continue
-            key = var_name[len(prefix) :]
-            if not key or key in raw_spacing or not _VALID_TOKEN_KEY_RE.fullmatch(key):
-                continue
-            resolved = dc.resolve_var(raw_val, props).strip()
-            if not resolved:
-                continue
-            raw_spacing[key] = _normalize_dimension(resolved)
+    raw_spacing = _capture_dimension_vars(props, ("--space-", "--spacing-"), dc)
 
     # 5. Apply anti-raw-dump hard caps deterministically
-    light_colors, light_excess = _cap_ordered_map(
-        raw_light_colors, CAPTURE_LIGHT_COLOR_PRIORITY, CAPTURE_MAX_COLORS
+    light_colors = _cap_and_record(
+        raw_light_colors,
+        CAPTURE_LIGHT_COLOR_PRIORITY,
+        CAPTURE_MAX_COLORS,
+        tag="capped-colors",
+        label="CSS color",
+        omitted=omitted,
+        notes=notes,
     )
-    if light_excess:
-        omitted.append(
-            f"capped-colors: omitted {light_excess} extra CSS color variable(s) (cap {CAPTURE_MAX_COLORS})"
-        )
-        notes.append(
-            f"capped-colors: omitted {light_excess} extra CSS color variables to avoid raw style dump"
-        )
-
-    dark_colors, dark_excess = _cap_ordered_map(
-        raw_dark_colors, CAPTURE_DARK_COLOR_PRIORITY, CAPTURE_MAX_DARK_COLORS
+    dark_colors = _cap_and_record(
+        raw_dark_colors,
+        CAPTURE_DARK_COLOR_PRIORITY,
+        CAPTURE_MAX_DARK_COLORS,
+        tag="capped-dark-colors",
+        label="dark CSS color",
+        omitted=omitted,
+        notes=notes,
     )
-    if dark_excess:
-        omitted.append(
-            f"capped-dark-colors: omitted {dark_excess} extra dark CSS color variable(s) "
-            f"(cap {CAPTURE_MAX_DARK_COLORS})"
-        )
-        notes.append(
-            f"capped-dark-colors: omitted {dark_excess} extra dark CSS color variables to avoid raw style dump"
-        )
-
-    typography, typo_excess = _cap_ordered_map(
-        raw_typography, CAPTURE_TYPOGRAPHY_PRIORITY, CAPTURE_MAX_TYPOGRAPHY
+    typography = _cap_and_record(
+        raw_typography,
+        CAPTURE_TYPOGRAPHY_PRIORITY,
+        CAPTURE_MAX_TYPOGRAPHY,
+        tag="capped-typography",
+        label="CSS font",
+        omitted=omitted,
+        notes=notes,
     )
-    if typo_excess:
-        omitted.append(
-            f"capped-typography: omitted {typo_excess} extra CSS font variable(s) "
-            f"(cap {CAPTURE_MAX_TYPOGRAPHY})"
-        )
-        notes.append(
-            f"capped-typography: omitted {typo_excess} extra CSS font variables to avoid raw style dump"
-        )
-
-    rounded, rounded_excess = _cap_ordered_map(
-        raw_rounded, CAPTURE_ROUNDED_PRIORITY, CAPTURE_MAX_ROUNDED
+    rounded = _cap_and_record(
+        raw_rounded,
+        CAPTURE_ROUNDED_PRIORITY,
+        CAPTURE_MAX_ROUNDED,
+        tag="capped-rounded",
+        label="CSS radius",
+        omitted=omitted,
+        notes=notes,
     )
-    if rounded_excess:
-        omitted.append(
-            f"capped-rounded: omitted {rounded_excess} extra CSS radius variable(s) "
-            f"(cap {CAPTURE_MAX_ROUNDED})"
-        )
-        notes.append(
-            f"capped-rounded: omitted {rounded_excess} extra CSS radius variables to avoid raw style dump"
-        )
-
-    spacing, spacing_excess = _cap_ordered_map(
-        raw_spacing, CAPTURE_SPACING_PRIORITY, CAPTURE_MAX_SPACING
+    spacing = _cap_and_record(
+        raw_spacing,
+        CAPTURE_SPACING_PRIORITY,
+        CAPTURE_MAX_SPACING,
+        tag="capped-spacing",
+        label="CSS spacing",
+        omitted=omitted,
+        notes=notes,
     )
-    if spacing_excess:
-        omitted.append(
-            f"capped-spacing: omitted {spacing_excess} extra CSS spacing variable(s) "
-            f"(cap {CAPTURE_MAX_SPACING})"
-        )
-        notes.append(
-            f"capped-spacing: omitted {spacing_excess} extra CSS spacing variables to avoid raw style dump"
-        )
 
     captured_counts = {
         "colors": len(light_colors),
@@ -2507,8 +2506,10 @@ def capture_tokens_from_project(root: Path, *, catalog_module: object = None) ->
     if not typography:
         omitted.append("typography: no --font-* CSS font-family variables detected")
         for k, v in DEFAULT_TYPOGRAPHY.items():
-            if f"--font-{k}" not in props:
-                typography[k] = v
+            cand = f"--font-{k}"
+            if cand in props and _is_font_family_css_var(k, dc.resolve_var(props[cand], props)):
+                continue
+            typography[k] = v
 
     if not rounded:
         omitted.append("rounded: no --radius-* or --rounded-* CSS variables detected")
@@ -2545,8 +2546,11 @@ def _pick_token_ref(table: dict[str, str], preferred: tuple[str, ...], group: st
     for key in preferred:
         if key in table:
             return f"{{{group}.{key}}}"
-    first_key = next(iter(table))
-    return f"{{{group}.{first_key}}}"
+    first_key = next(iter(table), None)
+    if first_key is not None:
+        return f"{{{group}.{first_key}}}"
+    fallback = preferred[0] if preferred else "default"
+    return f"`{group}.{fallback}`"
 
 
 def _render_companion_stub(mod: str, project_name: str) -> str:

@@ -543,6 +543,40 @@ class InitCliModesAndStructureTests(unittest.TestCase):
             }
             self.assertEqual(bad_rules, set(), f"unexpected diagnostics: {payload['diagnostics']}")
 
+    def test_init_capture_dimension_font_vars_fallback_without_crash_or_drift(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_utf8(
+                root / "src" / "tokens.css",
+                ":root {\n"
+                "  --color-canvas: #ffffff;\n"
+                "  --color-surface: #f8fafc;\n"
+                "  --color-ink: #0f172a;\n"
+                "  --color-primary: #1d4ed8;\n"
+                "  --color-on-primary: #ffffff;\n"
+                "  --font-display: 24px;\n"
+                "  --font-body: 16px;\n"
+                "  --font-mono: 14px;\n"
+                "}\n",
+            )
+            proc = run_cli("init", "--mode", "capture", "--root", str(root))
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            assert_clean_utf8_lf(self, root / "DESIGN.md")
+
+            val = run_cli("validate", "--root", str(root), "--format", "json")
+            self.assertEqual(val.returncode, 0, val.stdout + val.stderr)
+            self.assertEqual(json.loads(val.stdout)["summary"]["errors"], 0)
+
+            val_drift = run_cli("validate", "--root", str(root), "--check-drift", "--format", "json")
+            self.assertEqual(val_drift.returncode, 0, val_drift.stdout + val_drift.stderr)
+            drift_payload = json.loads(val_drift.stdout)
+            self.assertEqual(drift_payload["summary"]["errors"], 0)
+            drift_warns = [d for d in drift_payload["diagnostics"] if d["rule"] == "token-drift"]
+            self.assertEqual(drift_warns, [], f"unexpected drift on dimension --font-* vars: {drift_warns}")
+
+            # Empty table guard on _pick_token_ref must never raise StopIteration
+            self.assertEqual(dd._pick_token_ref({}, ("display", "body"), "typography"), "`typography.display`")
+
     def test_init_adapt_without_source_and_direct_render_rejections(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

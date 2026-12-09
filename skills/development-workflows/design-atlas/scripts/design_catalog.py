@@ -860,18 +860,40 @@ def dark_token_blocks(css: str) -> dict[str, str]:
     return found
 
 
+TOKEN_BLOCK_SELECTOR_RE = re.compile(
+    r"""(?<![\w-])(?::root|@theme)(?![\w-])|\[\s*data-theme(?:\s*=\s*(?:"light"|'light'|light))?\s*\]""",
+    re.IGNORECASE,
+)
+
+
 def token_blocks(css: str) -> dict[str, str]:
-    """Custom properties declared in :root, @theme, [data-theme], and .dark blocks."""
+    """Custom properties declared in light/default :root, @theme, and [data-theme] blocks.
+
+    Strips CSS comments before matching, skips `@media (prefers-color-scheme: dark)`
+    blocks via balanced brace scanning, and ignores `.dark` / `[data-theme="dark"]`
+    selectors so dark-mode overrides never leak into light tokens.
+    """
+    cleaned = strip_css_comments(css)
     found: dict[str, str] = {}
-    for m in re.finditer(r"(:root|@theme|\[data-theme[^\]]*\]|\.dark)\b[^{]*\{([^{}]*)\}", css):
-        if m.group(1) == ".dark":
-            continue  # alternate mode; the default paper is in :root
-        # The last declaration of a block may omit its semicolon. A commented-out one
-        # (`/* --brand: red */ }`) is not a declaration, so its value is not read.
-        for name, value, end in re.findall(r"(--[\w-]+)\s*:\s*([^;]+)(;|$)", m.group(2)):
-            if not end and "*/" in value:
+
+    def walk_blocks(chunk: str) -> None:
+        for header, body in _iter_css_blocks(chunk):
+            if DARK_MEDIA_RE.search(header):
                 continue
-            found.setdefault(name.lower(), value.strip())
+            lead = header.lstrip().lower()
+            if lead.startswith(("@layer", "@supports")):
+                walk_blocks(body)
+                continue
+            if lead.startswith("@media"):
+                if re.search(r"prefers-color-scheme\s*:\s*light\b", header, re.IGNORECASE):
+                    walk_blocks(body)
+                continue
+            if DARK_SELECTOR_RE.search(header):
+                continue
+            if TOKEN_BLOCK_SELECTOR_RE.search(header):
+                _extract_css_props(body, found)
+
+    walk_blocks(cleaned)
     return found
 
 

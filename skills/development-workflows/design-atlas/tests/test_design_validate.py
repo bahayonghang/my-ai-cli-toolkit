@@ -121,6 +121,52 @@ class CssTokenScannerTests(unittest.TestCase):
         self.assertEqual(dark["--color-primary"], "#60a5fa")
         self.assertEqual(dark["--color-muted"], "#9ca3af")
 
+    def test_token_blocks_strips_comments_ignores_dark_media_and_reads_light_data_theme(self) -> None:
+        css = """
+        @media (prefers-color-scheme: dark) {
+          :root {
+            --color-canvas: #0f172a;
+            --color-dark-only: #1e293b;
+          }
+        }
+        [data-theme="dark"] {
+          --color-canvas: #111827;
+        }
+        [data-theme='dark'] {
+          --color-surface: #1f2937;
+        }
+        .dark {
+          --color-ink: #f8fafc;
+        }
+        :root {
+          /* --color-canvas: #000000; */
+          --color-canvas: #ffffff;
+          --color-ink: #111827;
+        }
+        [data-theme="light"] {
+          --color-surface: #faf9f5;
+        }
+        [data-theme='light'] {
+          --color-primary: #1d4ed8;
+        }
+        [data-theme] {
+          --color-border: #e5e7eb;
+        }
+        """
+        props = dc.token_blocks(css)
+        self.assertEqual(props["--color-canvas"], "#ffffff")
+        self.assertEqual(props["--color-ink"], "#111827")
+        self.assertEqual(props["--color-surface"], "#faf9f5")
+        self.assertEqual(props["--color-primary"], "#1d4ed8")
+        self.assertEqual(props["--color-border"], "#e5e7eb")
+        self.assertNotIn("--color-dark-only", props)
+
+        light_only_css = '[data-theme="light"] {\n  --color-canvas: #faf9f5;\n}\n'
+        self.assertEqual(dc.token_blocks(light_only_css), {"--color-canvas": "#faf9f5"})
+
+        comment_only_css = ":root {\n  /* --color-canvas: #000000; */\n}\n"
+        self.assertEqual(dc.token_blocks(comment_only_css), {})
+
     def test_scan_css_tokens_tracks_sources_and_preserves_signals_contract(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -544,6 +590,48 @@ Body cites {colors.missing-body} and {component.missing-comp}.
         rc, data = self._validate_text(valid_zh)
         self.assertEqual(rc, 0, data)
 
+        # Valid subheadings (### / ####) with bullet items
+        valid_subheadings = (
+            "---\nname: Adapt Subheadings\nmode: adapt\n---\n\n"
+            "## Adaptation Boundary\n\n"
+            "### Keep\n"
+            "- 8px spacing rhythm and surface contrast hierarchy\n\n"
+            "### Replace\n"
+            "- Brand hue, navigation taxonomy, and product copy\n\n"
+            "#### Never Copy\n"
+            "- Logos, trademarks, and proprietary illustrations\n"
+        )
+        rc, data = self._validate_text(valid_subheadings)
+        self.assertEqual(rc, 0, data)
+
+        # Subheadings with plain prose only (no table or list) must still fail
+        prose_subheadings = (
+            "---\nname: Adapt Prose Subheadings\nmode: adapt\n---\n\n"
+            "## Adaptation Boundary\n\n"
+            "### Keep\n"
+            "Keep grid rhythm.\n\n"
+            "### Replace\n"
+            "Replace copy.\n\n"
+            "### Never Copy\n"
+            "Never copy logos.\n"
+        )
+        rc, data = self._validate_text(prose_subheadings)
+        self.assertEqual(rc, 1)
+        self.assertTrue(any(e["rule"] == "missing-adaptation-boundary" for e in data["errors"]))
+
+        # Subheadings missing one pillar must still fail
+        missing_pillar_subheadings = (
+            "---\nname: Adapt Missing Pillar\nmode: adapt\n---\n\n"
+            "## Adaptation Boundary\n\n"
+            "### Keep\n"
+            "- Grid rhythm\n\n"
+            "### Replace\n"
+            "- Product copy\n"
+        )
+        rc, data = self._validate_text(missing_pillar_subheadings)
+        self.assertEqual(rc, 1)
+        self.assertTrue(any(e["rule"] == "missing-adaptation-boundary" for e in data["errors"]))
+
 
 class ValidateWarnAndStrictTests(unittest.TestCase):
     def _run_both(
@@ -745,6 +833,39 @@ typography:
         self.assertEqual(drifts["colors.canvas-dark"]["design_value"], "#0f1115")
         self.assertEqual(drifts["colors.canvas-dark"]["css_value"], "#222222")
         self.assertEqual(len(d1["errors"]), 5)
+
+    def test_token_drift_ignores_commented_tokens_dark_media_before_root_and_dimension_fonts(self) -> None:
+        design = """\
+---
+name: Clean CSS Edge Cases
+colors:
+  canvas: "#ffffff"
+  canvas-dark: "#0f172a"
+typography:
+  body:
+    fontFamily: "Inter, sans-serif"
+---
+"""
+        css = """\
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-canvas: #0f172a;
+  }
+}
+:root {
+  /* --color-canvas: #000000; */
+  --color-canvas: #ffffff;
+  --font-body: 16px;
+}
+"""
+        (rc0, d0), (rc1, d1) = self._run_both(
+            design,
+            extra_files={"styles/tokens.css": css},
+            check_drift=True,
+        )
+        self.assertEqual(rc0, 0, d0)
+        self.assertEqual(rc1, 0, d1)
+        self.assertEqual(d0["warnings"], [])
 
     def test_code_and_comment_masking_prevents_false_positives(self) -> None:
         doc = (

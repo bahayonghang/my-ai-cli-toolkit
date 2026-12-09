@@ -2668,7 +2668,7 @@ function readContractNotes(design) {
         line: design.fmLines?.omitted || 1,
         message: `DESIGN.md declares ${items.length} omitted item${items.length === 1 ? '' : 's'}: ${preview}`,
         fix: 'Confirm and fill omitted items in DESIGN.md before final verification',
-        data: { count: items.length, omitted: items },
+        data: {},
         rule: 'design-omitted',
       });
     }
@@ -2684,7 +2684,7 @@ function readContractNotes(design) {
         line: design.fmLines?.status || 1,
         message: `DESIGN.md status is "${st}" (not yet "verified")`,
         fix: 'Complete runtime verification and advance DESIGN.md status to verified when locked',
-        data: { status: st },
+        data: {},
         rule: 'design-status',
       });
     }
