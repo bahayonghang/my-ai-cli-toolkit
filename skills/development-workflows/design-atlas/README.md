@@ -72,13 +72,20 @@ python skills/development-workflows/design-atlas/scripts/design_catalog.py apply
 python skills/development-workflows/design-atlas/scripts/design_catalog.py palette style:ink-paper --palette stone-brass --format css
 python skills/development-workflows/design-atlas/scripts/design_catalog.py apply style:native-glass --root . --palette fluent-blue
 python skills/development-workflows/design-atlas/scripts/design_catalog.py palette style:native-glass --palette terracotta --format css
+python skills/development-workflows/design-atlas/scripts/design_catalog.py init --mode scratch --root . --modules routes,components,motion
+python skills/development-workflows/design-atlas/scripts/design_catalog.py init --mode adapt --root . --source brand:linear.app
+python skills/development-workflows/design-atlas/scripts/design_catalog.py init --mode capture --root .
+python skills/development-workflows/design-atlas/scripts/design_catalog.py validate --root . --check-drift
+python skills/development-workflows/design-atlas/scripts/design_catalog.py validate --root . --check-drift --strict --format json
 node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 ```
 
 - `apply` 写入 `<root>/DESIGN.md`（UTF-8、LF），并在 frontmatter 后加一行来源注释。根目录已有任何大小写形式的 `design.md` 时拒绝写入（退出码 3）；加 `--force` 会先把旧文件改名为 `design.md.bak-<时间戳>`。
+- `init` 在内存中完成参数校验与模板渲染后再落盘（UTF-8、LF）：支持 `--mode scratch|adapt|capture` 与可选 1+5 伴生模块 `--modules routes,components,icons,motion,interaction`（写入 `design/<mod>.md` 并在主文档以 `@design/<mod>.md` 挂载）。退出码 0 表示成功；退出码 2 表示非法参数（包括越界的 `--mode reproduce`——忠实复刻统一分流 `image-to-ui-skill`——或 `3d` / `scenes` 等 3D 模块）；退出码 3 表示目标 `DESIGN.md` 或 `design/<mod>.md` 已存在且未传 `--force`（加 `--force` 会先按时间戳备份全部冲突文件）。
+- `validate` 纯标准库只读静态校验 `DESIGN.md`（支持 `stitch` / `theme` / `legacy` 三类格式与全部 205 条离线目录兼容），可附加 `--check-drift`（复用只读 CSS token 扫描器比对亮/暗双模漂移）、`--strict`（将 `WARN` 升级为 `ERROR`）与 `--format json`。退出码 0 表示无 `ERROR`，1 表示存在 `ERROR`（或 `--strict` 升级的 `WARN`），2 表示缺少 `DESIGN.md` 或参数非法。
 - `palette` 只读：打印某个项目会得到的色板、选择理由，以及浅色和深色两组的色值和对比度表（`--format json` 输出 JSON，深色组在 `dark` 字段里；`--format css` 输出可直接落入 token 层的 `:root`、系统暗色与 `[data-theme="dark"]` 变量块，`style:native-glass` 额外输出 OLED Pure Black 与 opaque-fallback 组）。`--format css` 在任一对比度门禁失败时 **stdout 严格留空**、stderr 输出全部失败门禁并以退出码 1 结束，防止重定向写坏样式表。目前 `style:airy-glass`、`style:ink-paper` 与 `style:native-glass` 有色板拨盘；对无拨盘条目使用 `palette` / `--palette` / `apply --prompt`，或对 curated-only 的 `style:ink-paper` 传入 `--palette hue:<0-359>`，均以退出码 2 结束且不写文件。
 - `route` 结果确定可复现：同一需求、同一项目得到同一结果；`--reroll 1` 换下一组。中英文需求都能路由；brand 条目只在点名或 `--include-brands` 时参与。
-- `slop_check.mjs` 退出码 0 表示没有未处理的 FAIL/REFLEX，1 表示有，2 表示参数错误，或路径下没有脚本会读的文件（见「限制」）。豁免写在 `DESIGN.md` 的 `## Anti-slop Waivers` 章节。
+- `slop_check.mjs` 退出码 0 表示没有未处理的 FAIL/REFLEX，1 表示有，2 表示参数错误，或路径下没有脚本会读的文件（见「限制」）。豁免写在 `DESIGN.md` 的 `## Anti-slop Waivers` 章节；当 `DESIGN.md` 声明非空 `omitted` 或 `status: seed` / `draft` 时，脚本会输出非阻塞的 `NOTE`（`design-omitted` / `design-status`），不改变退出码 0/1/2。
 
 ## 自动路由
 
@@ -153,6 +160,15 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 - **跨平台毛玻璃分层矩阵与完整 HyperGlass 总纲（`references/desktop-materials.md`）**：按宿主 OS 诚实分层（Win11 `>= 22621` Mica/Mica Alt/Acrylic、Win10 `< 22621` 分层降级与弹窗强制不透明、macOS 26+ `NSGlassEffectView` vs macOS 13–15 `NSVisualEffectView` 无录屏权限提示、Linux 强制不透明），并定义 opt-in **HyperGlass** 五参数面板（`hg_frost` / `hg_tint` / `hg_refraction` / `hg_saturation` / `hg_surface`，默认 `52 / 50 / 67 / 62 / 50`）、**Optical Lens** 与 **Liquid Control**，坚守外挂合成、不 fork 上游 GPUI 原则。
 - **Tauri/WebView 与 macOS Swift/AppKit 双栈扩展**：`signals` 新增 `tauri`（含 `src-tauri` 根目录例外）与 `swift-appkit` 确定性探测，并按需路由至 `references/implementation-tauri.md`（Tauri 原生窗口材质同时保留 Web CSS/Tailwind token 层，跳过 `implementation-gpui.md`）与 `references/implementation-macos.md`（Swift/AppKit/SwiftUI 原生材质与外观同步）。
 - **来源致谢与证据分级**：Windows 外挂 DComp / 双栏设置页观察参考 `rustyfiles`（MIT，所有来自 patched `gpui-pre` 的运行期观察严格标 `未验证`）；跨平台实时玻璃光学参数命名参考 [tomacco/amazing-glass](https://github.com/tomacco/amazing-glass)（MIT）。Win10 实机、macOS 26 / 13–15、Tauri 与实机 HyperGlass 管线在本仓均标 `未验证`。
+
+## 设计契约脚手架、静态校验与 1+5 模块化体系（0.13.0）
+
+0.13.0 在保留 205 条离线目录与 `theme:*` 材质不变性的前提下，为项目级 `DESIGN.md` 补齐“创建/采集 → 静态校验与漂移检查 → Spec-First 同步 → 演进闭环”能力，并新增总纲参考 `references/design-modules.md`：
+
+- **三条创建与采集脚手架（`init`）与 1+5 伴生模块**：`design_catalog.py init --mode scratch|adapt|capture` 分别支持从零起草（`status: seed`）、按参考适配器迁移（`status: seed` + `Adaptation Boundary`）及从已有 CSS/Tailwind 项目采集（`status: draft` + `<!-- captured from existing UI: ... -->` + 去重与硬上限防 raw style dump）；可选通过 `--modules routes,components,icons,motion,interaction` 生成 `design/<mod>.md` 伴生模块存根并在 `DESIGN.md` 以 `@design/<mod>.md` 挂载。严格防火墙：拒绝 `--mode reproduce`（忠实复刻分流至 `image-to-ui-skill`）以及 `3d` / `scenes` 等 3D 场景模块（退出码 2，不写文件）。
+- **纯标准库静态校验与漂移检查（`validate`）**：`design_catalog.py validate` 支持 `--check-drift`（复用只读 CSS token 扫描器校验亮/暗色、圆角、间距、字体漂移）、`--strict`（将 `WARN` 升级为 `ERROR` 供交付门禁使用）与 `--format json`；完整兼容全部 205 条离线目录（含上游既有散文拼写降级为 `WARN`），覆盖 YAML 语法、悬空 `{group.token}` 引用、Markdown 代码块/行内代码与 HTML 注释掩码（避免误报）、`@design/*.md` 绝对路径/路径穿越 `..`/越界软链拒绝、未锚定主观形容词与未舍入 WCAG 2.x 对比度校验。
+- **`slop_check.mjs` 非阻塞契约提示（`NOTE`）**：当项目 `DESIGN.md` 声明非空 `omitted` 列表或 `status` 仍处于 `seed` / `draft` 时，`slop_check.mjs` 输出 `design-omitted` / `design-status` 两条非阻塞 `NOTE`，保持原有 Floor / House / Reflex 归属与退出码 `0` / `1` / `2` 不变。
+- **统一治理与 Spec-First 同步**：沉淀统一 5 级冲突取舍顺序（信息准确与操作可达 > 无障碍可读性 > 空间层级与零溢出 > 品牌视觉特征 > 局部微动效）、`mode: adapt` 迁移边界（`Keep / Replace / Never Copy`，保留 / 替换 / 禁止照搬）、`status` 生命周期（`seed -> draft -> verified`）、Spec-First 纪律（先改 `DESIGN.md` 与 `@design/<mod>.md` 再同步代码并跑 `validate --check-drift`）、4 层验收顺序与文末 3 行 Agent 速查卡。
 
 ## Anti-AI-slop
 
@@ -237,6 +253,8 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 [LearnPrompt/vibecoding-humanizer](https://github.com/LearnPrompt/vibecoding-humanizer) commit `51f8b09`：思路参考；上游未附许可证，未复制文本。
 
 [Jakevin 对 Kubai 设计技巧的二次整理](https://x.com/jakevin/status/2120416309859021185)（2026-11-11 阅读）：精修机制的思路参考，未复制原文或代码；原始实现和参数未独立核验。适用条件、取舍和标准链接见 `references/craft-polish.md`。
+
+Google `design.md`、Vercel `design.md` 与 `@tanglele0318`（木渡川）：0.13.0 模块化设计契约、Spec-First 工作流与静态校验方法论的概念与思路启发；全程洁净室独立编写，未复制任何外部文本、模板或代码。
 
 许可证原文在 `assets/catalog/LICENSES/`。维护者更新目录：
 

@@ -54,7 +54,7 @@ def skill_version(text: str) -> tuple[int, int, int]:
 class Release0120EntrypointContractTests(unittest.TestCase):
     def test_skill_md_0120_frontmatter_and_description_budget(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertEqual(skill_version(skill_md), (0, 12, 0))
+        self.assertGreaterEqual(skill_version(skill_md), (0, 12, 0))
         m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
         self.assertIsNotNone(m, "SKILL.md description missing")
         assert m is not None
@@ -191,7 +191,7 @@ class Release0120EvalsAndCleanRoomTests(unittest.TestCase):
         evals = manifest["evals"]
         by_id = {case["id"]: case for case in evals}
         self.assertEqual(len(by_id), len(evals), "Duplicate eval IDs")
-        self.assertEqual(sorted(by_id), list(range(1, 72)))
+        self.assertTrue(set(range(1, 72)).issubset(by_id))
 
         # Preserve ID 37 verbatim (GPUI-negative Tauri + React + Tailwind).
         case_37 = by_id[37]

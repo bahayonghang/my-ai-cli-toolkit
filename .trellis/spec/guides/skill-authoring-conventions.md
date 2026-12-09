@@ -419,6 +419,39 @@ Choices the ticket did not confirm (inference):
   project and compare its file list and bytes. Link the actual response and
   rendered observation separately from scanner and schema results.
 
+### Design Contract scaffolding, validation, and 1+5 modules (design-atlas 0.13.0)
+
+Source: `design-atlas` 0.13.0 (`#127`–`#131`).
+
+- **Code-span, fenced-block, and HTML-comment masking self-tests**: static
+  Markdown validators (`design_doc.py`) must mask fenced code blocks, inline
+  code spans, and HTML comments while preserving exact 1-based line numbers
+  before scanning for `{group.token}` refs, `@<path>.md` mounts, `<placeholder>`
+  tokens, or subjective adjectives. Always self-test masked examples so rule
+  documentation and code snippets inside `DESIGN.md` never trigger false
+  positives.
+- **Strict `reproduce` and 3D scope firewall**: keep `reproduce` website or
+  screenshot cloning routed to `image-to-ui-skill` (`init --mode reproduce`
+  exits `2` with zero disk writes) and reject out-of-scope 3D/scene modules
+  (`3d`, `scenes`, `shader`, `lighting`, `@scenes/*`, exit `2`). Companion
+  modules stay strictly within the 1+5 whitelist (`routes`, `components`,
+  `icons`, `motion`, `interaction` under `design/*.md`), while any 3D canvas on
+  a page remains embedded content.
+- **`theme:*` material invariance**: modular project contracts extend root
+  `DESIGN.md` only and never rewrite or turn catalog `theme:*` entries into page
+  outlines; catalog `theme:*` entries remain material definitions.
+- **Version and eval backward-compatibility in release contract tests**: older
+  release test classes (`test_gpui_contract.py`, `test_release_0120_contract.py`)
+  must assert `skill_version >= (0, X, 0)` and `set(range(1, N)).issubset(by_id)`
+  (with duplicate-ID checks) rather than exact equality, while only the latest
+  release test (`test_release_0130_contract.py`) locks the exact current version
+  `(0, 13, 0)` and full ID set `1..78` (preserving ID `37` verbatim).
+- **Clean-room attribution**: conceptual inspirations (Google `design.md`,
+  Vercel `design.md`, `@tanglele0318`) are credited in `README.md` and
+  `references/design-modules.md` as methodology inspiration only, with zero
+  copied external text or code and clean-room forbidden-token scans assembled
+  from string fragments so test files never contain literal forbidden tokens.
+
 ### 6. Tests Required
 
 - Parse every bundled `.ps1` file with the PowerShell AST parser.

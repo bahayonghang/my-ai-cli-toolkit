@@ -986,10 +986,14 @@ export function parseYaml(text) {
 export function readDesign(file) {
   const text = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   const lines = text.split('\n');
-  let fm = {}, bodyStart = 0;
+  let fm = {}, fmLines = {}, bodyStart = 0;
   if (lines[0] && lines[0].trim() === '---') {
     const end = lines.findIndex((l, k) => k > 0 && l.trim() === '---');
     if (end > 0) {
+      for (let k = 1; k < end; k++) {
+        const m = /^([a-zA-Z0-9_-]+)\s*:/.exec(lines[k]);
+        if (m) fmLines[m[1]] = k + 1;
+      }
       try { fm = parseYaml(lines.slice(1, end).join('\n')) || {}; } catch { fm = {}; }
       if (typeof fm !== 'object' || Array.isArray(fm)) fm = {};
       bodyStart = end + 1;
@@ -1007,7 +1011,7 @@ export function readDesign(file) {
   const sectionText = (title) => (sections.get(title.toLowerCase())?.lines || []).map((l) => l.text).join('\n');
   const waiverSec = [...sections.values()].find((s) => /^anti-slop waivers$/i.test(s.title));
   const bodyText = [...sections.values()].filter((s) => s !== waiverSec).map((s) => `${s.title}\n${s.lines.map((l) => l.text).join('\n')}`).join('\n');
-  return { file, fm, sections, sectionText, waiverSec, bodyText, xTheme: fm['x-theme'] || null };
+  return { file, fm, fmLines, sections, sectionText, waiverSec, bodyText, xTheme: fm['x-theme'] || null };
 }
 
 function findDesign(start) {
@@ -2642,6 +2646,52 @@ function readWaivers(design, pageText) {
   return { accepted, notes };
 }
 
+function readContractNotes(design) {
+  const notes = [];
+  if (!design?.fm || typeof design.fm !== 'object' || Array.isArray(design.fm)) return notes;
+  const fm = design.fm;
+  if (Array.isArray(fm.omitted)) {
+    const items = fm.omitted.map((x) => {
+      if (typeof x === 'string') return x.trim();
+      if (x && typeof x === 'object' && !Array.isArray(x)) {
+        return Object.entries(x).map(([k, v]) => (v == null || v === '' ? `${k}:` : `${k}: ${v}`)).join(', ').trim();
+      }
+      return String(x ?? '').trim();
+    }).filter(Boolean);
+    if (items.length > 0) {
+      const preview = items.slice(0, 3).join('; ') + (items.length > 3 ? `; +${items.length - 3} more` : '');
+      notes.push({
+        gate: 'contract',
+        tier: 'note',
+        grade: 'NOTE',
+        file: design.file,
+        line: design.fmLines?.omitted || 1,
+        message: `DESIGN.md declares ${items.length} omitted item${items.length === 1 ? '' : 's'}: ${preview}`,
+        fix: 'Confirm and fill omitted items in DESIGN.md before final verification',
+        data: {},
+        rule: 'design-omitted',
+      });
+    }
+  }
+  if (typeof fm.status === 'string') {
+    const st = fm.status.trim().toLowerCase();
+    if (st === 'seed' || st === 'draft') {
+      notes.push({
+        gate: 'contract',
+        tier: 'note',
+        grade: 'NOTE',
+        file: design.file,
+        line: design.fmLines?.status || 1,
+        message: `DESIGN.md status is "${st}" (not yet "verified")`,
+        fix: 'Complete runtime verification and advance DESIGN.md status to verified when locked',
+        data: {},
+        rule: 'design-status',
+      });
+    }
+  }
+  return notes;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Run
 // ---------------------------------------------------------------------------------------------
@@ -2742,6 +2792,7 @@ export function run(argv, env = {}) {
   const pageText = docs.map((d) => d.text).join('\n');
   const { accepted, notes } = readWaivers(design, pageText);
   for (const n of notes) raw.push({ gate: n.gate, tier: TIERS[n.gate] || 'note', grade: 'NOTE', file: design.file, line: n.line, message: n.message, fix: n.fix, data: {}, waiverNote: true, rule: /^waiver rejected/.test(n.message) ? "waiver-rejected" : "waiver" });
+  raw.push(...readContractNotes(design));
 
   for (const f of raw) {
     if (f.waiverNote || f.grade === 'NOTE') continue;

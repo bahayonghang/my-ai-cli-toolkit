@@ -683,3 +683,124 @@ backup_existing(root)         # only after every check passed
 > **Warning**: the CSS token reader accepts a last declaration with no
 > trailing semicolon. Strip comments before reading, or
 > `/* --brand: #f00 */` is read as a token.
+
+## Scenario: design-atlas Design Contract CLI (init, validate, slop_check NOTE)
+
+Source: `design-atlas` 0.13.0 (`#127`–`#131`). Pure-stdlib contract engine in
+`skills/development-workflows/design-atlas/scripts/design_doc.py`, wired through
+`scripts/design_catalog.py`, plus non-blocking contract metadata `NOTE`s in
+`scripts/slop_check.mjs`.
+
+### 1. Scope / Trigger
+
+Apply when scaffolding a project-root `DESIGN.md` (and optional 1+5 Companion
+Modules under `design/`), statically validating `DESIGN.md` and CSS token drift,
+or reading `DESIGN.md` lifecycle metadata (`omitted` / `status`) in
+`slop_check.mjs`.
+
+### 2. Signatures
+
+```bash
+python "<skill-dir>/scripts/design_catalog.py" init \
+  --mode scratch|adapt|capture \
+  --root "<project-root>" \
+  [--name "<title>"] \
+  [--source "<entry-id-or-description>"] \
+  [--modules routes,components,icons,motion,interaction] \
+  [--force]
+
+python "<skill-dir>/scripts/design_catalog.py" validate \
+  [--design <DESIGN.md> | --root "<project-root>"] \
+  [--check-drift] [--strict] [--format text|json]
+
+node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
+  [--design <DESIGN.md>] [--scope page|component|app] [--json]
+```
+
+### 3. Contracts
+
+- **Shared read-only CSS token scanner & `signals` invariance**:
+  `design_catalog.py` exposes `scan_css_tokens(root)` (reusing `token_blocks`,
+  `dark_token_blocks`, `strip_css_comments`, and `resolve_var`) so `signals`,
+  `validate --check-drift`, and `init --mode capture` share one read-only scan
+  path. `signals --root <dir>` keeps its exact 9 top-level keys unchanged.
+- **In-memory pre-validation before disk writes (`init`)**: validate `--root`,
+  `--mode`, `--modules`, target directory conflicts, and render `DESIGN.md` plus
+  all requested `design/<mod>.md` stubs completely in memory before backing up
+  or writing any UTF-8 LF file (zero trailing whitespace). With `--force`,
+  conflicts are renamed to `<name>.bak-<YYYYMMDD-HHMMSS>` only after rendering
+  succeeds.
+- **Scope firewall (`init`)**:
+  - `--mode reproduce` exits `2` with an explicit redirect to
+    `image-to-ui-skill`.
+  - `--modules` whitelists strictly `routes`, `components`, `icons`, `motion`,
+    `interaction` (deduped in input order); out-of-scope 3D/scene modules
+    (`3d`, `scene`, `scenes`, `shader`, `shaders`, `lighting`, `webgl`,
+    `three`, `threejs`, `scenes/*`, `3d*`) or unknown names exit `2`.
+- **Anti-raw-dump capture caps (`init --mode capture`)**: `capture_tokens_from_project`
+  deduplicates scanned CSS custom properties with semantic priority ordering and
+  enforces hard caps (`CAPTURE_MAX_COLORS=24`, `CAPTURE_MAX_DARK_COLORS=16`,
+  `CAPTURE_MAX_TYPOGRAPHY=8`, `CAPTURE_MAX_ROUNDED=8`, `CAPTURE_MAX_SPACING=10`),
+  recording excess categories and missing states in `omitted:` and writing
+  `status: draft` plus `<!-- captured from existing UI: ... -->`.
+- **Pure-stdlib validation (`validate`)**:
+  - Parses `stitch`, `theme`, and `legacy` `DESIGN.md` files without third-party
+    YAML dependencies; masks Markdown fenced code blocks, inline code spans, and
+    HTML comments while preserving exact 1-based line numbers.
+  - `ERROR` rules: `yaml-syntax`, `yaml-root-type`, `invalid-status` (outside
+    `seed|draft|verified`), `invalid-omitted` (must be list of non-empty
+    strings), `dangling-token-ref`, `invalid-module-mount` (missing file,
+    absolute path, `..` traversal, or symlink escaping `<project-root>`), and
+    `missing-adaptation-boundary` (for `mode: adapt`, requiring structured
+    coverage of `Keep`/`保留`, `Replace`/`替换`, `Never Copy`/`禁止照搬`).
+  - `WARN` rules (escalated to `ERROR` under `--strict`): `lifecycle-status`
+    (`seed`/`draft`), `omitted-items`, `unresolved-placeholder`,
+    `unanchored-subjective-adjective` (subjective phrase without a concrete
+    number, color literal, `{group.token}`, or `--css-var` anchor on the same
+    line), `raw-style-dump` (`> 65536` bytes, `> 80` frontmatter colors, or
+    `> 30` undeclared body color literals), `contrast-below-aa`, `token-drift`
+    (with `--check-drift`), and `upstream-token-ref`.
+  - **Unrounded WCAG 2.x reuse**: `_check_contrast` reuses `palette.over`,
+    `palette.contrast`, and `palette.TEXT_MIN` (`4.5`) with unrounded comparison
+    over light and `-dark` foreground/background pairs (skipping translucent
+    backgrounds).
+  - **General upstream prose-typo downgrade**: when a `DESIGN.md` carries a
+    `<!-- design-atlas: entry=<id>; source=... -->` provenance comment matching
+    an offline catalog entry, any dangling `{group.token}` body reference that
+    already exists verbatim in that catalog entry is downgraded to
+    `upstream-token-ref` (`WARN`) so all 205 catalog entries pass `validate`
+    with exit `0`, while user-introduced dangling references remain
+    `dangling-token-ref` (`ERROR`).
+- **`slop_check.mjs` non-blocking `NOTE` contract**: `readContractNotes(design)`
+  inspects parsed `DESIGN.md` frontmatter and emits `NOTE` findings
+  (`gate: "contract"`, `tier: "note"`, `grade: "NOTE"`) with `rule: "design-omitted"`
+  for non-empty `omitted` lists and `rule: "design-status"` for `status` in
+  `seed` / `draft`. These `NOTE`s never affect Floor/House/Reflex counts or
+  change `slop_check.mjs` exit codes (`0` / `1` / `2`), and structural
+  validation remains exclusively in `design_catalog.py validate`.
+
+### 4. Exit-Code Matrix
+
+| Command | Exit `0` | Exit `1` | Exit `2` | Exit `3` |
+| :--- | :--- | :--- | :--- | :--- |
+| `design_catalog.py init` | Wrote `DESIGN.md` (+ requested `design/<mod>.md`) | — | Bad `--root`, invalid `--mode` (incl. `reproduce`), invalid/3D `--modules`, or `design` path is a file | Existing `DESIGN.md` or requested `design/<mod>.md` without `--force` |
+| `design_catalog.py validate` | 0 `ERROR` findings (`WARN` allowed unless `--strict`) | >= 1 `ERROR` finding (or >= 1 `WARN` under `--strict`) | Missing `DESIGN.md`, unreadable file, or invalid `--root` / `--design` | — |
+| `slop_check.mjs` | 0 open FAIL and 0 open REFLEX (`NOTE` allowed) | >= 1 open FAIL or REFLEX | Bad arguments or `no scannable files` (stdout empty) | — |
+
+### 5. Tests Required
+
+- `tests/test_design_validate.py`: YAML parser edge cases, Markdown code/comment
+  masking with exact line numbers, `@` mount security (`..`, absolute paths,
+  symlinks), `mode: adapt` boundary checks, unrounded WCAG 2.x contrast,
+  CSS light/dark drift scanning, `--strict` escalation, `--format json`, and
+  all 205 offline catalog entries passing `validate` with exit `0`.
+- `tests/test_design_init.py`: `scratch` / `adapt` / `capture` modes, 1+5
+  companion stubs, anti-dump capture caps, `reproduce` and 3D module exit-`2`
+  rejections, overwrite protection (exit `3`) and `--force` backup, and every
+  generated `DESIGN.md` passing `validate` with exit `0` (`capture` also passing
+  `validate --check-drift` with 0 `token-drift`).
+- `tests/slop_check.test.mjs`: `design-omitted` and `design-status` non-blocking
+  `NOTE` findings in text and `--json` output with exit `0` preserved.
+- `tests/test_design_modules_contract.py` & `tests/test_release_0130_contract.py`:
+  1+5 reference reachability, `SKILL.md` / `README.md` / `agents/interface.yaml`
+  / `evals.json` (`1..78`, ID `37` verbatim) release lock, and clean-room scan.
