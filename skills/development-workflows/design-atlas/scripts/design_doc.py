@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Pure-stdlib DESIGN.md contract parser and read-only validation engine.
+"""Pure-stdlib DESIGN.md contract parser, validator, and init scaffolding engine.
 
 Parses stitch, theme, and legacy DESIGN.md files without third-party YAML
 dependencies, masks Markdown code and HTML comments while preserving exact
-1-based line numbers, and runs structural, contrast, and CSS token-drift
-checks. Never writes project files.
+1-based line numbers, runs structural, contrast, and CSS token-drift checks,
+and renders in-memory init contracts (scratch / adapt / capture) with 1+5
+companion module stubs. Never writes project files directly.
 """
 
 from __future__ import annotations
@@ -25,6 +26,12 @@ OUT_OF_SCOPE_3D_MODULES = frozenset(
     {"3d", "scene", "scenes", "shader", "shaders", "lighting", "webgl", "three", "threejs"}
 )
 VALID_STATUSES = ("seed", "draft", "verified")
+INIT_MODES = ("scratch", "adapt", "capture")
+CAPTURE_MAX_COLORS = 24
+CAPTURE_MAX_DARK_COLORS = 16
+CAPTURE_MAX_TYPOGRAPHY = 8
+CAPTURE_MAX_ROUNDED = 8
+CAPTURE_MAX_SPACING = 10
 
 DEFAULT_CATALOG = SCRIPTS_DIR.parent / "assets" / "catalog"
 MAX_FILE_BYTES = 65536
@@ -1641,6 +1648,43 @@ def _color_css_candidates(key: str) -> list[str]:
     return candidates
 
 
+def _resolve_css_color_for_key(
+    key: str,
+    props: dict[str, str],
+    dark_props: dict[str, str],
+    dark_resolve_map: dict[str, str],
+    sources: dict[str, str],
+    dark_sources: dict[str, str],
+    dc: object,
+) -> tuple[str | None, str | None, str | None]:
+    """Resolve a DESIGN.md color key against scanned CSS props using drift-check precedence."""
+    if key.endswith("-dark") and len(key) > 5:
+        base_key = key[:-5]
+        for cand in _color_css_candidates(base_key):
+            if cand in dark_props:
+                return (
+                    cand,
+                    dc.resolve_var(dark_props[cand], dark_resolve_map),
+                    dark_sources.get(cand),
+                )
+        for cand in _color_css_candidates(key):
+            if cand in props:
+                return (
+                    cand,
+                    dc.resolve_var(props[cand], props),
+                    sources.get(cand),
+                )
+        return None, None, None
+    for cand in _color_css_candidates(key):
+        if cand in props:
+            return (
+                cand,
+                dc.resolve_var(props[cand], props),
+                sources.get(cand),
+            )
+    return None, None, None
+
+
 def _check_token_drift(
     fm: dict[str, object], line_map: dict[str, int], root: Path, diagnostics: list[dict]
 ) -> None:
@@ -1661,31 +1705,9 @@ def _check_token_drift(
             design_val = _resolve_fm_token_ref(raw_val, fm)
             if not design_val:
                 continue
-            matched_var: str | None = None
-            css_val: str | None = None
-            css_file: str | None = None
-            if key.endswith("-dark") and len(key) > 5:
-                base_key = key[:-5]
-                for cand in _color_css_candidates(base_key):
-                    if cand in dark_props:
-                        matched_var = cand
-                        css_val = dc.resolve_var(dark_props[cand], dark_resolve_map)
-                        css_file = dark_sources.get(cand)
-                        break
-                if matched_var is None:
-                    for cand in _color_css_candidates(key):
-                        if cand in props:
-                            matched_var = cand
-                            css_val = dc.resolve_var(props[cand], props)
-                            css_file = sources.get(cand)
-                            break
-            else:
-                for cand in _color_css_candidates(key):
-                    if cand in props:
-                        matched_var = cand
-                        css_val = dc.resolve_var(props[cand], props)
-                        css_file = sources.get(cand)
-                        break
+            matched_var, css_val, css_file = _resolve_css_color_for_key(
+                key, props, dark_props, dark_resolve_map, sources, dark_sources, dc
+            )
             if matched_var is not None and css_val is not None:
                 if not _colors_equal(design_val, css_val):
                     diagnostics.append(
@@ -2056,3 +2078,859 @@ def format_validate_text(result: dict) -> str:
     verdict = "PASS" if result.get("ok") else "FAIL"
     lines.append(f"summary: {err_count} error(s), {warn_count} warning(s) — {verdict}")
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# DESIGN.md init scaffolding, CSS token capture, and 1+5 companion module stubs
+# ---------------------------------------------------------------------------
+
+_VALID_TOKEN_KEY_RE = re.compile(r"^[a-zA-Z0-9_-]+$")
+_PURE_DIMENSION_RE = re.compile(
+    r"^[+-]?(?:\d+\.?\d*|\.\d+)(?:px|rem|em|%|ch|vh|vw|pt|ex|ms|s)?$",
+    re.IGNORECASE,
+)
+_NON_FONT_FAMILY_PREFIXES = (
+    "size-",
+    "weight-",
+    "line-height-",
+    "leading-",
+    "tracking-",
+    "letter-spacing-",
+)
+
+CAPTURE_LIGHT_COLOR_PRIORITY: tuple[str, ...] = (
+    "canvas",
+    "surface",
+    "surface-strong",
+    "background",
+    "paper",
+    "ink",
+    "ink-muted",
+    "text-primary",
+    "body",
+    "muted",
+    "primary",
+    "on-primary",
+    "accent",
+    "on-accent",
+    "border",
+    "border-strong",
+    "success",
+    "warning",
+    "danger",
+    "error",
+    "info",
+)
+CAPTURE_DARK_COLOR_PRIORITY: tuple[str, ...] = (
+    *(f"{k}-dark" for k in CAPTURE_LIGHT_COLOR_PRIORITY),
+    "on-dark",
+)
+CAPTURE_TYPOGRAPHY_PRIORITY: tuple[str, ...] = (
+    "display",
+    "heading",
+    "sans",
+    "body",
+    "ui",
+    "serif",
+    "mono",
+    "code",
+)
+CAPTURE_ROUNDED_PRIORITY: tuple[str, ...] = (
+    "none",
+    "xs",
+    "sm",
+    "md",
+    "lg",
+    "xl",
+    "2xl",
+    "pill",
+    "full",
+)
+CAPTURE_SPACING_PRIORITY: tuple[str, ...] = (
+    "xs",
+    "sm",
+    "md",
+    "lg",
+    "xl",
+    "2xl",
+    "1",
+    "2",
+    "3",
+    "4",
+    "6",
+    "8",
+    "section",
+    "gutter",
+)
+
+DEFAULT_LIGHT_COLORS: dict[str, str] = {
+    "canvas": "#ffffff",
+    "surface": "#f8fafc",
+    "ink": "#0f172a",
+    "muted": "#475569",
+    "primary": "#1d4ed8",
+    "on-primary": "#ffffff",
+    "border": "#cbd5e1",
+}
+DEFAULT_DARK_COLORS: dict[str, str] = {
+    "canvas-dark": "#0f172a",
+    "surface-dark": "#1e293b",
+    "ink-dark": "#f8fafc",
+    "muted-dark": "#cbd5e1",
+    "primary-dark": "#60a5fa",
+    "on-primary-dark": "#0f172a",
+    "border-dark": "#334155",
+}
+DEFAULT_TYPOGRAPHY: dict[str, str] = {
+    "display": "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+    "body": "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+    "mono": "ui-monospace, SFMono-Regular, Menlo, monospace",
+}
+DEFAULT_ROUNDED: dict[str, str] = {
+    "sm": "4px",
+    "md": "8px",
+    "lg": "12px",
+    "full": "9999px",
+}
+DEFAULT_SPACING: dict[str, str] = {
+    "xs": "4px",
+    "sm": "8px",
+    "md": "16px",
+    "lg": "24px",
+    "xl": "32px",
+}
+
+COMPANION_MODULE_SUMMARIES: dict[str, str] = {
+    "routes": "Page routes, shell layouts, responsive breakpoints, and empty/error fallbacks",
+    "components": "Core UI primitives, interactive state matrix, and DESIGN.md token bindings",
+    "icons": "Icon stroke/size scale, baseline alignment, and accessible label rules",
+    "motion": "Duration/easing tokens, GPU-composited properties, and reduced-motion fallbacks",
+    "interaction": "Focus rings, keyboard navigation, async feedback thresholds, and error recovery",
+}
+
+
+def _normalize_md(text: str) -> str:
+    """Normalize Markdown text to UTF-8 LF, zero trailing whitespace, single trailing LF."""
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+    lines = [line.rstrip(" \t") for line in normalized.split("\n")]
+    while lines and lines[-1] == "":
+        lines.pop()
+    return "\n".join(lines) + "\n"
+
+
+def _yaml_quote(value: str) -> str:
+    """Return a double-quoted YAML scalar safe for parse_yaml_frontmatter."""
+    escaped = (
+        str(value)
+        .replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\r", " ")
+        .replace("\n", " ")
+        .replace("\t", " ")
+    )
+    return f'"{escaped}"'
+
+
+def validate_init_mode(mode: str) -> str:
+    """Validate init --mode; reject reproduce with explicit routing to image-to-ui-skill."""
+    norm = (mode or "").strip().lower()
+    if norm == "reproduce":
+        raise ValueError(
+            "mode 'reproduce' is out of scope for design-atlas: "
+            "faithful website or screenshot reproduction must be routed to image-to-ui-skill"
+        )
+    if norm not in INIT_MODES:
+        raise ValueError(
+            f"invalid mode {mode!r}; expected one of: {', '.join(INIT_MODES)}"
+        )
+    return norm
+
+
+def parse_modules_arg(raw: str | None) -> tuple[str, ...]:
+    """Parse and validate comma-separated Companion Module names (1+5 whitelist)."""
+    if raw is None:
+        return ()
+    allowed_str = ", ".join(COMPANION_MODULES)
+    result: list[str] = []
+    seen: set[str] = set()
+    for part in raw.split(","):
+        token = part.strip()
+        if not token:
+            raise ValueError(
+                f"empty module name in --modules {raw!r}; "
+                f"allowed Companion Modules: {allowed_str}"
+            )
+        low = token.lower()
+        if low in OUT_OF_SCOPE_3D_MODULES or low.startswith(("scenes/", "3d")):
+            raise ValueError(
+                f"unsupported module {token!r}: 3D scene modeling, lighting, and @scenes/* "
+                f"templates are out of scope for design-atlas; "
+                f"allowed Companion Modules: {allowed_str}"
+            )
+        if low not in COMPANION_MODULES:
+            raise ValueError(
+                f"unknown companion module {token!r}; "
+                f"allowed Companion Modules: {allowed_str}"
+            )
+        if low not in seen:
+            seen.add(low)
+            result.append(low)
+    return tuple(result)
+
+
+def _format_captured_color(resolved: str) -> str | None:
+    parsed = _parse_color_with_alpha(resolved)
+    if parsed is None:
+        return None
+    rgb_hex, alpha = parsed
+    if alpha >= 1.0:
+        return rgb_hex.lower()
+    return re.sub(r"\s+", " ", resolved.strip())
+
+
+def _cap_ordered_map(
+    items: dict[str, str],
+    priority: tuple[str, ...],
+    cap: int,
+) -> tuple[dict[str, str], int]:
+    ordered_keys = [k for k in priority if k in items]
+    seen = set(ordered_keys)
+    ordered_keys.extend(sorted(k for k in items if k not in seen))
+    kept = {k: items[k] for k in ordered_keys[:cap]}
+    return kept, max(0, len(ordered_keys) - cap)
+
+
+def _extract_color_key(css_var: str) -> str | None:
+    if css_var.startswith("--color-"):
+        key = css_var[len("--color-") :]
+    elif css_var.startswith(
+        ("--font-", "--radius-", "--rounded-", "--space-", "--spacing-")
+    ):
+        return None
+    elif css_var.startswith("--"):
+        key = css_var[2:]
+    else:
+        return None
+    if not key or not _VALID_TOKEN_KEY_RE.fullmatch(key):
+        return None
+    return key
+
+
+def capture_tokens_from_project(root: Path, *, catalog_module: object = None) -> dict:
+    """Capture bounded, drift-aligned semantic tokens from project CSS (read-only)."""
+    dc = catalog_module or _dc()
+    scan = dc.scan_css_tokens(root)
+    props: dict[str, str] = scan["props"]
+    sources: dict[str, str] = scan["sources"]
+    dark_props: dict[str, str] = scan["dark_props"]
+    dark_sources: dict[str, str] = scan["dark_sources"]
+    files: list[str] = list(scan["files"])
+    notes: list[str] = list(scan["notes"])
+    omitted: list[str] = []
+    dark_resolve_map = {**props, **dark_props}
+
+    # 1. Discover candidate light & dark color keys and resolve via exact drift-check rules
+    light_candidates: set[str] = set()
+    dark_candidates: set[str] = set()
+
+    for var_name in props:
+        key = _extract_color_key(var_name)
+        if key is None:
+            continue
+        if key.endswith("-dark") and len(key) > 5:
+            dark_candidates.add(key)
+        else:
+            light_candidates.add(key)
+
+    for var_name in dark_props:
+        base_key = _extract_color_key(var_name)
+        if base_key is None:
+            continue
+        dark_key = base_key if base_key.endswith("-dark") and len(base_key) > 5 else f"{base_key}-dark"
+        dark_candidates.add(dark_key)
+
+    raw_light_colors: dict[str, str] = {}
+    for key in sorted(light_candidates):
+        _matched, css_val, _file = _resolve_css_color_for_key(
+            key, props, dark_props, dark_resolve_map, sources, dark_sources, dc
+        )
+        if css_val is None:
+            continue
+        formatted = _format_captured_color(css_val)
+        if formatted is not None:
+            raw_light_colors[key] = formatted
+
+    raw_dark_colors: dict[str, str] = {}
+    for key in sorted(dark_candidates):
+        _matched, css_val, _file = _resolve_css_color_for_key(
+            key, props, dark_props, dark_resolve_map, sources, dark_sources, dc
+        )
+        if css_val is None:
+            continue
+        formatted = _format_captured_color(css_val)
+        if formatted is not None:
+            raw_dark_colors[key] = formatted
+
+    # 2. Typography (--font-<key>)
+    raw_typography: dict[str, str] = {}
+    for var_name, raw_val in sorted(props.items()):
+        if not var_name.startswith("--font-"):
+            continue
+        key = var_name[len("--font-") :]
+        if not key or not _VALID_TOKEN_KEY_RE.fullmatch(key):
+            continue
+        if key.startswith(_NON_FONT_FAMILY_PREFIXES):
+            continue
+        resolved = re.sub(r"\s+", " ", dc.resolve_var(raw_val, props).strip())
+        if not resolved or _PURE_DIMENSION_RE.fullmatch(resolved):
+            continue
+        raw_typography[key] = resolved
+
+    # 3. Rounded (--radius-<key> takes precedence over --rounded-<key>)
+    raw_rounded: dict[str, str] = {}
+    for prefix in ("--radius-", "--rounded-"):
+        for var_name, raw_val in sorted(props.items()):
+            if not var_name.startswith(prefix):
+                continue
+            key = var_name[len(prefix) :]
+            if not key or key in raw_rounded or not _VALID_TOKEN_KEY_RE.fullmatch(key):
+                continue
+            resolved = dc.resolve_var(raw_val, props).strip()
+            if not resolved:
+                continue
+            raw_rounded[key] = _normalize_dimension(resolved)
+
+    # 4. Spacing (--space-<key> takes precedence over --spacing-<key>)
+    raw_spacing: dict[str, str] = {}
+    for prefix in ("--space-", "--spacing-"):
+        for var_name, raw_val in sorted(props.items()):
+            if not var_name.startswith(prefix):
+                continue
+            key = var_name[len(prefix) :]
+            if not key or key in raw_spacing or not _VALID_TOKEN_KEY_RE.fullmatch(key):
+                continue
+            resolved = dc.resolve_var(raw_val, props).strip()
+            if not resolved:
+                continue
+            raw_spacing[key] = _normalize_dimension(resolved)
+
+    # 5. Apply anti-raw-dump hard caps deterministically
+    light_colors, light_excess = _cap_ordered_map(
+        raw_light_colors, CAPTURE_LIGHT_COLOR_PRIORITY, CAPTURE_MAX_COLORS
+    )
+    if light_excess:
+        omitted.append(
+            f"capped-colors: omitted {light_excess} extra CSS color variable(s) (cap {CAPTURE_MAX_COLORS})"
+        )
+        notes.append(
+            f"capped-colors: omitted {light_excess} extra CSS color variables to avoid raw style dump"
+        )
+
+    dark_colors, dark_excess = _cap_ordered_map(
+        raw_dark_colors, CAPTURE_DARK_COLOR_PRIORITY, CAPTURE_MAX_DARK_COLORS
+    )
+    if dark_excess:
+        omitted.append(
+            f"capped-dark-colors: omitted {dark_excess} extra dark CSS color variable(s) "
+            f"(cap {CAPTURE_MAX_DARK_COLORS})"
+        )
+        notes.append(
+            f"capped-dark-colors: omitted {dark_excess} extra dark CSS color variables to avoid raw style dump"
+        )
+
+    typography, typo_excess = _cap_ordered_map(
+        raw_typography, CAPTURE_TYPOGRAPHY_PRIORITY, CAPTURE_MAX_TYPOGRAPHY
+    )
+    if typo_excess:
+        omitted.append(
+            f"capped-typography: omitted {typo_excess} extra CSS font variable(s) "
+            f"(cap {CAPTURE_MAX_TYPOGRAPHY})"
+        )
+        notes.append(
+            f"capped-typography: omitted {typo_excess} extra CSS font variables to avoid raw style dump"
+        )
+
+    rounded, rounded_excess = _cap_ordered_map(
+        raw_rounded, CAPTURE_ROUNDED_PRIORITY, CAPTURE_MAX_ROUNDED
+    )
+    if rounded_excess:
+        omitted.append(
+            f"capped-rounded: omitted {rounded_excess} extra CSS radius variable(s) "
+            f"(cap {CAPTURE_MAX_ROUNDED})"
+        )
+        notes.append(
+            f"capped-rounded: omitted {rounded_excess} extra CSS radius variables to avoid raw style dump"
+        )
+
+    spacing, spacing_excess = _cap_ordered_map(
+        raw_spacing, CAPTURE_SPACING_PRIORITY, CAPTURE_MAX_SPACING
+    )
+    if spacing_excess:
+        omitted.append(
+            f"capped-spacing: omitted {spacing_excess} extra CSS spacing variable(s) "
+            f"(cap {CAPTURE_MAX_SPACING})"
+        )
+        notes.append(
+            f"capped-spacing: omitted {spacing_excess} extra CSS spacing variables to avoid raw style dump"
+        )
+
+    captured_counts = {
+        "colors": len(light_colors),
+        "dark_colors": len(dark_colors),
+        "typography": len(typography),
+        "rounded": len(rounded),
+        "spacing": len(spacing),
+    }
+
+    # 6. Supply minimal AA-passing fallbacks ONLY for empty categories without colliding with CSS vars
+    if not light_colors:
+        omitted.append(
+            "colors: no light-mode CSS color variables detected; temporary AA fallback skeleton inserted"
+        )
+        for k, v in DEFAULT_LIGHT_COLORS.items():
+            matched, _, _ = _resolve_css_color_for_key(
+                k, props, dark_props, dark_resolve_map, sources, dark_sources, dc
+            )
+            if matched is None:
+                light_colors[k] = v
+
+    if not dark_colors:
+        omitted.append("dark-mode: no dark-mode CSS token block detected")
+        if captured_counts["colors"] == 0:
+            for k, v in DEFAULT_DARK_COLORS.items():
+                matched, _, _ = _resolve_css_color_for_key(
+                    k, props, dark_props, dark_resolve_map, sources, dark_sources, dc
+                )
+                if matched is None:
+                    dark_colors[k] = v
+
+    if not typography:
+        omitted.append("typography: no --font-* CSS font-family variables detected")
+        for k, v in DEFAULT_TYPOGRAPHY.items():
+            if f"--font-{k}" not in props:
+                typography[k] = v
+
+    if not rounded:
+        omitted.append("rounded: no --radius-* or --rounded-* CSS variables detected")
+        for k, v in DEFAULT_ROUNDED.items():
+            if f"--radius-{k}" not in props and f"--rounded-{k}" not in props:
+                rounded[k] = v
+
+    if not spacing:
+        omitted.append("spacing: no --space-* or --spacing-* CSS variables detected")
+        for k, v in DEFAULT_SPACING.items():
+            if f"--space-{k}" not in props and f"--spacing-{k}" not in props:
+                spacing[k] = v
+
+    omitted.append(
+        "interactive-states: hover, focus-visible, active, disabled, and error states not auto-captured from static CSS"
+    )
+
+    combined_colors = {**light_colors, **dark_colors}
+    return {
+        "files": files,
+        "colors": combined_colors,
+        "light_colors": light_colors,
+        "dark_colors": dark_colors,
+        "typography": typography,
+        "rounded": rounded,
+        "spacing": spacing,
+        "omitted": omitted,
+        "notes": notes,
+        "captured_counts": captured_counts,
+    }
+
+
+def _pick_token_ref(table: dict[str, str], preferred: tuple[str, ...], group: str) -> str:
+    for key in preferred:
+        if key in table:
+            return f"{{{group}.{key}}}"
+    first_key = next(iter(table))
+    return f"{{{group}.{first_key}}}"
+
+
+def _render_companion_stub(mod: str, project_name: str) -> str:
+    if mod == "routes":
+        body = (
+            f"# Routes & Layout Shells — {project_name}\n\n"
+            "Domain scope: route inventory, shell hierarchy, responsive breakpoints, and fallback routes.\n"
+            "Token single source of truth: `../DESIGN.md`.\n\n"
+            "## Route Inventory\n\n"
+            "| Route | Shell Archetype | Primary Purpose | Empty / Error Fallback |\n"
+            "| :--- | :--- | :--- | :--- |\n"
+            "| `/` | App Shell (1280px max width) | Primary entry view | Empty CTA + inline retry |\n"
+            "| `/settings` | Two-column Form Shell (720px form width) | Preferences and configuration | Inline field validation |\n\n"
+            "## Responsive Breakpoints\n\n"
+            "- `375px` (Mobile): single-column stack, 16px outer gutter, 44px minimum touch target, 0px horizontal overflow.\n"
+            "- `768px` (Tablet): adaptive 2-column grid, 24px outer gutter, collapsible navigation rail.\n"
+            "- `1280px` (Desktop): persistent sidebar (240px) plus fluid content pane up to 1280px max width.\n"
+        )
+    elif mod == "components":
+        body = (
+            f"# Component Contract — {project_name}\n\n"
+            "Domain scope: core UI primitives, interactive states, and strict token binding to `../DESIGN.md`.\n\n"
+            "## Core Primitives & Token Bindings\n\n"
+            "| Primitive | Geometry Anchor | Surface & Border | Interactive Floor |\n"
+            "| :--- | :--- | :--- | :--- |\n"
+            "| Button (Primary) | 40px desktop / 44px touch height, 16px horizontal padding | `colors.primary` / `colors.on-primary`, `rounded.md` | 4.5:1 text contrast, 2px focus ring |\n"
+            "| Input | 40px height, 12px horizontal padding | `colors.canvas` ground, 1px `colors.border` | 3:1 border contrast, inline error below |\n"
+            "| Card | 16px–24px internal padding | `colors.surface` ground, 1px `colors.border`, `rounded.lg` | Zero nested heavy shadows |\n"
+            "| Dialog | 480px–640px max width, 24px padding | `colors.surface` elevated pane, 1px `colors.border` | Focus trap + Escape dismissal |\n\n"
+            "## Required State Matrix\n\n"
+            "- Every interactive primitive must implement 6 states: `default`, `hover`, `focus-visible`, `active`, `disabled` (0.5 opacity floor, non-focusable), and `error`.\n"
+            "- Never hardcode raw hex literals inside component stylesheets; consume CSS custom properties mapped from `../DESIGN.md`.\n"
+        )
+    elif mod == "icons":
+        body = (
+            f"# Iconography Contract — {project_name}\n\n"
+            "Domain scope: vector icon geometry, stroke weight, sizing scale, and accessibility semantics.\n"
+            "Token single source of truth: `../DESIGN.md`.\n\n"
+            "## Geometry & Scale\n\n"
+            "- Grid and stroke: 24px optical viewBox with uniform `1.5px` stroke width, round caps, and round joins.\n"
+            "- Approved sizes: `16px` (inline controls and badges), `20px` (navigation and buttons), `24px` (empty states and section headers).\n"
+            "- Color inheritance: use `currentColor` so icon contrast tracks `colors.ink`, `colors.muted`, and `colors.on-primary` (at least 3:1 for UI graphics).\n\n"
+            "## Accessibility & Hygiene\n\n"
+            "- Decorative icons next to visible text must carry `aria-hidden=\"true\"`.\n"
+            "- Icon-only buttons must provide an explicit `aria-label` and a minimum `44px x 44px` hit target.\n"
+            "- Never use raw Unicode emoji as UI chrome or navigation icons.\n"
+        )
+    elif mod == "motion":
+        body = (
+            f"# Motion Contract — {project_name}\n\n"
+            "Domain scope: transition timings, easing curves, composited properties, and reduced-motion rules.\n"
+            "Token single source of truth: `../DESIGN.md`.\n\n"
+            "## Duration & Easing Scale\n\n"
+            "| Tier | Duration | Easing | Usage |\n"
+            "| :--- | :--- | :--- | :--- |\n"
+            "| Micro | `120ms` | `cubic-bezier(0.2, 0, 0, 1)` | Hover tint, press scale, checkbox toggle |\n"
+            "| Standard | `200ms` | `cubic-bezier(0.2, 0, 0, 1)` | Popover, dropdown, tab indicator |\n"
+            "| Structural | `320ms` | `cubic-bezier(0.2, 0, 0, 1)` | Drawer, modal enter/exit, layout panel |\n\n"
+            "## Performance & Reduced Motion\n\n"
+            "- Animate only GPU-composited properties (`transform`, `opacity`); never animate `width`, `height`, `top`, or `left`.\n"
+            "- Honor `@media (prefers-reduced-motion: reduce)` by reducing motion durations to `0ms` or instant opacity cross-fades under `100ms`.\n"
+        )
+    else:  # interaction
+        body = (
+            f"# Interaction & Accessibility Contract — {project_name}\n\n"
+            "Domain scope: keyboard navigation, focus visibility, async feedback thresholds, and error recovery.\n"
+            "Token single source of truth: `../DESIGN.md`.\n\n"
+            "## Keyboard & Focus Discipline\n\n"
+            "- Every focusable control displays a visible `:focus-visible` outline of `2px solid` with `2px` offset at 3:1 minimum contrast.\n"
+            "- Tab order follows visual reading order; modals trap focus and restore focus to the trigger on `Escape` or close.\n"
+            "- Pointer and touch hit targets remain at least `44px x 44px` (minimum `32px` for dense desktop toolbars with `8px` spacing).\n\n"
+            "## Async Feedback & Error Recovery\n\n"
+            "- Show immediate pressed feedback under `100ms`; display loading skeletons or spinners only when work exceeds `300ms`.\n"
+            "- Keep form errors inline beside the invalid field with concrete recovery copy; never rely on color alone without text or icon.\n"
+            "- Preserve user input on recoverable failures and provide a single-click retry control.\n"
+        )
+    return _normalize_md(body)
+
+
+def render_init_contract(
+    *,
+    mode: str,
+    name: str,
+    root: Path,
+    source: str | None = None,
+    source_entry: dict | None = None,
+    modules: tuple[str, ...] = (),
+) -> tuple[str, dict[str, str], list[str]]:
+    """Render DESIGN.md and requested companion module stubs entirely in memory."""
+    norm_mode = validate_init_mode(mode)
+    norm_modules = parse_modules_arg(",".join(modules)) if modules else ()
+    clean_name = (
+        re.sub(r"[\r\n]+", " ", (name or "").strip())
+        or root.resolve().name
+        or "Untitled Design System"
+    )
+    notes: list[str] = []
+
+    source_label: str | None = None
+    is_brand_source = False
+
+    if norm_mode == "scratch":
+        status = "seed"
+        colors = {**DEFAULT_LIGHT_COLORS, **DEFAULT_DARK_COLORS}
+        typography = dict(DEFAULT_TYPOGRAPHY)
+        rounded = dict(DEFAULT_ROUNDED)
+        spacing = dict(DEFAULT_SPACING)
+        omitted = [
+            "brand-palette: replace seed primary and neutral tokens with product-specific colors",
+            "typography-loading: confirm self-hosted or CDN font assets and CJK fallback stack",
+            "interactive-states: confirm hover, focus-visible, active, disabled, and error state tokens",
+        ]
+        provenance_comment = "<!-- design-atlas: init=scratch -->"
+    elif norm_mode == "adapt":
+        status = "seed"
+        colors = {**DEFAULT_LIGHT_COLORS, **DEFAULT_DARK_COLORS}
+        typography = dict(DEFAULT_TYPOGRAPHY)
+        rounded = dict(DEFAULT_ROUNDED)
+        spacing = dict(DEFAULT_SPACING)
+        if source_entry is not None:
+            source_label = str(source_entry["id"])
+            is_brand_source = (
+                source_entry.get("kind") == "brand" or source_label.startswith("brand:")
+            )
+        elif source and source.strip():
+            source_label = re.sub(r"[\r\n]+", " ", source.strip())
+            is_brand_source = source_label.lower().startswith("brand:")
+        else:
+            source_label = "unspecified"
+        safe_comment_src = source_label.replace("-->", "-- >")
+        if is_brand_source:
+            provenance_comment = (
+                f"<!-- design-atlas: init=adapt; source={safe_comment_src}; "
+                "boundary=references/brand-boundary.md -->"
+            )
+            notes.append(
+                f"brand reference {source_label}: follow Keep / Replace / Never Copy rules in references/brand-boundary.md"
+            )
+        else:
+            provenance_comment = f"<!-- design-atlas: init=adapt; source={safe_comment_src} -->"
+        omitted = [
+            "adaptation-audit: confirm Keep / Replace / Never Copy decisions before promoting status to verified",
+            "brand-assets: supply original product wordmark, copy, and domain imagery",
+            "interactive-states: confirm hover, focus-visible, active, disabled, and error state tokens",
+        ]
+    else:  # capture
+        status = "draft"
+        captured = capture_tokens_from_project(root)
+        colors = captured["colors"]
+        typography = captured["typography"]
+        rounded = captured["rounded"]
+        spacing = captured["spacing"]
+        omitted = captured["omitted"]
+        notes.extend(captured["notes"])
+        css_summary = ", ".join(captured["files"]) if captured["files"] else "none found"
+        provenance_comment = f"<!-- captured from existing UI: {css_summary} -->"
+
+    # Build YAML frontmatter
+    fm_lines: list[str] = [
+        "---",
+        "version: alpha",
+        f"name: {_yaml_quote(clean_name)}",
+        f"mode: {norm_mode}",
+        f"status: {status}",
+    ]
+    if norm_mode == "adapt" and source_label is not None:
+        fm_lines.append(f"source: {_yaml_quote(source_label)}")
+    fm_lines.append("omitted:")
+    for item in omitted:
+        fm_lines.append(f"  - {_yaml_quote(item)}")
+    fm_lines.append("colors:")
+    for k, v in colors.items():
+        fm_lines.append(f"  {k}: {_yaml_quote(v)}")
+    fm_lines.append("typography:")
+    for k, v in typography.items():
+        fm_lines.append(f"  {k}: {_yaml_quote(v)}")
+    fm_lines.append("rounded:")
+    for k, v in rounded.items():
+        fm_lines.append(f"  {k}: {_yaml_quote(v)}")
+    fm_lines.append("spacing:")
+    for k, v in spacing.items():
+        fm_lines.append(f"  {k}: {_yaml_quote(v)}")
+    fm_lines.append("---")
+
+    # Pick concrete token refs that are guaranteed to exist in frontmatter
+    ground_ref = _pick_token_ref(colors, ("canvas", "background", "paper", "surface"), "colors")
+    surface_ref = _pick_token_ref(colors, ("surface", "canvas", "background", "paper"), "colors")
+    ink_ref = _pick_token_ref(colors, ("ink", "text-primary", "body", "muted"), "colors")
+    accent_ref = _pick_token_ref(colors, ("primary", "accent", "ink"), "colors")
+    on_accent_ref = _pick_token_ref(colors, ("on-primary", "on-accent", "canvas"), "colors")
+    type_display_ref = _pick_token_ref(typography, ("display", "heading", "sans", "body"), "typography")
+    type_body_ref = _pick_token_ref(typography, ("body", "sans", "ui", "display"), "typography")
+    type_mono_ref = _pick_token_ref(typography, ("mono", "code", "body"), "typography")
+    radius_ref = _pick_token_ref(rounded, ("md", "sm", "lg"), "rounded")
+    space_ref = _pick_token_ref(spacing, ("md", "sm", "4", "lg"), "spacing")
+
+    light_color_keys = [k for k in colors if not (k.endswith("-dark") and len(k) > 5)]
+    dark_color_keys = [k for k in colors if k.endswith("-dark") and len(k) > 5]
+
+    body_lines: list[str] = [
+        provenance_comment,
+        "",
+        f"# {clean_name}",
+        "",
+        "## Overview",
+        "",
+        (
+            f"Visual tone anchor (画面定调): grounded light surface {ground_ref} paired with "
+            f"elevated {surface_ref}, high-legibility {ink_ref} ink, and focused {accent_ref} "
+            "actions under a 4.5:1 WCAG 2.2 AA contrast floor."
+        ),
+    ]
+    if norm_mode == "adapt" and source_label is not None:
+        boundary_hint = (
+            " Follow `references/brand-boundary.md` strictly for trademark and brand-asset isolation."
+            if is_brand_source
+            else ""
+        )
+        body_lines.append(
+            f"Reference seed: adapted from `{source_label}` with explicit Keep / Replace / Never Copy boundaries.{boundary_hint}"
+        )
+    elif norm_mode == "capture":
+        body_lines.append(
+            "Baseline note: captured from existing CSS custom properties as a `draft` contract; "
+            "audit omitted gaps before promoting `status` to `verified`."
+        )
+
+    body_lines.extend(
+        [
+            "",
+            "Unified 5-level conflict priority order (统一 5 级冲突取舍顺序):",
+            "",
+            "1. 信息准确与操作可达 (Information accuracy & actionable reach): keep primary controls reachable at 44px minimum target size.",
+            "2. 无障碍可读性 (Accessibility & WCAG 2.2 AA readability): maintain >= 4.5:1 body text contrast and >= 3:1 UI component contrast.",
+            "3. 空间层级与零溢出 (Spatial hierarchy & zero overflow): preserve clear visual grouping with 0px horizontal overflow across 375px–1280px viewports.",
+            "4. 品牌视觉特征 (Brand visual character): express identity through {0} accents, {1} typography, and {2} geometry.".format(
+                accent_ref, type_display_ref, radius_ref
+            ),
+            "5. 局部微动效 (Local micro-motion): constrain transitions to 120ms–320ms GPU-composited transforms with reduced-motion fallback.",
+        ]
+    )
+
+    if norm_mode == "adapt":
+        body_lines.extend(
+            [
+                "",
+                "## Adaptation Boundary",
+                "",
+                "| Pillar | Scope | Action Rules |",
+                "| :--- | :--- | :--- |",
+                (
+                    f"| Keep / 保留 | Visual mechanics and hierarchy | Retain spacing cadence ({space_ref}), "
+                    f"surface contrast hierarchy ({ground_ref} vs {surface_ref}), typographic scale, and 4.5:1 AA readability discipline. |"
+                ),
+                (
+                    f"| Replace / 替换 | Brand expression and product semantics | Replace brand hue ({accent_ref}), "
+                    f"product copy, navigation taxonomy, domain data models, and {type_display_ref} licensing with project-owned assets. |"
+                ),
+                (
+                    "| Never Copy / 禁止照搬 | Protected identity and literal clones | Never copy logos, trademarks, "
+                    "proprietary illustrations, brand taglines, or pixel-exact layouts (`references/brand-boundary.md`). |"
+                ),
+                "",
+                "Scope boundary: faithful website or screenshot reproduction is out of scope for `design-atlas` and must be routed to `image-to-ui-skill`.",
+            ]
+        )
+
+    body_lines.extend(
+        [
+            "",
+            "## Colors",
+            "",
+            "- Light tokens: "
+            + ", ".join(f"`{k}` ({{colors.{k}}})" for k in light_color_keys)
+            + ".",
+        ]
+    )
+    if dark_color_keys:
+        body_lines.append(
+            "- Dark tokens: "
+            + ", ".join(f"`{k}` ({{colors.{k}}})" for k in dark_color_keys)
+            + "."
+        )
+    body_lines.append(
+        f"- Contrast floor: body text {ink_ref} on {ground_ref}/{surface_ref} and CTA text "
+        f"{on_accent_ref} on {accent_ref} must stay at >= 4.5:1 (WCAG 2.2 AA)."
+    )
+
+    body_lines.extend(
+        [
+            "",
+            "## Typography",
+            "",
+            "- Font tokens: "
+            + ", ".join(f"`{k}` ({{typography.{k}}})" for k in typography)
+            + ".",
+            f"- Scale & measure: 16px base body in {type_body_ref} at 1.5 line-height, "
+            f"headings in {type_display_ref} at 1.2 line-height, numeric/code cells in {type_mono_ref}, 60ch–72ch max reading measure.",
+        ]
+    )
+
+    body_lines.extend(
+        [
+            "",
+            "## Layout",
+            "",
+            "- Spacing tokens: "
+            + ", ".join(f"`{k}` ({{spacing.{k}}})" for k in spacing)
+            + ".",
+            f"- Grid & containment: align layout rhythm to {space_ref} increments, cap reading/app containers at 1280px, enforce 44px minimum touch targets and 0px horizontal overflow.",
+        ]
+    )
+
+    body_lines.extend(
+        [
+            "",
+            "## Shapes",
+            "",
+            "- Radius tokens: "
+            + ", ".join(f"`{k}` ({{rounded.{k}}})" for k in rounded)
+            + ".",
+            f"- Surface edges: use {radius_ref} as default control radius with 1px hairline borders instead of stacked drop shadows.",
+        ]
+    )
+
+    if norm_modules:
+        body_lines.extend(["", "## Companion Modules", ""])
+        for mod in norm_modules:
+            body_lines.append(f"- @design/{mod}.md — {COMPANION_MODULE_SUMMARIES[mod]}")
+
+    body_lines.extend(
+        [
+            "",
+            "## Layered Verification",
+            "",
+            "1. 文档结构 (Document structure): run `design_catalog.py validate` to verify YAML frontmatter, `{group.token}` references, and `@design/*.md` mounts (0 errors).",
+            "2. 素材与 Token 对齐 (Asset & token alignment): run `validate --check-drift` so CSS custom properties match `DESIGN.md` with 0 `token-drift` warnings.",
+            "3. 多屏排版与状态 (Multi-viewport layout & states): verify 375px, 768px, and 1280px layouts for 0px horizontal overflow, >= 4.5:1 AA contrast, and light/dark parity.",
+            "4. 交互与防 AI 味 (Interaction & anti-slop): verify 2px `:focus-visible` rings, empty/loading/error states, and zero unanchored styling overrides.",
+            "",
+            "## Do's and Don'ts",
+            "",
+            "### Do",
+            "",
+            f"- Anchor all surfaces and text to frontmatter tokens ({ground_ref}, {surface_ref}, {ink_ref}, {accent_ref}) mapped 1:1 to CSS custom properties.",
+            f"- Keep spacing on {space_ref} rhythm steps and maintain >= 4.5:1 contrast across light and dark themes.",
+            "- Update `DESIGN.md` first (Spec-First) before introducing new semantic color, radius, or spacing tokens in code.",
+            "",
+            "### Don't",
+            "",
+            "- Don't scatter undeclared raw hex values outside `DESIGN.md` tokens or drop body text contrast below 4.5:1.",
+            "- Don't use unanchored subjective styling labels without concrete px, ratio, or `{group.token}` targets.",
+            "- Don't duplicate parallel token sets across components or skip 44px touch-target sizing on interactive controls.",
+            "",
+            "## Known Gaps",
+            "",
+            "Spec-First reminder: resolve and remove every item below from `omitted` before promoting `status` from "
+            f"`{status}` to `verified`.",
+            "",
+        ]
+    )
+    for item in omitted:
+        body_lines.append(f"- {item}")
+
+    body_lines.extend(
+        [
+            "",
+            "## Agent Quick-Ref Card",
+            "",
+            (
+                f"- Palette & ground: {ground_ref} canvas, {surface_ref} surface, {ink_ref} ink, "
+                f"{accent_ref} / {on_accent_ref} primary action (>= 4.5:1 AA floor)."
+            ),
+            (
+                f"- Type & geometry: {type_display_ref} / {type_body_ref} ({type_mono_ref} code), "
+                f"radius {radius_ref}, spacing base {space_ref}, 44px min touch target."
+            ),
+            (
+                "- Guardrails & Spec-First: zero undeclared hex overrides and zero text below 4.5:1 contrast; "
+                "update DESIGN.md first before changing CSS tokens or promoting status to verified."
+            ),
+        ]
+    )
+
+    design_md = _normalize_md("\n".join(fm_lines) + "\n" + "\n".join(body_lines))
+    module_stubs = {mod: _render_companion_stub(mod, clean_name) for mod in norm_modules}
+    return design_md, module_stubs, notes

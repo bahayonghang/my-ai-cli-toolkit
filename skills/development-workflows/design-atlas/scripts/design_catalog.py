@@ -13,6 +13,8 @@ Commands:
          [--include-brands] [--format text|json]
   validate [--design PATH] [--root DIR] [--check-drift] [--strict]
          [--format text|json]
+  init   --mode MODE [--root DIR] [--name TEXT] [--source ID_OR_DESC]
+         [--modules LIST] [--force]
 
 list and search hide entries that a theme supersedes; --all shows them with a
 [superseded → theme:x] mark. show and apply still accept them and print a note
@@ -61,6 +63,12 @@ route scores every routable entry (non-superseded style, theme, scene; brands
 only with --include-brands) against the prompt and, with --root, the project
 signals, then picks n entries with distinct clusters. The result is
 deterministic: no date or random salt. See references/routing.md.
+
+init scaffolds a new DIR/DESIGN.md (UTF-8, LF) in scratch, adapt, or capture
+mode, with optional 1+5 Companion Module stubs under DIR/design/<mod>.md
+(routes, components, icons, motion, interaction). mode=reproduce and 3D/scene
+modules exit 2 with zero disk writes. Existing target files stop with exit 3
+unless --force backs them up to <name>.bak-YYYYMMDD-HHMMSS first.
 
 Exit codes: 0 success, 1 search found nothing, nothing is routable, a
 colourway failed its contrast gates, or validate found errors, 2 bad input,
@@ -1786,6 +1794,107 @@ def run_validate(args: argparse.Namespace) -> int:
     return 0 if result["ok"] else 1
 
 
+def run_init(args: argparse.Namespace) -> int:
+    """Scaffold DESIGN.md and optional 1+5 companion module stubs.
+
+    Validation and in-memory rendering complete before any disk modification.
+    Exit codes: 0 ok, 2 bad input, 3 refused overwrite.
+    """
+    import design_doc  # noqa: PLC0415
+
+    root: Path = args.root
+    if not root.is_dir():
+        print(f"error: --root is not a directory: {root}", file=sys.stderr)
+        return 2
+
+    try:
+        mode = design_doc.validate_init_mode(args.mode)
+        modules = design_doc.parse_modules_arg(args.modules)
+    except ValueError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+
+    design_dir = root / "design"
+    if modules and design_dir.exists() and not design_dir.is_dir():
+        print(
+            f"error: companion module directory path is not a directory: {design_dir}",
+            file=sys.stderr,
+        )
+        return 2
+
+    existing_design = sorted(
+        p for p in root.iterdir() if p.is_file() and p.name.lower() == "design.md"
+    )
+    existing_modules: list[Path] = []
+    if modules and design_dir.is_dir():
+        wanted_lower = {f"{mod}.md" for mod in modules}
+        existing_modules = sorted(
+            p for p in design_dir.iterdir() if p.is_file() and p.name.lower() in wanted_lower
+        )
+
+    conflicts = [*existing_design, *existing_modules]
+    if conflicts and not args.force:
+        listed = ", ".join(str(p) for p in conflicts)
+        print(
+            f"error: target file(s) already exist: {listed}. "
+            "Implement from them, or rerun with --force to back them up and replace them.",
+            file=sys.stderr,
+        )
+        return 3
+
+    source_entry: dict | None = None
+    if args.source and args.source.strip():
+        try:
+            index = load_index()
+            items = enrich(index)
+            source_entry = resolve(items, args.source.strip())
+        except LookupError:
+            source_entry = None
+
+    project_name = (
+        args.name.strip()
+        if args.name and args.name.strip()
+        else (root.resolve().name or "Untitled Design System")
+    )
+
+    try:
+        design_text, module_stubs, notes = design_doc.render_init_contract(
+            mode=mode,
+            name=project_name,
+            root=root,
+            source=args.source,
+            source_entry=source_entry,
+            modules=modules,
+        )
+    except ValueError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+
+    if args.force and conflicts:
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        for path in conflicts:
+            backup = path.with_name(f"{path.name}.bak-{stamp}")
+            path.rename(backup)
+            print(f"backup: {backup}")
+
+    if modules:
+        design_dir.mkdir(parents=True, exist_ok=True)
+
+    design_target = root / "DESIGN.md"
+    design_target.write_text(design_text, encoding="utf-8", newline="\n")
+    print(f"wrote: {design_target} (mode={mode})")
+
+    for mod in modules:
+        mod_target = design_dir / f"{mod}.md"
+        mod_target.write_text(module_stubs[mod], encoding="utf-8", newline="\n")
+        print(f"wrote: {mod_target}")
+
+    for note in notes:
+        print(f"note: {note}")
+
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -1869,9 +1978,32 @@ def main(argv: list[str] | None = None) -> int:
     )
     validate_cmd.add_argument("--format", choices=("text", "json"), default="text")
 
+    init_cmd = commands.add_parser(
+        "init",
+        help="scaffold a new DESIGN.md contract (scratch / adapt / capture) and 1+5 module stubs",
+    )
+    init_cmd.add_argument(
+        "--mode",
+        required=True,
+        help="initialization mode: scratch, adapt, or capture",
+    )
+    init_cmd.add_argument("--root", type=Path, default=Path.cwd())
+    init_cmd.add_argument("--name", help="design system display name")
+    init_cmd.add_argument(
+        "--source",
+        help="reference catalog ID/slug or free-text description (for adapt mode)",
+    )
+    init_cmd.add_argument(
+        "--modules",
+        help="comma-separated Companion Modules (routes, components, icons, motion, interaction)",
+    )
+    init_cmd.add_argument("--force", action="store_true")
+
     args = parser.parse_args(argv)
     if args.command == "validate":
         return run_validate(args)
+    if args.command == "init":
+        return run_init(args)
 
     index = load_index()
     items = enrich(index)
