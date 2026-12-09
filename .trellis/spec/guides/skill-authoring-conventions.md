@@ -302,7 +302,7 @@ Source: `bahayonghang/my-ai-cli-toolkit#93` (`#94`–`#98`).
 
 ### GPUI implementation reference (design-atlas 0.7.0, expanded in 0.10.0 and 0.11.0)
 
-Source: `bahayonghang/my-ai-cli-toolkit#52`, parent `#47` (D3, D4, D10); updated by `#99` (`#100`–`#103`); 0.11.0 by a user-approved handoff (2026-12-06) carrying first-party MIT evidence from a stock `gpui-pre =0.3.15` desktop console, with no ticket.
+Source: `bahayonghang/my-ai-cli-toolkit#52`, parent `#47` (D3, D4, D10); updated by `#99` (`#100`–`#103`); 0.11.0 by a user-approved handoff (2026-12-06) carrying first-party MIT evidence from a stock `gpui-pre =0.3.15` desktop console, implemented via handoff (PR #117) and closing #112 (#113–#116).
 
 - Two-layer on-demand routing. General GPUI guidance lives in
   `references/implementation-gpui.md` (read only when `signals` reports `gpui`),
@@ -596,9 +596,11 @@ payload itself said “execute”.
   concepts, a prompt needs ≥2 concept-family hits to trigger. Author the domain
   concept table in the cases file (pattern: academic-figure task
   `research/trigger-cases.json`, 2026-08-16, 24/24).
-- Pass `--cases` as an **absolute** path when the JSON lives outside the skill
-  directory. A relative `--cases` path is resolved from the skill dir, not the
-  repo root (independent-diff-review-boundary, 2026-08-21).
+- Pass both `--cases` and `--output` as **absolute** paths when they live
+  outside the skill directory. `trigger_eval.py` resolves relative `--cases` and
+  `--output` paths from the skill dir, not the repo root (a relative `--output`
+  writes the report inside the skill package; independent-diff-review-boundary,
+  2026-08-21).
 - Chinese trigger phrases are literal substrings. `全维度代码审计` does not
   match `全维度的代码审计`. If evals or users insert 的, put both forms in the
   description and in the concept table.

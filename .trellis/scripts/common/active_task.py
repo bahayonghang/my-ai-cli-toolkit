@@ -40,6 +40,7 @@ _CONVERSATION_KEYS = ("conversation_id", "conversationId", "conversationID")
 _TRANSCRIPT_KEYS = ("transcript_path", "transcriptPath", "transcript")
 _NESTED_KEYS = ("input", "properties", "event", "hook_input", "hookInput")
 _KNOWN_PLATFORMS = {
+    "antigravity",
     "claude",
     "codex",
     "cursor",
@@ -79,6 +80,10 @@ _ENV_SESSION_KEYS: tuple[tuple[str, tuple[str, ...]], ...] = (
     # ZCODE_SESSION_ID as well as Claude compatibility aliases. Prefer the
     # native identity so hook stdin and later shell commands share one key.
     ("zcode", ("ZCODE_SESSION_ID",)),
+    # Verified in agy 1.5.18: shell children receive the vendor-specific
+    # conversation ID. Keep ahead of outer Claude/Codex session IDs so `agy`
+    # launched from another agent's shell does not inherit the outer key.
+    ("antigravity", ("ANTIGRAVITY_CONVERSATION_ID",)),
     # REAL, undocumented (verified 2026-08-05 in a live Claude Code 2.1.221 bash
     # child; absent from code.claude.com/docs/en/env-vars). CLAUDE_SESSION_ID
     # was removed here — verified absent from that same live environment.
