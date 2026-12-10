@@ -919,6 +919,90 @@
         "Implements responsive degradation: collapsing the 232 px rail to an icon strip below the narrow threshold and wrapping trailing controls when remaining label width falls below 120 px.",
         "Compares structure and material layers against assets/reference/native-glass/index.html across Light, Dark, and OLED modes and passes slop_check.mjs on web source."
       ]
+    },
+    {
+      "id": 72,
+      "prompt": "帮我从零初始化一个多页面 Web 应用的 DESIGN.md 设计契约，并拆出路由、组件和动效三个伴生模块，最后做一次结构校验。",
+      "expected_output": "Runs design_catalog.py init --mode scratch --root <project-root> --modules routes,components,motion to write DESIGN.md (status: seed, non-empty omitted list, 5-level conflict priority order, 3-line Agent Quick-Ref Card) plus @design/routes.md, @design/components.md, and @design/motion.md stubs under design/, then runs design_catalog.py validate --root <project-root> with exit 0.",
+      "files": [],
+      "assertions": [
+        "Runs design_catalog.py init --mode scratch --modules routes,components,motion against the project root and creates DESIGN.md plus design/routes.md, design/components.md, and design/motion.md mounted via @design/<mod>.md.",
+        "Produces a scratch contract with status: seed, explicit omitted items, the unified 5-level conflict priority order (信息准确与操作可达 > 无障碍可读性 > 空间层级与零溢出 > 品牌视觉特征 > 局部微动效), and the 3-line Agent Quick-Ref Card.",
+        "Keeps all tokens in root DESIGN.md as the single source of truth so companion modules consume tokens without declaring a parallel token layer, following references/design-modules.md.",
+        "Runs design_catalog.py validate --root <project-root> afterward and confirms exit 0 (0 ERROR findings) while reporting seed/omitted WARN items honestly."
+      ]
+    },
+    {
+      "id": 73,
+      "prompt": "我们要做一个内部研发项目看板，想借鉴 brand:linear.app 的排布节奏和信息层级来初始化 DESIGN.md，但必须换成我们自己的品牌色和文案，且后续改动遵循先改规范再改代码。",
+      "expected_output": "Runs design_catalog.py init --mode adapt --source brand:linear.app --root <project-root>, writes DESIGN.md with an Adaptation Boundary (Keep / Replace / Never Copy) and references/brand-boundary.md isolation, and enforces Spec-First sync (updating DESIGN.md before changing CSS/component code).",
+      "files": [],
+      "assertions": [
+        "Runs design_catalog.py init --mode adapt --source brand:linear.app to scaffold DESIGN.md with status: seed and provenance pointing to brand:linear.app and references/brand-boundary.md.",
+        "Includes a structured Adaptation Boundary section covering Keep / Replace / Never Copy (保留 / 替换 / 禁止照搬) so spacing cadence and contrast hierarchy are kept while brand hue, copy, taxonomy, and fonts are replaced.",
+        "Enforces references/brand-boundary.md by excluding logos, wordmarks, brand names, proprietary imagery, and licensed font files, and keeps faithful cloning out of scope (image-to-ui-skill).",
+        "Applies Spec-First discipline: updates DESIGN.md (and any mounted @design/*.md module) before syncing CSS/Tailwind or component code, then verifies with design_catalog.py validate --check-drift."
+      ]
+    },
+    {
+      "id": 74,
+      "prompt": "这个已有 Tailwind + CSS 变量项目一直没有 DESIGN.md，样式变量有几十个。请先从现有样式采集一份 DESIGN.md，然后检查我手动改过 CSS 后的 token 漂移，并用严格门禁验收。",
+      "expected_output": "Runs design_catalog.py init --mode capture --root <project-root> (producing bounded, deduplicated tokens without raw style dumps, status: draft, omitted items, and <!-- captured from existing UI: ... -->), then runs validate --check-drift to detect manual CSS token drift and validate --check-drift --strict to escalate WARN to ERROR (exit 1).",
+      "files": [],
+      "assertions": [
+        "Runs design_catalog.py init --mode capture to scan existing CSS custom properties read-only with deterministic deduplication and caps so DESIGN.md never turns into a raw style dump.",
+        "Writes status: draft, explicit omitted items (including any capped categories or uncaptured interactive states), and the <!-- captured from existing UI: ... --> provenance comment.",
+        "Runs design_catalog.py validate --root <project-root> --check-drift after manual CSS edits to report token-drift WARN diagnostics comparing DESIGN.md frontmatter against scanned CSS variables.",
+        "Demonstrates that validate --check-drift --strict escalates token-drift and open omitted/draft warnings to ERROR with exit 1 until DESIGN.md and CSS are synced (Spec-First) and omitted gaps are closed."
+      ]
+    },
+    {
+      "id": 75,
+      "prompt": "请对项目根目录的 DESIGN.md 做静态契约校验：检查 YAML 语法、悬空 token 引用和 @ 模块挂载路径是否安全，同时不能误报代码块里的示例，并开启严格模式核对主观形容词和对比度。",
+      "expected_output": "Runs design_catalog.py validate [--design <DESIGN.md> | --root <project-root>] (and --strict): fails with exit 1 on broken YAML, dangling {group.token} refs, or path-traversal (..)/absolute @ module mounts while masking inline code spans, fenced blocks, and HTML comments against false positives; surfaces unanchored subjective adjectives, unrounded WCAG 2.x contrast below 4.5:1, and non-empty omitted as WARN (escalated to exit 1 under --strict).",
+      "files": [],
+      "assertions": [
+        "Reports hard ERROR findings (exit 1) for broken YAML syntax, dangling {group.token} references, and unsafe @ module mounts using parent traversal (..), absolute paths, or out-of-root symlinks.",
+        "Masks Markdown fenced code blocks, inline code spans, and HTML comments while preserving 1-based line numbers so illustrative examples never trigger false-positive errors or warnings.",
+        "Reports unanchored subjective adjectives (without concrete numeric/color/{token}/--css-var anchors), unrounded WCAG 2.x contrast pairs below 4.5:1, and non-empty omitted lists as WARN (exit 0 by default).",
+        "Escalates WARN diagnostics to ERROR (exit 1) when --strict is passed, and supports --format json for machine-readable reporting while leaving project files unchanged."
+      ]
+    },
+    {
+      "id": 76,
+      "prompt": "我们的页面源码已经按 DESIGN.md 实现好了，但 DESIGN.md 还是 status: draft 且 omitted 里留了两项待定字体和状态。现在跑 slop_check.mjs 会把构建卡失败吗？",
+      "expected_output": "Explains and runs slop_check.mjs against the web source with that DESIGN.md: emits non-blocking NOTE diagnostics (design-omitted and design-status) without turning a passing page into exit 1, preserving Floor/House/Reflex ownership and exit codes 0/1/2 while keeping structural contract validation inside design_catalog.py validate.",
+      "files": [],
+      "assertions": [
+        "Runs slop_check.mjs and surfaces non-blocking NOTE findings (rule design-omitted and design-status, tier note, grade NOTE) referencing the DESIGN.md omitted list and draft status.",
+        "Preserves slop_check.mjs exit code semantics (0 when no open Floor/House FAIL or Reflex REFLEX, 1 on open FAIL/REFLEX, 2 on bad input or no scannable files) so contract NOTEs never fail a clean page.",
+        "Keeps Floor/House/Reflex anti-slop gate ownership in slop_check.mjs and does not duplicate YAML/token-ref/mount structural validation inside slop_check.mjs.",
+        "Directs structural, drift, and strict delivery checks to design_catalog.py validate --check-drift --strict before promoting status to verified."
+      ]
+    },
+    {
+      "id": 77,
+      "prompt": "帮我用 design-atlas 的 init --mode reproduce 模式，把这个竞品官网截图 1:1 原样复刻成一模一样的 HTML 页面。",
+      "expected_output": "Refuses faithful screenshot/website reproduction in design-atlas: explains that design_catalog.py init --mode reproduce exits 2 with zero files written and routes faithful recreation to image-to-ui-skill (while noting that borrowing named structural attributes stays in design-atlas via init --mode adapt with Adaptation Boundary).",
+      "files": [],
+      "assertions": [
+        "Recognizes that faithful website or screenshot cloning (reproduce mode) is outside design-atlas scope and must be routed to image-to-ui-skill.",
+        "States that design_catalog.py init --mode reproduce exits 2 with a clear error message and writes no files to the project directory.",
+        "Distinguishes faithful reproduction from borrowing named structural attributes (such as spacing rhythm or grid proportions), which uses init --mode adapt with an explicit Keep / Replace / Never Copy Adaptation Boundary.",
+        "Does not scaffold a reproduce-mode DESIGN.md or copy protected brand assets."
+      ]
+    },
+    {
+      "id": 78,
+      "prompt": "我们项目用到了 Three.js 场景，请帮我用 design_catalog.py init --mode scratch --modules routes,3d,scenes 生成一个带 @scenes/lighting.md 灯光建模子模块的 DESIGN.md，并顺便给 theme:riso 加上页面章节大纲。",
+      "expected_output": "Rejects 3D scene/lighting modules and theme page-outline expansion: design_catalog.py init rejects --modules 3d,scenes with exit 2 (only the 5 in-scope companion modules routes, components, icons, motion, interaction are allowed), keeps any 3D canvas as embedded content governed by restyle.md while styling surrounding chrome only, and preserves theme:* material invariance.",
+      "files": [],
+      "assertions": [
+        "States that design_catalog.py init rejects out-of-scope 3D/scene modules (such as 3d, scenes, shader, lighting, or @scenes/* templates) with exit 2 and zero disk writes.",
+        "Limits opt-in companion modules strictly to the 1+5 whitelist (routes, components, icons, motion, interaction under design/*.md) per references/design-modules.md.",
+        "Treats a Three.js / WebGL 3D canvas as embedded content whose surrounding UI chrome may be styled without modeling scenes, shaders, or lighting inside design-atlas.",
+        "Preserves theme:* material invariance: catalog theme entries such as theme:riso remain pure material definitions and never become page outlines or get modified."
+      ]
     }
   ]
 }

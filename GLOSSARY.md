@@ -45,3 +45,21 @@ _Avoid_: glassmorphism button, glossy widget
 **Evidence Anchor**:
 A provenance grade (`run`, `source`, or `未验证`) attached to a technical claim naming the exact execution build or pinned primary source that backs it.
 _Avoid_: verified (without anchor), proven, tested
+
+### Design Contract & Modular Specs
+
+**Design Contract**:
+The project-root `DESIGN.md` acting as the single source of truth for visual tokens, layout rules, interaction states, and verification criteria—optionally carrying `status` (`seed`, `draft`, or `verified`) and machine-readable `omitted` items—where every design change updates the file before syncing code (Spec-First).
+_Avoid_: style notes, prompt snippet, spec dump
+
+**Companion Module**:
+An opt-in, project-scoped sub-specification stored under `design/<domain>.md` and mounted from the root **Design Contract** via `@design/<domain>.md` for one of the five in-scope domains (`routes`, `components`, `icons`, `motion`, `interaction`), never embedded into catalog `theme:*` entries or used for 3D scene modeling.
+_Avoid_: sub-template, partial, 3D scene module
+
+**Adaptation Boundary**:
+The structured `Keep / Replace / Never Copy` table inside an `adapt`-mode **Design Contract** that separates borrowed visual structure and mechanics from product copy, business logic, and brand-protected assets.
+_Avoid_: clone checklist, style copy list
+
+**Token Drift**:
+Any mismatch between semantic token values declared in the **Design Contract** frontmatter and the live values defined in the project's CSS or Tailwind token layer.
+_Avoid_: style bug, CSS mismatch

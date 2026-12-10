@@ -1,6 +1,6 @@
 # Implement UI from DESIGN.md
 
-Use this file after the project root has a `DESIGN.md`. The goal is code whose tokens, components, and layout match that file, verified in a running page.
+Use this file after the project root has a `DESIGN.md`. The goal is code whose tokens, components, and layout match that file, verified in a running page. Follow **Spec-First** sync discipline: every visual, token, layout, or interaction change updates `DESIGN.md` (and any mounted `@design/<mod>.md`) first before syncing code, advancing `status` toward `verified` as open `omitted` items close (see [design-modules.md](design-modules.md)).
 
 ## 1. Detect the stack
 
@@ -29,6 +29,7 @@ A GPUI project reads [implementation-gpui.md](implementation-gpui.md) in place o
 3. Load fonts: use an open font that the entry names as a substitute, or a system stack. Do not download or embed a licensed brand font (see `brand-boundary.md`).
 4. Add `prefers-reduced-motion` handling and a `:focus-visible` style in the same global file.
 5. Check the contrast of each text/background pair that the entry's components use before you build components. Upstream pairs can fail WCAG AA: in `brand:claude`, white text on `primary` (#cc785c) is 3.28:1, below 4.5:1 for 14px button text. When a pair fails, change the token in `DESIGN.md` (for example, a darker button background or a larger, bolder label), record the change in `Known Gaps`, and then update the token layer.
+6. Verify **Token Drift** right after writing the token layer: run `python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>" --check-drift` (use `py -3` on Windows when `python` is unavailable) so CSS/Tailwind custom properties stay aligned 1:1 with `DESIGN.md` frontmatter.
 
 Example (plain CSS):
 
@@ -91,7 +92,7 @@ Build to `anti-slop.md` from the first line, not only at the end. The rules most
 
 ## 5. Verify at runtime
 
-Compile success is not visual verification. A GPUI project has no browser page: follow the Verify section of [implementation-gpui.md](implementation-gpui.md) (section 9) in place of the steps below, then continue with section 6. Every other project does these checks in a running page:
+Compile success is not visual verification. Follow the 4-layer verification order in [design-modules.md](design-modules.md) section 6: (1) document structure & contract gates (`python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>"`), (2) asset & token alignment (`--check-drift`), (3) multi-viewport layout & component states below, and (4) interaction & anti-AI-slop gates in section 6. A GPUI project has no browser page: follow the Verify section of [implementation-gpui.md](implementation-gpui.md) (section 9) in place of the browser steps below, then continue with section 6. Every other project does these checks in a running page:
 
 1. Start the dev server or open the HTML file in a browser.
 2. Take screenshots at a desktop width (about 1440px) and a mobile width (about 390px).
@@ -118,7 +119,7 @@ The script finds `DESIGN.md` by walking up from the first path; pass `--design <
 3. Walk the judged checklist in `anti-slop.md` section 6 against the screenshots from section 5. Fix what fails.
 4. Run the fresh-context review in `review-prompt.md`. On `fix`, apply the fixes and repeat from step 1; on `rebuild`, return to section 4.
 
-WARN lines are worth a look but do not block. The mechanical gates do not run in two cases: Node 20 or later is not available, or the script exits 2 with `no scannable files`. In either case, write in the report that the mechanical gates did not run and why, then walk every gate in `anti-slop.md` section 3 by hand. A Rust-only GPUI source directory is the second case. Its fresh-context review uses the native-window variant in `review-prompt.md`.
+WARN lines are worth a look but do not block. When `DESIGN.md` still has open `omitted` entries or `status: seed` / `draft`, `slop_check.mjs` also prints non-blocking `NOTE` lines (`design-omitted`, `design-status`). Before promoting `status` to `verified` for final delivery, resolve open `omitted` items and run `python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>" --check-drift --strict`. The mechanical gates do not run in two cases: Node 20 or later is not available, or the script exits 2 with `no scannable files`. In either case, write in the report that the mechanical gates did not run and why, then walk every gate in `anti-slop.md` section 3 by hand. A Rust-only GPUI source directory is the second case. Its fresh-context review uses the native-window variant in `review-prompt.md`.
 
 ## 7. Final report
 

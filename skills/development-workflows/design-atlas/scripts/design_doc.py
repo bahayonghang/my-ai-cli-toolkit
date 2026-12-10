@@ -1,0 +1,2940 @@
+#!/usr/bin/env python3
+"""Pure-stdlib DESIGN.md contract parser, validator, and init scaffolding engine.
+
+Parses stitch, theme, and legacy DESIGN.md files without third-party YAML
+dependencies, masks Markdown code and HTML comments while preserving exact
+1-based line numbers, runs structural, contrast, and CSS token-drift checks,
+and renders in-memory init contracts (scratch / adapt / capture) with 1+5
+companion module stubs. Never writes project files directly.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+import palette as colourway  # noqa: E402
+
+COMPANION_MODULES = ("routes", "components", "icons", "motion", "interaction")
+OUT_OF_SCOPE_3D_MODULES = frozenset(
+    {"3d", "scene", "scenes", "shader", "shaders", "lighting", "webgl", "three", "threejs"}
+)
+VALID_STATUSES = ("seed", "draft", "verified")
+INIT_MODES = ("scratch", "adapt", "capture")
+CAPTURE_MAX_COLORS = 24
+CAPTURE_MAX_DARK_COLORS = 16
+CAPTURE_MAX_TYPOGRAPHY = 8
+CAPTURE_MAX_ROUNDED = 8
+CAPTURE_MAX_SPACING = 10
+
+DEFAULT_CATALOG = SCRIPTS_DIR.parent / "assets" / "catalog"
+MAX_FILE_BYTES = 65536
+MAX_FRONTMATTER_COLORS = 80
+MAX_UNDECLARED_BODY_COLORS = 30
+
+PROVENANCE_RE = re.compile(
+    r"<!--\s*design-atlas:\s*entry=([^;\s]+);\s*source=([^;\s]+);[^>]*-->"
+)
+TOKEN_REF_RE = re.compile(r"\{([a-zA-Z][a-zA-Z0-9_-]*)\.([a-zA-Z0-9_-]+)\}")
+MODULE_MOUNT_RE = re.compile(
+    r"""(?:^|(?<=[\s(\[（【]))@([^\s)\]`'"<>，。；：！？）】》]+?\.md)(?=$|[\s)\],.;:!?，。；：！？）】》])""",
+    re.MULTILINE,
+)
+
+HTML_TAGS = frozenset(
+    {
+        "br", "hr", "img", "a", "p", "div", "span", "details", "summary",
+        "code", "pre", "kbd", "sup", "sub", "strong", "em", "small", "mark",
+        "svg", "table", "tr", "td", "th", "ul", "ol", "li",
+        "h1", "h2", "h3", "h4", "h5", "h6",
+        "input", "button", "label", "form", "section", "header", "footer",
+        "nav", "main", "article", "aside", "figure", "figcaption", "video",
+        "source", "link", "meta", "style", "script",
+    }
+)
+PLACEHOLDER_RE = re.compile(r"<([^<>\n]{1,80})>")
+HTML_TAG_INNER_RE = re.compile(r"^/?([a-zA-Z][a-zA-Z0-9]*)(?:\s[^>]*)?/?$")
+AUTOLINK_INNER_RE = re.compile(r"^(?:https?://|mailto:)", re.IGNORECASE)
+
+ADAPT_HEADING_RE = re.compile(
+    r"^(#{1,6})\s+.*(?:Adaptation\s+Boundary|迁移边界|适配边界)",
+    re.IGNORECASE,
+)
+ANY_HEADING_RE = re.compile(r"^(#{1,6})\s+")
+STRUCTURED_LINE_RE = re.compile(r"^\s*(?:\||(?:[-*+]|\d+\.)\s+)")
+PILLAR_KEEP_RE = re.compile(r"(?:\bKeep\b|保留)", re.IGNORECASE)
+PILLAR_REPLACE_RE = re.compile(r"(?:\bReplace\b|替换)", re.IGNORECASE)
+PILLAR_NEVER_COPY_RE = re.compile(r"(?:\bNever\s+Copy\b|禁止照搬|严禁照搬)", re.IGNORECASE)
+
+SUBJECTIVE_ZH_PHRASES = (
+    "高级感",
+    "呼吸感",
+    "现代极简",
+    "精致感",
+    "科技感",
+    "大气美观",
+    "优雅简洁",
+    "丝滑流畅",
+    "极致体验",
+    "时尚大气",
+)
+SUBJECTIVE_EN_PHRASES = (
+    r"\bclean\s+and\s+modern\b",
+    r"\bmodern\s+and\s+clean\b",
+    r"\bsleek\s+and\s+modern\b",
+    r"\bclean\s+aesthetic\b",
+    r"\bmodern\s+aesthetic\b",
+    r"\bpremium\s+feel\b",
+    r"\bvisually\s+appealing\b",
+    r"\buser-friendly\b",
+    r"\bclean,\s*minimalist\b",
+    r"\bairy\s+and\s+spacious\b",
+    r"\bpolished\s+and\s+refined\b",
+    r"\bsleek,\s*intuitive\b",
+    r"\beffortlessly\s+elegant\b",
+    r"\bshould\s+(?:feel|look|be)\s+(?:clean|modern|sleek|premium|elegant|nice|beautiful|intuitive|minimal)\b",
+)
+SUBJECTIVE_RE = re.compile(
+    "|".join(
+        [re.escape(p) for p in SUBJECTIVE_ZH_PHRASES] + list(SUBJECTIVE_EN_PHRASES)
+    ),
+    re.IGNORECASE,
+)
+LIST_OR_HEADING_NUM_PREFIX_RE = re.compile(r"^\s*(?:#{1,6}\s+)?(?:\d+(?:\.\d+)*[.)]?\s+)")
+CONCRETE_ANCHOR_RE = re.compile(
+    r"(?:"
+    r"#[0-9a-fA-F]{3,8}\b"
+    r"|\b(?:rgba?|hsla?|oklch)\s*\("
+    r"|\{[a-zA-Z][a-zA-Z0-9_-]*\.[a-zA-Z0-9_-]+\}"
+    r"|--[a-zA-Z0-9_-]+"
+    r"|\d+(?:\.\d+)?"
+    r")",
+    re.IGNORECASE,
+)
+
+PALETTE_MANAGED_BLOCK_RE = re.compile(
+    r"<!--\s*palette:begin\b[^>]*-->[\s\S]*?<!--\s*palette:end\b[^>]*-->",
+    re.IGNORECASE,
+)
+RAW_COLOR_LITERAL_RE = re.compile(
+    r"(?<![\w&-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b"
+    r"|\b(?:rgba?|hsla?|oklch)\([^)\n]+\)",
+    re.IGNORECASE,
+)
+
+CONTRAST_BASE_PAIRS: tuple[tuple[str, str], ...] = (
+    ("on-primary", "primary"),
+    ("on-accent", "accent"),
+    ("on-accent", "accent-fill"),
+    ("ink", "canvas"),
+    ("ink", "surface"),
+    ("ink", "background"),
+    ("ink", "paper"),
+    ("text-primary", "canvas"),
+    ("text-primary", "surface"),
+    ("text-primary", "background"),
+    ("body", "canvas"),
+    ("body", "surface"),
+    ("muted", "canvas"),
+    ("muted", "surface"),
+)
+CONTRAST_PAIRS: tuple[tuple[str, str], ...] = (
+    *CONTRAST_BASE_PAIRS,
+    ("on-dark", "surface-dark"),
+    *((f"{fg}-dark", f"{bg}-dark") for fg, bg in CONTRAST_BASE_PAIRS),
+)
+
+THEME_COLOR_ALIASES: dict[str, tuple[str, ...]] = {
+    "canvas": ("--color-paper", "--paper"),
+    "surface": ("--color-paper-2", "--paper-2"),
+    "surface-strong": ("--color-paper-3", "--paper-3"),
+    "primary": ("--color-accent", "--accent"),
+    "on-primary": ("--color-accent-ink", "--accent-ink"),
+    "ink-muted": ("--color-ink-2", "--ink-2"),
+}
+
+_INDEX_CACHE: dict[Path, dict] = {}
+_UPSTREAM_DANGLING_CACHE: dict[tuple[Path, str], frozenset[tuple[str, str]]] = {}
+
+
+class YamlParseError(ValueError):
+    """Raised when YAML frontmatter cannot be parsed."""
+
+    def __init__(self, message: str, line: int = 1) -> None:
+        super().__init__(message)
+        self.line = line
+
+
+# ---------------------------------------------------------------------------
+# Frontmatter splitting and pure-stdlib YAML parser
+# ---------------------------------------------------------------------------
+
+
+def split_frontmatter(text: str) -> tuple[str | None, str, int]:
+    """Split optional YAML frontmatter from Markdown body.
+
+    Strips an optional UTF-8 BOM and normalizes CRLF/CR to LF.
+    Returns (fm_text_or_None, body, body_start_line_1based).
+    Raises YamlParseError(line=1) if an opening '---' has no closing '---'.
+    """
+    if text.startswith("\ufeff"):
+        text = text[1:]
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+    lines = normalized.split("\n")
+    if lines and re.fullmatch(r"---[ \t]*", lines[0]):
+        for idx in range(1, len(lines)):
+            if re.fullmatch(r"---[ \t]*", lines[idx]):
+                fm_text = "\n".join(lines[1:idx])
+                body = "\n".join(lines[idx + 1 :])
+                return fm_text, body, idx + 2
+        raise YamlParseError("unterminated YAML frontmatter: missing closing '---'", line=1)
+    return None, normalized, 1
+
+
+def _indent_of(line: str, line_no: int) -> int:
+    spaces = 0
+    for ch in line:
+        if ch == " ":
+            spaces += 1
+        elif ch == "\t":
+            raise YamlParseError("tabs are not allowed in YAML indentation", line=line_no)
+        else:
+            break
+    return spaces
+
+
+def _is_blank_or_comment(line: str, line_no: int) -> bool:
+    if line.strip() == "":
+        return True
+    ind = _indent_of(line, line_no)
+    return line[ind:].startswith("#")
+
+
+def _unescape_double_quoted(raw: str, line_no: int) -> str:
+    out: list[str] = []
+    i = 0
+    n = len(raw)
+    escapes = {
+        '"': '"',
+        "\\": "\\",
+        "/": "/",
+        "b": "\b",
+        "f": "\f",
+        "n": "\n",
+        "r": "\r",
+        "t": "\t",
+        "0": "\0",
+        " ": " ",
+    }
+    while i < n:
+        ch = raw[i]
+        if ch == "\\":
+            if i + 1 >= n:
+                raise YamlParseError("unterminated escape sequence in double-quoted string", line=line_no)
+            nxt = raw[i + 1]
+            if nxt in escapes:
+                out.append(escapes[nxt])
+                i += 2
+            elif nxt == "u" and i + 5 < n:
+                hex_part = raw[i + 2 : i + 6]
+                if not re.fullmatch(r"[0-9a-fA-F]{4}", hex_part):
+                    raise YamlParseError(f"invalid unicode escape \\u{hex_part}", line=line_no)
+                out.append(chr(int(hex_part, 16)))
+                i += 6
+            elif nxt == "x" and i + 3 < n:
+                hex_part = raw[i + 2 : i + 4]
+                if not re.fullmatch(r"[0-9a-fA-F]{2}", hex_part):
+                    raise YamlParseError(f"invalid hex escape \\x{hex_part}", line=line_no)
+                out.append(chr(int(hex_part, 16)))
+                i += 4
+            else:
+                out.append(nxt)
+                i += 2
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
+
+
+def _strip_inline_comment(text: str, line_no: int, *, in_flow: bool = False) -> str:
+    """Strip quote-aware YAML inline comment (# preceded by whitespace or at start).
+
+    In YAML, quotes only delimit strings when starting a scalar (or a flow token),
+    so apostrophes inside plain scalars like "Anthropic's Claude" stay literal.
+    """
+    stripped_lead = text.lstrip(" \t")
+    if not stripped_lead:
+        return ""
+    if not in_flow and stripped_lead[0] not in ('"', "'", "[", "{"):
+        # Plain scalar: apostrophes and quotes are literal; only whitespace + '#' starts a comment
+        for i, ch in enumerate(text):
+            if ch == "#" and (i == 0 or text[i - 1] in (" ", "\t")):
+                return text[:i].rstrip(" \t")
+        return text.rstrip(" \t")
+
+    in_single = False
+    in_double = False
+    can_open_quote = True
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if in_double:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == '"':
+                in_double = False
+                can_open_quote = False
+            i += 1
+            continue
+        if in_single:
+            if ch == "'":
+                if i + 1 < n and text[i + 1] == "'":
+                    i += 2
+                    continue
+                in_single = False
+                can_open_quote = False
+            i += 1
+            continue
+        if can_open_quote and ch == '"':
+            in_double = True
+            i += 1
+            continue
+        if can_open_quote and ch == "'":
+            in_single = True
+            i += 1
+            continue
+        if ch == "#" and (i == 0 or text[i - 1] in (" ", "\t")):
+            return text[:i].rstrip(" \t")
+        can_open_quote = ch in (" ", "\t", "[", "{", ",", ":")
+        i += 1
+    if in_single or in_double:
+        raise YamlParseError("unclosed quoted string", line=line_no)
+    return text.rstrip(" \t")
+
+
+def _parse_plain_scalar(text: str) -> object:
+    if text == "" or text in ("null", "Null", "NULL", "~"):
+        return None
+    if text in ("true", "True", "TRUE"):
+        return True
+    if text in ("false", "False", "FALSE"):
+        return False
+    if re.fullmatch(r"[+-]?[0-9]+", text):
+        try:
+            return int(text)
+        except ValueError:
+            return text
+    if re.fullmatch(r"[+-]?(?:[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", text):
+        try:
+            return float(text)
+        except ValueError:
+            return text
+    return text
+
+
+def _parse_scalar(text: str, line_no: int) -> object:
+    cleaned = _strip_inline_comment(text, line_no).strip()
+    if not cleaned:
+        return None
+    if cleaned[0] == '"':
+        i = 1
+        n = len(cleaned)
+        while i < n:
+            if cleaned[i] == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if cleaned[i] == '"':
+                trailing = cleaned[i + 1 :].strip()
+                if trailing:
+                    raise YamlParseError(
+                        f"unexpected trailing content after double-quoted string: {trailing!r}",
+                        line=line_no,
+                    )
+                return _unescape_double_quoted(cleaned[1:i], line_no)
+            i += 1
+        raise YamlParseError("unclosed double-quoted string", line=line_no)
+    if cleaned[0] == "'":
+        i = 1
+        n = len(cleaned)
+        chars: list[str] = []
+        while i < n:
+            if cleaned[i] == "'":
+                if i + 1 < n and cleaned[i + 1] == "'":
+                    chars.append("'")
+                    i += 2
+                    continue
+                trailing = cleaned[i + 1 :].strip()
+                if trailing:
+                    raise YamlParseError(
+                        f"unexpected trailing content after single-quoted string: {trailing!r}",
+                        line=line_no,
+                    )
+                return "".join(chars)
+            chars.append(cleaned[i])
+            i += 1
+        raise YamlParseError("unclosed single-quoted string", line=line_no)
+    return _parse_plain_scalar(cleaned)
+
+
+def _split_mapping_line(content: str, line_no: int) -> tuple[str, str] | None:
+    """Split 'key: value' (supporting quoted keys) or return None if not a mapping line."""
+    if not content:
+        return None
+    if content[0] == '"':
+        i = 1
+        n = len(content)
+        while i < n:
+            if content[i] == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if content[i] == '"':
+                key = _unescape_double_quoted(content[1:i], line_no)
+                rest = content[i + 1 :].lstrip(" ")
+                if rest.startswith(":"):
+                    after = rest[1:]
+                    if after == "" or after[0] in (" ", "\t"):
+                        return key, after.lstrip(" \t")
+                return None
+            i += 1
+        raise YamlParseError("unclosed double-quoted mapping key", line=line_no)
+    if content[0] == "'":
+        i = 1
+        n = len(content)
+        chars: list[str] = []
+        while i < n:
+            if content[i] == "'":
+                if i + 1 < n and content[i + 1] == "'":
+                    chars.append("'")
+                    i += 2
+                    continue
+                key = "".join(chars)
+                rest = content[i + 1 :].lstrip(" ")
+                if rest.startswith(":"):
+                    after = rest[1:]
+                    if after == "" or after[0] in (" ", "\t"):
+                        return key, after.lstrip(" \t")
+                return None
+            chars.append(content[i])
+            i += 1
+        raise YamlParseError("unclosed single-quoted mapping key", line=line_no)
+    if content[0] in ("[", "{"):
+        return None
+    in_single = False
+    in_double = False
+    i = 0
+    n = len(content)
+    while i < n:
+        ch = content[i]
+        if in_double:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == '"':
+                in_double = False
+            i += 1
+            continue
+        if in_single:
+            if ch == "'":
+                if i + 1 < n and content[i + 1] == "'":
+                    i += 2
+                    continue
+                in_single = False
+            i += 1
+            continue
+        if ch == '"':
+            in_double = True
+        elif ch == "'":
+            in_single = True
+        elif ch == "#" and (i == 0 or content[i - 1] in (" ", "\t")):
+            return None
+        elif ch == ":" and (i + 1 == n or content[i + 1] in (" ", "\t")):
+            key = content[:i].strip()
+            if not key:
+                raise YamlParseError("empty mapping key before ':'", line=line_no)
+            return key, content[i + 1 :].lstrip(" \t")
+        i += 1
+    return None
+
+
+class _FlowParser:
+    """Recursive parser for YAML flow lists [...] and flow maps {...}."""
+
+    def __init__(self, text: str, line_no: int) -> None:
+        self.text = text
+        self.line_no = line_no
+        self.pos = 0
+        self.n = len(text)
+
+    def _skip_ws(self) -> None:
+        while self.pos < self.n and self.text[self.pos] in " \t\n":
+            self.pos += 1
+
+    def parse(self) -> object:
+        self._skip_ws()
+        value = self._parse_value(in_map_key=False)
+        self._skip_ws()
+        if self.pos < self.n:
+            raise YamlParseError(
+                f"unexpected trailing token in flow syntax: {self.text[self.pos:]!r}",
+                line=self.line_no,
+            )
+        return value
+
+    def _parse_value(self, *, in_map_key: bool) -> object:
+        self._skip_ws()
+        if self.pos >= self.n:
+            raise YamlParseError("unexpected end of flow syntax", line=self.line_no)
+        ch = self.text[self.pos]
+        if ch == "[":
+            return self._parse_list()
+        if ch == "{":
+            return self._parse_map()
+        if ch == '"':
+            return self._parse_double_quoted()
+        if ch == "'":
+            return self._parse_single_quoted()
+        if ch in ("]", "}", ","):
+            raise YamlParseError(f"unexpected {ch!r} in flow syntax", line=self.line_no)
+        return self._parse_plain(in_map_key=in_map_key)
+
+    def _parse_double_quoted(self) -> str:
+        self.pos += 1
+        start = self.pos
+        while self.pos < self.n:
+            ch = self.text[self.pos]
+            if ch == "\\" and self.pos + 1 < self.n:
+                self.pos += 2
+                continue
+            if ch == '"':
+                raw = self.text[start : self.pos]
+                self.pos += 1
+                return _unescape_double_quoted(raw, self.line_no)
+            self.pos += 1
+        raise YamlParseError("unclosed double-quoted string in flow syntax", line=self.line_no)
+
+    def _parse_single_quoted(self) -> str:
+        self.pos += 1
+        chars: list[str] = []
+        while self.pos < self.n:
+            ch = self.text[self.pos]
+            if ch == "'":
+                if self.pos + 1 < self.n and self.text[self.pos + 1] == "'":
+                    chars.append("'")
+                    self.pos += 2
+                    continue
+                self.pos += 1
+                return "".join(chars)
+            chars.append(ch)
+            self.pos += 1
+        raise YamlParseError("unclosed single-quoted string in flow syntax", line=self.line_no)
+
+    def _parse_plain(self, *, in_map_key: bool) -> object:
+        start = self.pos
+        while self.pos < self.n:
+            ch = self.text[self.pos]
+            if ch in (",", "]", "}", "[", "{"):
+                break
+            if in_map_key and ch == ":":
+                if self.pos + 1 == self.n or self.text[self.pos + 1] in " \t\n,]}":
+                    break
+            self.pos += 1
+        raw = self.text[start : self.pos].strip()
+        if not raw:
+            raise YamlParseError("empty token in flow syntax", line=self.line_no)
+        return _parse_plain_scalar(raw)
+
+    def _parse_list(self) -> list[object]:
+        self.pos += 1  # consume '['
+        items: list[object] = []
+        self._skip_ws()
+        if self.pos < self.n and self.text[self.pos] == "]":
+            self.pos += 1
+            return items
+        while True:
+            self._skip_ws()
+            if self.pos >= self.n:
+                raise YamlParseError("unclosed '[' in flow list", line=self.line_no)
+            items.append(self._parse_value(in_map_key=False))
+            self._skip_ws()
+            if self.pos >= self.n:
+                raise YamlParseError("unclosed '[' in flow list", line=self.line_no)
+            ch = self.text[self.pos]
+            if ch == ",":
+                self.pos += 1
+                self._skip_ws()
+                if self.pos < self.n and self.text[self.pos] == "]":
+                    self.pos += 1
+                    return items
+            elif ch == "]":
+                self.pos += 1
+                return items
+            else:
+                raise YamlParseError(
+                    f"expected ',' or ']' in flow list, got {ch!r}",
+                    line=self.line_no,
+                )
+
+    def _parse_map(self) -> dict[object, object]:
+        self.pos += 1  # consume '{'
+        out: dict[object, object] = {}
+        self._skip_ws()
+        if self.pos < self.n and self.text[self.pos] == "}":
+            self.pos += 1
+            return out
+        while True:
+            self._skip_ws()
+            if self.pos >= self.n:
+                raise YamlParseError("unclosed '{' in flow map", line=self.line_no)
+            key = self._parse_value(in_map_key=True)
+            self._skip_ws()
+            if self.pos >= self.n or self.text[self.pos] != ":":
+                raise YamlParseError("expected ':' in flow map", line=self.line_no)
+            self.pos += 1
+            self._skip_ws()
+            if self.pos < self.n and self.text[self.pos] in (",", "}"):
+                val: object = None
+            else:
+                val = self._parse_value(in_map_key=False)
+            out[key] = val
+            self._skip_ws()
+            if self.pos >= self.n:
+                raise YamlParseError("unclosed '{' in flow map", line=self.line_no)
+            ch = self.text[self.pos]
+            if ch == ",":
+                self.pos += 1
+                self._skip_ws()
+                if self.pos < self.n and self.text[self.pos] == "}":
+                    self.pos += 1
+                    return out
+            elif ch == "}":
+                self.pos += 1
+                return out
+            else:
+                raise YamlParseError(
+                    f"expected ',' or '}}' in flow map, got {ch!r}",
+                    line=self.line_no,
+                )
+
+
+BLOCK_SCALAR_RE = re.compile(r"^([|>])(?:([+-])([1-9])?|([1-9])([+-])?)?$")
+
+
+def _flow_depth_delta(text: str, line_no: int) -> int:
+    """Return net bracket/brace depth change outside quoted strings."""
+    depth = 0
+    in_single = False
+    in_double = False
+    can_open_quote = True
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if in_double:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == '"':
+                in_double = False
+                can_open_quote = False
+            i += 1
+            continue
+        if in_single:
+            if ch == "'":
+                if i + 1 < n and text[i + 1] == "'":
+                    i += 2
+                    continue
+                in_single = False
+                can_open_quote = False
+            i += 1
+            continue
+        if can_open_quote and ch == '"':
+            in_double = True
+        elif can_open_quote and ch == "'":
+            in_single = True
+        elif ch in ("[", "{"):
+            depth += 1
+            can_open_quote = True
+        elif ch in ("]", "}"):
+            depth -= 1
+            can_open_quote = False
+        else:
+            can_open_quote = ch in (" ", "\t", ",", ":")
+        i += 1
+    if in_single or in_double:
+        raise YamlParseError("unclosed quoted string in flow collection", line=line_no)
+    return depth
+
+
+def _is_seq_line(content: str) -> bool:
+    return content == "-" or content.startswith(("- ", "-\t"))
+
+
+class _YamlParser:
+    def __init__(self, fm_text: str, start_line: int) -> None:
+        raw_lines = fm_text.split("\n")
+        self.lines: list[tuple[int, str]] = [
+            (start_line + idx, line) for idx, line in enumerate(raw_lines)
+        ]
+        self.n = len(self.lines)
+        self.pos = 0
+        self.line_map: dict[str, int] = {}
+
+    def _skip_ignorable(self) -> None:
+        while self.pos < self.n:
+            line_no, line = self.lines[self.pos]
+            if _is_blank_or_comment(line, line_no):
+                self.pos += 1
+            else:
+                break
+
+    def parse(self) -> tuple[object, dict[str, int]]:
+        self._skip_ignorable()
+        if self.pos >= self.n:
+            return None, self.line_map
+        line_no, line = self.lines[self.pos]
+        root_indent = _indent_of(line, line_no)
+        content = line[root_indent:]
+        if _is_seq_line(content):
+            result: object = self._parse_sequence(root_indent, "")
+        elif content.startswith(("[", "{")):
+            self.pos += 1
+            result = self._parse_flow_stream(content, line_no)
+        elif _split_mapping_line(content, line_no) is not None:
+            result = self._parse_mapping(root_indent, "")
+        else:
+            self.pos += 1
+            result = _parse_scalar(content, line_no)
+        self._skip_ignorable()
+        if self.pos < self.n:
+            rem_line_no, _ = self.lines[self.pos]
+            raise YamlParseError("unexpected indentation or trailing YAML content", line=rem_line_no)
+        return result, self.line_map
+
+    def _parse_flow_stream(self, first_chunk: str, start_line: int) -> object:
+        stripped = _strip_inline_comment(first_chunk, start_line, in_flow=True)
+        parts = [stripped]
+        depth = _flow_depth_delta(stripped, start_line)
+        while depth > 0:
+            if self.pos >= self.n:
+                raise YamlParseError("unclosed flow collection", line=start_line)
+            ln, raw = self.lines[self.pos]
+            self.pos += 1
+            if raw.strip() == "":
+                continue
+            _indent_of(raw, ln)
+            chunk = _strip_inline_comment(raw.strip(), ln, in_flow=True)
+            if not chunk:
+                continue
+            parts.append(chunk)
+            depth += _flow_depth_delta(chunk, ln)
+        joined = " ".join(parts)
+        return _FlowParser(joined, start_line).parse()
+
+    def _parse_block_scalar(self, header: str, parent_indent: int) -> str:
+        m = BLOCK_SCALAR_RE.fullmatch(header)
+        if not m:
+            raise YamlParseError(f"invalid block scalar header {header!r}", line=self.lines[self.pos - 1][0])
+        style = m.group(1)
+        chomp = m.group(2) or m.group(5) or ""
+        indent_str = m.group(3) or m.group(4)
+        block_indent: int | None = (
+            parent_indent + int(indent_str) if indent_str else None
+        )
+        raw_collected: list[tuple[int, str, bool]] = []  # (line_no, raw_line, is_blank)
+        while self.pos < self.n:
+            ln, raw = self.lines[self.pos]
+            if raw.strip() == "":
+                raw_collected.append((ln, raw, True))
+                self.pos += 1
+                continue
+            # Leading spaces before block_indent cannot contain tabs
+            spaces = 0
+            for ch in raw:
+                if ch == " ":
+                    spaces += 1
+                elif ch == "\t":
+                    if block_indent is None or spaces < block_indent:
+                        raise YamlParseError("tabs are not allowed in YAML indentation", line=ln)
+                    break
+                else:
+                    break
+            if block_indent is None:
+                if spaces <= parent_indent:
+                    break
+                block_indent = spaces
+            elif spaces < block_indent:
+                break
+            raw_collected.append((ln, raw, False))
+            self.pos += 1
+
+        if block_indent is None:
+            if chomp == "+":
+                return "\n" * len(raw_collected)
+            return ""
+
+        # Trim trailing blank lines for chomping calculation
+        trailing_blanks = 0
+        while raw_collected and raw_collected[-1][2]:
+            raw_collected.pop()
+            trailing_blanks += 1
+
+        content_lines: list[str] = []
+        for _ln, raw, is_blank in raw_collected:
+            if is_blank:
+                content_lines.append("")
+            else:
+                content_lines.append(raw[block_indent:])
+
+        if not content_lines:
+            if chomp == "+":
+                return "\n" * trailing_blanks
+            return ""
+
+        if style == "|":
+            body = "\n".join(content_lines)
+        else:
+            # Folded scalar '>'
+            folded: list[str] = []
+            idx = 0
+            total = len(content_lines)
+            while idx < total:
+                cur = content_lines[idx]
+                if cur == "":
+                    folded.append("\n")
+                    idx += 1
+                    continue
+                is_more_indented = cur[0] in (" ", "\t")
+                folded.append(cur)
+                if idx + 1 < total:
+                    nxt = content_lines[idx + 1]
+                    if nxt == "":
+                        # Blank line ends paragraph; collapse one newline unless more-indented
+                        if is_more_indented:
+                            folded.append("\n")
+                    elif is_more_indented or nxt[0] in (" ", "\t"):
+                        folded.append("\n")
+                    else:
+                        folded.append(" ")
+                idx += 1
+            body = "".join(folded)
+
+        if chomp == "-":
+            return body
+        if chomp == "+":
+            return body + "\n" + ("\n" * trailing_blanks)
+        return body + "\n"
+
+    def _parse_value_after_colon(
+        self, rest: str, line_no: int, key_indent: int, full_key: str
+    ) -> object:
+        if rest:
+            stripped = _strip_inline_comment(rest, line_no).strip()
+            if not stripped:
+                return self._parse_nested_or_none(key_indent, full_key)
+            if BLOCK_SCALAR_RE.fullmatch(stripped):
+                return self._parse_block_scalar(stripped, key_indent)
+            if stripped[0] in ("[", "{"):
+                return self._parse_flow_stream(rest, line_no)
+            return _parse_scalar(rest, line_no)
+        return self._parse_nested_or_none(key_indent, full_key)
+
+    def _parse_nested_or_none(self, key_indent: int, full_key: str) -> object:
+        self._skip_ignorable()
+        if self.pos >= self.n:
+            return None
+        next_ln, next_raw = self.lines[self.pos]
+        next_ind = _indent_of(next_raw, next_ln)
+        next_content = next_raw[next_ind:]
+        if next_ind > key_indent:
+            if _is_seq_line(next_content):
+                return self._parse_sequence(next_ind, full_key)
+            if next_content.startswith(("[", "{")):
+                self.pos += 1
+                return self._parse_flow_stream(next_content, next_ln)
+            return self._parse_mapping(next_ind, full_key)
+        if next_ind == key_indent and _is_seq_line(next_content):
+            return self._parse_sequence(next_ind, full_key)
+        return None
+
+    def _parse_mapping(self, expected_indent: int, prefix: str) -> dict[str, object]:
+        out: dict[str, object] = {}
+        while self.pos < self.n:
+            self._skip_ignorable()
+            if self.pos >= self.n:
+                break
+            line_no, line = self.lines[self.pos]
+            ind = _indent_of(line, line_no)
+            if ind < expected_indent:
+                break
+            if ind > expected_indent:
+                raise YamlParseError(
+                    f"unexpected indentation (got {ind}, expected {expected_indent})",
+                    line=line_no,
+                )
+            content = line[ind:]
+            if _is_seq_line(content):
+                break
+            pair = _split_mapping_line(content, line_no)
+            if pair is None:
+                raise YamlParseError("expected 'key: value' mapping entry", line=line_no)
+            key, rest = pair
+            full_key = f"{prefix}.{key}" if prefix else key
+            self.line_map[full_key] = line_no
+            self.pos += 1
+            out[key] = self._parse_value_after_colon(rest, line_no, expected_indent, full_key)
+        return out
+
+    def _parse_sequence(self, expected_indent: int, prefix: str) -> list[object]:
+        items: list[object] = []
+        while self.pos < self.n:
+            self._skip_ignorable()
+            if self.pos >= self.n:
+                break
+            line_no, line = self.lines[self.pos]
+            ind = _indent_of(line, line_no)
+            if ind < expected_indent:
+                break
+            if ind > expected_indent:
+                raise YamlParseError(
+                    f"unexpected indentation in sequence (got {ind}, expected {expected_indent})",
+                    line=line_no,
+                )
+            content = line[ind:]
+            if not _is_seq_line(content):
+                break
+            after_dash = content[1:]
+            if after_dash.startswith("\t"):
+                raise YamlParseError("tabs are not allowed after '-' in sequence", line=line_no)
+            ws_len = len(after_dash) - len(after_dash.lstrip(" "))
+            item_indent = ind + 1 + ws_len
+            rest = after_dash[ws_len:]
+            self.pos += 1
+            stripped = _strip_inline_comment(rest, line_no).strip() if rest else ""
+            if not stripped:
+                self._skip_ignorable()
+                if self.pos < self.n:
+                    nln, nraw = self.lines[self.pos]
+                    nind = _indent_of(nraw, nln)
+                    ncontent = nraw[nind:]
+                    if nind > expected_indent:
+                        if _is_seq_line(ncontent):
+                            items.append(self._parse_sequence(nind, prefix))
+                        elif ncontent.startswith(("[", "{")):
+                            self.pos += 1
+                            items.append(self._parse_flow_stream(ncontent, nln))
+                        else:
+                            items.append(self._parse_mapping(nind, prefix))
+                        continue
+                items.append(None)
+                continue
+            if BLOCK_SCALAR_RE.fullmatch(stripped):
+                items.append(self._parse_block_scalar(stripped, expected_indent))
+                continue
+            if stripped[0] in ("[", "{"):
+                items.append(self._parse_flow_stream(rest, line_no))
+                continue
+            pair = _split_mapping_line(rest, line_no)
+            if pair is not None:
+                key, val_rest = pair
+                entry: dict[str, object] = {}
+                entry[key] = self._parse_value_after_colon(val_rest, line_no, item_indent, "")
+                # Merge any following keys at item_indent into this mapping item
+                self._skip_ignorable()
+                if self.pos < self.n:
+                    nln, nraw = self.lines[self.pos]
+                    nind = _indent_of(nraw, nln)
+                    if nind == item_indent and not _is_seq_line(nraw[nind:]):
+                        entry.update(self._parse_mapping(item_indent, ""))
+                items.append(entry)
+                continue
+            items.append(_parse_scalar(rest, line_no))
+        return items
+
+
+def parse_yaml_frontmatter(fm_text: str, start_line: int = 2) -> tuple[object, dict[str, int]]:
+    """Parse YAML frontmatter with pure stdlib and return (data, line_map)."""
+    parser = _YamlParser(fm_text, start_line)
+    return parser.parse()
+
+
+# ---------------------------------------------------------------------------
+# Line-preserving Markdown code and HTML comment masking
+# ---------------------------------------------------------------------------
+
+
+def _mask_fenced_blocks(text: str) -> str:
+    """Replace non-newline characters inside fenced code blocks with spaces."""
+    lines = text.split("\n")
+    out: list[str] = []
+    fence_char: str | None = None
+    fence_len = 0
+    for line in lines:
+        if fence_char is None:
+            m = re.match(r"^[ ]*(`{3,}|~{3,})(.*)$", line)
+            if m and not (m.group(1)[0] == "`" and "`" in m.group(2)):
+                fence_char = m.group(1)[0]
+                fence_len = len(m.group(1))
+                out.append(" " * len(line))
+            else:
+                out.append(line)
+        else:
+            out.append(" " * len(line))
+            close_re = re.compile(
+                rf"^[ ]*{re.escape(fence_char)}{{{fence_len},}}[ \t]*$"
+            )
+            if close_re.match(line):
+                fence_char = None
+                fence_len = 0
+    return "\n".join(out)
+
+
+def _mask_inline_code_segment(segment: str) -> str:
+    """Mask inline backtick code spans within one paragraph segment."""
+    chars = list(segment)
+    n = len(segment)
+    i = 0
+    while i < n:
+        if segment[i] == "`":
+            j = i
+            while j < n and segment[j] == "`":
+                j += 1
+            ticks = j - i
+            k = j
+            close_end = -1
+            while k < n:
+                if segment[k] == "`":
+                    end = k
+                    while end < n and segment[end] == "`":
+                        end += 1
+                    if end - k == ticks:
+                        close_end = end
+                        break
+                    k = end
+                else:
+                    k += 1
+            if close_end != -1:
+                for p in range(i, close_end):
+                    if chars[p] != "\n":
+                        chars[p] = " "
+                i = close_end
+            else:
+                i = j
+        else:
+            i += 1
+    return "".join(chars)
+
+
+def mask_markdown_code(text: str) -> str:
+    """Mask fenced code blocks and inline backtick code spans, preserving line numbers.
+
+    Inline backtick spans are bounded by blank lines (CommonMark paragraph boundaries)
+    so an unclosed backtick in one paragraph never corrupts later paragraphs.
+    """
+    no_fences = _mask_fenced_blocks(text)
+    # Split on blank-line separators while preserving exact separators
+    parts = re.split(r"(\n[ \t]*\n)", no_fences)
+    masked_parts = [
+        part if idx % 2 == 1 else _mask_inline_code_segment(part)
+        for idx, part in enumerate(parts)
+    ]
+    return "".join(masked_parts)
+
+
+def mask_html_comments(text: str) -> str:
+    """Replace non-newline characters inside <!-- ... --> comments with spaces."""
+    return re.sub(
+        r"<!--[\s\S]*?-->",
+        lambda m: re.sub(r"[^\n]", " ", m.group(0)),
+        text,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Color, contrast, and token-drift helpers
+# ---------------------------------------------------------------------------
+
+
+def _dc():
+    import design_catalog as dc  # noqa: PLC0415
+
+    return dc
+
+
+def _parse_alpha_token(raw: str) -> float | None:
+    s = raw.strip()
+    try:
+        if s.endswith("%"):
+            val = float(s[:-1].strip()) / 100.0
+        else:
+            val = float(s)
+    except ValueError:
+        return None
+    if 0.0 <= val <= 1.0:
+        return val
+    return None
+
+
+def _parse_func_color_alpha(
+    raw_value: str, inner: str, dc: object
+) -> tuple[str, float] | None:
+    alpha = 1.0
+    if "/" in inner:
+        _left, right = inner.split("/", 1)
+        parsed_alpha = _parse_alpha_token(right)
+        if parsed_alpha is None:
+            return None
+        alpha = parsed_alpha
+    else:
+        parts = [p for p in re.split(r"[\s,]+", inner) if p]
+        if len(parts) == 4:
+            parsed_alpha = _parse_alpha_token(parts[3])
+            if parsed_alpha is None:
+                return None
+            alpha = parsed_alpha
+    detail = dc.color_detail(raw_value)
+    if detail is None:
+        return None
+    return detail["hex"].upper(), alpha
+
+
+def _parse_color_with_alpha(value: str) -> tuple[str, float] | None:
+    """Parse CSS color string into (uppercase #RRGGBB, alpha 0..1) or None."""
+    if not isinstance(value, str):
+        return None
+    v = value.strip()
+    if not v:
+        return None
+    low = v.lower()
+    dc = _dc()
+
+    m = re.fullmatch(r"#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})", low)
+    if m:
+        h = m.group(1)
+        if len(h) == 3:
+            rgb_hex = "#" + "".join(c * 2 for c in h).upper()
+            return rgb_hex, 1.0
+        if len(h) == 4:
+            rgb_hex = "#" + "".join(c * 2 for c in h[:3]).upper()
+            alpha = int(h[3] * 2, 16) / 255.0
+            return rgb_hex, alpha
+        if len(h) == 6:
+            return f"#{h.upper()}", 1.0
+        return f"#{h[:6].upper()}", int(h[6:8], 16) / 255.0
+
+    m = re.fullmatch(r"(?:rgba?|hsla?)\(([^)]+)\)", low)
+    if m:
+        return _parse_func_color_alpha(v, m.group(1).strip(), dc)
+
+    m = re.fullmatch(r"oklch\(([^)]+)\)", low)
+    if m:
+        inner = m.group(1).strip()
+        alpha = 1.0
+        if "/" in inner:
+            left, right = inner.split("/", 1)
+            parsed_alpha = _parse_alpha_token(right)
+            if parsed_alpha is None:
+                return None
+            alpha = parsed_alpha
+            base = f"oklch({left.strip()})"
+        else:
+            base = v
+        detail = dc.color_detail(base)
+        if detail is None:
+            return None
+        return detail["hex"].upper(), alpha
+
+    return None
+
+
+def _normalize_color_key(value: str) -> str:
+    parsed = _parse_color_with_alpha(value)
+    if parsed is not None:
+        rgb_hex, alpha = parsed
+        return f"{rgb_hex.lower()}@{round(alpha, 2):.2f}"
+    return re.sub(r"\s+", " ", value.strip().lower())
+
+
+def _colors_equal(a: str, b: str) -> bool:
+    pa = _parse_color_with_alpha(a)
+    pb = _parse_color_with_alpha(b)
+    if pa is not None and pb is not None:
+        return pa[0].lower() == pb[0].lower() and abs(pa[1] - pb[1]) <= 0.01
+    return re.sub(r"\s+", " ", a.strip().lower()) == re.sub(r"\s+", " ", b.strip().lower())
+
+
+def _normalize_dimension(value: object) -> str:
+    text = re.sub(r"\s+", " ", str(value).strip().lower())
+    m = re.fullmatch(r"([+-]?(?:\d+\.?\d*|\.\d+))\s*([a-z%]*)", text)
+    if not m:
+        return text
+    num = float(m.group(1))
+    unit = m.group(2)
+    if num == 0.0:
+        return "0"
+    if num.is_integer():
+        num_str = str(int(num))
+    else:
+        num_str = f"{num:.6f}".rstrip("0").rstrip(".")
+    return f"{num_str}{unit}"
+
+
+def _normalize_font_family(value: object) -> str:
+    parts = [p.strip() for p in str(value).split(",")]
+    cleaned: list[str] = []
+    for part in parts:
+        if len(part) >= 2 and part[0] == part[-1] and part[0] in ('"', "'"):
+            part = part[1:-1]
+        part = re.sub(r"\s+", " ", part.strip()).lower()
+        if part:
+            cleaned.append(part)
+    return ", ".join(cleaned)
+
+
+def _resolve_fm_token_ref(value: object, fm: dict[str, object]) -> str | None:
+    """Resolve a frontmatter string or single {group.key} reference to a concrete string."""
+    if not isinstance(value, str):
+        return None
+    cur = value.strip()
+    for _ in range(4):
+        m = TOKEN_REF_RE.fullmatch(cur)
+        if not m:
+            break
+        group, key = m.group(1), m.group(2)
+        norm_group = "components" if group == "component" else group
+        table = fm.get(norm_group)
+        if not isinstance(table, dict) or key not in table:
+            break
+        target = table[key]
+        if not isinstance(target, str):
+            break
+        cur = target.strip()
+    return cur
+
+
+# ---------------------------------------------------------------------------
+# Upstream catalog dangling-ref baseline (general, non-hardcoded)
+# ---------------------------------------------------------------------------
+
+
+def _load_catalog_index(catalog_dir: Path) -> dict | None:
+    resolved = catalog_dir.resolve()
+    if resolved in _INDEX_CACHE:
+        return _INDEX_CACHE[resolved]
+    index_path = resolved / "index.json"
+    if not index_path.is_file():
+        return None
+    try:
+        data = json.loads(index_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    _INDEX_CACHE[resolved] = data
+    return data
+
+
+def _token_exists(fm: dict[str, object], group: str, token: str) -> bool:
+    norm_group = "components" if group == "component" else group
+    table = fm.get(norm_group)
+    if isinstance(table, dict) and token in table:
+        return True
+    if group != norm_group:
+        alt = fm.get(group)
+        if isinstance(alt, dict) and token in alt:
+            return True
+    return False
+
+
+def _upstream_dangling_body_refs(
+    raw_text: str, catalog_dir: Path | None
+) -> frozenset[tuple[str, str]]:
+    """Collect pre-existing dangling (norm_group, token) body refs for an upstream entry."""
+    m = PROVENANCE_RE.search(raw_text)
+    if not m:
+        return frozenset()
+    entry_id, source = m.group(1), m.group(2)
+    if source == "first-party":
+        return frozenset()
+    cat = (catalog_dir or DEFAULT_CATALOG).resolve()
+    cache_key = (cat, entry_id)
+    if cache_key in _UPSTREAM_DANGLING_CACHE:
+        return _UPSTREAM_DANGLING_CACHE[cache_key]
+    index = _load_catalog_index(cat)
+    if not index:
+        return frozenset()
+    entry = next(
+        (e for e in index.get("entries", []) if e.get("id") == entry_id),
+        None,
+    )
+    if entry is None or entry.get("source") == "first-party":
+        _UPSTREAM_DANGLING_CACHE[cache_key] = frozenset()
+        return frozenset()
+    entry_path = cat / entry["path"]
+    if not entry_path.is_file():
+        _UPSTREAM_DANGLING_CACHE[cache_key] = frozenset()
+        return frozenset()
+    try:
+        upstream_text = entry_path.read_text(encoding="utf-8")
+        up_fm_text, up_body, _ = split_frontmatter(upstream_text)
+        if up_fm_text is None:
+            _UPSTREAM_DANGLING_CACHE[cache_key] = frozenset()
+            return frozenset()
+        up_fm, _ = parse_yaml_frontmatter(up_fm_text, start_line=2)
+    except (OSError, YamlParseError):
+        _UPSTREAM_DANGLING_CACHE[cache_key] = frozenset()
+        return frozenset()
+    if not isinstance(up_fm, dict):
+        _UPSTREAM_DANGLING_CACHE[cache_key] = frozenset()
+        return frozenset()
+    masked = mask_html_comments(mask_markdown_code(up_body))
+    dangling: set[tuple[str, str]] = set()
+    for ref in TOKEN_REF_RE.finditer(masked):
+        group, token = ref.group(1), ref.group(2)
+        if not _token_exists(up_fm, group, token):
+            norm_group = "components" if group == "component" else group
+            dangling.add((norm_group, token))
+    frozen = frozenset(dangling)
+    _UPSTREAM_DANGLING_CACHE[cache_key] = frozen
+    return frozen
+
+
+# ---------------------------------------------------------------------------
+# Validation rule runners
+# ---------------------------------------------------------------------------
+
+
+def _iter_fm_strings(
+    node: object, path_parts: tuple[str, ...], line_map: dict[str, int]
+) -> list[tuple[str, str, int | None]]:
+    """Return list of (dotted_key, string_value, line_no) for every string in fm."""
+    found: list[tuple[str, str, int | None]] = []
+    if isinstance(node, dict):
+        for k, v in node.items():
+            found.extend(_iter_fm_strings(v, (*path_parts, str(k)), line_map))
+    elif isinstance(node, list):
+        for item in node:
+            found.extend(_iter_fm_strings(item, path_parts, line_map))
+    elif isinstance(node, str):
+        dotted = ".".join(path_parts)
+        line = None
+        for i in range(len(path_parts), 0, -1):
+            candidate = ".".join(path_parts[:i])
+            if candidate in line_map:
+                line = line_map[candidate]
+                break
+        found.append((dotted, node, line))
+    return found
+
+
+def _is_placeholder_match(inner: str) -> bool:
+    if not inner or inner[0].isspace() or inner[-1].isspace():
+        return False
+    if AUTOLINK_INNER_RE.match(inner):
+        return False
+    tag_match = HTML_TAG_INNER_RE.fullmatch(inner)
+    if tag_match and tag_match.group(1).lower() in HTML_TAGS:
+        return False
+    # Ignore numeric inequality comparisons like <300ms ... >
+    if inner[0].isdigit() or inner[0] in ("=", "!", "<", ">"):
+        return False
+    return True
+
+
+def _check_module_mounts(
+    masked_body: str, body_start_line: int, root: Path, diagnostics: list[dict]
+) -> None:
+    root_resolved = root.resolve()
+    for offset, line in enumerate(masked_body.split("\n")):
+        line_no = body_start_line + offset
+        for m in MODULE_MOUNT_RE.finditer(line):
+            raw_mount = m.group(1)
+            normalized = raw_mount.replace("\\", "/")
+            if (
+                raw_mount.startswith(("/", "\\"))
+                or (len(raw_mount) >= 2 and raw_mount[1] == ":" and raw_mount[0].isalpha())
+                or Path(raw_mount).is_absolute()
+            ):
+                diagnostics.append(
+                    {
+                        "severity": "ERROR",
+                        "rule": "invalid-module-mount",
+                        "line": line_no,
+                        "mount": f"@{raw_mount}",
+                        "message": f"module mount '@{raw_mount}' must be a relative path inside project root",
+                    }
+                )
+                continue
+            parts = [p for p in normalized.split("/") if p and p != "."]
+            if not parts or any(p == ".." for p in parts):
+                diagnostics.append(
+                    {
+                        "severity": "ERROR",
+                        "rule": "invalid-module-mount",
+                        "line": line_no,
+                        "mount": f"@{raw_mount}",
+                        "message": f"module mount '@{raw_mount}' cannot escape project root via '..'",
+                    }
+                )
+                continue
+            candidate = root.joinpath(*parts)
+            if not candidate.exists() or not candidate.is_file():
+                diagnostics.append(
+                    {
+                        "severity": "ERROR",
+                        "rule": "invalid-module-mount",
+                        "line": line_no,
+                        "mount": f"@{raw_mount}",
+                        "message": f"mounted companion module '@{raw_mount}' does not exist",
+                    }
+                )
+                continue
+            try:
+                resolved = candidate.resolve()
+            except OSError as error:
+                diagnostics.append(
+                    {
+                        "severity": "ERROR",
+                        "rule": "invalid-module-mount",
+                        "line": line_no,
+                        "mount": f"@{raw_mount}",
+                        "message": f"cannot resolve module mount '@{raw_mount}': {error}",
+                    }
+                )
+                continue
+            if not resolved.is_relative_to(root_resolved):
+                diagnostics.append(
+                    {
+                        "severity": "ERROR",
+                        "rule": "invalid-module-mount",
+                        "line": line_no,
+                        "mount": f"@{raw_mount}",
+                        "message": f"module mount '@{raw_mount}' resolves outside project root",
+                    }
+                )
+
+
+def _check_adaptation_boundary(
+    fm: dict[str, object],
+    line_map: dict[str, int],
+    masked_body: str,
+    body_start_line: int,
+    diagnostics: list[dict],
+) -> None:
+    mode = fm.get("mode")
+    if not (isinstance(mode, str) and mode.strip().lower() == "adapt"):
+        return
+    lines = masked_body.split("\n")
+    section_start: int | None = None
+    section_level = 0
+    for idx, line in enumerate(lines):
+        m = ADAPT_HEADING_RE.match(line)
+        if m:
+            section_start = idx
+            section_level = len(m.group(1))
+            break
+    if section_start is None:
+        diagnostics.append(
+            {
+                "severity": "ERROR",
+                "rule": "missing-adaptation-boundary",
+                "line": line_map.get("mode", 2),
+                "message": (
+                    "mode 'adapt' requires an Adaptation Boundary section "
+                    "(Adaptation Boundary / 迁移边界 / 适配边界) with Keep, Replace, and Never Copy"
+                ),
+            }
+        )
+        return
+    section_lines: list[str] = []
+    for line in lines[section_start + 1 :]:
+        hm = ANY_HEADING_RE.match(line)
+        if hm and len(hm.group(1)) <= section_level:
+            break
+        section_lines.append(line)
+    structured = [line for line in section_lines if STRUCTURED_LINE_RE.match(line)]
+    subheadings = [
+        line
+        for line in section_lines
+        if (hm := ANY_HEADING_RE.match(line)) and len(hm.group(1)) > section_level
+    ]
+    pillar_blob = "\n".join(structured + subheadings)
+    missing: list[str] = []
+    if not PILLAR_KEEP_RE.search(pillar_blob):
+        missing.append("Keep/保留")
+    if not PILLAR_REPLACE_RE.search(pillar_blob):
+        missing.append("Replace/替换")
+    if not PILLAR_NEVER_COPY_RE.search(pillar_blob):
+        missing.append("Never Copy/禁止照搬")
+    if not structured or missing:
+        detail = (
+            f"missing structured coverage for {', '.join(missing)}"
+            if missing
+            else "section must use a Markdown table or list"
+        )
+        diagnostics.append(
+            {
+                "severity": "ERROR",
+                "rule": "missing-adaptation-boundary",
+                "line": body_start_line + section_start,
+                "message": f"Adaptation Boundary incomplete: {detail}",
+            }
+        )
+
+
+def _check_subjective_adjectives(
+    body: str, masked_body: str, body_start_line: int, diagnostics: list[dict]
+) -> None:
+    comment_masked_lines = mask_html_comments(body).split("\n")
+    masked_lines = masked_body.split("\n")
+    for offset, masked_line in enumerate(masked_lines):
+        m = SUBJECTIVE_RE.search(masked_line)
+        if not m:
+            continue
+        raw_line = comment_masked_lines[offset] if offset < len(comment_masked_lines) else masked_line
+        anchor_target = LIST_OR_HEADING_NUM_PREFIX_RE.sub("", raw_line)
+        if CONCRETE_ANCHOR_RE.search(anchor_target):
+            continue
+        diagnostics.append(
+            {
+                "severity": "WARN",
+                "rule": "unanchored-subjective-adjective",
+                "line": body_start_line + offset,
+                "phrase": m.group(0),
+                "message": (
+                    f"unanchored subjective phrase {m.group(0)!r}; "
+                    "pair with a numeric value, color literal, {token}, or --css-var on the same line"
+                ),
+            }
+        )
+
+
+def _check_raw_style_dump(
+    raw_bytes_len: int,
+    fm: dict[str, object] | None,
+    line_map: dict[str, int],
+    body: str,
+    diagnostics: list[dict],
+) -> None:
+    if raw_bytes_len > MAX_FILE_BYTES:
+        diagnostics.append(
+            {
+                "severity": "WARN",
+                "rule": "raw-style-dump",
+                "line": 1,
+                "message": (
+                    f"file size is {raw_bytes_len} bytes (> {MAX_FILE_BYTES} bytes / 64 KB); "
+                    "keep DESIGN.md focused or split companion modules"
+                ),
+            }
+        )
+    declared_norm: set[str] = set()
+    if isinstance(fm, dict) and isinstance(fm.get("colors"), dict):
+        colors = fm["colors"]
+        if len(colors) > MAX_FRONTMATTER_COLORS:
+            diagnostics.append(
+                {
+                    "severity": "WARN",
+                    "rule": "raw-style-dump",
+                    "line": line_map.get("colors", 2),
+                    "message": (
+                        f"frontmatter colors defines {len(colors)} entries "
+                        f"(> {MAX_FRONTMATTER_COLORS}); prune raw style dump"
+                    ),
+                }
+            )
+        for val in colors.values():
+            if isinstance(val, str):
+                declared_norm.add(_normalize_color_key(val))
+
+    body_no_fences = _mask_fenced_blocks(body)
+    body_no_managed = PALETTE_MANAGED_BLOCK_RE.sub(
+        lambda m: re.sub(r"[^\n]", " ", m.group(0)),
+        body_no_fences,
+    )
+    body_clean = mask_html_comments(body_no_managed)
+    undeclared: set[str] = set()
+    for m in RAW_COLOR_LITERAL_RE.finditer(body_clean):
+        lit = m.group(0)
+        norm = _normalize_color_key(lit)
+        if norm not in declared_norm:
+            undeclared.add(norm)
+    if len(undeclared) > MAX_UNDECLARED_BODY_COLORS:
+        diagnostics.append(
+            {
+                "severity": "WARN",
+                "rule": "raw-style-dump",
+                "line": None,
+                "message": (
+                    f"body contains {len(undeclared)} unique raw color literals not declared "
+                    f"in frontmatter colors (> {MAX_UNDECLARED_BODY_COLORS})"
+                ),
+            }
+        )
+
+
+def _check_contrast(
+    fm: dict[str, object], line_map: dict[str, int], diagnostics: list[dict]
+) -> None:
+    colors = fm.get("colors")
+    if not isinstance(colors, dict):
+        return
+    for fg_key, bg_key in CONTRAST_PAIRS:
+        if fg_key not in colors or bg_key not in colors:
+            continue
+        fg_raw = _resolve_fm_token_ref(colors[fg_key], fm)
+        bg_raw = _resolve_fm_token_ref(colors[bg_key], fm)
+        if not fg_raw or not bg_raw:
+            continue
+        fg_parsed = _parse_color_with_alpha(fg_raw)
+        bg_parsed = _parse_color_with_alpha(bg_raw)
+        if fg_parsed is None or bg_parsed is None:
+            continue
+        fg_hex, fg_alpha = fg_parsed
+        bg_hex, bg_alpha = bg_parsed
+        if bg_alpha < 1.0:
+            continue
+        effective_fg = (
+            colourway.over(fg_hex, bg_hex, fg_alpha) if fg_alpha < 1.0 else fg_hex
+        )
+        ratio = colourway.contrast(effective_fg, bg_hex)
+        if ratio < colourway.TEXT_MIN:
+            ratio_text = (
+                f"{ratio:.3f}" if round(ratio, 2) >= colourway.TEXT_MIN else f"{ratio:.2f}"
+            )
+            diagnostics.append(
+                {
+                    "severity": "WARN",
+                    "rule": "contrast-below-aa",
+                    "line": line_map.get(f"colors.{fg_key}") or line_map.get("colors"),
+                    "fg": fg_key,
+                    "bg": bg_key,
+                    "fg_value": fg_raw,
+                    "bg_value": bg_raw,
+                    "ratio": round(ratio, 4),
+                    "min": colourway.TEXT_MIN,
+                    "message": (
+                        f"colors.{fg_key} ({fg_raw}) on colors.{bg_key} ({bg_raw}) "
+                        f"contrast is {ratio_text}:1 (< {colourway.TEXT_MIN}:1 WCAG AA)"
+                    ),
+                }
+            )
+
+
+def _color_css_candidates(key: str) -> list[str]:
+    base = key.lower()
+    candidates = [f"--color-{base}", f"--{base}"]
+    for alias in THEME_COLOR_ALIASES.get(base, ()):
+        if alias not in candidates:
+            candidates.append(alias)
+    return candidates
+
+
+def _resolve_css_color_for_key(
+    key: str,
+    props: dict[str, str],
+    dark_props: dict[str, str],
+    dark_resolve_map: dict[str, str],
+    sources: dict[str, str],
+    dark_sources: dict[str, str],
+    dc: object,
+) -> tuple[str | None, str | None, str | None]:
+    """Resolve a DESIGN.md color key against scanned CSS props using drift-check precedence."""
+    if key.endswith("-dark") and len(key) > 5:
+        base_key = key[:-5]
+        for cand in _color_css_candidates(base_key):
+            if cand in dark_props:
+                return (
+                    cand,
+                    dc.resolve_var(dark_props[cand], dark_resolve_map),
+                    dark_sources.get(cand),
+                )
+        for cand in _color_css_candidates(key):
+            if cand in props:
+                return (
+                    cand,
+                    dc.resolve_var(props[cand], props),
+                    sources.get(cand),
+                )
+        return None, None, None
+    for cand in _color_css_candidates(key):
+        if cand in props:
+            return (
+                cand,
+                dc.resolve_var(props[cand], props),
+                sources.get(cand),
+            )
+    return None, None, None
+
+
+def _check_token_drift(
+    fm: dict[str, object], line_map: dict[str, int], root: Path, diagnostics: list[dict]
+) -> None:
+    dc = _dc()
+    scan = dc.scan_css_tokens(root)
+    props: dict[str, str] = scan["props"]
+    sources: dict[str, str] = scan["sources"]
+    dark_props: dict[str, str] = scan["dark_props"]
+    dark_sources: dict[str, str] = scan["dark_sources"]
+    if not props and not dark_props:
+        return
+    dark_resolve_map = {**props, **dark_props}
+
+    # Colors
+    colors = fm.get("colors")
+    if isinstance(colors, dict):
+        for key, raw_val in colors.items():
+            design_val = _resolve_fm_token_ref(raw_val, fm)
+            if not design_val:
+                continue
+            matched_var, css_val, css_file = _resolve_css_color_for_key(
+                key, props, dark_props, dark_resolve_map, sources, dark_sources, dc
+            )
+            if matched_var is not None and css_val is not None:
+                if not _colors_equal(design_val, css_val):
+                    diagnostics.append(
+                        {
+                            "severity": "WARN",
+                            "rule": "token-drift",
+                            "line": line_map.get(f"colors.{key}") or line_map.get("colors"),
+                            "file": css_file,
+                            "token": f"colors.{key}",
+                            "css_var": matched_var,
+                            "design_value": design_val,
+                            "css_value": css_val,
+                            "message": (
+                                f"{css_file}: colors.{key} ({matched_var}) drifted: "
+                                f"DESIGN.md={design_val!r}, CSS={css_val!r}"
+                            ),
+                        }
+                    )
+
+    # Rounded and spacing
+    for group, prefixes in (("rounded", ("--radius-", "--rounded-")), ("spacing", ("--space-", "--spacing-"))):
+        table = fm.get(group)
+        if not isinstance(table, dict):
+            continue
+        for key, raw_val in table.items():
+            if raw_val is None or isinstance(raw_val, (dict, list)):
+                continue
+            design_val = _resolve_fm_token_ref(raw_val, fm) if isinstance(raw_val, str) else str(raw_val)
+            if design_val is None:
+                continue
+            for prefix in prefixes:
+                cand = f"{prefix}{key.lower()}"
+                if cand in props:
+                    css_val = dc.resolve_var(props[cand], props)
+                    if _normalize_dimension(design_val) != _normalize_dimension(css_val):
+                        css_file = sources.get(cand)
+                        diagnostics.append(
+                            {
+                                "severity": "WARN",
+                                "rule": "token-drift",
+                                "line": line_map.get(f"{group}.{key}") or line_map.get(group),
+                                "file": css_file,
+                                "token": f"{group}.{key}",
+                                "css_var": cand,
+                                "design_value": design_val,
+                                "css_value": css_val,
+                                "message": (
+                                    f"{css_file}: {group}.{key} ({cand}) drifted: "
+                                    f"DESIGN.md={design_val!r}, CSS={css_val!r}"
+                                ),
+                            }
+                        )
+                    break
+
+    # Typography
+    typography = fm.get("typography")
+    if isinstance(typography, dict):
+        for key, raw_val in typography.items():
+            if isinstance(raw_val, dict):
+                font_val = raw_val.get("fontFamily")
+            elif isinstance(raw_val, str):
+                font_val = raw_val
+            else:
+                font_val = None
+            if not isinstance(font_val, str) or not font_val.strip():
+                continue
+            cand = f"--font-{key.lower()}"
+            if cand in props:
+                css_val = dc.resolve_var(props[cand], props)
+                if not _is_font_family_css_var(key, css_val):
+                    continue
+                if _normalize_font_family(font_val) != _normalize_font_family(css_val):
+                    css_file = sources.get(cand)
+                    diagnostics.append(
+                        {
+                            "severity": "WARN",
+                            "rule": "token-drift",
+                            "line": line_map.get(f"typography.{key}") or line_map.get("typography"),
+                            "file": css_file,
+                            "token": f"typography.{key}",
+                            "css_var": cand,
+                            "design_value": font_val,
+                            "css_value": css_val,
+                            "message": (
+                                f"{css_file}: typography.{key} ({cand}) drifted: "
+                                f"DESIGN.md={font_val!r}, CSS={css_val!r}"
+                            ),
+                        }
+                    )
+
+
+# ---------------------------------------------------------------------------
+# Public validation entry point and formatter
+# ---------------------------------------------------------------------------
+
+
+def validate_design_file(
+    design_path: Path,
+    *,
+    root: Path,
+    check_drift: bool = False,
+    strict: bool = False,
+    catalog_dir: Path | None = None,
+) -> dict:
+    """Validate a DESIGN.md file and return a structured result dict."""
+    raw_bytes = design_path.read_bytes()
+    raw_text = raw_bytes.decode("utf-8", errors="replace")
+    diagnostics: list[dict] = []
+
+    fm: dict[str, object] | None = None
+    line_map: dict[str, int] = {}
+    fmt = "legacy"
+    body = raw_text
+    body_start_line = 1
+    parse_failed = False
+
+    try:
+        fm_text, body, body_start_line = split_frontmatter(raw_text)
+    except YamlParseError as error:
+        fmt = "stitch"
+        parse_failed = True
+        diagnostics.append(
+            {
+                "severity": "ERROR",
+                "rule": "yaml-syntax",
+                "line": error.line,
+                "message": str(error),
+            }
+        )
+        fm_text = None
+
+    if not parse_failed and fm_text is not None:
+        try:
+            parsed_fm, line_map = parse_yaml_frontmatter(fm_text, start_line=2)
+        except YamlParseError as error:
+            fmt = "stitch"
+            parse_failed = True
+            diagnostics.append(
+                {
+                    "severity": "ERROR",
+                    "rule": "yaml-syntax",
+                    "line": error.line,
+                    "message": str(error),
+                }
+            )
+        else:
+            if not isinstance(parsed_fm, dict):
+                fmt = "stitch"
+                diagnostics.append(
+                    {
+                        "severity": "ERROR",
+                        "rule": "yaml-root-type",
+                        "line": 2,
+                        "message": (
+                            f"YAML frontmatter root must be a mapping, got {type(parsed_fm).__name__}"
+                        ),
+                    }
+                )
+            else:
+                fm = parsed_fm
+                fmt = "theme" if "x-theme" in fm else "stitch"
+
+    status_val: str | None = None
+    mode_val: str | None = None
+    omitted_list: list[str] = []
+
+    if fm is not None:
+        # 3. invalid-status & WARN lifecycle-status
+        if "status" in fm:
+            raw_status = fm["status"]
+            if not isinstance(raw_status, str) or raw_status not in VALID_STATUSES:
+                diagnostics.append(
+                    {
+                        "severity": "ERROR",
+                        "rule": "invalid-status",
+                        "line": line_map.get("status", 2),
+                        "message": (
+                            f"invalid status {raw_status!r}; expected one of {', '.join(VALID_STATUSES)}"
+                        ),
+                    }
+                )
+            else:
+                status_val = raw_status
+                if status_val in ("seed", "draft"):
+                    diagnostics.append(
+                        {
+                            "severity": "WARN",
+                            "rule": "lifecycle-status",
+                            "line": line_map.get("status", 2),
+                            "message": f"DESIGN.md status is '{status_val}' (not yet 'verified')",
+                        }
+                    )
+
+        raw_mode = fm.get("mode")
+        if isinstance(raw_mode, str) and raw_mode.strip():
+            mode_val = raw_mode.strip()
+
+        # 4. invalid-omitted & WARN omitted-items
+        if "omitted" in fm:
+            raw_omitted = fm["omitted"]
+            if not isinstance(raw_omitted, list) or not all(
+                isinstance(item, str) and bool(item.strip()) for item in raw_omitted
+            ):
+                diagnostics.append(
+                    {
+                        "severity": "ERROR",
+                        "rule": "invalid-omitted",
+                        "line": line_map.get("omitted", 2),
+                        "message": "omitted must be a list of non-empty strings",
+                    }
+                )
+            else:
+                omitted_list = list(raw_omitted)
+                if omitted_list:
+                    diagnostics.append(
+                        {
+                            "severity": "WARN",
+                            "rule": "omitted-items",
+                            "line": line_map.get("omitted", 2),
+                            "message": (
+                                f"omitted lists {len(omitted_list)} unresolved item(s): "
+                                f"{', '.join(omitted_list)}"
+                            ),
+                        }
+                    )
+
+        # 5a. dangling-token-ref + WARN unresolved-placeholder in frontmatter strings
+        for dotted, val, line_no in _iter_fm_strings(fm, (), line_map):
+            for ref in TOKEN_REF_RE.finditer(val):
+                group, token = ref.group(1), ref.group(2)
+                if not _token_exists(fm, group, token):
+                    diagnostics.append(
+                        {
+                            "severity": "ERROR",
+                            "rule": "dangling-token-ref",
+                            "line": line_no,
+                            "ref": ref.group(0),
+                            "message": f"dangling token reference {ref.group(0)} in frontmatter '{dotted}'",
+                        }
+                    )
+            for pm in PLACEHOLDER_RE.finditer(val):
+                if _is_placeholder_match(pm.group(1)):
+                    diagnostics.append(
+                        {
+                            "severity": "WARN",
+                            "rule": "unresolved-placeholder",
+                            "line": line_no,
+                            "placeholder": pm.group(0),
+                            "message": f"unresolved template placeholder {pm.group(0)} in frontmatter '{dotted}'",
+                        }
+                    )
+
+    if not parse_failed:
+        masked_body = mask_html_comments(mask_markdown_code(body))
+
+        # 5b. dangling-token-ref (and upstream-token-ref downgrade) in body prose
+        if fm is not None:
+            upstream_dangling = _upstream_dangling_body_refs(raw_text, catalog_dir)
+            for offset, line in enumerate(masked_body.split("\n")):
+                line_no = body_start_line + offset
+                for ref in TOKEN_REF_RE.finditer(line):
+                    group, token = ref.group(1), ref.group(2)
+                    if not _token_exists(fm, group, token):
+                        norm_group = "components" if group == "component" else group
+                        if (norm_group, token) in upstream_dangling:
+                            diagnostics.append(
+                                {
+                                    "severity": "WARN",
+                                    "rule": "upstream-token-ref",
+                                    "line": line_no,
+                                    "ref": ref.group(0),
+                                    "message": (
+                                        f"pre-existing upstream dangling token reference {ref.group(0)}"
+                                    ),
+                                }
+                            )
+                        else:
+                            diagnostics.append(
+                                {
+                                    "severity": "ERROR",
+                                    "rule": "dangling-token-ref",
+                                    "line": line_no,
+                                    "ref": ref.group(0),
+                                    "message": f"dangling token reference {ref.group(0)} in body",
+                                }
+                            )
+
+        # 6. invalid-module-mount
+        _check_module_mounts(masked_body, body_start_line, root, diagnostics)
+
+        # 7. missing-adaptation-boundary
+        if fm is not None:
+            _check_adaptation_boundary(fm, line_map, masked_body, body_start_line, diagnostics)
+
+        # WARN: unresolved-placeholder in body prose
+        for offset, line in enumerate(masked_body.split("\n")):
+            line_no = body_start_line + offset
+            for pm in PLACEHOLDER_RE.finditer(line):
+                if _is_placeholder_match(pm.group(1)):
+                    diagnostics.append(
+                        {
+                            "severity": "WARN",
+                            "rule": "unresolved-placeholder",
+                            "line": line_no,
+                            "placeholder": pm.group(0),
+                            "message": f"unresolved template placeholder {pm.group(0)}",
+                        }
+                    )
+
+        # WARN: unanchored-subjective-adjective
+        _check_subjective_adjectives(body, masked_body, body_start_line, diagnostics)
+
+        # WARN: raw-style-dump
+        _check_raw_style_dump(len(raw_bytes), fm, line_map, body, diagnostics)
+
+        # WARN: contrast-below-aa
+        if fm is not None:
+            _check_contrast(fm, line_map, diagnostics)
+
+        # WARN: token-drift
+        if check_drift and fm is not None:
+            _check_token_drift(fm, line_map, root, diagnostics)
+
+    if strict:
+        for item in diagnostics:
+            if item["severity"] == "WARN":
+                item["severity"] = "ERROR"
+
+    errors = [d for d in diagnostics if d["severity"] == "ERROR"]
+    warnings = [d for d in diagnostics if d["severity"] == "WARN"]
+
+    return {
+        "design": str(design_path),
+        "root": str(root),
+        "format": fmt,
+        "status": status_val,
+        "mode": mode_val,
+        "omitted": omitted_list,
+        "strict": strict,
+        "check_drift": check_drift,
+        "ok": len(errors) == 0,
+        "summary": {
+            "errors": len(errors),
+            "warnings": len(warnings),
+        },
+        "errors": errors,
+        "warnings": warnings,
+        "diagnostics": diagnostics,
+    }
+
+
+def format_validate_text(result: dict) -> str:
+    """Format a validate_design_file result dict into human-readable lines."""
+    meta = [f"format={result['format']}"]
+    if result.get("status"):
+        meta.append(f"status={result['status']}")
+    if result.get("mode"):
+        meta.append(f"mode={result['mode']}")
+    if result.get("strict"):
+        meta.append("strict=on")
+    if result.get("check_drift"):
+        meta.append("drift=on")
+    lines = [f"validate: {result['design']} ({', '.join(meta)})"]
+    for diag in result.get("diagnostics", []):
+        loc = f"line {diag['line']}: " if diag.get("line") is not None else ""
+        lines.append(f"[{diag['severity']}] {diag['rule']}: {loc}{diag['message']}")
+    summary = result.get("summary", {})
+    err_count = summary.get("errors", 0)
+    warn_count = summary.get("warnings", 0)
+    verdict = "PASS" if result.get("ok") else "FAIL"
+    lines.append(f"summary: {err_count} error(s), {warn_count} warning(s) — {verdict}")
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# DESIGN.md init scaffolding, CSS token capture, and 1+5 companion module stubs
+# ---------------------------------------------------------------------------
+
+_VALID_TOKEN_KEY_RE = re.compile(r"^[a-zA-Z0-9_-]+$")
+_PURE_DIMENSION_RE = re.compile(
+    r"^[+-]?(?:\d+\.?\d*|\.\d+)(?:px|rem|em|%|ch|vh|vw|pt|ex|ms|s)?$",
+    re.IGNORECASE,
+)
+_NON_FONT_FAMILY_PREFIXES = (
+    "size-",
+    "weight-",
+    "line-height-",
+    "leading-",
+    "tracking-",
+    "letter-spacing-",
+)
+
+CAPTURE_LIGHT_COLOR_PRIORITY: tuple[str, ...] = (
+    "canvas",
+    "surface",
+    "surface-strong",
+    "background",
+    "paper",
+    "ink",
+    "ink-muted",
+    "text-primary",
+    "body",
+    "muted",
+    "primary",
+    "on-primary",
+    "accent",
+    "on-accent",
+    "border",
+    "border-strong",
+    "success",
+    "warning",
+    "danger",
+    "error",
+    "info",
+)
+CAPTURE_DARK_COLOR_PRIORITY: tuple[str, ...] = (
+    *(f"{k}-dark" for k in CAPTURE_LIGHT_COLOR_PRIORITY),
+    "on-dark",
+)
+CAPTURE_TYPOGRAPHY_PRIORITY: tuple[str, ...] = (
+    "display",
+    "heading",
+    "sans",
+    "body",
+    "ui",
+    "serif",
+    "mono",
+    "code",
+)
+CAPTURE_ROUNDED_PRIORITY: tuple[str, ...] = (
+    "none",
+    "xs",
+    "sm",
+    "md",
+    "lg",
+    "xl",
+    "2xl",
+    "pill",
+    "full",
+)
+CAPTURE_SPACING_PRIORITY: tuple[str, ...] = (
+    "xs",
+    "sm",
+    "md",
+    "lg",
+    "xl",
+    "2xl",
+    "1",
+    "2",
+    "3",
+    "4",
+    "6",
+    "8",
+    "section",
+    "gutter",
+)
+
+DEFAULT_LIGHT_COLORS: dict[str, str] = {
+    "canvas": "#ffffff",
+    "surface": "#f8fafc",
+    "ink": "#0f172a",
+    "muted": "#475569",
+    "primary": "#1d4ed8",
+    "on-primary": "#ffffff",
+    "border": "#cbd5e1",
+}
+DEFAULT_DARK_COLORS: dict[str, str] = {
+    "canvas-dark": "#0f172a",
+    "surface-dark": "#1e293b",
+    "ink-dark": "#f8fafc",
+    "muted-dark": "#cbd5e1",
+    "primary-dark": "#60a5fa",
+    "on-primary-dark": "#0f172a",
+    "border-dark": "#334155",
+}
+DEFAULT_TYPOGRAPHY: dict[str, str] = {
+    "display": "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+    "body": "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+    "mono": "ui-monospace, SFMono-Regular, Menlo, monospace",
+}
+DEFAULT_ROUNDED: dict[str, str] = {
+    "sm": "4px",
+    "md": "8px",
+    "lg": "12px",
+    "full": "9999px",
+}
+DEFAULT_SPACING: dict[str, str] = {
+    "xs": "4px",
+    "sm": "8px",
+    "md": "16px",
+    "lg": "24px",
+    "xl": "32px",
+}
+
+COMPANION_MODULE_SUMMARIES: dict[str, str] = {
+    "routes": "Page routes, shell layouts, responsive breakpoints, and empty/error fallbacks",
+    "components": "Core UI primitives, interactive state matrix, and DESIGN.md token bindings",
+    "icons": "Icon stroke/size scale, baseline alignment, and accessible label rules",
+    "motion": "Duration/easing tokens, GPU-composited properties, and reduced-motion fallbacks",
+    "interaction": "Focus rings, keyboard navigation, async feedback thresholds, and error recovery",
+}
+
+
+def _normalize_md(text: str) -> str:
+    """Normalize Markdown text to UTF-8 LF, zero trailing whitespace, single trailing LF."""
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+    lines = [line.rstrip(" \t") for line in normalized.split("\n")]
+    while lines and lines[-1] == "":
+        lines.pop()
+    return "\n".join(lines) + "\n"
+
+
+def _yaml_quote(value: str) -> str:
+    """Return a double-quoted YAML scalar safe for parse_yaml_frontmatter."""
+    escaped = (
+        str(value)
+        .replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\r", " ")
+        .replace("\n", " ")
+        .replace("\t", " ")
+    )
+    return f'"{escaped}"'
+
+
+def validate_init_mode(mode: str) -> str:
+    """Validate init --mode; reject reproduce with explicit routing to image-to-ui-skill."""
+    norm = (mode or "").strip().lower()
+    if norm == "reproduce":
+        raise ValueError(
+            "mode 'reproduce' is out of scope for design-atlas: "
+            "faithful website or screenshot reproduction must be routed to image-to-ui-skill"
+        )
+    if norm not in INIT_MODES:
+        raise ValueError(
+            f"invalid mode {mode!r}; expected one of: {', '.join(INIT_MODES)}"
+        )
+    return norm
+
+
+def parse_modules_arg(raw: str | None) -> tuple[str, ...]:
+    """Parse and validate comma-separated Companion Module names (1+5 whitelist)."""
+    if raw is None:
+        return ()
+    allowed_str = ", ".join(COMPANION_MODULES)
+    result: list[str] = []
+    seen: set[str] = set()
+    for part in raw.split(","):
+        token = part.strip()
+        if not token:
+            raise ValueError(
+                f"empty module name in --modules {raw!r}; "
+                f"allowed Companion Modules: {allowed_str}"
+            )
+        low = token.lower()
+        if low in OUT_OF_SCOPE_3D_MODULES or low.startswith(("scenes/", "3d")):
+            raise ValueError(
+                f"unsupported module {token!r}: 3D scene modeling, lighting, and @scenes/* "
+                f"templates are out of scope for design-atlas; "
+                f"allowed Companion Modules: {allowed_str}"
+            )
+        if low not in COMPANION_MODULES:
+            raise ValueError(
+                f"unknown companion module {token!r}; "
+                f"allowed Companion Modules: {allowed_str}"
+            )
+        if low not in seen:
+            seen.add(low)
+            result.append(low)
+    return tuple(result)
+
+
+def _format_captured_color(resolved: str) -> str | None:
+    parsed = _parse_color_with_alpha(resolved)
+    if parsed is None:
+        return None
+    rgb_hex, alpha = parsed
+    if alpha >= 1.0:
+        return rgb_hex.lower()
+    return re.sub(r"\s+", " ", resolved.strip())
+
+
+def _cap_ordered_map(
+    items: dict[str, str],
+    priority: tuple[str, ...],
+    cap: int,
+) -> tuple[dict[str, str], int]:
+    ordered_keys = [k for k in priority if k in items]
+    seen = set(ordered_keys)
+    ordered_keys.extend(sorted(k for k in items if k not in seen))
+    kept = {k: items[k] for k in ordered_keys[:cap]}
+    return kept, max(0, len(ordered_keys) - cap)
+
+
+def _extract_color_key(css_var: str) -> str | None:
+    if css_var.startswith("--color-"):
+        key = css_var[len("--color-") :]
+    elif css_var.startswith(
+        ("--font-", "--radius-", "--rounded-", "--space-", "--spacing-")
+    ):
+        return None
+    elif css_var.startswith("--"):
+        key = css_var[2:]
+    else:
+        return None
+    if not key or not _VALID_TOKEN_KEY_RE.fullmatch(key):
+        return None
+    return key
+
+
+def _is_font_family_css_var(key: str, resolved_value: str) -> bool:
+    """Return True when a --font-<key> CSS var holds a font family rather than a dimension/weight."""
+    if not key or key.lower().startswith(_NON_FONT_FAMILY_PREFIXES):
+        return False
+    cleaned = re.sub(r"\s+", " ", resolved_value.strip())
+    if not cleaned or _PURE_DIMENSION_RE.fullmatch(cleaned):
+        return False
+    return True
+
+
+def _capture_dimension_vars(
+    props: dict[str, str],
+    prefixes: tuple[str, ...],
+    dc: object,
+) -> dict[str, str]:
+    captured: dict[str, str] = {}
+    for prefix in prefixes:
+        for var_name, raw_val in sorted(props.items()):
+            if not var_name.startswith(prefix):
+                continue
+            key = var_name[len(prefix) :]
+            if not key or key in captured or not _VALID_TOKEN_KEY_RE.fullmatch(key):
+                continue
+            resolved = dc.resolve_var(raw_val, props).strip()
+            if not resolved:
+                continue
+            captured[key] = _normalize_dimension(resolved)
+    return captured
+
+
+def _cap_and_record(
+    items: dict[str, str],
+    priority: tuple[str, ...],
+    cap: int,
+    *,
+    tag: str,
+    label: str,
+    omitted: list[str],
+    notes: list[str],
+) -> dict[str, str]:
+    kept, excess = _cap_ordered_map(items, priority, cap)
+    if excess:
+        omitted.append(f"{tag}: omitted {excess} extra {label} variable(s) (cap {cap})")
+        notes.append(f"{tag}: omitted {excess} extra {label} variables to avoid raw style dump")
+    return kept
+
+
+def capture_tokens_from_project(root: Path) -> dict:
+    """Capture bounded, drift-aligned semantic tokens from project CSS (read-only)."""
+    dc = _dc()
+    scan = dc.scan_css_tokens(root)
+    props: dict[str, str] = scan["props"]
+    sources: dict[str, str] = scan["sources"]
+    dark_props: dict[str, str] = scan["dark_props"]
+    dark_sources: dict[str, str] = scan["dark_sources"]
+    files: list[str] = list(scan["files"])
+    notes: list[str] = list(scan["notes"])
+    omitted: list[str] = []
+    dark_resolve_map = {**props, **dark_props}
+
+    # 1. Discover candidate light & dark color keys and resolve via exact drift-check rules
+    light_candidates: set[str] = set()
+    dark_candidates: set[str] = set()
+
+    for var_name in props:
+        key = _extract_color_key(var_name)
+        if key is None:
+            continue
+        if key.endswith("-dark") and len(key) > 5:
+            dark_candidates.add(key)
+        else:
+            light_candidates.add(key)
+
+    for var_name in dark_props:
+        base_key = _extract_color_key(var_name)
+        if base_key is None:
+            continue
+        dark_key = base_key if base_key.endswith("-dark") and len(base_key) > 5 else f"{base_key}-dark"
+        dark_candidates.add(dark_key)
+
+    raw_light_colors: dict[str, str] = {}
+    for key in sorted(light_candidates):
+        _matched, css_val, _file = _resolve_css_color_for_key(
+            key, props, dark_props, dark_resolve_map, sources, dark_sources, dc
+        )
+        if css_val is None:
+            continue
+        formatted = _format_captured_color(css_val)
+        if formatted is not None:
+            raw_light_colors[key] = formatted
+
+    raw_dark_colors: dict[str, str] = {}
+    for key in sorted(dark_candidates):
+        _matched, css_val, _file = _resolve_css_color_for_key(
+            key, props, dark_props, dark_resolve_map, sources, dark_sources, dc
+        )
+        if css_val is None:
+            continue
+        formatted = _format_captured_color(css_val)
+        if formatted is not None:
+            raw_dark_colors[key] = formatted
+
+    # 2. Typography (--font-<key>)
+    raw_typography: dict[str, str] = {}
+    for var_name, raw_val in sorted(props.items()):
+        if not var_name.startswith("--font-"):
+            continue
+        key = var_name[len("--font-") :]
+        if not key or not _VALID_TOKEN_KEY_RE.fullmatch(key):
+            continue
+        resolved = re.sub(r"\s+", " ", dc.resolve_var(raw_val, props).strip())
+        if not _is_font_family_css_var(key, resolved):
+            continue
+        raw_typography[key] = resolved
+
+    # 3. Rounded (--radius-<key> takes precedence over --rounded-<key>)
+    raw_rounded = _capture_dimension_vars(props, ("--radius-", "--rounded-"), dc)
+
+    # 4. Spacing (--space-<key> takes precedence over --spacing-<key>)
+    raw_spacing = _capture_dimension_vars(props, ("--space-", "--spacing-"), dc)
+
+    # 5. Apply anti-raw-dump hard caps deterministically
+    light_colors = _cap_and_record(
+        raw_light_colors,
+        CAPTURE_LIGHT_COLOR_PRIORITY,
+        CAPTURE_MAX_COLORS,
+        tag="capped-colors",
+        label="CSS color",
+        omitted=omitted,
+        notes=notes,
+    )
+    dark_colors = _cap_and_record(
+        raw_dark_colors,
+        CAPTURE_DARK_COLOR_PRIORITY,
+        CAPTURE_MAX_DARK_COLORS,
+        tag="capped-dark-colors",
+        label="dark CSS color",
+        omitted=omitted,
+        notes=notes,
+    )
+    typography = _cap_and_record(
+        raw_typography,
+        CAPTURE_TYPOGRAPHY_PRIORITY,
+        CAPTURE_MAX_TYPOGRAPHY,
+        tag="capped-typography",
+        label="CSS font",
+        omitted=omitted,
+        notes=notes,
+    )
+    rounded = _cap_and_record(
+        raw_rounded,
+        CAPTURE_ROUNDED_PRIORITY,
+        CAPTURE_MAX_ROUNDED,
+        tag="capped-rounded",
+        label="CSS radius",
+        omitted=omitted,
+        notes=notes,
+    )
+    spacing = _cap_and_record(
+        raw_spacing,
+        CAPTURE_SPACING_PRIORITY,
+        CAPTURE_MAX_SPACING,
+        tag="capped-spacing",
+        label="CSS spacing",
+        omitted=omitted,
+        notes=notes,
+    )
+
+    captured_counts = {
+        "colors": len(light_colors),
+        "dark_colors": len(dark_colors),
+        "typography": len(typography),
+        "rounded": len(rounded),
+        "spacing": len(spacing),
+    }
+
+    # 6. Supply minimal AA-passing fallbacks ONLY for empty categories without colliding with CSS vars
+    if not light_colors:
+        omitted.append(
+            "colors: no light-mode CSS color variables detected; temporary AA fallback skeleton inserted"
+        )
+        for k, v in DEFAULT_LIGHT_COLORS.items():
+            matched, _, _ = _resolve_css_color_for_key(
+                k, props, dark_props, dark_resolve_map, sources, dark_sources, dc
+            )
+            if matched is None:
+                light_colors[k] = v
+
+    if not dark_colors:
+        omitted.append("dark-mode: no dark-mode CSS token block detected")
+        if captured_counts["colors"] == 0:
+            for k, v in DEFAULT_DARK_COLORS.items():
+                matched, _, _ = _resolve_css_color_for_key(
+                    k, props, dark_props, dark_resolve_map, sources, dark_sources, dc
+                )
+                if matched is None:
+                    dark_colors[k] = v
+
+    if not typography:
+        omitted.append("typography: no --font-* CSS font-family variables detected")
+        for k, v in DEFAULT_TYPOGRAPHY.items():
+            cand = f"--font-{k}"
+            if cand in props and _is_font_family_css_var(k, dc.resolve_var(props[cand], props)):
+                continue
+            typography[k] = v
+
+    if not rounded:
+        omitted.append("rounded: no --radius-* or --rounded-* CSS variables detected")
+        for k, v in DEFAULT_ROUNDED.items():
+            if f"--radius-{k}" not in props and f"--rounded-{k}" not in props:
+                rounded[k] = v
+
+    if not spacing:
+        omitted.append("spacing: no --space-* or --spacing-* CSS variables detected")
+        for k, v in DEFAULT_SPACING.items():
+            if f"--space-{k}" not in props and f"--spacing-{k}" not in props:
+                spacing[k] = v
+
+    omitted.append(
+        "interactive-states: hover, focus-visible, active, disabled, and error states not auto-captured from static CSS"
+    )
+
+    combined_colors = {**light_colors, **dark_colors}
+    return {
+        "files": files,
+        "colors": combined_colors,
+        "light_colors": light_colors,
+        "dark_colors": dark_colors,
+        "typography": typography,
+        "rounded": rounded,
+        "spacing": spacing,
+        "omitted": omitted,
+        "notes": notes,
+        "captured_counts": captured_counts,
+    }
+
+
+def _pick_token_ref(table: dict[str, str], preferred: tuple[str, ...], group: str) -> str:
+    for key in preferred:
+        if key in table:
+            return f"{{{group}.{key}}}"
+    first_key = next(iter(table), None)
+    if first_key is not None:
+        return f"{{{group}.{first_key}}}"
+    fallback = preferred[0] if preferred else "default"
+    return f"`{group}.{fallback}`"
+
+
+def _render_companion_stub(mod: str, project_name: str) -> str:
+    if mod == "routes":
+        body = (
+            f"# Routes & Layout Shells — {project_name}\n\n"
+            "Domain scope: route inventory, shell hierarchy, responsive breakpoints, and fallback routes.\n"
+            "Token single source of truth: `../DESIGN.md`.\n\n"
+            "## Route Inventory\n\n"
+            "| Route | Shell Archetype | Primary Purpose | Empty / Error Fallback |\n"
+            "| :--- | :--- | :--- | :--- |\n"
+            "| `/` | App Shell (1280px max width) | Primary entry view | Empty CTA + inline retry |\n"
+            "| `/settings` | Two-column Form Shell (720px form width) | Preferences and configuration | Inline field validation |\n\n"
+            "## Responsive Breakpoints\n\n"
+            "- `375px` (Mobile): single-column stack, 16px outer gutter, 44px minimum touch target, 0px horizontal overflow.\n"
+            "- `768px` (Tablet): adaptive 2-column grid, 24px outer gutter, collapsible navigation rail.\n"
+            "- `1280px` (Desktop): persistent sidebar (240px) plus fluid content pane up to 1280px max width.\n"
+        )
+    elif mod == "components":
+        body = (
+            f"# Component Contract — {project_name}\n\n"
+            "Domain scope: core UI primitives, interactive states, and strict token binding to `../DESIGN.md`.\n\n"
+            "## Core Primitives & Token Bindings\n\n"
+            "| Primitive | Geometry Anchor | Surface & Border | Interactive Floor |\n"
+            "| :--- | :--- | :--- | :--- |\n"
+            "| Button (Primary) | 40px desktop / 44px touch height, 16px horizontal padding | `colors.primary` / `colors.on-primary`, `rounded.md` | 4.5:1 text contrast, 2px focus ring |\n"
+            "| Input | 40px height, 12px horizontal padding | `colors.canvas` ground, 1px `colors.border` | 3:1 border contrast, inline error below |\n"
+            "| Card | 16px–24px internal padding | `colors.surface` ground, 1px `colors.border`, `rounded.lg` | Zero nested heavy shadows |\n"
+            "| Dialog | 480px–640px max width, 24px padding | `colors.surface` elevated pane, 1px `colors.border` | Focus trap + Escape dismissal |\n\n"
+            "## Required State Matrix\n\n"
+            "- Every interactive primitive must implement 6 states: `default`, `hover`, `focus-visible`, `active`, `disabled` (0.5 opacity floor, non-focusable), and `error`.\n"
+            "- Never hardcode raw hex literals inside component stylesheets; consume CSS custom properties mapped from `../DESIGN.md`.\n"
+        )
+    elif mod == "icons":
+        body = (
+            f"# Iconography Contract — {project_name}\n\n"
+            "Domain scope: vector icon geometry, stroke weight, sizing scale, and accessibility semantics.\n"
+            "Token single source of truth: `../DESIGN.md`.\n\n"
+            "## Geometry & Scale\n\n"
+            "- Grid and stroke: 24px optical viewBox with uniform `1.5px` stroke width, round caps, and round joins.\n"
+            "- Approved sizes: `16px` (inline controls and badges), `20px` (navigation and buttons), `24px` (empty states and section headers).\n"
+            "- Color inheritance: use `currentColor` so icon contrast tracks `colors.ink`, `colors.muted`, and `colors.on-primary` (at least 3:1 for UI graphics).\n\n"
+            "## Accessibility & Hygiene\n\n"
+            "- Decorative icons next to visible text must carry `aria-hidden=\"true\"`.\n"
+            "- Icon-only buttons must provide an explicit `aria-label` and a minimum `44px x 44px` hit target.\n"
+            "- Never use raw Unicode emoji as UI chrome or navigation icons.\n"
+        )
+    elif mod == "motion":
+        body = (
+            f"# Motion Contract — {project_name}\n\n"
+            "Domain scope: transition timings, easing curves, composited properties, and reduced-motion rules.\n"
+            "Token single source of truth: `../DESIGN.md`.\n\n"
+            "## Duration & Easing Scale\n\n"
+            "| Tier | Duration | Easing | Usage |\n"
+            "| :--- | :--- | :--- | :--- |\n"
+            "| Micro | `120ms` | `cubic-bezier(0.2, 0, 0, 1)` | Hover tint, press scale, checkbox toggle |\n"
+            "| Standard | `200ms` | `cubic-bezier(0.2, 0, 0, 1)` | Popover, dropdown, tab indicator |\n"
+            "| Structural | `320ms` | `cubic-bezier(0.2, 0, 0, 1)` | Drawer, modal enter/exit, layout panel |\n\n"
+            "## Performance & Reduced Motion\n\n"
+            "- Animate only GPU-composited properties (`transform`, `opacity`); never animate `width`, `height`, `top`, or `left`.\n"
+            "- Honor `@media (prefers-reduced-motion: reduce)` by reducing motion durations to `0ms` or instant opacity cross-fades under `100ms`.\n"
+        )
+    else:  # interaction
+        body = (
+            f"# Interaction & Accessibility Contract — {project_name}\n\n"
+            "Domain scope: keyboard navigation, focus visibility, async feedback thresholds, and error recovery.\n"
+            "Token single source of truth: `../DESIGN.md`.\n\n"
+            "## Keyboard & Focus Discipline\n\n"
+            "- Every focusable control displays a visible `:focus-visible` outline of `2px solid` with `2px` offset at 3:1 minimum contrast.\n"
+            "- Tab order follows visual reading order; modals trap focus and restore focus to the trigger on `Escape` or close.\n"
+            "- Pointer and touch hit targets remain at least `44px x 44px` (minimum `32px` for dense desktop toolbars with `8px` spacing).\n\n"
+            "## Async Feedback & Error Recovery\n\n"
+            "- Show immediate pressed feedback under `100ms`; display loading skeletons or spinners only when work exceeds `300ms`.\n"
+            "- Keep form errors inline beside the invalid field with concrete recovery copy; never rely on color alone without text or icon.\n"
+            "- Preserve user input on recoverable failures and provide a single-click retry control.\n"
+        )
+    return _normalize_md(body)
+
+
+def render_init_contract(
+    *,
+    mode: str,
+    name: str,
+    root: Path,
+    source: str | None = None,
+    source_entry: dict | None = None,
+    modules: tuple[str, ...] = (),
+) -> tuple[str, dict[str, str], list[str]]:
+    """Render DESIGN.md and requested companion module stubs entirely in memory."""
+    norm_mode = validate_init_mode(mode)
+    norm_modules = parse_modules_arg(",".join(modules)) if modules else ()
+    clean_name = (
+        re.sub(r"[\r\n]+", " ", (name or "").strip())
+        or root.resolve().name
+        or "Untitled Design System"
+    )
+    notes: list[str] = []
+
+    source_label: str | None = None
+    is_brand_source = False
+
+    if norm_mode == "scratch":
+        status = "seed"
+        colors = {**DEFAULT_LIGHT_COLORS, **DEFAULT_DARK_COLORS}
+        typography = dict(DEFAULT_TYPOGRAPHY)
+        rounded = dict(DEFAULT_ROUNDED)
+        spacing = dict(DEFAULT_SPACING)
+        omitted = [
+            "brand-palette: replace seed primary and neutral tokens with product-specific colors",
+            "typography-loading: confirm self-hosted or CDN font assets and CJK fallback stack",
+            "interactive-states: confirm hover, focus-visible, active, disabled, and error state tokens",
+        ]
+        provenance_comment = "<!-- design-atlas: init=scratch -->"
+    elif norm_mode == "adapt":
+        status = "seed"
+        colors = {**DEFAULT_LIGHT_COLORS, **DEFAULT_DARK_COLORS}
+        typography = dict(DEFAULT_TYPOGRAPHY)
+        rounded = dict(DEFAULT_ROUNDED)
+        spacing = dict(DEFAULT_SPACING)
+        if source_entry is not None:
+            source_label = str(source_entry["id"])
+            is_brand_source = (
+                source_entry.get("kind") == "brand" or source_label.startswith("brand:")
+            )
+        elif source and source.strip():
+            source_label = re.sub(r"[\r\n]+", " ", source.strip())
+            is_brand_source = source_label.lower().startswith("brand:")
+        else:
+            source_label = "unspecified"
+        safe_comment_src = source_label.replace("-->", "-- >")
+        if is_brand_source:
+            provenance_comment = (
+                f"<!-- design-atlas: init=adapt; source={safe_comment_src}; "
+                "boundary=references/brand-boundary.md -->"
+            )
+            notes.append(
+                f"brand reference {source_label}: follow Keep / Replace / Never Copy rules in references/brand-boundary.md"
+            )
+        else:
+            provenance_comment = f"<!-- design-atlas: init=adapt; source={safe_comment_src} -->"
+        omitted = [
+            "adaptation-audit: confirm Keep / Replace / Never Copy decisions before promoting status to verified",
+            "brand-assets: supply original product wordmark, copy, and domain imagery",
+            "interactive-states: confirm hover, focus-visible, active, disabled, and error state tokens",
+        ]
+    else:  # capture
+        status = "draft"
+        captured = capture_tokens_from_project(root)
+        colors = captured["colors"]
+        typography = captured["typography"]
+        rounded = captured["rounded"]
+        spacing = captured["spacing"]
+        omitted = captured["omitted"]
+        notes.extend(captured["notes"])
+        css_summary = ", ".join(captured["files"]) if captured["files"] else "none found"
+        provenance_comment = f"<!-- captured from existing UI: {css_summary} -->"
+
+    # Build YAML frontmatter
+    fm_lines: list[str] = [
+        "---",
+        "version: alpha",
+        f"name: {_yaml_quote(clean_name)}",
+        f"mode: {norm_mode}",
+        f"status: {status}",
+    ]
+    if norm_mode == "adapt" and source_label is not None:
+        fm_lines.append(f"source: {_yaml_quote(source_label)}")
+    fm_lines.append("omitted:")
+    for item in omitted:
+        fm_lines.append(f"  - {_yaml_quote(item)}")
+    fm_lines.append("colors:")
+    for k, v in colors.items():
+        fm_lines.append(f"  {k}: {_yaml_quote(v)}")
+    fm_lines.append("typography:")
+    for k, v in typography.items():
+        fm_lines.append(f"  {k}: {_yaml_quote(v)}")
+    fm_lines.append("rounded:")
+    for k, v in rounded.items():
+        fm_lines.append(f"  {k}: {_yaml_quote(v)}")
+    fm_lines.append("spacing:")
+    for k, v in spacing.items():
+        fm_lines.append(f"  {k}: {_yaml_quote(v)}")
+    fm_lines.append("---")
+
+    # Pick concrete token refs that are guaranteed to exist in frontmatter
+    ground_ref = _pick_token_ref(colors, ("canvas", "background", "paper", "surface"), "colors")
+    surface_ref = _pick_token_ref(colors, ("surface", "canvas", "background", "paper"), "colors")
+    ink_ref = _pick_token_ref(colors, ("ink", "text-primary", "body", "muted"), "colors")
+    accent_ref = _pick_token_ref(colors, ("primary", "accent", "ink"), "colors")
+    on_accent_ref = _pick_token_ref(colors, ("on-primary", "on-accent", "canvas"), "colors")
+    type_display_ref = _pick_token_ref(typography, ("display", "heading", "sans", "body"), "typography")
+    type_body_ref = _pick_token_ref(typography, ("body", "sans", "ui", "display"), "typography")
+    type_mono_ref = _pick_token_ref(typography, ("mono", "code", "body"), "typography")
+    radius_ref = _pick_token_ref(rounded, ("md", "sm", "lg"), "rounded")
+    space_ref = _pick_token_ref(spacing, ("md", "sm", "4", "lg"), "spacing")
+
+    light_color_keys = [k for k in colors if not (k.endswith("-dark") and len(k) > 5)]
+    dark_color_keys = [k for k in colors if k.endswith("-dark") and len(k) > 5]
+
+    body_lines: list[str] = [
+        provenance_comment,
+        "",
+        f"# {clean_name}",
+        "",
+        "## Overview",
+        "",
+        (
+            f"Visual tone anchor (画面定调): grounded light surface {ground_ref} paired with "
+            f"elevated {surface_ref}, high-legibility {ink_ref} ink, and focused {accent_ref} "
+            "actions under a 4.5:1 WCAG 2.2 AA contrast floor."
+        ),
+    ]
+    if norm_mode == "adapt" and source_label is not None:
+        boundary_hint = (
+            " Follow `references/brand-boundary.md` strictly for trademark and brand-asset isolation."
+            if is_brand_source
+            else ""
+        )
+        body_lines.append(
+            f"Reference seed: adapted from `{source_label}` with explicit Keep / Replace / Never Copy boundaries.{boundary_hint}"
+        )
+    elif norm_mode == "capture":
+        body_lines.append(
+            "Baseline note: captured from existing CSS custom properties as a `draft` contract; "
+            "audit omitted gaps before promoting `status` to `verified`."
+        )
+
+    body_lines.extend(
+        [
+            "",
+            "Unified 5-level conflict priority order (统一 5 级冲突取舍顺序):",
+            "",
+            "1. 信息准确与操作可达 (Information accuracy & actionable reach): keep primary controls reachable at 44px minimum target size.",
+            "2. 无障碍可读性 (Accessibility & WCAG 2.2 AA readability): maintain >= 4.5:1 body text contrast and >= 3:1 UI component contrast.",
+            "3. 空间层级与零溢出 (Spatial hierarchy & zero overflow): preserve clear visual grouping with 0px horizontal overflow across 375px–1280px viewports.",
+            "4. 品牌视觉特征 (Brand visual character): express identity through {0} accents, {1} typography, and {2} geometry.".format(
+                accent_ref, type_display_ref, radius_ref
+            ),
+            "5. 局部微动效 (Local micro-motion): constrain transitions to 120ms–320ms GPU-composited transforms with reduced-motion fallback.",
+        ]
+    )
+
+    if norm_mode == "adapt":
+        body_lines.extend(
+            [
+                "",
+                "## Adaptation Boundary",
+                "",
+                "| Pillar | Scope | Action Rules |",
+                "| :--- | :--- | :--- |",
+                (
+                    f"| Keep / 保留 | Visual mechanics and hierarchy | Retain spacing cadence ({space_ref}), "
+                    f"surface contrast hierarchy ({ground_ref} vs {surface_ref}), typographic scale, and 4.5:1 AA readability discipline. |"
+                ),
+                (
+                    f"| Replace / 替换 | Brand expression and product semantics | Replace brand hue ({accent_ref}), "
+                    f"product copy, navigation taxonomy, domain data models, and {type_display_ref} licensing with project-owned assets. |"
+                ),
+                (
+                    "| Never Copy / 禁止照搬 | Protected identity and literal clones | Never copy logos, trademarks, "
+                    "proprietary illustrations, brand taglines, or pixel-exact layouts (`references/brand-boundary.md`). |"
+                ),
+                "",
+                "Scope boundary: faithful website or screenshot reproduction is out of scope for `design-atlas` and must be routed to `image-to-ui-skill`.",
+            ]
+        )
+
+    body_lines.extend(
+        [
+            "",
+            "## Colors",
+            "",
+            "- Light tokens: "
+            + ", ".join(f"`{k}` ({{colors.{k}}})" for k in light_color_keys)
+            + ".",
+        ]
+    )
+    if dark_color_keys:
+        body_lines.append(
+            "- Dark tokens: "
+            + ", ".join(f"`{k}` ({{colors.{k}}})" for k in dark_color_keys)
+            + "."
+        )
+    body_lines.append(
+        f"- Contrast floor: body text {ink_ref} on {ground_ref}/{surface_ref} and CTA text "
+        f"{on_accent_ref} on {accent_ref} must stay at >= 4.5:1 (WCAG 2.2 AA)."
+    )
+
+    body_lines.extend(
+        [
+            "",
+            "## Typography",
+            "",
+            "- Font tokens: "
+            + ", ".join(f"`{k}` ({{typography.{k}}})" for k in typography)
+            + ".",
+            f"- Scale & measure: 16px base body in {type_body_ref} at 1.5 line-height, "
+            f"headings in {type_display_ref} at 1.2 line-height, numeric/code cells in {type_mono_ref}, 60ch–72ch max reading measure.",
+        ]
+    )
+
+    body_lines.extend(
+        [
+            "",
+            "## Layout",
+            "",
+            "- Spacing tokens: "
+            + ", ".join(f"`{k}` ({{spacing.{k}}})" for k in spacing)
+            + ".",
+            f"- Grid & containment: align layout rhythm to {space_ref} increments, cap reading/app containers at 1280px, enforce 44px minimum touch targets and 0px horizontal overflow.",
+        ]
+    )
+
+    body_lines.extend(
+        [
+            "",
+            "## Shapes",
+            "",
+            "- Radius tokens: "
+            + ", ".join(f"`{k}` ({{rounded.{k}}})" for k in rounded)
+            + ".",
+            f"- Surface edges: use {radius_ref} as default control radius with 1px hairline borders instead of stacked drop shadows.",
+        ]
+    )
+
+    if norm_modules:
+        body_lines.extend(["", "## Companion Modules", ""])
+        for mod in norm_modules:
+            body_lines.append(f"- @design/{mod}.md — {COMPANION_MODULE_SUMMARIES[mod]}")
+
+    body_lines.extend(
+        [
+            "",
+            "## Layered Verification",
+            "",
+            "1. 文档结构 (Document structure): run `design_catalog.py validate` to verify YAML frontmatter, `{group.token}` references, and `@design/*.md` mounts (0 errors).",
+            "2. 素材与 Token 对齐 (Asset & token alignment): run `validate --check-drift` so CSS custom properties match `DESIGN.md` with 0 `token-drift` warnings.",
+            "3. 多屏排版与状态 (Multi-viewport layout & states): verify 375px, 768px, and 1280px layouts for 0px horizontal overflow, >= 4.5:1 AA contrast, and light/dark parity.",
+            "4. 交互与防 AI 味 (Interaction & anti-slop): verify 2px `:focus-visible` rings, empty/loading/error states, and zero unanchored styling overrides.",
+            "",
+            "## Do's and Don'ts",
+            "",
+            "### Do",
+            "",
+            f"- Anchor all surfaces and text to frontmatter tokens ({ground_ref}, {surface_ref}, {ink_ref}, {accent_ref}) mapped 1:1 to CSS custom properties.",
+            f"- Keep spacing on {space_ref} rhythm steps and maintain >= 4.5:1 contrast across light and dark themes.",
+            "- Update `DESIGN.md` first (Spec-First) before introducing new semantic color, radius, or spacing tokens in code.",
+            "",
+            "### Don't",
+            "",
+            "- Don't scatter undeclared raw hex values outside `DESIGN.md` tokens or drop body text contrast below 4.5:1.",
+            "- Don't use unanchored subjective styling labels without concrete px, ratio, or `{group.token}` targets.",
+            "- Don't duplicate parallel token sets across components or skip 44px touch-target sizing on interactive controls.",
+            "",
+            "## Known Gaps",
+            "",
+            "Spec-First reminder: resolve and remove every item below from `omitted` before promoting `status` from "
+            f"`{status}` to `verified`.",
+            "",
+        ]
+    )
+    for item in omitted:
+        body_lines.append(f"- {item}")
+
+    body_lines.extend(
+        [
+            "",
+            "## Agent Quick-Ref Card",
+            "",
+            (
+                f"- Palette & ground: {ground_ref} canvas, {surface_ref} surface, {ink_ref} ink, "
+                f"{accent_ref} / {on_accent_ref} primary action (>= 4.5:1 AA floor)."
+            ),
+            (
+                f"- Type & geometry: {type_display_ref} / {type_body_ref} ({type_mono_ref} code), "
+                f"radius {radius_ref}, spacing base {space_ref}, 44px min touch target."
+            ),
+            (
+                "- Guardrails & Spec-First: zero undeclared hex overrides and zero text below 4.5:1 contrast; "
+                "update DESIGN.md first before changing CSS tokens or promoting status to verified."
+            ),
+        ]
+    )
+
+    design_md = _normalize_md("\n".join(fm_lines) + "\n" + "\n".join(body_lines))
+    module_stubs = {mod: _render_companion_stub(mod, clean_name) for mod in norm_modules}
+    return design_md, module_stubs, notes

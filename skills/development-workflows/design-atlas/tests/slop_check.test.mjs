@@ -424,3 +424,166 @@ test('YAML reader handles block maps, flow maps and quoted scalars', () => {
   assert.deepEqual(y['x-theme'].list, ['one', 'two']);
   assert.equal(y.colors.ink, '#111');
 });
+
+test('DESIGN.md omitted items emit contract NOTE (block, flow, >3 truncation) and exit 0 on clean HTML', () => {
+  const blockDesign = PLAIN_DESIGN.replace(
+    'description: Inline test case.\n',
+    'description: Inline test case.\nomitted:\n  - dark mode palette\n  - print layout\n  - chart: colorblind ramp\n  - mobile nav drawer\n'
+  );
+  withProject({ 'DESIGN.md': blockDesign, 'index.html': page() }, (dir) => {
+    const design = readDesign(join(dir, 'DESIGN.md'));
+    assert.equal(design.fmLines.omitted, 4);
+
+    const textRes = check(dir);
+    assert.equal(textRes.code, 0, textRes.output);
+    assert.equal(textRes.summary.fail, 0);
+    assert.equal(textRes.summary.reflex, 0);
+    assert.equal(textRes.summary.note, 1);
+    const note = textRes.findings.find((f) => f.rule === 'design-omitted');
+    assert.ok(note, textRes.output);
+    assert.equal(note.gate, 'contract');
+    assert.equal(note.tier, 'note');
+    assert.equal(note.grade, 'NOTE');
+    assert.equal(note.file, 'DESIGN.md');
+    assert.equal(note.line, 4);
+    assert.equal(note.message, 'DESIGN.md declares 4 omitted items: dark mode palette; print layout; chart: colorblind ramp; +1 more');
+    assert.match(textRes.output, /^NOTE contract DESIGN\.md:4 DESIGN\.md declares 4 omitted items: dark mode palette; print layout; chart: colorblind ramp; \+1 more → /m);
+
+    const jsonRes = check(dir, ['--json']);
+    assert.equal(jsonRes.code, 0);
+    const parsed = JSON.parse(jsonRes.output);
+    assert.equal(parsed.summary.note, 1);
+    assert.equal(parsed.findings.length, 1);
+    assert.equal(parsed.findings[0].rule, 'design-omitted');
+    assert.equal(parsed.findings[0].line, 4);
+  });
+
+  const flowDesign = PLAIN_DESIGN.replace(
+    'description: Inline test case.\n',
+    'description: Inline test case.\nomitted: [dark mode, print css]\n'
+  );
+  withProject({ 'DESIGN.md': flowDesign, 'index.html': page() }, (dir) => {
+    const r = check(dir);
+    assert.equal(r.code, 0, r.output);
+    const note = r.findings.find((f) => f.rule === 'design-omitted');
+    assert.ok(note, r.output);
+    assert.equal(note.line, 4);
+    assert.equal(note.message, 'DESIGN.md declares 2 omitted items: dark mode; print css');
+  });
+
+  const singleDesign = PLAIN_DESIGN.replace(
+    'description: Inline test case.\n',
+    'description: Inline test case.\nomitted:\n  - dark mode\n'
+  );
+  withProject({ 'DESIGN.md': singleDesign, 'index.html': page() }, (dir) => {
+    const r = check(dir);
+    assert.equal(r.code, 0, r.output);
+    const note = r.findings.find((f) => f.rule === 'design-omitted');
+    assert.ok(note, r.output);
+    assert.equal(note.message, 'DESIGN.md declares 1 omitted item: dark mode');
+  });
+});
+
+test('DESIGN.md status seed and draft emit contract NOTE in text and --json, exiting 0 on clean HTML', () => {
+  for (const st of ['seed', 'draft']) {
+    const designText = PLAIN_DESIGN.replace(
+      'description: Inline test case.\n',
+      `description: Inline test case.\nstatus: ${st}\n`
+    );
+    withProject({ 'DESIGN.md': designText, 'index.html': page() }, (dir) => {
+      const design = readDesign(join(dir, 'DESIGN.md'));
+      assert.equal(design.fmLines.status, 4);
+
+      const textRes = check(dir);
+      assert.equal(textRes.code, 0, textRes.output);
+      assert.equal(textRes.summary.note, 1);
+      const note = textRes.findings.find((f) => f.rule === 'design-status');
+      assert.ok(note, textRes.output);
+      assert.equal(note.gate, 'contract');
+      assert.equal(note.tier, 'note');
+      assert.equal(note.grade, 'NOTE');
+      assert.equal(note.file, 'DESIGN.md');
+      assert.equal(note.line, 4);
+      assert.equal(note.message, `DESIGN.md status is "${st}" (not yet "verified")`);
+      assert.match(textRes.output, new RegExp(`^NOTE contract DESIGN\\.md:4 DESIGN\\.md status is "${st}" \\(not yet "verified"\\) → `, 'm'));
+
+      const jsonRes = check(dir, ['--json']);
+      assert.equal(jsonRes.code, 0);
+      const parsed = JSON.parse(jsonRes.output);
+      assert.equal(parsed.summary.note, 1);
+      assert.equal(parsed.findings[0].rule, 'design-status');
+      assert.equal(parsed.findings[0].line, 4);
+    });
+  }
+});
+
+test('verified status, empty omitted list, and legacy DESIGN.md emit zero contract NOTEs', () => {
+  const verifiedDesign = PLAIN_DESIGN.replace(
+    'description: Inline test case.\n',
+    'description: Inline test case.\nstatus: verified\nomitted: []\n'
+  );
+  const legacy = withProject({ 'index.html': page() }, (dir) => check(dir));
+  const verified = withProject({ 'DESIGN.md': verifiedDesign, 'index.html': page() }, (dir) => check(dir));
+
+  assert.equal(legacy.code, 0, legacy.output);
+  assert.equal(legacy.summary.note, 0);
+  assert.equal(legacy.findings.length, 0);
+
+  assert.equal(verified.code, 0, verified.output);
+  assert.equal(verified.summary.note, 0);
+  assert.deepEqual(verified.findings, legacy.findings);
+  assert.deepEqual(verified.summary, legacy.summary);
+  assert.equal(verified.output, legacy.output);
+});
+
+test('contract NOTEs combined with an open Floor/House finding still exit 1', () => {
+  const draftDesign = PLAIN_DESIGN.replace(
+    'description: Inline test case.\n',
+    'description: Inline test case.\nstatus: draft\nomitted:\n  - motion tokens\n'
+  );
+  withProject({ 'DESIGN.md': draftDesign, 'index.html': page({ css: '.x { transition: all .2s; }' }) }, (dir) => {
+    const r = check(dir);
+    assert.equal(r.code, 1, r.output);
+    assert.ok(r.summary.fail > 0, r.output);
+    assert.equal(r.summary.note, 2, r.output);
+    assert.ok(r.findings.some((f) => f.rule === 'design-status'));
+    assert.ok(r.findings.some((f) => f.rule === 'design-omitted'));
+    assert.ok(hits(r, '10a', ['FAIL']).length > 0);
+  });
+});
+
+test('contract-notes fixture reports draft status and omitted items via run() and CLI (text and --json)', () => {
+  const dir = join(FIX, 'contract-notes');
+  const r = check(dir);
+  assert.equal(r.code, 0, r.output);
+  assert.equal(r.summary.fail, 0, r.output);
+  assert.equal(r.summary.reflex, 0, r.output);
+  assert.equal(r.summary.note, 2, r.output);
+
+  const statusNote = r.findings.find((f) => f.rule === 'design-status');
+  const omittedNote = r.findings.find((f) => f.rule === 'design-omitted');
+  assert.ok(statusNote, r.output);
+  assert.ok(omittedNote, r.output);
+  assert.equal(statusNote.line, 4);
+  assert.equal(statusNote.file, 'DESIGN.md');
+  assert.equal(omittedNote.line, 5);
+  assert.equal(omittedNote.file, 'DESIGN.md');
+  assert.match(omittedNote.message, /4 omitted items: dark-mode palette tokens; print stylesheet rules; chart: colorblind-safe series ramp; \+1 more/);
+
+  const cliText = cli(dir);
+  assert.equal(cliText.status, 0, cliText.stderr + cliText.stdout);
+  assert.equal(cliText.stderr, '');
+  assert.match(cliText.stdout, /NOTE contract .*DESIGN\.md:4 DESIGN\.md status is "draft"/);
+  assert.match(cliText.stdout, /NOTE contract .*DESIGN\.md:5 DESIGN\.md declares 4 omitted items:/);
+  assert.match(cliText.stdout, /NOTE 2/);
+
+  const cliJson = cli(dir, '--json');
+  assert.equal(cliJson.status, 0, cliJson.stderr + cliJson.stdout);
+  assert.equal(cliJson.stderr, '');
+  const j = JSON.parse(cliJson.stdout);
+  assert.equal(j.summary.fail, 0);
+  assert.equal(j.summary.reflex, 0);
+  assert.equal(j.summary.note, 2);
+  assert.ok(j.findings.some((f) => f.rule === 'design-status' && f.line === 4));
+  assert.ok(j.findings.some((f) => f.rule === 'design-omitted' && f.line === 5));
+});

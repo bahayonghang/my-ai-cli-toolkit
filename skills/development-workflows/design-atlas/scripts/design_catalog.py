@@ -11,6 +11,10 @@ Commands:
   signals [--root DIR] [--prompt TEXT]
   route  --prompt TEXT [--root DIR] [--n 3] [--reroll N] [--kind K ...]
          [--include-brands] [--format text|json]
+  validate [--design PATH] [--root DIR] [--check-drift] [--strict]
+         [--format text|json]
+  init   --mode MODE [--root DIR] [--name TEXT] [--source ID_OR_DESC]
+         [--modules LIST] [--force]
 
 list and search hide entries that a theme supersedes; --all shows them with a
 [superseded → theme:x] mark. show and apply still accept them and print a note
@@ -60,8 +64,15 @@ only with --include-brands) against the prompt and, with --root, the project
 signals, then picks n entries with distinct clusters. The result is
 deterministic: no date or random salt. See references/routing.md.
 
-Exit codes: 0 success, 1 search found nothing, nothing is routable, or a
-colourway failed its contrast gates, 2 bad input, 3 refused overwrite.
+init scaffolds a new DIR/DESIGN.md (UTF-8, LF) in scratch, adapt, or capture
+mode, with optional 1+5 Companion Module stubs under DIR/design/<mod>.md
+(routes, components, icons, motion, interaction). mode=reproduce and 3D/scene
+modules exit 2 with zero disk writes. Existing target files stop with exit 3
+unless --force backs them up to <name>.bak-YYYYMMDD-HHMMSS first.
+
+Exit codes: 0 success, 1 search found nothing, nothing is routable, a
+colourway failed its contrast gates, or validate found errors, 2 bad input,
+3 refused overwrite.
 """
 
 from __future__ import annotations
@@ -707,19 +718,224 @@ def paper_band(lightness: float) -> str:
     return "light"
 
 
-def token_blocks(css: str) -> dict[str, str]:
-    """Custom properties declared in :root, @theme, [data-theme], and .dark blocks."""
-    found: dict[str, str] = {}
-    for m in re.finditer(r"(:root|@theme|\[data-theme[^\]]*\]|\.dark)\b[^{]*\{([^{}]*)\}", css):
-        if m.group(1) == ".dark":
-            continue  # alternate mode; the default paper is in :root
-        # The last declaration of a block may omit its semicolon. A commented-out one
-        # (`/* --brand: red */ }`) is not a declaration, so its value is not read.
-        for name, value, end in re.findall(r"(--[\w-]+)\s*:\s*([^;]+)(;|$)", m.group(2)):
-            if not end and "*/" in value:
+def strip_css_comments(css: str) -> str:
+    """Remove CSS /* ... */ comments while preserving single- and double-quoted strings."""
+    out: list[str] = []
+    i = 0
+    n = len(css)
+    quote: str | None = None
+    while i < n:
+        ch = css[i]
+        if quote is not None:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                i += 1
+                out.append(css[i])
+            elif ch == quote:
+                quote = None
+            i += 1
+            continue
+        if ch in ('"', "'"):
+            quote = ch
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and css[i + 1] == "*":
+            end = css.find("*/", i + 2)
+            if end == -1:
+                break
+            i = end + 2
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _iter_css_blocks(css: str) -> list[tuple[str, str]]:
+    """Split CSS into top-level (header, body) brace blocks, skipping quoted strings."""
+    blocks: list[tuple[str, str]] = []
+    n = len(css)
+    i = 0
+    header_start = 0
+    quote: str | None = None
+    while i < n:
+        ch = css[i]
+        if quote is not None:
+            if ch == "\\" and i + 1 < n:
+                i += 2
                 continue
-            found.setdefault(name.lower(), value.strip())
+            if ch == quote:
+                quote = None
+            i += 1
+            continue
+        if ch in ('"', "'"):
+            quote = ch
+            i += 1
+            continue
+        if ch == ";":
+            header_start = i + 1
+            i += 1
+            continue
+        if ch == "{":
+            header = css[header_start:i].strip()
+            depth = 1
+            body_start = i + 1
+            i += 1
+            while i < n and depth > 0:
+                c = css[i]
+                if quote is not None:
+                    if c == "\\" and i + 1 < n:
+                        i += 2
+                        continue
+                    if c == quote:
+                        quote = None
+                    i += 1
+                    continue
+                if c in ('"', "'"):
+                    quote = c
+                elif c == "{":
+                    depth += 1
+                elif c == "}":
+                    depth -= 1
+                i += 1
+            body_end = i - 1 if depth == 0 else n
+            blocks.append((header, css[body_start:body_end]))
+            header_start = i
+            continue
+        i += 1
+    return blocks
+
+
+DARK_SELECTOR_RE = re.compile(
+    r"""(?<![\w-])\.dark(?![\w-])|\[\s*data-theme\s*=\s*(?:"dark"|'dark')\s*\]""",
+    re.IGNORECASE,
+)
+LIGHT_SELECTOR_RE = re.compile(
+    r"""(?<![\w-])\.light(?![\w-])|\[\s*data-theme\s*=\s*(?:"light"|'light')\s*\]""",
+    re.IGNORECASE,
+)
+DARK_MEDIA_RE = re.compile(
+    r"@media\b[^{]*prefers-color-scheme\s*:\s*dark\b",
+    re.IGNORECASE,
+)
+CSS_PROP_RE = re.compile(r"(--[\w-]+)\s*:\s*([^;{}]+)(?:;|$)")
+
+
+def _extract_css_props(body: str, target: dict[str, str]) -> None:
+    for name, value in CSS_PROP_RE.findall(body):
+        cleaned = value.strip()
+        if cleaned:
+            target.setdefault(name.lower(), cleaned)
+
+
+def dark_token_blocks(css: str) -> dict[str, str]:
+    """Custom properties declared in dark-mode CSS blocks after stripping comments.
+
+    Covers `.dark`, `[data-theme="dark"]`, `[data-theme='dark']`, and
+    `@media (prefers-color-scheme: dark)` blocks (including nested blocks).
+    """
+    cleaned = strip_css_comments(css)
+    found: dict[str, str] = {}
+
+    def walk_blocks(chunk: str, in_dark_media: bool = False) -> None:
+        for header, body in _iter_css_blocks(chunk):
+            if DARK_MEDIA_RE.search(header):
+                walk_blocks(body, in_dark_media=True)
+                continue
+            if header.lstrip().startswith(("@layer", "@supports")):
+                walk_blocks(body, in_dark_media=in_dark_media)
+                continue
+            if in_dark_media:
+                if LIGHT_SELECTOR_RE.search(header):
+                    continue
+                if "{" in body:
+                    walk_blocks(body, in_dark_media=True)
+                else:
+                    _extract_css_props(body, found)
+                continue
+            if DARK_SELECTOR_RE.search(header):
+                _extract_css_props(body, found)
+
+    walk_blocks(cleaned)
     return found
+
+
+TOKEN_BLOCK_SELECTOR_RE = re.compile(
+    r"""(?<![\w-])(?::root|@theme)(?![\w-])|\[\s*data-theme(?:\s*=\s*(?:"light"|'light'|light))?\s*\]""",
+    re.IGNORECASE,
+)
+
+
+def token_blocks(css: str) -> dict[str, str]:
+    """Custom properties declared in light/default :root, @theme, and [data-theme] blocks.
+
+    Strips CSS comments before matching, skips `@media (prefers-color-scheme: dark)`
+    blocks via balanced brace scanning, and ignores `.dark` / `[data-theme="dark"]`
+    selectors so dark-mode overrides never leak into light tokens.
+    """
+    cleaned = strip_css_comments(css)
+    found: dict[str, str] = {}
+
+    def walk_blocks(chunk: str) -> None:
+        for header, body in _iter_css_blocks(chunk):
+            if DARK_MEDIA_RE.search(header):
+                continue
+            lead = header.lstrip().lower()
+            if lead.startswith(("@layer", "@supports")):
+                walk_blocks(body)
+                continue
+            if lead.startswith("@media"):
+                if re.search(r"prefers-color-scheme\s*:\s*light\b", header, re.IGNORECASE):
+                    walk_blocks(body)
+                continue
+            if DARK_SELECTOR_RE.search(header):
+                continue
+            if TOKEN_BLOCK_SELECTOR_RE.search(header):
+                _extract_css_props(body, found)
+
+    walk_blocks(cleaned)
+    return found
+
+
+def scan_css_tokens(root: Path) -> dict:
+    """Shared read-only CSS token scanner for signals and DESIGN.md drift checks."""
+    props: dict[str, str] = {}
+    sources: dict[str, str] = {}
+    dark_props: dict[str, str] = {}
+    dark_sources: dict[str, str] = {}
+    files: list[str] = []
+    notes: list[str] = []
+    tailwind = False
+    for path in _walk_css(root):
+        rel = path.relative_to(root).as_posix()
+        try:
+            if path.stat().st_size > MAX_CSS_BYTES:
+                notes.append(f"{rel} skipped: larger than 512 KB")
+                continue
+            css = path.read_text(encoding="utf-8", errors="replace")
+        except OSError as error:
+            notes.append(f"{path.name} skipped: {error}")
+            continue
+        files.append(rel)
+        if '@import "tailwindcss"' in css or "@tailwind" in css:
+            tailwind = True
+        for name, value in token_blocks(css).items():
+            if name not in props:
+                props[name] = value
+                sources[name] = rel
+        for name, value in dark_token_blocks(css).items():
+            if name not in dark_props:
+                dark_props[name] = value
+                dark_sources[name] = rel
+    return {
+        "props": props,
+        "sources": sources,
+        "dark_props": dark_props,
+        "dark_sources": dark_sources,
+        "tailwind": tailwind,
+        "files": files,
+        "notes": notes,
+    }
 
 
 def resolve_var(value: str, props: dict[str, str]) -> str:
@@ -1176,20 +1392,11 @@ def collect_signals(root: Path) -> dict:
     tailwind_files = [p.name for p in sorted(root.glob("tailwind.config.*"))]
     out["tailwind"] = bool(tailwind_files) or "tailwindcss" in deps
 
-    props: dict[str, str] = {}
-    for path in _walk_css(root):
-        try:
-            if path.stat().st_size > MAX_CSS_BYTES:
-                notes.append(f"{path.relative_to(root).as_posix()} skipped: larger than 512 KB")
-                continue
-            css = path.read_text(encoding="utf-8", errors="replace")
-        except OSError as error:
-            notes.append(f"{path.name} skipped: {error}")
-            continue
-        if "@import \"tailwindcss\"" in css or "@tailwind" in css:
-            out["tailwind"] = True
-        for name, value in token_blocks(css).items():
-            props.setdefault(name, value)
+    css_scan = scan_css_tokens(root)
+    notes.extend(css_scan["notes"])
+    if css_scan["tailwind"]:
+        out["tailwind"] = True
+    props = css_scan["props"]
     if props:
         paper = _pick_prop(props, PAPER_NAMES)
         # accent_* is the first accent-named token. accents lists every candidate, so a
@@ -1561,6 +1768,155 @@ def format_route(result: dict, root: str) -> str:
     return "\n".join(lines)
 
 
+def run_validate(args: argparse.Namespace) -> int:
+    """Validate a DESIGN.md file (read-only). Exit 0 ok, 1 errors, 2 bad input."""
+    import design_doc  # noqa: PLC0415
+
+    if args.design is not None:
+        design_path = args.design
+        if not design_path.is_file():
+            print(f"error: --design is not a file: {design_path}", file=sys.stderr)
+            return 2
+        if args.root is not None:
+            root = args.root
+            if not root.is_dir():
+                print(f"error: --root is not a directory: {root}", file=sys.stderr)
+                return 2
+        else:
+            root = design_path.resolve().parent
+    else:
+        root = args.root if args.root is not None else Path.cwd()
+        if not root.is_dir():
+            print(f"error: --root is not a directory: {root}", file=sys.stderr)
+            return 2
+        matches = sorted(
+            p for p in root.iterdir() if p.is_file() and p.name.lower() == "design.md"
+        )
+        if not matches:
+            print(f"error: no DESIGN.md found in {root}", file=sys.stderr)
+            return 2
+        design_path = matches[0]
+
+    try:
+        result = design_doc.validate_design_file(
+            design_path,
+            root=root,
+            check_drift=args.check_drift,
+            strict=args.strict,
+            catalog_dir=CATALOG,
+        )
+    except OSError as error:
+        print(f"error: cannot read {design_path}: {error}", file=sys.stderr)
+        return 2
+
+    if args.format == "json":
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(design_doc.format_validate_text(result))
+    return 0 if result["ok"] else 1
+
+
+def run_init(args: argparse.Namespace) -> int:
+    """Scaffold DESIGN.md and optional 1+5 companion module stubs.
+
+    Validation and in-memory rendering complete before any disk modification.
+    Exit codes: 0 ok, 2 bad input, 3 refused overwrite.
+    """
+    import design_doc  # noqa: PLC0415
+
+    root: Path = args.root
+    if not root.is_dir():
+        print(f"error: --root is not a directory: {root}", file=sys.stderr)
+        return 2
+
+    try:
+        mode = design_doc.validate_init_mode(args.mode)
+        modules = design_doc.parse_modules_arg(args.modules)
+    except ValueError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+
+    design_dir = root / "design"
+    if modules and design_dir.exists() and not design_dir.is_dir():
+        print(
+            f"error: companion module directory path is not a directory: {design_dir}",
+            file=sys.stderr,
+        )
+        return 2
+
+    existing_design = sorted(
+        p for p in root.iterdir() if p.is_file() and p.name.lower() == "design.md"
+    )
+    existing_modules: list[Path] = []
+    if modules and design_dir.is_dir():
+        wanted_lower = {f"{mod}.md" for mod in modules}
+        existing_modules = sorted(
+            p for p in design_dir.iterdir() if p.is_file() and p.name.lower() in wanted_lower
+        )
+
+    conflicts = [*existing_design, *existing_modules]
+    if conflicts and not args.force:
+        listed = ", ".join(str(p) for p in conflicts)
+        print(
+            f"error: target file(s) already exist: {listed}. "
+            "Implement from them, or rerun with --force to back them up and replace them.",
+            file=sys.stderr,
+        )
+        return 3
+
+    source_entry: dict | None = None
+    if args.source and args.source.strip():
+        try:
+            index = load_index()
+            items = enrich(index)
+            source_entry = resolve(items, args.source.strip())
+        except LookupError:
+            source_entry = None
+
+    project_name = (
+        args.name.strip()
+        if args.name and args.name.strip()
+        else (root.resolve().name or "Untitled Design System")
+    )
+
+    try:
+        design_text, module_stubs, notes = design_doc.render_init_contract(
+            mode=mode,
+            name=project_name,
+            root=root,
+            source=args.source,
+            source_entry=source_entry,
+            modules=modules,
+        )
+    except ValueError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+
+    if args.force and conflicts:
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        for path in conflicts:
+            backup = path.with_name(f"{path.name}.bak-{stamp}")
+            path.rename(backup)
+            print(f"backup: {backup}")
+
+    if modules:
+        design_dir.mkdir(parents=True, exist_ok=True)
+
+    design_target = root / "DESIGN.md"
+    design_target.write_text(design_text, encoding="utf-8", newline="\n")
+    print(f"wrote: {design_target} (mode={mode})")
+
+    for mod in modules:
+        mod_target = design_dir / f"{mod}.md"
+        mod_target.write_text(module_stubs[mod], encoding="utf-8", newline="\n")
+        print(f"wrote: {mod_target}")
+
+    for note in notes:
+        print(f"note: {note}")
+
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -1626,7 +1982,51 @@ def main(argv: list[str] | None = None) -> int:
     route_cmd.add_argument("--include-brands", action="store_true")
     route_cmd.add_argument("--format", choices=("text", "json"), default="text")
 
+    validate_cmd = commands.add_parser(
+        "validate",
+        help="validate a project DESIGN.md contract (read-only)",
+    )
+    validate_cmd.add_argument("--design", type=Path, help="path to DESIGN.md")
+    validate_cmd.add_argument("--root", type=Path, help="project root directory")
+    validate_cmd.add_argument(
+        "--check-drift",
+        action="store_true",
+        help="compare frontmatter tokens against project CSS custom properties",
+    )
+    validate_cmd.add_argument(
+        "--strict",
+        action="store_true",
+        help="escalate WARN diagnostics to ERROR (exit 1)",
+    )
+    validate_cmd.add_argument("--format", choices=("text", "json"), default="text")
+
+    init_cmd = commands.add_parser(
+        "init",
+        help="scaffold a new DESIGN.md contract (scratch / adapt / capture) and 1+5 module stubs",
+    )
+    init_cmd.add_argument(
+        "--mode",
+        required=True,
+        help="initialization mode: scratch, adapt, or capture",
+    )
+    init_cmd.add_argument("--root", type=Path, default=Path.cwd())
+    init_cmd.add_argument("--name", help="design system display name")
+    init_cmd.add_argument(
+        "--source",
+        help="reference catalog ID/slug or free-text description (for adapt mode)",
+    )
+    init_cmd.add_argument(
+        "--modules",
+        help="comma-separated Companion Modules (routes, components, icons, motion, interaction)",
+    )
+    init_cmd.add_argument("--force", action="store_true")
+
     args = parser.parse_args(argv)
+    if args.command == "validate":
+        return run_validate(args)
+    if args.command == "init":
+        return run_init(args)
+
     index = load_index()
     items = enrich(index)
 

@@ -11,7 +11,11 @@ from typing import Iterator
 
 
 @contextmanager
-def recording_lock(repo_root: Path, timeout: float = 30.0) -> Iterator[None]:
+def recording_lock(
+    repo_root: Path,
+    timeout: float = 30.0,
+    lock_name: str = "session-recording.lock",
+) -> Iterator[None]:
     """Bounded, OS-owned lock. A killed writer releases it automatically.
 
     Keep the file in place: unlinking a lock file lets waiters lock different
@@ -23,7 +27,7 @@ def recording_lock(repo_root: Path, timeout: float = 30.0) -> Iterator[None]:
     if not trellis.is_dir() or trellis.is_symlink():
         raise OSError("project is not initialized; no recording files were created")
     directory = trellis / ".runtime"
-    lock_path = directory / "session-recording.lock"
+    lock_path = directory / lock_name
     if not lock_path.resolve().is_relative_to(repo_root.resolve()):
         raise OSError("recording lock escapes the project")
     directory.mkdir(parents=True, exist_ok=True)

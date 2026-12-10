@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbour Dispatch</title>
+<meta name="description" content="Daily harbour dispatch schedule and berth ledger.">
+<style>
+:root {
+  --color-paper: oklch(97% 0.008 80);
+  --color-ink: oklch(22% 0.02 80);
+  --color-muted: oklch(50% 0.015 80);
+  --color-accent: oklch(48% 0.12 220);
+  --font-display: "Fraunces", serif;
+  --font-body: "Public Sans", sans-serif;
+}
+html, body { overflow-x: clip; }
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+h1, h2 { font-family: var(--font-display); text-wrap: balance; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+a:active, button:active { transform: translateY(1px); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Harbour Dispatch</h1>
+  <p>Tide gauges update on the quarter hour from the outer pier.</p>
+  <a href="/schedule">View berth schedule</a>
+</main>
+</body>
+</html>

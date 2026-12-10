@@ -302,7 +302,7 @@ Source: `bahayonghang/my-ai-cli-toolkit#93` (`#94`–`#98`).
 
 ### GPUI implementation reference (design-atlas 0.7.0, expanded in 0.10.0 and 0.11.0)
 
-Source: `bahayonghang/my-ai-cli-toolkit#52`, parent `#47` (D3, D4, D10); updated by `#99` (`#100`–`#103`); 0.11.0 by a user-approved handoff (2026-12-06) carrying first-party MIT evidence from a stock `gpui-pre =0.3.15` desktop console, with no ticket.
+Source: `bahayonghang/my-ai-cli-toolkit#52`, parent `#47` (D3, D4, D10); updated by `#99` (`#100`–`#103`); 0.11.0 by a user-approved handoff (2026-12-06) carrying first-party MIT evidence from a stock `gpui-pre =0.3.15` desktop console, implemented via handoff (PR #117) and closing #112 (#113–#116).
 
 - Two-layer on-demand routing. General GPUI guidance lives in
   `references/implementation-gpui.md` (read only when `signals` reports `gpui`),
@@ -418,6 +418,39 @@ Choices the ticket did not confirm (inference):
 - For read-only audits and conditional restyles, keep evidence outside the
   project and compare its file list and bytes. Link the actual response and
   rendered observation separately from scanner and schema results.
+
+### Design Contract scaffolding, validation, and 1+5 modules (design-atlas 0.13.0)
+
+Source: `design-atlas` 0.13.0 (`#127`–`#131`).
+
+- **Code-span, fenced-block, and HTML-comment masking self-tests**: static
+  Markdown validators (`design_doc.py`) must mask fenced code blocks, inline
+  code spans, and HTML comments while preserving exact 1-based line numbers
+  before scanning for `{group.token}` refs, `@<path>.md` mounts, `<placeholder>`
+  tokens, or subjective adjectives. Always self-test masked examples so rule
+  documentation and code snippets inside `DESIGN.md` never trigger false
+  positives.
+- **Strict `reproduce` and 3D scope firewall**: keep `reproduce` website or
+  screenshot cloning routed to `image-to-ui-skill` (`init --mode reproduce`
+  exits `2` with zero disk writes) and reject out-of-scope 3D/scene modules
+  (`3d`, `scenes`, `shader`, `lighting`, `@scenes/*`, exit `2`). Companion
+  modules stay strictly within the 1+5 whitelist (`routes`, `components`,
+  `icons`, `motion`, `interaction` under `design/*.md`), while any 3D canvas on
+  a page remains embedded content.
+- **`theme:*` material invariance**: modular project contracts extend root
+  `DESIGN.md` only and never rewrite or turn catalog `theme:*` entries into page
+  outlines; catalog `theme:*` entries remain material definitions.
+- **Version and eval backward-compatibility in release contract tests**: older
+  release test classes (`test_gpui_contract.py`, `test_release_0120_contract.py`)
+  must assert `skill_version >= (0, X, 0)` and `set(range(1, N)).issubset(by_id)`
+  (with duplicate-ID checks) rather than exact equality, while only the latest
+  release test (`test_release_0130_contract.py`) locks the exact current version
+  `(0, 13, 0)` and full ID set `1..78` (preserving ID `37` verbatim).
+- **Clean-room attribution**: conceptual inspirations (Google `design.md`,
+  Vercel `design.md`, `@tanglele0318`) are credited in `README.md` and
+  `references/design-modules.md` as methodology inspiration only, with zero
+  copied external text or code and clean-room forbidden-token scans assembled
+  from string fragments so test files never contain literal forbidden tokens.
 
 ### 6. Tests Required
 
@@ -596,9 +629,11 @@ payload itself said “execute”.
   concepts, a prompt needs ≥2 concept-family hits to trigger. Author the domain
   concept table in the cases file (pattern: academic-figure task
   `research/trigger-cases.json`, 2026-08-16, 24/24).
-- Pass `--cases` as an **absolute** path when the JSON lives outside the skill
-  directory. A relative `--cases` path is resolved from the skill dir, not the
-  repo root (independent-diff-review-boundary, 2026-08-21).
+- Pass both `--cases` and `--output` as **absolute** paths when they live
+  outside the skill directory. `trigger_eval.py` resolves relative `--cases` and
+  `--output` paths from the skill dir, not the repo root (a relative `--output`
+  writes the report inside the skill package; independent-diff-review-boundary,
+  2026-08-21).
 - Chinese trigger phrases are literal substrings. `全维度代码审计` does not
   match `全维度的代码审计`. If evals or users insert 的, put both forms in the
   description and in the concept table.

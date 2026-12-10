@@ -9,8 +9,8 @@ Offline UI catalog of 205 design languages (84 brands, 70 styles, 50 material th
 ## 触发场景
 
 - Offline UI catalog of 205 design languages (84 brands, 70 styles, 50 material themes, 1 business scene)
-- Picks one automatically when none is set, writes DESIGN.md, implements or restyles production UI (web, GPUI, Tauri, Swift/AppKit), and checks anti-AI-slop gates
-- Use to build or restyle a page, component, or desktop 设置页, list/compare styles or themes, design like Linear, Vercel, Stripe, or Apple, use minimal, Scandinavian / 北欧, 纸墨 / Flexoki, editorial, riso, newsprint, terminal, glassmorphism / 轻盈毛玻璃, native-glass / 原生玻璃 (Mica, Acrylic, HyperGlass), or brutalism, build a BI / 经营分析 / 数据看板 workbench, create/follow DESIGN.md, audit AI slop, or restyle while keeping its look / 自动选主题、生成 DESIGN.md、按 DESIGN.md 实施 UI、页面去 AI 模板味、审查 AI 味、改稿保留原风格
+- Picks one automatically when none is set, scaffolds/validates DESIGN.md (1+5 modules & drift checks), implements or restyles production UI (web, GPUI, Tauri, Swift/AppKit), and checks anti-AI-slop gates
+- Use to build or restyle a page, component, or desktop 设置页, list/compare styles or themes, design like Linear, Vercel, Stripe, or Apple, use minimal, Scandinavian / 北欧, 纸墨 / Flexoki, editorial, riso, newsprint, terminal, glassmorphism / 轻盈毛玻璃, native-glass / 原生玻璃 (Mica, Acrylic, HyperGlass), or brutalism, build a BI / 经营分析 / 数据看板 workbench, init/validate DESIGN.md, audit AI slop, or restyle while keeping its look / 自动选主题、生成或校验 DESIGN.md、脚手架、漂移检查、按 DESIGN.md 实施 UI、页面去 AI 模板味、审查 AI 味、改稿保留原风格
 - Not for prose de-AI (use write), HTML reports/plans/slides (use html-artifact), screenshot/mockup recreation (use image-to-ui-skill), 3D/SVG assets, animation/video, or backend
 
 ## 元数据
@@ -19,7 +19,7 @@ Offline UI catalog of 205 design languages (84 brands, 70 styles, 50 material th
 | --- | --- |
 | 名称 | `design-atlas` |
 | 分类 | `development-workflows` (开发工作流) |
-| 版本 | `0.12.0` |
+| 版本 | `0.13.0` |
 | 标签 | `design-system`, `design-md`, `frontend`, `ui`, `design-tokens`, `accessibility`, `anti-ai-slop` |
 
 ## 安装命令
@@ -36,9 +36,9 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill design-atlas
 | `skills/development-workflows/design-atlas/assets` | 目录 | 231 | 素材资源 |
 | `skills/development-workflows/design-atlas/evals` | 目录 | 2 | 评测样例 |
 | `skills/development-workflows/design-atlas/README.md` | 文件 | 1 | 顶层文件 |
-| `skills/development-workflows/design-atlas/references` | 目录 | 16 | 引用资料 |
-| `skills/development-workflows/design-atlas/scripts` | 目录 | 4 | 可执行脚本 |
-| `skills/development-workflows/design-atlas/tests` | 目录 | 66 | 自动化测试 |
+| `skills/development-workflows/design-atlas/references` | 目录 | 17 | 引用资料 |
+| `skills/development-workflows/design-atlas/scripts` | 目录 | 5 | 可执行脚本 |
+| `skills/development-workflows/design-atlas/tests` | 目录 | 72 | 自动化测试 |
 
 ## 脚本、引用与测试资源
 
