@@ -20,7 +20,7 @@ Then read the page on eight dimensions. For each one, name the evidence (a selec
 | --- | --- |
 | Typography | The sizes actually used, and whether the reading order is clear |
 | Whitespace | Which gaps group related items, which gaps flatten or invert **Gestalt Spacing Hierarchy** (`intra-group < sibling-group < section`, `inner-gap <= container-padding < outer-gap`), and where borders mask weak spacing (see [spacing-gestalt.md](spacing-gestalt.md)) |
-| Visual hierarchy | What leads on the first screen, and what competes with it |
+| Visual hierarchy | What leads on the first screen, what competes with it, and whether **Focal Budget**, **Metric Context**, and **Surface Tier** hold (see [information-hierarchy.md](information-hierarchy.md)) |
 | Colour | For each proposed colour change, name the element and its use (product identity, data, action/state, surface or decoration). Trace a shared token to its consumers. Keep meaningful repetition. Change the consumer that misleads or distracts. |
 | Motion | What moves, what triggers it, and whether it ends |
 | Micro-interaction | Hover, focus, and press feedback on real controls |
@@ -62,7 +62,7 @@ Leave these alone:
 
 Change the few things with the largest effect. Do not rebuild a page that is already clear in order to satisfy gates. Use gate 58’s word guide on promotional prose. Keep task text, prices, labels and record actions. For a dense directory, use gate 3’s matched viewport counts and action checks to explain the space a change costs or saves.
 
-After diagnosis, run the 4-step **Spacing-First Triage** in [spacing-gestalt.md](spacing-gestalt.md) before entering [craft-polish.md](craft-polish.md). Then use [craft-polish.md](craft-polish.md) only for applicable feedback, overlays, type, dynamic content or surface findings. Record the selection sheet and n/a reasons. Its recipes keep the selected design and existing gate ownership; they do not authorise glass, bounce, new dependencies or business changes.
+After diagnosis, run the 4-step **Spacing-First Triage** in [spacing-gestalt.md](spacing-gestalt.md), then run the information-hierarchy pass (**Focal Budget** → **Metric Context** → **Surface Tier**) in [information-hierarchy.md](information-hierarchy.md) before adjusting colours, shadows, or entering [craft-polish.md](craft-polish.md). Then use [craft-polish.md](craft-polish.md) only for applicable feedback, overlays, type, dynamic content or surface findings. Record the selection sheet and n/a reasons. Its recipes keep the selected design and existing gate ownership; they do not authorise glass, bounce, new dependencies or business changes.
 
 ## 7. Embedded media
 

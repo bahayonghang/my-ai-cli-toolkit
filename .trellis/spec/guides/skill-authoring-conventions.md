@@ -527,6 +527,19 @@ Source: `design-atlas` 0.15.0 (`#139`–`#143`, ADR-0005).
   and human blind review remain `未验证` / `missing evidence` until executed
   and recorded.
 
+### Information hierarchy reference, judged DA10/DA11 parity, and ADR-0006 boundaries (design-atlas 0.16.0)
+
+Source: `design-atlas` 0.16.0 (`#144`–`#147`, ADR-0006).
+
+- **Single on-demand reference (`references/information-hierarchy.md`) & 205-entry invariance**:
+  keep **Surface Tier** (`canvas` → `card` → `inset`, `2%–5%` OKLCH `L`, borderless/shadowless default, `inset` boundary vs. Gate `4`, spacing-first relationship to `DA9`), radius ladder (`frame > card > inset > control`, concentric ownership stays in `DA4`, no `validate` radius rule), **Focal Budget**, **Metric Context**, **Explanation Chain**, three row templates (`>= 4.5:1` per Gate `40`), reference-faint / current-solid charts (`scene:bi` byte-unchanged), page-type optional patterns, and **Never Copy** rules in one on-demand file, linked by 1–2 line pointers from 6 sibling references (`design-system-core.md`, `implementation.md`, `restyle.md`, `review-prompt.md`, `spacing-gestalt.md`, `craft-polish.md`). All 205 visible / 206 total catalog files, including `scene:bi`, stay byte-identical with zero new catalog entries.
+- **`DA10` & `DA11` judged-only registration & `da10-da11-waiver` fixture**:
+  register `DA10` (**Focal Budget**) and `DA11` (**Metric Context**) as `Reflex` / `J` in `references/anti-slop.md` (gate table and judged checklist) and in `scripts/slop_check.mjs` (`TIERS` / `CLASSES` only, zero mechanical detectors, keeping `IMPLEMENTED` at 33 mechanical gates and exit codes `0` / `1` / `2` unchanged). Link missing `DA11` baselines strictly to marked slots under unwaivable Floor gate `46a` (`anti-slop.md` section 7). Because `slop_check.mjs` emits a `> 3 waivers` house-style `NOTE`, keep `tests/fixtures/slop/da-waiver/` untouched and lock `DA10` / `DA11` manual Reflex waivers paired with Floor `46a` rejection in `tests/fixtures/slop/da10-da11-waiver/`.
+- **Backward-compatible release contract tests**:
+  relax `test_release_0150_contract.py` to `skill_version >= (0, 15, 0)` and `set(range(1, 89)).issubset(by_id)` while locking exact `(0, 16, 0)` and full eval ID set `1..96` (ID `37` verbatim) in `test_release_0160_contract.py`. Keep `README.md`'s 0.14.0 section retaining the historical `DA1`–`DA9` note while updating active sections to `DA1`–`DA11`.
+- **Clean-room attribution & evidence boundary (`missing evidence`)**:
+  record the 12 cross-industry B-end showcase mockups strictly as clean-room observation material (zero copied images/copy/code, showcase styling in `Never Copy`), record precedent dispositions (`rating evidence unavailable`; `pbakaus/impeccable@arrange` `missing evidence`), and keep real model comparisons and human blind aesthetic review explicitly labeled `missing evidence`.
+
 ### 6. Tests Required
 
 - Parse every bundled `.ps1` file with the PowerShell AST parser.

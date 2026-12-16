@@ -142,6 +142,7 @@ Only after all four steps hold should you reach for colour, surface depth, or [c
 - `python "<skill-dir>/scripts/design_catalog.py" validate` (`py -3` on Windows): sole owner of deterministic `DESIGN.md` contract checks (`spacing-off-grid`, `spacing-hierarchy-inversion`, `--check-drift`, `--strict`).
 - [anti-slop.md](anti-slop.md): sole owner of anti-slop gate IDs, tiers, waivers, and judged checklist items — including `DA4` (concentric nested radii `inner-radius = outer-radius - gap`), Gate `3` (record attachment and metadata grouping), Gate `4` (no nested cards), and Gate `9` (varied section separators). This file introduces no new gate IDs or exit codes.
 - [craft-polish.md](craft-polish.md): sole owner of selective feedback, overlay, mixed-script reading, streaming, and surface micro-polish — entered only after **Spacing-First Triage** confirms spacing structure is sound.
+- [information-hierarchy.md](information-hierarchy.md): owns **Surface Tier** (`canvas` → `card` → `inset`, where `inset` tonal separation is used only when whitespace alone cannot carry grouping), **Focal Budget**, **Metric Context**, and **Explanation Chain**, while this file remains the sole owner of the **4px Spacing Scale**, **Gestalt Spacing Hierarchy**, and **Spacing-First Triage**.
 - [design-md-format.md](design-md-format.md) and [design-modules.md](design-modules.md): own `DESIGN.md` format rules, `theme:*` material invariance, and the 1+5 Companion Module system.
 
 ### Sources & evidence limits

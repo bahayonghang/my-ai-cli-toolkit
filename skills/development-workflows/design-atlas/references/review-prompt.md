@@ -10,6 +10,7 @@ Use this prompt after `slop_check` reports no open FAIL and every REFLEX is fixe
 4. `fix` means: apply the listed fixes, rerun `slop_check`, and review once more. `rebuild` means: return to the composition step. Stop after three review rounds and report what is still open.
 
 For spacing rhythm and nested containment checks referenced in question 9, see [spacing-gestalt.md](spacing-gestalt.md).
+For surface tiers, focal budget, and metric context checks referenced in question 9, see [information-hierarchy.md](information-hierarchy.md).
 
 ## Prompt
 
@@ -43,7 +44,10 @@ Whole page (full-page screenshot and source)
    could sit on any product.
 9. Check the details at close range: alignment edges, spacing rhythm and nested proximity proportions
    (intra-group < sibling-group < section; inner-gap <= container-padding < outer-gap), whether redundant
-   borders or boxes are masking flat spacing, one icon style, image crops, focus rings, hover and disabled
+   borders or boxes are masking flat spacing, focal budget (at most one saturated or gradient focal surface,
+   action hue separate from a consistent risk hue, dense defaults neutral), metric context (label, scaled
+   tabular value, period/unit, comparison baseline or marked 46a slot, one-line interpretation, and
+   explanation chain on gaps/forecasts), one icon style, image crops, focus rings, hover and disabled
    states visible in the source.
 10. Did a change remove or hide information a visitor needs (a form label, an input limit, an error, a price,
    consent or legal text, a risk or irreversible-action warning, or a credit), including by moving it into a
