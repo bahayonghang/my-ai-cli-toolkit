@@ -24,7 +24,7 @@ A GPUI project reads [implementation-gpui.md](implementation-gpui.md) in place o
 
 ## 2. Build the token layer
 
-1. Map every frontmatter token to one variable. Keep the role name: `colors.surface-card` → `--color-surface-card`.
+1. Map every frontmatter token to one variable. Keep the role name: `colors.surface-card` → `--color-surface-card`. For two-layer 4px spacing roles and default hallmark `theme:*` `--space-*` fallbacks inside this single token layer, see [spacing-gestalt.md](spacing-gestalt.md).
 2. For brand `legacy` entries, copy values from the color and typography sections into the same structure. For `scene:*`, do not look for "2. Color Palette & Roles". `scene:bi` keeps color, type, spacing, and radius in the 「视觉设计系统」 tables; build the token layer from that table.
 3. Load fonts: use an open font that the entry names as a substitute, or a system stack. Do not download or embed a licensed brand font (see `brand-boundary.md`).
 4. Add `prefers-reduced-motion` handling and a `:focus-visible` style in the same global file.
@@ -67,7 +67,7 @@ Example (plain CSS):
 
 ## 4. Compose pages
 
-- Follow the entry's Layout, Do's and Don'ts, and Responsive Behavior sections. Rhythm rules (for example, alternating light and dark bands) are part of the design.
+- Follow the entry's Layout, Do's and Don'ts, and Responsive Behavior sections, and keep nested proximity and container-padding hierarchy consistent with [spacing-gestalt.md](spacing-gestalt.md). Rhythm rules (for example, alternating light and dark bands) are part of the design.
 - For `scene:bi`, the page follows the four information-architecture layers, the chart section, the table section, the accessibility section, and the delivery order in section 12. The opening 「角色与设计目标」 note is part of the design source. It is not a second skill workflow; keep following this file and `SKILL.md`. Component states still come from `design-system-core.md`.
 - Use real or clearly marked placeholder content. Do not invent customers, metrics, or testimonials.
 - Use the entry's imagery rules. Without real images, use neutral placeholders with correct aspect ratios.
