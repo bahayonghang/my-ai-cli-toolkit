@@ -63,3 +63,17 @@ _Avoid_: clone checklist, style copy list
 **Token Drift**:
 Any mismatch between semantic token values declared in the **Design Contract** frontmatter and the live values defined in the project's CSS or Tailwind token layer.
 _Avoid_: style bug, CSS mismatch
+
+### Spatial Cadence & Gestalt Spacing
+
+**4px Spacing Scale**:
+A global spacing token ladder built on integer multiples of `4px` (with narrow micro-exceptions for `0`, `1px` hairlines, and `2px` optical nudges, while respecting declared legacy brand scales) that maps primitive steps onto semantic relational roles.
+_Avoid_: magic spacing, arbitrary px, spacing dump
+
+**Gestalt Spacing Hierarchy**:
+Logical spacing assignment governed by Gestalt proximity, common region, and similarity—enforcing monotonic separation (`intra-group < sibling-group < section`) and nested containment (`inner-gap <= container-padding < outer-gap`) so layout affinity is carried by distance rather than redundant boxes.
+_Avoid_: even padding, visual feel, box-first grouping
+
+**Spacing-First Triage**:
+A pre-polish diagnostic pass run before color, shadow, or micro-motion tweaks whenever a UI feels visually off, checking 4px token snapping, proximity ratios, nested containment monotonicity, and box-vs-whitespace grouping first.
+_Avoid_: polish pass, aesthetic tweak, pixel nudging
