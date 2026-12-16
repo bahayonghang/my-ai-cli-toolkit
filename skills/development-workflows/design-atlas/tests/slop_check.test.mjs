@@ -292,7 +292,18 @@ test('gate 19 reports Chinese buzzwords and 了解更多, and stays quiet on ord
   assert.equal(hits(good, '19').length, 0, good.output);
 });
 
-test('waive DA3 is accepted and Floor waive DA2 is rejected', () => {
+test('DA9 is registered as a Reflex judgement gate with no mechanical detector', () => {
+  assert.equal(TIERS['DA9'], 'reflex');
+  assert.equal(CLASSES['DA9'], 'J');
+  assert.equal(IMPLEMENTED.includes('DA9'), false);
+});
+
+test('waive DA3 and DA9 are accepted and Floor waive DA2 is rejected', () => {
+  const design = readDesign(join(FIX, 'da-waiver', 'DESIGN.md'));
+  assert.ok(
+    design.waiverSec && design.waiverSec.lines.some((l) => /^-\s+waive\s+DA9\b/.test(l.text.trim())),
+    'da-waiver DESIGN.md must include a DA9 waiver line'
+  );
   const r = check(join(FIX, 'da-waiver'));
   const notes = r.findings.filter((f) => f.grade === 'NOTE');
   assert.equal(notes.length, 1, r.output);
@@ -301,6 +312,37 @@ test('waive DA3 is accepted and Floor waive DA2 is rejected', () => {
   assert.match(notes[0].message, /waiver rejected/);
   assert.match(notes[0].message, /Floor/);
   assert.equal(r.code, 0, r.output);
+});
+
+test('DA9 manual Reflex waiver rejects short or malformed entries and accepts grounded reasons without changing exit code', () => {
+  const shortDesign = `${PLAIN_DESIGN}\n## Anti-slop Waivers\n\n- waive DA9 · compact rows · too short\n`;
+  withProject({ 'DESIGN.md': shortDesign, 'index.html': page({ body: '<p>Inline case page.</p>' }) }, (dir) => {
+    const r = check(dir);
+    assert.equal(r.code, 0, r.output);
+    const notes = r.findings.filter((f) => f.grade === 'NOTE');
+    assert.ok(
+      notes.some((n) => n.gate === 'DA9' && n.rule === 'waiver-rejected' && /24 characters/.test(n.message)),
+      r.output
+    );
+  });
+
+  const malformedDesign = `${PLAIN_DESIGN}\n## Anti-slop Waivers\n\n- waive DA9 missing the third field\n`;
+  withProject({ 'DESIGN.md': malformedDesign, 'index.html': page({ body: '<p>Inline case page.</p>' }) }, (dir) => {
+    const r = check(dir);
+    assert.equal(r.code, 0, r.output);
+    const notes = r.findings.filter((f) => f.grade === 'NOTE');
+    assert.ok(
+      notes.some((n) => n.grade === 'NOTE' && /malformed/.test(n.message)),
+      r.output
+    );
+  });
+
+  const validDesign = `${PLAIN_DESIGN}\n## Anti-slop Waivers\n\n- waive DA9 · compact case list padding · this inline case page uses denser 8px row padding so related metrics fit together\n`;
+  withProject({ 'DESIGN.md': validDesign, 'index.html': page({ body: '<p>Inline case page.</p>' }) }, (dir) => {
+    const r = check(dir);
+    assert.equal(r.code, 0, r.output);
+    assert.equal(r.findings.filter((f) => f.grade === 'NOTE').length, 0, r.output);
+  });
 });
 
 test('waiver reason must relate to the page', () => {
