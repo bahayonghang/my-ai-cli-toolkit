@@ -444,21 +444,31 @@ design_catalog.py palette <id> [--root DIR] [--prompt TEXT] [--palette ...] [--f
     relative path. Each GPUI hit adds a note naming `<rel>/Cargo.toml` and
     `--root "<root>/<rel>"`, while unreadable manifests emit
     `<rel>/Cargo.toml skipped: ...`; `frameworks` does not change.
-  - Vendored / patched GPUI warning: checked on the root `Cargo.toml` directly
-    and, when running on a GPUI-dependent member crate whose own `Cargo.toml`
-    does not declare `[workspace]`, by walking upward from `root.resolve()` to
-    the nearest ancestor `Cargo.toml` with `[workspace]` whose resolved
-    `members` (respecting `exclude`) cover `root.resolve()` (stopping at the
-    first `[workspace]` boundary and never reading `.cargo/config.toml`).
-    Triggered when any `[patch.*]` table (any source: `path`, `git`, or
-    registry) in the root or enclosing workspace `Cargo.toml` references a
-    recognized `CARGO_FRAMEWORKS` package (including renamed `package =`), or
-    when an ordinary dependency table (`[dependencies]`,
-    `[workspace.dependencies]`, `[target.<cfg>.dependencies]` at root;
-    `[workspace.dependencies]` in an enclosing workspace) specifies a local
-    `path =` for one. Ordinary registry versions, `git` dependencies,
-    `[dev-dependencies]`, `.cargo/config.toml`, and non-GPUI sibling members
-    do not trigger the warning. When triggered, `notes` appends one warning
+  - Vendored / patched GPUI warning (extended in 0.15.0 via
+    `bahayonghang/my-ai-cli-toolkit#139` / `#140`): checked on the root
+    `Cargo.toml` directly and, when running on a GPUI-dependent member crate
+    whose own `Cargo.toml` does not declare `[workspace]`, by walking upward
+    from `root.resolve()` to the nearest ancestor `Cargo.toml` with
+    `[workspace]` whose resolved `members` (respecting `exclude`) cover
+    `root.resolve()` (stopping at the first `[workspace]` boundary and never
+    reading `.cargo/config.toml`). Triggered when any `[patch.*]` table (any
+    source: `path`, `git`, or registry) in the root or enclosing workspace
+    `Cargo.toml` references a recognized `CARGO_FRAMEWORKS` package or a split
+    platform/renderer/macro crate in `GPUI_PATCH_PACKAGES` (`gpui_platform`,
+    `gpui_platform_windows`, `gpui_platform_macos`, `gpui_platform_linux`,
+    `gpui_platform_apple`, `gpui_platform_web`, `gpui_renderer_d3d11`,
+    `gpui_renderer_metal`, `gpui_renderer_wgpu`, `gpui-fast-platform`,
+    `gpui-fast-web`, `gpui-pre-macros`, including renamed `package =`), or when
+    an ordinary dependency table (`[dependencies]`, `[workspace.dependencies]`,
+    `[target.<cfg>.dependencies]` at root; `[workspace.dependencies]` in an
+    enclosing workspace) specifies a local `path =` for one. `GPUI_PATCH_PACKAGES`
+    is consulted strictly for vendored/patched warnings and never adds `"gpui"`
+    to `frameworks` (only `CARGO_FRAMEWORKS` populates `frameworks`, where
+    `gpui-kit 1.0.0+` defaults to official `gpui 0.3.0`). `TAURI_CARGO_PACKAGES`
+    remains strictly disjoint from both `CARGO_FRAMEWORKS` and
+    `GPUI_PATCH_PACKAGES`. Ordinary registry versions, `git` dependencies,
+    `[dev-dependencies]`, `.cargo/config.toml`, and non-GPUI sibling members do
+    not trigger the warning. When triggered, `notes` appends one warning
     instructing `cargo metadata` inspection of the resolved crate source
     instead of assuming standard upstream GPUI APIs.
   - **Tauri & native macOS Swift/AppKit detection** (extended in 0.12.0 via
@@ -628,20 +638,23 @@ design_catalog.py palette <id> [--root DIR] [--prompt TEXT] [--palette ...] [--f
 - `tests/fixtures/slop/airy-glass-field/DESIGN.md` equals current `apply` output.
 
 `tests/test_routing.py` (`CargoSignalTests`) must keep one fixture for each
-`signals.frameworks` case above — including `[workspace] members` (explicit +
-glob) unioned with one-level child scanning, `workspace.exclude` / `SKIP_DIRS`
-/ path-escape filtering, `gpui-kit` single-source theme note without repeating
-`GPUI_SPEC`, root and member upward-lookup vendored/patched GPUI warnings (and
-non-triggering registry/`git`/`dev-dependencies`/`.cargo/config.toml`/non-GPUI
+`signals.frameworks` case above — including `gpui = "=0.3.0"` / `gpui-kit = "1.0.0"`,
+`[workspace] members` (explicit + glob) unioned with one-level child scanning,
+`workspace.exclude` / `SKIP_DIRS` / path-escape filtering, `gpui-kit`
+single-source theme note without repeating `GPUI_SPEC`, root and member
+upward-lookup vendored/patched GPUI warnings across both `CARGO_FRAMEWORKS` and
+all 12 `GPUI_PATCH_PACKAGES` split crates (without polluting non-GPUI
+`frameworks`, plus non-triggering registry/`git`/`dev-dependencies`/`.cargo/config.toml`/non-GPUI
 sibling cases) — and `SignalTests` must keep `frameworks == ["next"]` for the
 npm fixture. `tests/test_desktop_signals_stacks.py` must cover all five Tauri
 detection fixtures (root `@tauri-apps/*`, root `Cargo.toml`, root
 `tauri.conf.json`, nested `src-tauri/Cargo.toml`, nested
 `src-tauri/tauri.conf.json`), Tauri `[patch.*]` / `path =` isolation from
-vendored GPUI warnings, unchanged generic nested Cargo scanning, positive and
-negative Swift/AppKit fixtures plus Swift-only token note replacement, 9-key
-read-only CLI invariance, and contract checks on
-`references/implementation-tauri.md` and `references/implementation-macos.md`.
+vendored GPUI warnings (including `TAURI_CARGO_PACKAGES.isdisjoint(GPUI_PATCH_PACKAGES)`),
+unchanged generic nested Cargo scanning, positive and negative Swift/AppKit
+fixtures plus Swift-only token note replacement, 9-key read-only CLI
+invariance, and contract checks on `references/implementation-tauri.md` and
+`references/implementation-macos.md`.
 
 `tests/test_semantic_ink_engine.py` and `tests/test_ink_paper.py` must keep asserting:
 

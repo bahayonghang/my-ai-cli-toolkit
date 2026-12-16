@@ -486,6 +486,45 @@ Source: `design-atlas` 0.14.0 (`#135`–`#138`, ADR 0004).
   only; live model comparison runs and human blind aesthetic review remain
   `missing evidence` until executed and recorded.
 
+### GPUI v0.3.0 & GPUI Kit v1.0.0 source baseline and ADR-0005 boundary (design-atlas 0.15.0)
+
+Source: `design-atlas` 0.15.0 (`#139`–`#143`, ADR-0005).
+
+- **Path A source-only baseline without laundering historical `**run**` anchors**:
+  upgrade upstream `**source**` anchors to `zed-industries/gpui` `v0.3.0`
+  (`531fd5df`, split crates `gpui_platform_windows` and `gpui_renderer_d3d11`)
+  and `longbridge/gpui-kit` `v1.0.0` (`Last verified: 2026-12-16`). Keep both
+  existing MIT run anchors (`devsweep#5` on `322cd509` debug and
+  `stock gpui-pre 0.3.15` on `v0.12.0` release) explicitly scoped as historical
+  baselines graded `未验证` on `gpui v0.3.0` / `gpui-kit v1.0.0` until a real
+  target-host verification run reproduces them.
+- **ADR-0005 DirectComposition `topmost = false` boundary**: record the
+  upstream change in `gpui_renderer_d3d11/src/directx_renderer.rs:1085`
+  (`CreateTargetForHwnd(hwnd, false)` replacing historical `322cd509`
+  `CreateTargetForHwnd(hwnd, true)`), which conflicts with binding a second
+  `topmost = false` external **HyperGlass** target on the same `HWND`
+  (`DCOMPOSITION_ERROR_WINDOW_ALREADY_COMPOSED`). Preserve ADR-0002's
+  **System Backdrop** default and no-fork GPUI red line; require probing the
+  resolved `directx_renderer.rs` via `cargo metadata` and failing closed to
+  `MicaBackdrop` or `Opaque` when no fork-free alternative is verified.
+- **`gpui-kit v1.0.0` UI & verification boundaries**: document official
+  `gpui = "=0.3.0"` default backend, async `open_window` (`Task` + `'static`),
+  `Colorize::mix` (`Hsla::mix`) 4-channel `other` weight convention, `IconName`
+  `#[non_exhaustive]` & `gpui-kit-assets` `bundled` feature, 13 built-in
+  locales, `longbridge/gpui-kit#3598` `closed as not planned` (`2026-11-27`),
+  and `gpui_kit::driver` (`--features driver` + `debug_assertions` +
+  `GPUI_KIT_DRIVER`, offscreen screenshots on macOS Metal / Linux WGPU only so
+  Windows retains Track A / Track B dual-track native verification).
+- **Backward-compatible release contract tests**: relax
+  `test_release_0140_contract.py` to `skill_version >= (0, 14, 0)` and
+  `set(range(1, 85)).issubset(by_id)` while locking exact `(0, 15, 0)` and full
+  eval ID set `1..88` (ID `37` verbatim) in `test_release_0150_contract.py`.
+- **Evidence boundary (`missing evidence`)**: deterministic package/CLI tests
+  and `evals.json` schema validation verify structural and command contracts
+  only; live `gpui v0.3.0` / `gpui-kit v1.0.0` visual runs, model comparisons,
+  and human blind review remain `未验证` / `missing evidence` until executed
+  and recorded.
+
 ### 6. Tests Required
 
 - Parse every bundled `.ps1` file with the PowerShell AST parser.
