@@ -19,7 +19,7 @@ Offline UI catalog of 205 design languages (84 brands, 70 styles, 50 material th
 | --- | --- |
 | Name | `design-atlas` |
 | Category | `development-workflows` (Development Workflows) |
-| Version | `0.14.0` |
+| Version | `0.15.0` |
 | Tags | `design-system`, `design-md`, `frontend`, `ui`, `design-tokens`, `accessibility`, `anti-ai-slop` |
 
 ## Install command
@@ -38,7 +38,7 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill design-atlas
 | `skills/development-workflows/design-atlas/README.md` | file | 1 | Top-level file |
 | `skills/development-workflows/design-atlas/references` | directory | 18 | Reference material |
 | `skills/development-workflows/design-atlas/scripts` | directory | 5 | Executable scripts |
-| `skills/development-workflows/design-atlas/tests` | directory | 74 | Automated tests |
+| `skills/development-workflows/design-atlas/tests` | directory | 75 | Automated tests |
 
 ## Scripts, references, and test resources
 
