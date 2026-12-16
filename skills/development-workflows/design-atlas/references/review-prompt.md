@@ -10,7 +10,7 @@ Use this prompt after `slop_check` reports no open FAIL and every REFLEX is fixe
 4. `fix` means: apply the listed fixes, rerun `slop_check`, and review once more. `rebuild` means: return to the composition step. Stop after three review rounds and report what is still open.
 
 For spacing rhythm and nested containment checks referenced in question 9, see [spacing-gestalt.md](spacing-gestalt.md).
-For surface layering, focal budget, and metric context checks referenced in question 9, see [information-hierarchy.md](information-hierarchy.md).
+For surface tiers, focal budget, and metric context checks referenced in question 9, see [information-hierarchy.md](information-hierarchy.md).
 
 ## Prompt
 

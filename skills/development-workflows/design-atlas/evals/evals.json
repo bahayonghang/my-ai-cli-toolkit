@@ -1131,7 +1131,7 @@
       "files": [],
       "assertions": [
         "Routes to scene:bi and loads references/information-hierarchy.md on demand while keeping assets/catalog/scenes/analytics/bi.md and all 205 catalog files byte-unchanged.",
-        "Implements at most three Surface Tier layers (canvas -> card -> inset with 2%-5% OKLCH lightness separation and no border/shadow/own header actions on inset, preserving Gate 4 and spacing-first Gestalt hierarchy).",
+        "Implements at most three Surface Tiers (canvas -> card -> inset with 2%-5% OKLCH lightness separation and no border/shadow/own header actions on inset, preserving Gate 4 and spacing-first Gestalt hierarchy).",
         "Builds headline metrics with full Metric Context (label, >= 2.5x body size at weight <= 500 with tabular-nums, period/unit, comparison baseline with business-accurate polarity, one-line interpretation) and decomposes forecasts/gaps via an Explanation Chain (baseline or target -> itemised drivers -> result + conclusion).",
         "Applies Focal Budget (<= 1 saturated/gradient focal surface, distinct action vs. risk hue, desaturated dense defaults) and reference-faint / current-solid charts with dashed targets, a Now marker, consistent cross-chart entity colour, and a precision detail table."
       ]

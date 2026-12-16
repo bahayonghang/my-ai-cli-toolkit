@@ -314,19 +314,19 @@ test('waive DA3 and DA9 are accepted and Floor waive DA2 is rejected', () => {
   assert.equal(r.code, 0, r.output);
 });
 
-test('DA9 manual Reflex waiver rejects short or malformed entries and accepts grounded reasons without changing exit code', () => {
-  const shortDesign = `${PLAIN_DESIGN}\n## Anti-slop Waivers\n\n- waive DA9 · compact rows · too short\n`;
+function assertReflexWaiverValidation(gate, { checkUngrounded = false } = {}) {
+  const shortDesign = `${PLAIN_DESIGN}\n## Anti-slop Waivers\n\n- waive ${gate} · compact panel · too short\n`;
   withProject({ 'DESIGN.md': shortDesign, 'index.html': page({ body: '<p>Inline case page.</p>' }) }, (dir) => {
     const r = check(dir);
     assert.equal(r.code, 0, r.output);
     const notes = r.findings.filter((f) => f.grade === 'NOTE');
     assert.ok(
-      notes.some((n) => n.gate === 'DA9' && n.rule === 'waiver-rejected' && /24 characters/.test(n.message)),
+      notes.some((n) => n.gate === gate && n.rule === 'waiver-rejected' && /24 characters/.test(n.message)),
       r.output
     );
   });
 
-  const malformedDesign = `${PLAIN_DESIGN}\n## Anti-slop Waivers\n\n- waive DA9 missing the third field\n`;
+  const malformedDesign = `${PLAIN_DESIGN}\n## Anti-slop Waivers\n\n- waive ${gate} missing the third field\n`;
   withProject({ 'DESIGN.md': malformedDesign, 'index.html': page({ body: '<p>Inline case page.</p>' }) }, (dir) => {
     const r = check(dir);
     assert.equal(r.code, 0, r.output);
@@ -337,12 +337,29 @@ test('DA9 manual Reflex waiver rejects short or malformed entries and accepts gr
     );
   });
 
-  const validDesign = `${PLAIN_DESIGN}\n## Anti-slop Waivers\n\n- waive DA9 · compact case list padding · this inline case page uses denser 8px row padding so related metrics fit together\n`;
+  if (checkUngrounded) {
+    const ungroundedDesign = `${PLAIN_DESIGN}\n## Anti-slop Waivers\n\n- waive ${gate} · sidebar panel · quarterly warehouse throughput requires custom emphasis rules\n`;
+    withProject({ 'DESIGN.md': ungroundedDesign, 'index.html': page({ body: '<p>Inline case page.</p>' }) }, (dir) => {
+      const r = check(dir);
+      assert.equal(r.code, 0, r.output);
+      const notes = r.findings.filter((f) => f.grade === 'NOTE');
+      assert.ok(
+        notes.some((n) => n.gate === gate && n.rule === 'waiver-rejected' && /shares no word/.test(n.message)),
+        r.output
+      );
+    });
+  }
+
+  const validDesign = `${PLAIN_DESIGN}\n## Anti-slop Waivers\n\n- waive ${gate} · inline case header · this inline case page justifies its compact metric layout because detail baselines sit directly below\n`;
   withProject({ 'DESIGN.md': validDesign, 'index.html': page({ body: '<p>Inline case page.</p>' }) }, (dir) => {
     const r = check(dir);
     assert.equal(r.code, 0, r.output);
     assert.equal(r.findings.filter((f) => f.grade === 'NOTE').length, 0, r.output);
   });
+}
+
+test('DA9 manual Reflex waiver rejects short or malformed entries and accepts grounded reasons without changing exit code', () => {
+  assertReflexWaiverValidation('DA9');
 });
 
 test('DA10 and DA11 are registered as Reflex judgement gates with no mechanical detectors', () => {
@@ -374,45 +391,7 @@ test('da10-da11-waiver accepts Reflex waivers for DA10 and DA11 and rejects Floo
 
 test('DA10 and DA11 manual Reflex waivers reject short, malformed, or ungrounded entries and accept grounded reasons without changing exit code', () => {
   for (const gate of ['DA10', 'DA11']) {
-    const shortDesign = `${PLAIN_DESIGN}\n## Anti-slop Waivers\n\n- waive ${gate} · compact panel · too short\n`;
-    withProject({ 'DESIGN.md': shortDesign, 'index.html': page({ body: '<p>Inline case page.</p>' }) }, (dir) => {
-      const r = check(dir);
-      assert.equal(r.code, 0, r.output);
-      const notes = r.findings.filter((f) => f.grade === 'NOTE');
-      assert.ok(
-        notes.some((n) => n.gate === gate && n.rule === 'waiver-rejected' && /24 characters/.test(n.message)),
-        r.output
-      );
-    });
-
-    const malformedDesign = `${PLAIN_DESIGN}\n## Anti-slop Waivers\n\n- waive ${gate} missing the third field\n`;
-    withProject({ 'DESIGN.md': malformedDesign, 'index.html': page({ body: '<p>Inline case page.</p>' }) }, (dir) => {
-      const r = check(dir);
-      assert.equal(r.code, 0, r.output);
-      const notes = r.findings.filter((f) => f.grade === 'NOTE');
-      assert.ok(
-        notes.some((n) => n.grade === 'NOTE' && /malformed/.test(n.message)),
-        r.output
-      );
-    });
-
-    const ungroundedDesign = `${PLAIN_DESIGN}\n## Anti-slop Waivers\n\n- waive ${gate} · sidebar panel · quarterly warehouse throughput requires custom emphasis rules\n`;
-    withProject({ 'DESIGN.md': ungroundedDesign, 'index.html': page({ body: '<p>Inline case page.</p>' }) }, (dir) => {
-      const r = check(dir);
-      assert.equal(r.code, 0, r.output);
-      const notes = r.findings.filter((f) => f.grade === 'NOTE');
-      assert.ok(
-        notes.some((n) => n.gate === gate && n.rule === 'waiver-rejected' && /shares no word/.test(n.message)),
-        r.output
-      );
-    });
-
-    const validDesign = `${PLAIN_DESIGN}\n## Anti-slop Waivers\n\n- waive ${gate} · inline case header · this inline case page justifies its compact metric summary because detail baselines sit directly below\n`;
-    withProject({ 'DESIGN.md': validDesign, 'index.html': page({ body: '<p>Inline case page.</p>' }) }, (dir) => {
-      const r = check(dir);
-      assert.equal(r.code, 0, r.output);
-      assert.equal(r.findings.filter((f) => f.grade === 'NOTE').length, 0, r.output);
-    });
+    assertReflexWaiverValidation(gate, { checkUngrounded: true });
   }
 });
 

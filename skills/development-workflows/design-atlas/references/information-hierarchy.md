@@ -1,4 +1,4 @@
-# Information Hierarchy & Surface Layering
+# Information Hierarchy & Surface Tiers
 
 Use this on-demand reference when designing, building, restyling, or auditing B-end workbenches, dashboards, detail views, and dense product screens. Run this hierarchy pass **after** **Spacing-First Triage** in [spacing-gestalt.md](spacing-gestalt.md) and **before** tuning colours, shadows, or micro-interactions in [craft-polish.md](craft-polish.md).
 
@@ -16,7 +16,7 @@ Stack at most **three** tonal lightness tiers in one product view so regions sep
 
 - **Hairline divider rule**: Restrict `1px solid var(--border-hairline)` to **list-row dividers** and **key-value row separators** only. Do not outline every card or sub-region by default when the `2%–5%` OKLCH `L` step already separates tiers.
 - **Boundary with Gate `4` (no nested cards)**: An `inset` carries **no border, no shadow, and no own header actions** (no independent title bar or toolbar). Because it is a tonal sub-region rather than a self-contained card, it does not violate Gate `4`; Gate `4` in [anti-slop.md](anti-slop.md) remains the sole owner of banning cards nested inside cards.
-- **Relationship to Gestalt Spacing Hierarchy (`DA9`)**: Spacing comes first (`intra-group < sibling-group < section` and `inner-gap <= container-padding < outer-gap` in [spacing-gestalt.md](spacing-gestalt.md)). Add an `inset` fill **only** when whitespace alone cannot keep a sub-group visually bound; never add borders or extra tint layers to mask flat uniform spacing.
+- **Relationship to Gestalt Spacing Hierarchy (`DA9`)**: Spacing comes first (`intra-group < sibling-group < section` and `inner-gap <= container-padding < outer-gap` in [spacing-gestalt.md](spacing-gestalt.md)). Add an `inset` fill **only** when whitespace alone cannot keep a sub-group visually bound; never add borders or extra tint tiers to mask flat uniform spacing.
 
 - **Do:** Separate `canvas` (`oklch(97% 0.008 240)`), `card` (`oklch(100% 0 0)`), and `inset` (`oklch(95% 0.008 240)`) by `2%–5%` OKLCH `L` with `border: none; box-shadow: none`, reserving `1px` hairlines for row dividers inside lists and key-value tables.
 - **Don't:** Stack four or more tinted boxes, outline every `card` and `inset` with `1px` borders plus drop shadows, or give an `inset` its own header bar and action buttons (which turns it into a nested card under Gate `4`).
