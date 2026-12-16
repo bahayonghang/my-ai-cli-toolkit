@@ -172,10 +172,17 @@ class GpuiNativeGlass0120Tests(unittest.TestCase):
         for token in (
             "desktop-materials.md",
             "desktop-shell-settings.md",
+            "ADR-0005",
+            "322cd509",
+            "v0.3.0",
+            "gpui_renderer_d3d11",
+            "CreateTargetForHwnd(hwnd, false)",
             "topmost = false",
             "topmost = true",
             "CreateTargetForHwnd",
             "CreateSwapChainForComposition",
+            "DCOMPOSITION_ERROR_WINDOW_ALREADY_COMPOSED",
+            "cargo metadata",
             "Running",
             "MicaBackdrop",
             "Opaque",
@@ -204,6 +211,9 @@ class GpuiNativeGlass0120Tests(unittest.TestCase):
                 self.assertIn("desktop-shell-settings.md", body)
                 self.assertIn("desktop-materials.md", body)
         self.assertIn(PATCHED_PROVENANCE, sec8)
+        for token in ("ADR-0005", "v0.3.0", "CreateTargetForHwnd(hwnd, false)", "MicaBackdrop", "Opaque"):
+            with self.subTest(sec8_token=token):
+                self.assertIn(token, sec8)
 
     def test_windows_9_row_r1_table_and_section_6_contracts(self) -> None:
         sec1 = section_body(self.win_text, "## 1. Window material and rendering pitfalls", "## 2. ")
@@ -233,9 +243,18 @@ class GpuiNativeGlass0120Tests(unittest.TestCase):
         for token in (
             "desktop-materials.md",
             "desktop-shell-settings.md",
+            "ADR-0005",
+            "322cd509",
+            "v0.3.0",
+            "gpui_renderer_d3d11",
+            "CreateTargetForHwnd(hwnd, false)",
             "CreateTargetForHwnd",
             "topmost = false",
             "topmost = true",
+            "DCOMPOSITION_ERROR_WINDOW_ALREADY_COMPOSED",
+            "cargo metadata",
+            "MicaBackdrop",
+            "Opaque",
             "IDisplayGraphicsCaptureSession",
             "IDirect3D11CaptureFrame3",
             "graphicsCaptureWithoutBorder == Allowed",

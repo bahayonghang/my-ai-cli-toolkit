@@ -19,7 +19,7 @@ Offline UI catalog of 205 design languages (84 brands, 70 styles, 50 material th
 | --- | --- |
 | 名称 | `design-atlas` |
 | 分类 | `development-workflows` (开发工作流) |
-| 版本 | `0.14.0` |
+| 版本 | `0.15.0` |
 | 标签 | `design-system`, `design-md`, `frontend`, `ui`, `design-tokens`, `accessibility`, `anti-ai-slop` |
 
 ## 安装命令
@@ -38,7 +38,7 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill design-atlas
 | `skills/development-workflows/design-atlas/README.md` | 文件 | 1 | 顶层文件 |
 | `skills/development-workflows/design-atlas/references` | 目录 | 18 | 引用资料 |
 | `skills/development-workflows/design-atlas/scripts` | 目录 | 5 | 可执行脚本 |
-| `skills/development-workflows/design-atlas/tests` | 目录 | 74 | 自动化测试 |
+| `skills/development-workflows/design-atlas/tests` | 目录 | 75 | 自动化测试 |
 
 ## 脚本、引用与测试资源
 

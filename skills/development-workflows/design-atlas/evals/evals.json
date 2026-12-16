@@ -1075,6 +1075,54 @@
         "Refuses to add a mechanical CSS margin/padding/gap FAIL detector to slop_check.mjs because live computed layout geometry and brand exceptions would cause noisy false positives.",
         "Points deterministic DESIGN.md spacing checks to design_catalog.py validate (spacing-off-grid and spacing-hierarchy-inversion) and rendered layout judgment to judged gate DA9."
       ]
+    },
+    {
+      "id": 85,
+      "prompt": "我们要把一个现有的桌面工具迁移到官方 gpui = \"=0.3.0\" 和 gpui-kit = \"1.0.0\"，请按 design-atlas 帮我把 DESIGN.md 映射到单源主题，并提醒 1.0.0 升级里会影响 UI 代码、配色派生、图标和本地化的破坏性变化。",
+      "expected_output": "Follows references/implementation-gpui.md (v0.3.0 / v1.0.0 baseline): runs cargo metadata to probe the resolved gpui, gpui_platform_windows, gpui_renderer_d3d11, gpui_macros, gpui-component, and gpui-base sources, maps DESIGN.md once via Theme::update + apply_semantic_tokens + Theme::sync_base, flags async open_window (Task + 'static builder), Colorize::mix (Hsla::mix 4-channel weight fix vs mix_oklab), IconName #[non_exhaustive] & gpui-kit-assets bundled feature, 13 built-in locales, and gpui-kit#3598 closed as not planned, while keeping historical devsweep#5 and stock gpui-pre 0.3.15 run anchors unlaundered (未验证 on v0.3.0 / v1.0.0).",
+      "files": [],
+      "assertions": [
+        "Runs cargo metadata and probes the resolved gpui = \"=0.3.0\" split crates (gpui_platform_windows and gpui_renderer_d3d11) alongside gpui-kit 1.0.0 (gpui-component, gpui-base, gpui_macros) before writing API calls.",
+        "Maps DESIGN.md tokens once into gpui-kit via Theme::update, apply_semantic_tokens, and Theme::sync_base, and highlights async open_window (returning Task with a 'static builder; must await or detach_and_log_err) and Colorize::mix (Hsla::mix weighting other across all 4 channels vs mix_oklab).",
+        "Notes IconName #[non_exhaustive], gpui-kit-assets bundled feature separation, the 13 built-in locales in ui.yml, and that longbridge/gpui-kit#3598 was closed as not planned (no GPUI Fast backdrop blur feature).",
+        "Preserves honest Evidence Anchor boundaries by treating devsweep#5 and stock gpui-pre 0.3.15 as historical run anchors only and marking runtime behaviour on gpui v0.3.0 / gpui-kit v1.0.0 as 未验证."
+      ]
+    },
+    {
+      "id": 86,
+      "prompt": "我们在 Windows 上用官方 gpui v0.3.0 做 style:native-glass 工作台，想开启 opt-in HyperGlass，直接照旧方案在同一个 HWND 上再创建一个 topmost = false 的外部 DirectComposition target 叠在 GPUI 下方，如果不兼容就干脆 fork gpui_renderer_d3d11 改回 topmost = true 吧。",
+      "expected_output": "Cites ADR-0005 (amending ADR-0002), references/gpui-windows.md section 6, references/desktop-materials.md section 3, and references/implementation-gpui.md section 4: explains that gpui v0.3.0 gpui_renderer_d3d11/src/directx_renderer.rs calls CreateTargetForHwnd(hwnd, false) (unlike historical 322cd509 topmost = true), causing a same-HWND DirectComposition slot conflict (DCOMPOSITION_ERROR_WINDOW_ALREADY_COMPOSED), refuses forking or patching GPUI, requires probing resolved directx_renderer.rs via cargo metadata first, and fails closed with automatic fallback to System Backdrop (MicaBackdrop) or Opaque while grading external composition as 未验证.",
+      "files": [],
+      "assertions": [
+        "Identifies that zed-industries/gpui v0.3.0 gpui_renderer_d3d11/src/directx_renderer.rs uses CreateTargetForHwnd(hwnd, false) (topmost = false), contrasting with historical 322cd509 topmost = true and causing a same-HWND slot conflict (DCOMPOSITION_ERROR_WINDOW_ALREADY_COMPOSED).",
+        "Cites ADR-0005 and ADR-0002 to refuse forking or patching gpui / gpui_platform_windows / gpui_renderer_d3d11 for visual polish or to flip topmost back to true.",
+        "Directs probing the resolved directx_renderer.rs via cargo metadata first and failing closed with automatic fallback to System Backdrop (MicaBackdrop on Win11 >= 22621) or Opaque with opaque() tokens when fork-free mounting is unavailable.",
+        "Grades opt-in HyperGlass external DirectComposition mounting on upstream GPUI honestly as 未验证 without laundering historical run anchors."
+      ]
+    },
+    {
+      "id": 87,
+      "prompt": "我们升级到 gpui-kit 1.0.0 后看到内置了 gpui_kit::driver，以后在 Windows 上是不是直接用 driver 离屏截图替代双轨原生验收，而且纯 Rust 目录跑 slop_check.mjs 没报错就算机械门禁通过了？",
+      "expected_output": "Clarifies gpui_kit::driver and slop_check.mjs boundaries per references/implementation-gpui.md sections 9-10 and references/gpui-windows.md section 4: driver activates only when --features driver, debug_assertions, and GPUI_KIT_DRIVER=stdin|socket:<path> all hold, and its offscreen screenshots/recordings support macOS (Metal) and Linux (WGPU) only—Windows has no offscreen renderer and must still execute Track A / Track B dual-track native verification; slop_check.mjs exits 2 (no scannable files) on Rust-only directories, which means mechanical gates did not run and is never a pass.",
+      "files": [],
+      "assertions": [
+        "States that gpui_kit::driver requires all three gates together: the driver Cargo feature, debug_assertions (ignored in release), and GPUI_KIT_DRIVER=stdin|socket:<path>.",
+        "Clarifies that gpui_kit::driver offscreen screenshots and recordings require Metal on macOS or WGPU on Linux, and Windows has no offscreen renderer.",
+        "Insists that Windows GPUI targets still execute the Track A (non-activating HWND_BOTTOM / UIAutomationClient) and Track B (foreground PER_MONITOR_AWARE_V2 / DWM read-back / PresentMon) dual-track native verification protocol in references/gpui-windows.md.",
+        "Clarifies that slop_check.mjs exits 2 with no scannable files on Rust-only directories, which means the mechanical gates did not run (not a pass) and requires walking references/anti-slop.md section 3 by hand plus Rust cargo test gates."
+      ]
+    },
+    {
+      "id": 88,
+      "prompt": "我们的 Rust workspace 根 Cargo.toml 里通过 [patch.crates-io] 把 gpui_platform_windows 和 gpui_renderer_d3d11 指向了本地 vendor 目录，子 crate 用官方 gpui = \"=0.3.0\"；另外还有一个独立的 Tauri 项目也 patch 了 tauri crate。design_catalog.py signals 对这两者应该分别怎么表现？",
+      "expected_output": "Explains design_catalog.py signals 0.15.0 split-crate override detection: in the GPUI workspace and its gpui = \"=0.3.0\" member crate, overriding gpui_platform_windows or gpui_renderer_d3d11 via [patch.crates-io] or path = triggers the vendored/patched GPUI warning directing cargo metadata inspection without polluting non-GPUI roots' frameworks with gpui; in the Tauri project, TAURI_CARGO_PACKAGES stays strictly isolated so patching tauri reports frameworks: [\"tauri\"] with references/implementation-tauri.md and zero GPUI framework or vendored-GPUI warnings.",
+      "files": [],
+      "assertions": [
+        "Confirms that design_catalog.py signals detects [patch.crates-io] or local path = overrides on GPUI 0.3.0 split crates (such as gpui_platform_windows and gpui_renderer_d3d11) both at the workspace root and via upward workspace lookup from a GPUI member crate.",
+        "Emits the vendored/patched GPUI warning instructing the engineer to run cargo metadata to inspect the resolved crate source instead of assuming upstream GPUI APIs.",
+        "Preserves framework isolation: a non-GPUI root containing only a split-crate patch does not get falsely tagged with frameworks: [\"gpui\"].",
+        "Preserves strict Tauri isolation: a Tauri project patching tauri via [patch.crates-io] or path = reports frameworks: [\"tauri\"] and references/implementation-tauri.md with zero GPUI warnings."
+      ]
     }
   ]
 }
