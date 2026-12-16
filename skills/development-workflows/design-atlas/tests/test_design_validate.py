@@ -331,6 +331,7 @@ class CatalogCompatibilityTests(unittest.TestCase):
 
         mistral_result = None
         claude_result = None
+        apple_result = None
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
             for item in items:
@@ -357,6 +358,8 @@ class CatalogCompatibilityTests(unittest.TestCase):
                     mistral_result = res
                 elif item["id"] == "brand:claude":
                     claude_result = res
+                elif item["id"] == "brand:apple":
+                    apple_result = res
 
         assert mistral_result is not None
         upstream_warns = [
@@ -377,6 +380,67 @@ class CatalogCompatibilityTests(unittest.TestCase):
         ]
         self.assertEqual(len(claude_contrast), 1)
         self.assertAlmostEqual(claude_contrast[0]["ratio"], 3.28, places=2)
+
+        assert apple_result is not None
+        apple_off_grid = [
+            w for w in apple_result["warnings"] if w["rule"] == "spacing-off-grid"
+        ]
+        self.assertEqual(
+            apple_off_grid,
+            [],
+            f"brand:apple upstream spacing should be exempt: {apple_off_grid}",
+        )
+
+    def test_apple_upstream_spacing_exempt_then_flags_user_edits_and_strict(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            apply_proc = run_cli("apply", "brand:apple", "--root", str(root))
+            self.assertEqual(apply_proc.returncode, 0, apply_proc.stderr)
+
+            default_proc = run_cli("validate", "--root", str(root), "--format", "json")
+            self.assertEqual(default_proc.returncode, 0, default_proc.stderr)
+            default_data = json.loads(default_proc.stdout)
+            self.assertEqual(default_data["summary"]["errors"], 0)
+            self.assertEqual(
+                [w for w in default_data["warnings"] if w["rule"] == "spacing-off-grid"],
+                [],
+            )
+
+            design_path = root / "DESIGN.md"
+            original = design_path.read_text(encoding="utf-8")
+            self.assertIn("  md: 17px\n", original)
+            mutated = original.replace("  md: 17px\n", "  md: 19px\n  card: 13px\n", 1)
+            write_utf8(design_path, mutated)
+
+            lines = mutated.splitlines()
+            md_line = lines.index("  md: 19px") + 1
+            card_line = lines.index("  card: 13px") + 1
+
+            warn_proc = run_cli("validate", "--root", str(root), "--format", "json")
+            self.assertEqual(warn_proc.returncode, 0, warn_proc.stderr)
+            warn_data = json.loads(warn_proc.stdout)
+            off_grid = {
+                w["token"]: w
+                for w in warn_data["warnings"]
+                if w["rule"] == "spacing-off-grid"
+            }
+            self.assertEqual(set(off_grid.keys()), {"spacing.md", "spacing.card"})
+            self.assertEqual(off_grid["spacing.md"]["line"], md_line)
+            self.assertEqual(off_grid["spacing.md"]["value"], "19px")
+            self.assertEqual(off_grid["spacing.md"]["px"], 19)
+            self.assertEqual(off_grid["spacing.card"]["line"], card_line)
+            self.assertEqual(off_grid["spacing.card"]["value"], "13px")
+            self.assertEqual(off_grid["spacing.card"]["px"], 13)
+
+            strict_proc = run_cli("validate", "--root", str(root), "--strict", "--format", "json")
+            self.assertEqual(strict_proc.returncode, 1)
+            strict_data = json.loads(strict_proc.stdout)
+            strict_tokens = {
+                e["token"]
+                for e in strict_data["errors"]
+                if e["rule"] == "spacing-off-grid"
+            }
+            self.assertEqual(strict_tokens, {"spacing.md", "spacing.card"})
 
     def test_mistral_user_introduced_dangling_ref_is_error_and_strict_escalates_upstream(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -884,6 +948,214 @@ typography:
         self.assertEqual(rc0, 0, d0)
         self.assertEqual(rc1, 0, d1)
         self.assertEqual(d0["diagnostics"], [])
+
+    def test_spacing_off_grid_px_rem_line_numbers_and_strict(self) -> None:
+        doc = (
+            "---\n"                      # line 1
+            "name: Spacing Grid\n"       # line 2
+            "spacing:\n"                 # line 3
+            "  card: 13px\n"             # line 4
+            "  gap: 10px\n"              # line 5
+            "  rem_bad: 0.625rem\n"      # line 6
+            "  rem_ok_12: 0.75rem\n"     # line 7
+            "  rem_ok_16: 1rem\n"        # line 8
+            "  alias_bad: \"{spacing.card}\"\n"  # line 9
+            "---\n"                      # line 10
+        )
+        (rc0, d0), (rc1, d1) = self._run_both(doc)
+        self.assertEqual(rc0, 0, d0)
+        self.assertEqual(rc1, 1, d1)
+
+        warns = {w["token"]: w for w in d0["warnings"] if w["rule"] == "spacing-off-grid"}
+        self.assertEqual(
+            set(warns.keys()),
+            {"spacing.card", "spacing.gap", "spacing.rem_bad", "spacing.alias_bad"},
+        )
+        expected = {
+            "spacing.card": (4, "13px", 13),
+            "spacing.gap": (5, "10px", 10),
+            "spacing.rem_bad": (6, "0.625rem", 10),
+            "spacing.alias_bad": (9, "13px", 13),
+        }
+        for tok, (exp_line, exp_val, exp_px) in expected.items():
+            diag = warns[tok]
+            self.assertEqual(diag["rule"], "spacing-off-grid")
+            self.assertEqual(diag["line"], exp_line)
+            self.assertEqual(diag["token"], tok)
+            self.assertEqual(diag["value"], exp_val)
+            self.assertEqual(diag["px"], exp_px)
+            self.assertTrue(diag["message"])
+
+        strict_errors = {e["token"] for e in d1["errors"] if e["rule"] == "spacing-off-grid"}
+        self.assertEqual(strict_errors, set(expected.keys()))
+
+    def test_spacing_off_grid_exemptions_zero_false_positives(self) -> None:
+        doc = (
+            "---\n"
+            "name: Spacing Exemptions\n"
+            "spacing:\n"
+            "  zero_num: 0\n"
+            "  zero_str: \"0\"\n"
+            "  zero_px: 0px\n"
+            "  hair_1: 1px\n"
+            "  hair_2: 2px\n"
+            "  rem_1: 0.0625rem\n"
+            "  rem_2: 0.125rem\n"
+            "  ok_4: 4px\n"
+            "  ok_12: 0.75rem\n"
+            "  ok_16: 1rem\n"
+            "  sourceScale: \"4/8/12/16/24/32\"\n"
+            "  baselineNote: \"8pt baseline grid\"\n"
+            "  negative: -4px\n"
+            "  fluid: 50%\n"
+            "  flag: true\n"
+            "---\n"
+        )
+        (rc0, d0), (rc1, d1) = self._run_both(doc)
+        self.assertEqual(rc0, 0, d0)
+        self.assertEqual(rc1, 0, d1)
+        self.assertEqual(
+            [d for d in d0["diagnostics"] if d["rule"] == "spacing-off-grid"],
+            [],
+        )
+
+    def test_spacing_hierarchy_inversion_ladders_gestalt_and_nested_containers(self) -> None:
+        # 1. Size ladder inversion (sm > md and md == lg), deduplicated across overlapping ladders
+        size_doc = (
+            "---\n"                # line 1
+            "name: Size Invert\n"  # line 2
+            "spacing:\n"           # line 3
+            "  xs: 8px\n"          # line 4
+            "  sm: 24px\n"         # line 5
+            "  md: 16px\n"         # line 6
+            "  lg: 16px\n"         # line 7
+            "  xl: 32px\n"         # line 8
+            "---\n"
+        )
+        (rc0, d0), (rc1, d1) = self._run_both(size_doc)
+        self.assertEqual(rc0, 0, d0)
+        self.assertEqual(rc1, 1, d1)
+        inv = [w for w in d0["warnings"] if w["rule"] == "spacing-hierarchy-inversion"]
+        self.assertEqual(len(inv), 2, inv)
+        by_pair = {(w["low_token"], w["high_token"]): w for w in inv}
+        self.assertEqual(
+            set(by_pair.keys()),
+            {("spacing.sm", "spacing.md"), ("spacing.md", "spacing.lg")},
+        )
+        sm_md = by_pair[("spacing.sm", "spacing.md")]
+        self.assertEqual(sm_md["line"], 6)
+        self.assertEqual(sm_md["low_px"], 24)
+        self.assertEqual(sm_md["high_px"], 16)
+        self.assertTrue(sm_md["message"])
+        md_lg = by_pair[("spacing.md", "spacing.lg")]
+        self.assertEqual(md_lg["line"], 7)
+        self.assertEqual(md_lg["low_px"], 16)
+        self.assertEqual(md_lg["high_px"], 16)
+        self.assertEqual(
+            len([e for e in d1["errors"] if e["rule"] == "spacing-hierarchy-inversion"]),
+            2,
+        )
+
+        # 2. Gestalt 5-tier semantic inversion (related: 24px > group: 16px)
+        gestalt_doc = (
+            "---\n"                   # line 1
+            "name: Gestalt Invert\n"  # line 2
+            "spacing:\n"              # line 3
+            "  tight: 4px\n"          # line 4
+            "  related: 24px\n"       # line 5
+            "  group: 16px\n"         # line 6
+            "  section: 48px\n"       # line 7
+            "---\n"
+        )
+        (rc0, d0), (rc1, d1) = self._run_both(gestalt_doc)
+        self.assertEqual(rc0, 0, d0)
+        self.assertEqual(rc1, 1, d1)
+        inv = [w for w in d0["warnings"] if w["rule"] == "spacing-hierarchy-inversion"]
+        self.assertEqual(len(inv), 1, inv)
+        self.assertEqual(inv[0]["low_token"], "spacing.related")
+        self.assertEqual(inv[0]["high_token"], "spacing.group")
+        self.assertEqual(inv[0]["low_px"], 24)
+        self.assertEqual(inv[0]["high_px"], 16)
+        self.assertEqual(inv[0]["line"], 6)
+
+        # 3. 3-tier proximity inversion (intra / group / section)
+        prox_doc = (
+            "---\n"                 # line 1
+            "name: Prox Invert\n"   # line 2
+            "spacing:\n"            # line 3
+            "  intra: 16px\n"       # line 4
+            "  group: 12px\n"       # line 5
+            "  section: 32px\n"     # line 6
+            "---\n"
+        )
+        (rc0, d0), (rc1, d1) = self._run_both(prox_doc)
+        self.assertEqual(rc0, 0, d0)
+        self.assertEqual(rc1, 1, d1)
+        inv = [w for w in d0["warnings"] if w["rule"] == "spacing-hierarchy-inversion"]
+        self.assertEqual(len(inv), 1, inv)
+        self.assertEqual(inv[0]["low_token"], "spacing.intra")
+        self.assertEqual(inv[0]["high_token"], "spacing.group")
+        self.assertEqual(inv[0]["line"], 5)
+
+        # 4. Nested container valid: inner <= pad < outer (16 <= 16 < 24)
+        nested_ok = (
+            "---\n"
+            "name: Nested OK\n"
+            "spacing:\n"
+            "  inner: 16px\n"
+            "  pad: 16px\n"
+            "  outer: 24px\n"
+            "---\n"
+        )
+        (rc0, d0), (rc1, d1) = self._run_both(nested_ok)
+        self.assertEqual(rc0, 0, d0)
+        self.assertEqual(rc1, 0, d1)
+        self.assertEqual(
+            [w for w in d0["diagnostics"] if w["rule"] == "spacing-hierarchy-inversion"],
+            [],
+        )
+
+        # 5. Nested container invalid: inner > pad (20 > 16)
+        nested_bad_inner = (
+            "---\n"                    # line 1
+            "name: Nested Bad Inner\n" # line 2
+            "spacing:\n"               # line 3
+            "  inner: 20px\n"          # line 4
+            "  pad: 16px\n"            # line 5
+            "  outer: 24px\n"          # line 6
+            "---\n"
+        )
+        (rc0, d0), (rc1, d1) = self._run_both(nested_bad_inner)
+        self.assertEqual(rc0, 0, d0)
+        self.assertEqual(rc1, 1, d1)
+        inv = [w for w in d0["warnings"] if w["rule"] == "spacing-hierarchy-inversion"]
+        self.assertEqual(len(inv), 1, inv)
+        self.assertEqual(inv[0]["low_token"], "spacing.inner")
+        self.assertEqual(inv[0]["high_token"], "spacing.pad")
+        self.assertEqual(inv[0]["low_px"], 20)
+        self.assertEqual(inv[0]["high_px"], 16)
+        self.assertEqual(inv[0]["line"], 5)
+
+        # 6. Nested container invalid: pad >= outer (24 >= 24)
+        nested_bad_outer = (
+            "---\n"                    # line 1
+            "name: Nested Bad Outer\n" # line 2
+            "spacing:\n"               # line 3
+            "  inner: 12px\n"          # line 4
+            "  pad: 24px\n"            # line 5
+            "  outer: 24px\n"          # line 6
+            "---\n"
+        )
+        (rc0, d0), (rc1, d1) = self._run_both(nested_bad_outer)
+        self.assertEqual(rc0, 0, d0)
+        self.assertEqual(rc1, 1, d1)
+        inv = [w for w in d0["warnings"] if w["rule"] == "spacing-hierarchy-inversion"]
+        self.assertEqual(len(inv), 1, inv)
+        self.assertEqual(inv[0]["low_token"], "spacing.pad")
+        self.assertEqual(inv[0]["high_token"], "spacing.outer")
+        self.assertEqual(inv[0]["low_px"], 24)
+        self.assertEqual(inv[0]["high_px"], 24)
+        self.assertEqual(inv[0]["line"], 6)
 
 
 class ValidateCliContractTests(unittest.TestCase):
