@@ -699,7 +699,7 @@ backup_existing(root)         # only after every check passed
 
 ## Scenario: design-atlas Design Contract CLI (init, validate, slop_check NOTE)
 
-Source: `design-atlas` 0.13.0 (`#127`–`#131`), extended in 0.14.0 (`#135`–`#138`). Pure-stdlib contract engine in
+Source: `design-atlas` 0.13.0 (`#127`–`#131`), extended in 0.14.0 (`#135`–`#138`) and 0.16.0 (`#144`–`#147`, ADR-0006). Pure-stdlib contract engine in
 `skills/development-workflows/design-atlas/scripts/design_doc.py`, wired through
 `scripts/design_catalog.py`, plus non-blocking contract metadata `NOTE`s in
 `scripts/slop_check.mjs`.
@@ -801,7 +801,7 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
     `upstream-token-ref` (`WARN`) so all 205 catalog entries pass `validate`
     with exit `0`, while user-introduced dangling references remain
     `dangling-token-ref` (`ERROR`).
-- **`slop_check.mjs` non-blocking `NOTE` & `DA9` registration contract**:
+- **`slop_check.mjs` non-blocking `NOTE` & `DA9`/`DA10`/`DA11` registration contract**:
   `readContractNotes(design)` inspects parsed `DESIGN.md` frontmatter and emits
   `NOTE` findings (`gate: "contract"`, `tier: "note"`, `grade: "NOTE"`) with
   `rule: "design-omitted"` for non-empty `omitted` lists and
@@ -811,7 +811,13 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   `design_catalog.py validate`. In `0.14.0`, `DA9` is registered strictly in
   `TIERS` (`"reflex"`) and `CLASSES` (`"J"`) with zero mechanical CSS
   `margin`/`padding`/`gap` detector, accepting valid manual Reflex waivers
-  without altering exit codes.
+  without altering exit codes. In `0.16.0` (`ADR-0006`), `DA10` (**Focal Budget**)
+  and `DA11` (**Metric Context**) follow the identical judged-only contract:
+  registered strictly in `TIERS` (`"reflex"`) and `CLASSES` (`"J"`) with zero
+  mechanical detectors (keeping `IMPLEMENTED` at 33 mechanical gates), accepting
+  valid manual Reflex waivers without altering exit codes (`0` / `1` / `2`),
+  linking missing `DA11` baselines to marked slots under unwaivable Floor gate
+  `46a`, and adding no `validate` radius rule.
 
 ### 4. Exit-Code Matrix
 
@@ -834,9 +840,14 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   generated `DESIGN.md` passing `validate` with exit `0` (`capture` also passing
   `validate --check-drift` with 0 `token-drift`).
 - `tests/slop_check.test.mjs`: `design-omitted` and `design-status` non-blocking
-  `NOTE` findings in text and `--json` output with exit `0` preserved.
+  `NOTE` findings in text and `--json` output with exit `0` preserved, plus
+  `DA9`, `DA10`, and `DA11` `TIERS`/`CLASSES` parity, zero new detectors,
+  `tests/fixtures/slop/da10-da11-waiver/` Reflex waiver acceptance paired with
+  unwaivable Floor `46a` rejection, and inline waiver edge cases.
 - `tests/test_design_modules_contract.py`, `tests/test_spacing_gestalt_contract.py`,
-  `tests/test_release_0130_contract.py`, & `tests/test_release_0140_contract.py`:
-  1+5 and spacing-gestalt reference reachability, `SKILL.md` / `README.md` /
-  `agents/interface.yaml` / `evals.json` (`1..84`, ID `37` verbatim) release
-  locks, and clean-room scan.
+  `tests/test_information_hierarchy_contract.py`,
+  `tests/test_release_0130_contract.py`, `tests/test_release_0140_contract.py`,
+  `tests/test_release_0150_contract.py`, & `tests/test_release_0160_contract.py`:
+  1+5, spacing-gestalt, and information-hierarchy reference reachability,
+  `SKILL.md` / `README.md` / `agents/interface.yaml` / `evals.json` (`1..96`,
+  ID `37` verbatim) release locks, and clean-room scan.

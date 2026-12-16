@@ -84,7 +84,7 @@ def section_body(text: str, heading: str) -> str:
 class Release0150EntrypointContractTests(unittest.TestCase):
     def test_skill_md_0150_frontmatter_and_description_budget(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertEqual(skill_version(skill_md), (0, 15, 0))
+        self.assertGreaterEqual(skill_version(skill_md), (0, 15, 0))
         m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
         self.assertIsNotNone(m, "SKILL.md description missing")
         assert m is not None
@@ -168,7 +168,7 @@ class Release0150EvalsAdrSpecsAndCleanRoomTests(unittest.TestCase):
         evals = manifest["evals"]
         by_id = {case["id"]: case for case in evals}
         self.assertEqual(len(by_id), len(evals), "Duplicate eval IDs")
-        self.assertEqual(sorted(by_id), list(range(1, 89)))
+        self.assertTrue(set(range(1, 89)).issubset(by_id))
 
         case_37 = by_id[37]
         self.assertEqual(

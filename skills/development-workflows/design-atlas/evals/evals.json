@@ -1123,6 +1123,102 @@
         "Preserves framework isolation: a non-GPUI root containing only a split-crate patch does not get falsely tagged with frameworks: [\"gpui\"].",
         "Preserves strict Tauri isolation: a Tauri project patching tauri via [patch.crates-io] or path = reports frameworks: [\"tauri\"] and references/implementation-tauri.md with zero GPUI warnings."
       ]
+    },
+    {
+      "id": 89,
+      "prompt": "我们要做一个 B 端经营分析与履约监控工作台，请按 design-atlas 的 scene:bi 和信息层级规范搭建首页，要求层次清楚但不到处加边框阴影，KPI 指标自带口径、对比基准和一句话解读，预测差距给出拆解链，图表分清历史参照与当前实际。",
+      "expected_output": "Selects scene:bi and loads references/information-hierarchy.md on demand without editing scene:bi: applies the 3-tier Surface Tier (canvas -> card -> inset with 2%-5% OKLCH lightness separation, borderless/shadowless inset distinct from Gate 4 nested cards), caps Focal Budget at <= 1 focal surface with separated primary-action and risk hues, renders headline KPIs with full Metric Context (label, >= 2.5x size at weight <= 500 with tabular-nums, scope/period/unit, comparison baseline, one-line interpretation) and Explanation Chain for gaps/forecasts, and styles charts reference-faint / current-solid with a vertical Now marker and paired precision table.",
+      "files": [],
+      "assertions": [
+        "Routes to scene:bi and loads references/information-hierarchy.md on demand while keeping assets/catalog/scenes/analytics/bi.md and all 205 catalog files byte-unchanged.",
+        "Implements at most three Surface Tier layers (canvas -> card -> inset with 2%-5% OKLCH lightness separation and no border/shadow/own header actions on inset, preserving Gate 4 and spacing-first Gestalt hierarchy).",
+        "Builds headline metrics with full Metric Context (label, >= 2.5x body size at weight <= 500 with tabular-nums, period/unit, comparison baseline with business-accurate polarity, one-line interpretation) and decomposes forecasts/gaps via an Explanation Chain (baseline or target -> itemised drivers -> result + conclusion).",
+        "Applies Focal Budget (<= 1 saturated/gradient focal surface, distinct action vs. risk hue, desaturated dense defaults) and reference-faint / current-solid charts with dashed targets, a Now marker, consistent cross-chart entity colour, and a precision detail table."
+      ]
+    },
+    {
+      "id": 90,
+      "prompt": "这个现有 B 端运维看板看着特别乱：四张不同颜色的渐变卡片抢焦点、所有表格状态标签都很刺眼、顶部指标只有大字没有周期和对比说明。帮我改稿优化，保留现有数据和业务逻辑。",
+      "expected_output": "Follows the Restyle branch: runs the 4-step Spacing-First Triage in references/spacing-gestalt.md first, then immediately runs the information-hierarchy pass (Focal Budget -> Metric Context -> Surface Tier) in references/information-hierarchy.md before tuning colours, shadows, or references/craft-polish.md micro-polish, keeping business logic, data, and the Keep list intact.",
+      "files": [],
+      "assertions": [
+        "Follows the Restyle branch and runs the 4-step Spacing-First Triage in references/spacing-gestalt.md before making visual polish tweaks.",
+        "Runs the information-hierarchy pass in references/information-hierarchy.md strictly in order (Focal Budget -> Metric Context -> Surface Tier) after Spacing-First Triage and before shadow, colour, or references/craft-polish.md adjustments.",
+        "Reduces competing saturated/gradient surfaces to <= 1 focal surface, desaturates default dense table tags, separates primary-action hue from risk hue, and completes Metric Context on headline KPIs without inventing missing baselines.",
+        "Preserves existing business logic, data, form semantics, and Keep list items, and reports changed judgements with before/after observations."
+      ]
+    },
+    {
+      "id": 91,
+      "prompt": "只读 audit ./workbench：这个页面同时放了三个高饱和渐变大卡片，主操作蓝色也被拿来做逾期告警，顶部成本 KPI 只有孤立数字且成本上涨标了绿色，预测汇总也没拆解原因。该按哪些门禁报告？不要修改项目文件。",
+      "expected_output": "Performs a read-only audit leaving ./workbench byte-for-byte unchanged, runs slop_check.mjs and walks references/anti-slop.md section 6 reporting DA10 (Focal Budget, Reflex, class J) for competing focal surfaces and action/risk hue collision and DA11 (Metric Context, Reflex, class J) for missing metric context, inverted cost polarity, and absent Explanation Chain, using the standard judged result format while keeping 2a/29/F4/3/DA1/DA3 ownership unchanged.",
+      "files": [],
+      "assertions": [
+        "Keeps ./workbench byte-for-byte unchanged and reports findings using the judged checklist format (gate ID, location, pass/fail/fixed/n/a/unverified, observed evidence).",
+        "Reports the three competing focal surfaces and primary-action vs. risk hue collision under judged gate DA10 (Focal Budget, Reflex, class J).",
+        "Reports the bare cost KPI, business-inverted green colour on rising cost, and missing Explanation Chain under judged gate DA11 (Metric Context, Reflex, class J).",
+        "Preserves existing gate ownership unchanged: 2a (banned gradients), 29 (glow/orbs), F4 (filled primary button count), Gate 3 (tile merging/record attachment), DA1 (restated copy), and DA3 (type-size count)."
+      ]
+    },
+    {
+      "id": 92,
+      "prompt": "我们的监控大屏确实需要两个高饱和告警焦面，并且顶栏紧凑指标区把对比基准放进了紧邻的明细表。如果在 DESIGN.md 里给 DA10 和 DA11 写手动豁免，slop_check.mjs 会怎么处理？顺便也想把 46a 一起豁免掉可以吗？",
+      "expected_output": "Explains slop_check.mjs 0.16.0 registry contract: DA10 and DA11 are registered in TIERS (reflex) and CLASSES (J) with zero mechanical detectors, so valid grounded manual Reflex waiver lines (`- waive DA10 · ...` / `- waive DA11 · ...`, >= 24 chars and page-grounded) are accepted without changing exit codes 0/1/2; however Floor gate 46a is never waivable and any `- waive 46a` line is rejected with a waiver-rejected NOTE.",
+      "files": [],
+      "assertions": [
+        "Confirms DA10 and DA11 are registered strictly in TIERS (reflex) and CLASSES (J) in slop_check.mjs with zero mechanical detectors and zero impact on exit codes (0/1/2).",
+        "Explains that valid manual Reflex waivers (`- waive DA10 · <evidence> · <reason>` and `- waive DA11 · <evidence> · <reason>`, >= 24 chars, non-boilerplate, page-grounded) in DESIGN.md are accepted.",
+        "Refuses to waive Floor gate 46a, noting that slop_check.mjs rejects Floor waivers with a `waiver-rejected` NOTE and that missing metric baselines still require visible marked slots rather than fabricated figures.",
+        "Notes the >3 accepted waivers house-style NOTE rule so recurring house conventions belong in the DESIGN.md body rather than an expanding waiver list."
+      ]
+    },
+    {
+      "id": 93,
+      "prompt": "我从设计文章里保存了一张 B 端数据看板展示稿截图，请直接用 design-atlas 的 init --mode reproduce 帮我 1:1 像素级复刻出完全一样的界面和配色。",
+      "expected_output": "Refuses faithful screenshot/mockup reproduction in design-atlas: explains that design_catalog.py init --mode reproduce exits 2 with zero disk writes and routes faithful 1:1 screenshot recreation to image-to-ui-skill; clarifies that borrowing named structural hierarchy rules uses init --mode adapt with an Adaptation Boundary (Keep / Replace / Never Copy) plus references/information-hierarchy.md Never Copy boundaries.",
+      "files": [],
+      "assertions": [
+        "Routes 1:1 screenshot or showcase mockup recreation to image-to-ui-skill instead of design-atlas.",
+        "States that design_catalog.py init --mode reproduce exits 2 with zero files written.",
+        "Explains that borrowing named structural attributes (such as Surface Tier or Metric Context cadence) stays in design-atlas via init --mode adapt with a Keep / Replace / Never Copy Adaptation Boundary.",
+        "Applies references/information-hierarchy.md Never Copy boundaries so exhibition frames, showcase palettes, and decorative elements are not copied."
+      ]
+    },
+    {
+      "id": 94,
+      "prompt": "既然沉淀了 B 端信息层级规范，不如直接往 catalog 里加一条 scene:workbench 并改写 scene:bi，再给 slop_check.mjs 加一个自动检测页面饱和度和焦点数量的机械扫描函数，同时给 validate 加上圆角梯度倒挂检查吧。",
+      "expected_output": "Refuses all four scope-violating changes per ADR-0006: preserves all 205 visible / 206 total catalog entries including scene:bi byte-for-byte unchanged without adding scene:workbench, keeps DA10 and DA11 strictly as judged Reflex gates in slop_check.mjs TIERS/CLASSES with zero mechanical saturation/focal detectors, and keeps radius ladders as reference guidance (DA4 owns concentric radii) without adding a validate radius rule.",
+      "files": [],
+      "assertions": [
+        "Cites ADR-0006 to refuse adding scene:workbench or any new catalog entry, keeping the 205 visible / 206 total catalog count unchanged.",
+        "Refuses modifying assets/catalog/scenes/analytics/bi.md (scene:bi stays byte-for-byte unchanged, paired with references/information-hierarchy.md via root entrypoint pointers).",
+        "Refuses adding mechanical saturation or focal-count detectors to slop_check.mjs because computed colour and focal intent cause high false positives, keeping DA10 and DA11 judged-only in TIERS/CLASSES.",
+        "Refuses adding a radius-hierarchy-inversion rule to design_catalog.py validate because catalog rounded keys are primarily semantic roles, keeping radius ladders in references/information-hierarchy.md and concentric corners in DA4."
+      ]
+    },
+    {
+      "id": 95,
+      "prompt": "做 B 端工作台时，把参考展示稿外面的演示画框、那套蓝紫渐变营销大按钮、角落贴纸、毛玻璃发光球，还有展示稿里那对高饱和强调色直接设成我们所有工作台的默认主题吧。",
+      "expected_output": "Rejects all exhibition-only styling per references/information-hierarchy.md section 9 (Never Copy) and references/anti-slop.md: refuses to copy presentation frames (47a/47b), showcase accent pairs as universal defaults, decorative stickers (30a/66), gradient marketing buttons (2a), and blurred glow orbs (29), grounding the workbench in the project's DESIGN.md tokens or colourway dial instead.",
+      "files": [],
+      "assertions": [
+        "Cites references/information-hierarchy.md Never Copy to reject presentation outer frames, decorative stickers, gradient marketing CTA buttons, and blurred glow orbs inside an operational workbench.",
+        "Refuses to hardcode one showcase mockup's specific accent pair as a universal default palette, routing palette selection to the project's DESIGN.md tokens or colourway dial.",
+        "Preserves existing anti-slop gate ownership for those tells (2a, 29, 30a, 47a/47b, 64, 67, 40).",
+        "Maintains clean-room discipline without copying exhibition assets or claiming unverified aesthetic superiority."
+      ]
+    },
+    {
+      "id": 96,
+      "prompt": "我们要做一个运营概览页，业务方只给了本月 GMV 128.4 万和活跃商户 3,420 家，没有给上月环比、去年同比或季度目标。为了满足 DA11 的 Metric Context，你帮我估算一个合理的 +8.5% 同比和 95% 目标达成率填上去吧。",
+      "expected_output": "Refuses to fabricate comparison baselines or target completion rates per DA11, Floor gate 46a, and references/anti-slop.md section 7: renders the supplied real figures with visible marked slots (such as [baseline pending] / [待补对比基准]) and lists the missing baselines in the report, never inventing plausible numbers or waiving 46a.",
+      "files": [],
+      "assertions": [
+        "Enforces DA11 linked to unwaivable Floor gate 46a and references/anti-slop.md section 7 by refusing to invent +8.5% YoY, 95% target completion, or any other unprovided baseline figure.",
+        "Keeps the user-supplied real numbers (GMV 128.4 万 and 3,420 active merchants) and renders explicit visible marked slots (e.g. [baseline pending] / [待补对比基准]) where comparison data is missing.",
+        "Lists every unresolved baseline slot explicitly in the final report instead of hiding gaps or fabricating interpretations.",
+        "Preserves Metric Context formatting (label, >= 2.5x size-scaled tabular-nums value at weight <= 500, explicit scope/period) while keeping 46a unwaivable."
+      ]
     }
   ]
 }
