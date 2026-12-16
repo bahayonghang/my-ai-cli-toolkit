@@ -302,6 +302,8 @@ Source: `bahayonghang/my-ai-cli-toolkit#93` (`#94`–`#98`).
 
 ### GPUI implementation reference (design-atlas 0.7.0, expanded in 0.10.0 and 0.11.0)
 
+> Updated in `design-atlas 0.15.0`: current upstream `**source**` anchors are `zed-industries/gpui` `v0.3.0` (`531fd5df`) and `longbridge/gpui-kit` `v1.0.0`, `references/gpui-windows.md` has six numbered sections, and `ADR-0005` amends external DirectComposition mounting; see `### GPUI v0.3.0 & GPUI Kit v1.0.0 source baseline and ADR-0005 boundary (design-atlas 0.15.0)` below. Historical 0.7.0–0.11.0 baseline facts remain below for provenance.
+
 Source: `bahayonghang/my-ai-cli-toolkit#52`, parent `#47` (D3, D4, D10); updated by `#99` (`#100`–`#103`); 0.11.0 by a user-approved handoff (2026-12-06) carrying first-party MIT evidence from a stock `gpui-pre =0.3.15` desktop console, implemented via handoff (PR #117) and closing #112 (#113–#116).
 
 - Two-layer on-demand routing. General GPUI guidance lives in
@@ -451,6 +453,92 @@ Source: `design-atlas` 0.13.0 (`#127`–`#131`).
   `references/design-modules.md` as methodology inspiration only, with zero
   copied external text or code and clean-room forbidden-token scans assembled
   from string fragments so test files never contain literal forbidden tokens.
+
+### 4px Gestalt spacing, non-breaking validate rules, and DA9 parity (design-atlas 0.14.0)
+
+Source: `design-atlas` 0.14.0 (`#135`–`#138`, ADR 0004).
+
+- **Single-source spacing reference (`references/spacing-gestalt.md`)**: keep the
+  4px Spacing Scale, 5 semantic spacing roles (`tight` / `related` / `inset` /
+  `group` / `section`), Gestalt Spacing Hierarchy (`intra-group < sibling-group < section`
+  and `inner-gap <= container-padding < outer-gap`), default 4px `--space-*`
+  fallback table, and 4-step **Spacing-First Triage** in one on-demand file.
+  Root `SKILL.md` and sibling references only carry lightweight pointers and
+  never split spacing into a new Skill or add a new catalog `style:*` entry
+  (preserving the 205-entry catalog count).
+- **`theme:*` material invariance**: never edit files under
+  `assets/catalog/themes/` to inject spacing scales. Projects implementing
+  hallmark `theme:*` entries paste the default 4px `--space-*` fallback into
+  their own `:root` token layer to resolve `Known Gaps`.
+- **Non-breaking `validate` spacing rules**: `spacing-off-grid` and
+  `spacing-hierarchy-inversion` emit `WARN` by default and escalate to `ERROR`
+  only under `--strict`, exempting `0`, `1px`, `2px`, `sourceScale`, and
+  upstream catalog brand scales so all 205 catalog entries stay at 0 `ERROR`.
+- **`DA9` registration and `da-waiver` lock**: `DA9` (`Reflex`, `J`) is owned
+  by `references/anti-slop.md` and registered in `slop_check.mjs` `TIERS` /
+  `CLASSES` without adding mechanical CSS spacing detectors. Keep `DA4`
+  (concentric radii / optical icon alignment) and Gates `3`, `4`, `9` unchanged,
+  and lock manual Reflex waiver acceptance in `tests/fixtures/slop/da-waiver/`.
+- **Backward-compatible release contract tests**: relax
+  `test_release_0130_contract.py` to `skill_version >= (0, 13, 0)` and
+  `set(range(1, 79)).issubset(by_id)` while locking exact `(0, 14, 0)` and full
+  eval ID set `1..84` (ID `37` verbatim) in `test_release_0140_contract.py`.
+- **Evidence boundary (`missing evidence`)**: deterministic package/CLI tests
+  and `evals.json` schema validation verify structural and command contracts
+  only; live model comparison runs and human blind aesthetic review remain
+  `missing evidence` until executed and recorded.
+
+### GPUI v0.3.0 & GPUI Kit v1.0.0 source baseline and ADR-0005 boundary (design-atlas 0.15.0)
+
+Source: `design-atlas` 0.15.0 (`#139`–`#143`, ADR-0005).
+
+- **Path A source-only baseline without laundering historical `**run**` anchors**:
+  upgrade upstream `**source**` anchors to `zed-industries/gpui` `v0.3.0`
+  (`531fd5df`, split crates `gpui_platform_windows` and `gpui_renderer_d3d11`)
+  and `longbridge/gpui-kit` `v1.0.0` (`Last verified: 2026-12-16`). Keep both
+  existing MIT run anchors (`devsweep#5` on `322cd509` debug and
+  `stock gpui-pre 0.3.15` on `v0.12.0` release) explicitly scoped as historical
+  baselines graded `未验证` on `gpui v0.3.0` / `gpui-kit v1.0.0` until a real
+  target-host verification run reproduces them.
+- **ADR-0005 DirectComposition `topmost = false` boundary**: record the
+  upstream change in `gpui_renderer_d3d11/src/directx_renderer.rs:1085`
+  (`CreateTargetForHwnd(hwnd, false)` replacing historical `322cd509`
+  `CreateTargetForHwnd(hwnd, true)`), which conflicts with binding a second
+  `topmost = false` external **HyperGlass** target on the same `HWND`
+  (`DCOMPOSITION_ERROR_WINDOW_ALREADY_COMPOSED`). Preserve ADR-0002's
+  **System Backdrop** default and no-fork GPUI red line; require probing the
+  resolved `directx_renderer.rs` via `cargo metadata` and failing closed to
+  `MicaBackdrop` or `Opaque` when no fork-free alternative is verified.
+- **`gpui-kit v1.0.0` UI & verification boundaries**: document official
+  `gpui = "=0.3.0"` default backend, async `open_window` (`Task` + `'static`),
+  `Colorize::mix` (`Hsla::mix`) 4-channel `other` weight convention, `IconName`
+  `#[non_exhaustive]` & `gpui-kit-assets` `bundled` feature, 13 built-in
+  locales, `longbridge/gpui-kit#3598` `closed as not planned` (`2026-11-27`),
+  and `gpui_kit::driver` (`--features driver` + `debug_assertions` +
+  `GPUI_KIT_DRIVER`, offscreen screenshots on macOS Metal / Linux WGPU only so
+  Windows retains Track A / Track B dual-track native verification).
+- **Backward-compatible release contract tests**: relax
+  `test_release_0140_contract.py` to `skill_version >= (0, 14, 0)` and
+  `set(range(1, 85)).issubset(by_id)` while locking exact `(0, 15, 0)` and full
+  eval ID set `1..88` (ID `37` verbatim) in `test_release_0150_contract.py`.
+- **Evidence boundary (`missing evidence`)**: deterministic package/CLI tests
+  and `evals.json` schema validation verify structural and command contracts
+  only; live `gpui v0.3.0` / `gpui-kit v1.0.0` visual runs, model comparisons,
+  and human blind review remain `未验证` / `missing evidence` until executed
+  and recorded.
+
+### Information hierarchy reference, judged DA10/DA11 parity, and ADR-0006 boundaries (design-atlas 0.16.0)
+
+Source: `design-atlas` 0.16.0 (`#144`–`#147`, ADR-0006).
+
+- **Single on-demand reference (`references/information-hierarchy.md`) & 205-entry invariance**:
+  keep **Surface Tier** (`canvas` → `card` → `inset`, `2%–5%` OKLCH `L`, borderless/shadowless default, `inset` boundary vs. Gate `4`, spacing-first relationship to `DA9`), radius ladder (`frame > card > inset > control`, concentric ownership stays in `DA4`, no `validate` radius rule), **Focal Budget**, **Metric Context**, **Explanation Chain**, three row templates (`>= 4.5:1` per Gate `40`), reference-faint / current-solid charts (`scene:bi` byte-unchanged), page-type optional patterns, and **Never Copy** rules in one on-demand file, linked by 1–2 line pointers from 6 sibling references (`design-system-core.md`, `implementation.md`, `restyle.md`, `review-prompt.md`, `spacing-gestalt.md`, `craft-polish.md`). All 205 visible / 206 total catalog files, including `scene:bi`, stay byte-identical with zero new catalog entries.
+- **`DA10` & `DA11` judged-only registration & `da10-da11-waiver` fixture**:
+  register `DA10` (**Focal Budget**) and `DA11` (**Metric Context**) as `Reflex` / `J` in `references/anti-slop.md` (gate table and judged checklist) and in `scripts/slop_check.mjs` (`TIERS` / `CLASSES` only, zero mechanical detectors, keeping `IMPLEMENTED` at 33 mechanical gates and exit codes `0` / `1` / `2` unchanged). Link missing `DA11` baselines strictly to marked slots under unwaivable Floor gate `46a` (`anti-slop.md` section 7). Because `slop_check.mjs` emits a `> 3 waivers` house-style `NOTE`, keep `tests/fixtures/slop/da-waiver/` untouched and lock `DA10` / `DA11` manual Reflex waivers paired with Floor `46a` rejection in `tests/fixtures/slop/da10-da11-waiver/`.
+- **Backward-compatible release contract tests**:
+  relax `test_release_0150_contract.py` to `skill_version >= (0, 15, 0)` and `set(range(1, 89)).issubset(by_id)` while locking exact `(0, 16, 0)` and full eval ID set `1..96` (ID `37` verbatim) in `test_release_0160_contract.py`. Keep `README.md`'s 0.14.0 section retaining the historical `DA1`–`DA9` note while updating active sections to `DA1`–`DA11`.
+- **Clean-room attribution & evidence boundary (`missing evidence`)**:
+  record the 12 cross-industry B-end showcase mockups strictly as clean-room observation material (zero copied images/copy/code, showcase styling in `Never Copy`), record precedent dispositions (`rating evidence unavailable`; `pbakaus/impeccable@arrange` `missing evidence`), and keep real model comparisons and human blind aesthetic review explicitly labeled `missing evidence`.
 
 ### 6. Tests Required
 

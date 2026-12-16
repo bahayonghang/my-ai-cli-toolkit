@@ -34,7 +34,8 @@ export const TIERS = Object.freeze({
   '80': 'reflex', '83': 'reflex', '84': 'reflex', '85': 'reflex',
   'F4': 'finish', 'F21': 'finish', 'F23': 'finish', 'F26': 'finish',
   'DA1': 'house', 'DA2': 'floor', 'DA3': 'reflex', 'DA4': 'finish',
-  'DA5': 'reflex', 'DA6': 'reflex', 'DA7': 'floor', 'DA8': 'reflex',
+  'DA5': 'reflex', 'DA6': 'reflex', 'DA7': 'floor', 'DA8': 'reflex', 'DA9': 'reflex',
+  'DA10': 'reflex', 'DA11': 'reflex',
 });
 export const CLASSES = Object.freeze({
   '1': 'M', '2a': 'M', '2b': 'M', '3': 'J', '4': 'M', '6b': 'J', '7a': 'M', '8': 'J', '9': 'J',
@@ -45,7 +46,8 @@ export const CLASSES = Object.freeze({
   '58': 'J', '62': 'M', '63': 'M+J', '64': 'M', '65': 'J', '66': 'J', '67': 'M', '68': 'J',
   '69': 'J', '70': 'J', '73': 'J', '74': 'M', '76': 'J', '80': 'J', '83': 'J', '84': 'J', '85': 'J',
   'F4': 'J', 'F21': 'J', 'F23': 'J', 'F26': 'J',
-  'DA1': 'J', 'DA2': 'J', 'DA3': 'J', 'DA4': 'J', 'DA5': 'J', 'DA6': 'J', 'DA7': 'J', 'DA8': 'J',
+  'DA1': 'J', 'DA2': 'J', 'DA3': 'J', 'DA4': 'J', 'DA5': 'J', 'DA6': 'J', 'DA7': 'J', 'DA8': 'J', 'DA9': 'J',
+  'DA10': 'J', 'DA11': 'J',
 });
 /** Gates this script implements (class M or M+J). DA* is class J: registered for tiers and waivers, no detector. */
 export const IMPLEMENTED = Object.freeze(Object.keys(CLASSES).filter((g) => CLASSES[g].startsWith('M')));

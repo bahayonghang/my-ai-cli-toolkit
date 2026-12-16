@@ -3,9 +3,9 @@
 
 Parses stitch, theme, and legacy DESIGN.md files without third-party YAML
 dependencies, masks Markdown code and HTML comments while preserving exact
-1-based line numbers, runs structural, contrast, and CSS token-drift checks,
-and renders in-memory init contracts (scratch / adapt / capture) with 1+5
-companion module stubs. Never writes project files directly.
+1-based line numbers, runs structural, contrast, spacing-grid/hierarchy, and
+CSS token-drift checks, and renders in-memory init contracts (scratch / adapt
+/ capture) with 1+5 companion module stubs. Never writes project files directly.
 """
 
 from __future__ import annotations
@@ -160,7 +160,28 @@ THEME_COLOR_ALIASES: dict[str, tuple[str, ...]] = {
 }
 
 _INDEX_CACHE: dict[Path, dict] = {}
+_UPSTREAM_ENTRY_CACHE: dict[tuple[Path, str], tuple[dict[str, object], str] | None] = {}
 _UPSTREAM_DANGLING_CACHE: dict[tuple[Path, str], frozenset[tuple[str, str]]] = {}
+_UPSTREAM_SPACING_CACHE: dict[tuple[Path, str], dict[str, str]] = {}
+
+_SPACING_DIM_RE = re.compile(
+    r"^(\+?(?:\d+\.?\d*|\.\d+))\s*(px|rem)?$",
+    re.IGNORECASE,
+)
+STRICT_SPACING_LADDERS: tuple[tuple[str, ...], ...] = (
+    ("3xs", "2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl"),
+    ("xxxs", "xxs", "xs", "sm", "md", "lg", "xl", "xxl", "xxxl"),
+    ("tight", "related", "inset", "group", "section"),
+    ("intra", "group", "section"),
+    ("intra-group", "sibling-group", "section"),
+    ("intra_group", "sibling_group", "section"),
+)
+NESTED_SPACING_TRIPLES: tuple[tuple[str, str, str], ...] = (
+    ("inner", "pad", "outer"),
+    ("inner", "padding", "outer"),
+    ("inner-gap", "container-padding", "outer-gap"),
+    ("inner_gap", "container_padding", "outer_gap"),
+)
 
 
 class YamlParseError(ValueError):
@@ -1198,6 +1219,38 @@ def _normalize_font_family(value: object) -> str:
     return ", ".join(cleaned)
 
 
+def _is_off_4px_grid(px: float) -> bool:
+    """Return True when px > 2px and not an integer multiple of 4px."""
+    return px > 2.0 and abs(px - round(px / 4.0) * 4.0) > 1e-6
+
+
+def _parse_spacing_px(value: object, fm: dict[str, object]) -> float | None:
+    """Parse a spacing token value into non-negative pixels (1rem = 16px), or None."""
+    if value is None or isinstance(value, (bool, dict, list)):
+        return None
+    if isinstance(value, (int, float)):
+        return 0.0 if value == 0 else None
+    if not isinstance(value, str):
+        return None
+    resolved = _resolve_fm_token_ref(value, fm)
+    if resolved is None:
+        return None
+    m = _SPACING_DIM_RE.fullmatch(resolved.strip())
+    if not m:
+        return None
+    num = float(m.group(1))
+    unit = (m.group(2) or "").lower()
+    if num < 0.0:
+        return None
+    if unit == "":
+        return 0.0 if num == 0.0 else None
+    if unit == "px":
+        return num
+    if unit == "rem":
+        return num * 16.0
+    return None
+
+
 def _resolve_fm_token_ref(value: object, fm: dict[str, object]) -> str | None:
     """Resolve a frontmatter string or single {group.key} reference to a concrete string."""
     if not isinstance(value, str):
@@ -1213,6 +1266,8 @@ def _resolve_fm_token_ref(value: object, fm: dict[str, object]) -> str | None:
         if not isinstance(table, dict) or key not in table:
             break
         target = table[key]
+        if isinstance(target, (int, float)) and not isinstance(target, bool) and target == 0:
+            return "0"
         if not isinstance(target, str):
             break
         cur = target.strip()
@@ -1251,47 +1306,66 @@ def _token_exists(fm: dict[str, object], group: str, token: str) -> bool:
     return False
 
 
-def _upstream_dangling_body_refs(
+def _load_upstream_catalog_entry(
     raw_text: str, catalog_dir: Path | None
-) -> frozenset[tuple[str, str]]:
-    """Collect pre-existing dangling (norm_group, token) body refs for an upstream entry."""
+) -> tuple[tuple[Path, str], tuple[dict[str, object], str] | None] | None:
+    """Load and cache parsed (frontmatter, body) for a non-first-party catalog provenance."""
     m = PROVENANCE_RE.search(raw_text)
     if not m:
-        return frozenset()
+        return None
     entry_id, source = m.group(1), m.group(2)
     if source == "first-party":
-        return frozenset()
+        return None
     cat = (catalog_dir or DEFAULT_CATALOG).resolve()
     cache_key = (cat, entry_id)
-    if cache_key in _UPSTREAM_DANGLING_CACHE:
-        return _UPSTREAM_DANGLING_CACHE[cache_key]
+    if cache_key in _UPSTREAM_ENTRY_CACHE:
+        return cache_key, _UPSTREAM_ENTRY_CACHE[cache_key]
     index = _load_catalog_index(cat)
     if not index:
-        return frozenset()
+        return cache_key, None
     entry = next(
         (e for e in index.get("entries", []) if e.get("id") == entry_id),
         None,
     )
     if entry is None or entry.get("source") == "first-party":
-        _UPSTREAM_DANGLING_CACHE[cache_key] = frozenset()
-        return frozenset()
+        _UPSTREAM_ENTRY_CACHE[cache_key] = None
+        return cache_key, None
     entry_path = cat / entry["path"]
     if not entry_path.is_file():
-        _UPSTREAM_DANGLING_CACHE[cache_key] = frozenset()
-        return frozenset()
+        _UPSTREAM_ENTRY_CACHE[cache_key] = None
+        return cache_key, None
     try:
         upstream_text = entry_path.read_text(encoding="utf-8")
         up_fm_text, up_body, _ = split_frontmatter(upstream_text)
         if up_fm_text is None:
-            _UPSTREAM_DANGLING_CACHE[cache_key] = frozenset()
-            return frozenset()
+            _UPSTREAM_ENTRY_CACHE[cache_key] = None
+            return cache_key, None
         up_fm, _ = parse_yaml_frontmatter(up_fm_text, start_line=2)
     except (OSError, YamlParseError):
-        _UPSTREAM_DANGLING_CACHE[cache_key] = frozenset()
-        return frozenset()
+        _UPSTREAM_ENTRY_CACHE[cache_key] = None
+        return cache_key, None
     if not isinstance(up_fm, dict):
+        _UPSTREAM_ENTRY_CACHE[cache_key] = None
+        return cache_key, None
+    parsed = (up_fm, up_body)
+    _UPSTREAM_ENTRY_CACHE[cache_key] = parsed
+    return cache_key, parsed
+
+
+def _upstream_dangling_body_refs(
+    raw_text: str, catalog_dir: Path | None
+) -> frozenset[tuple[str, str]]:
+    """Collect pre-existing dangling (norm_group, token) body refs for an upstream entry."""
+    loaded = _load_upstream_catalog_entry(raw_text, catalog_dir)
+    if loaded is None:
+        return frozenset()
+    cache_key, parsed = loaded
+    if cache_key in _UPSTREAM_DANGLING_CACHE:
+        return _UPSTREAM_DANGLING_CACHE[cache_key]
+    if parsed is None:
         _UPSTREAM_DANGLING_CACHE[cache_key] = frozenset()
         return frozenset()
+    up_fm, up_body = parsed
     masked = mask_html_comments(mask_markdown_code(up_body))
     dangling: set[tuple[str, str]] = set()
     for ref in TOKEN_REF_RE.finditer(masked):
@@ -1302,6 +1376,38 @@ def _upstream_dangling_body_refs(
     frozen = frozenset(dangling)
     _UPSTREAM_DANGLING_CACHE[cache_key] = frozen
     return frozen
+
+
+def _upstream_catalog_spacing(
+    raw_text: str, catalog_dir: Path | None
+) -> dict[str, str]:
+    """Collect normalized upstream spacing values {key: norm_dim} for non-first-party entries."""
+    loaded = _load_upstream_catalog_entry(raw_text, catalog_dir)
+    if loaded is None:
+        return {}
+    cache_key, parsed = loaded
+    if cache_key in _UPSTREAM_SPACING_CACHE:
+        return _UPSTREAM_SPACING_CACHE[cache_key]
+    if parsed is None:
+        _UPSTREAM_SPACING_CACHE[cache_key] = {}
+        return {}
+    up_fm, _up_body = parsed
+    if not isinstance(up_fm.get("spacing"), dict):
+        _UPSTREAM_SPACING_CACHE[cache_key] = {}
+        return {}
+    normalized: dict[str, str] = {}
+    for key, val in up_fm["spacing"].items():
+        if val is None or isinstance(val, (bool, dict, list)):
+            continue
+        if isinstance(val, str):
+            resolved = _resolve_fm_token_ref(val, up_fm)
+            if resolved is None:
+                continue
+        else:
+            resolved = str(val)
+        normalized[str(key)] = _normalize_dimension(resolved)
+    _UPSTREAM_SPACING_CACHE[cache_key] = normalized
+    return normalized
 
 
 # ---------------------------------------------------------------------------
@@ -1624,6 +1730,101 @@ def _check_contrast(
                     ),
                 }
             )
+
+
+def _format_px_number(px: float) -> int | float:
+    return int(px) if px.is_integer() else round(px, 4)
+
+
+def _check_spacing(
+    fm: dict[str, object],
+    line_map: dict[str, int],
+    raw_text: str,
+    catalog_dir: Path | None,
+    diagnostics: list[dict],
+) -> None:
+    spacing = fm.get("spacing")
+    if not isinstance(spacing, dict):
+        return
+    upstream_spacing = _upstream_catalog_spacing(raw_text, catalog_dir)
+    parsed_px: dict[str, float] = {}
+    lower_to_key: dict[str, str] = {}
+
+    for key, raw_val in spacing.items():
+        key_str = str(key)
+        px = _parse_spacing_px(raw_val, fm)
+        if px is None:
+            continue
+        parsed_px[key_str] = px
+        lower_to_key.setdefault(key_str.lower(), key_str)
+        if _is_off_4px_grid(px):
+            if isinstance(raw_val, str):
+                resolved_str = _resolve_fm_token_ref(raw_val, fm) or raw_val.strip()
+            else:
+                resolved_str = str(raw_val).strip()
+            if upstream_spacing.get(key_str) == _normalize_dimension(resolved_str):
+                continue
+            px_val = _format_px_number(px)
+            diagnostics.append(
+                {
+                    "severity": "WARN",
+                    "rule": "spacing-off-grid",
+                    "line": line_map.get(f"spacing.{key_str}") or line_map.get("spacing"),
+                    "token": f"spacing.{key_str}",
+                    "value": resolved_str,
+                    "px": px_val,
+                    "message": (
+                        f"spacing.{key_str} ({resolved_str} = {px_val}px) is off the 4px spacing grid "
+                        "(expected a multiple of 4px; 0px/1px/2px hairlines are exempt)"
+                    ),
+                }
+            )
+
+    reported_pairs: set[tuple[str, str]] = set()
+
+    def _emit_inversion(low_key: str, high_key: str, *, strict_lt: bool) -> None:
+        pair = (low_key, high_key)
+        if pair in reported_pairs:
+            return
+        reported_pairs.add(pair)
+        low_px = _format_px_number(parsed_px[low_key])
+        high_px = _format_px_number(parsed_px[high_key])
+        op = "<" if strict_lt else "<="
+        diagnostics.append(
+            {
+                "severity": "WARN",
+                "rule": "spacing-hierarchy-inversion",
+                "line": line_map.get(f"spacing.{high_key}") or line_map.get("spacing"),
+                "low_token": f"spacing.{low_key}",
+                "high_token": f"spacing.{high_key}",
+                "low_px": low_px,
+                "high_px": high_px,
+                "message": (
+                    f"spacing.{low_key} ({low_px}px) must be {op} spacing.{high_key} ({high_px}px) "
+                    "to preserve spacing hierarchy"
+                ),
+            }
+        )
+
+    for ladder in STRICT_SPACING_LADDERS:
+        present = [lower_to_key[name] for name in ladder if name in lower_to_key]
+        for low_key, high_key in zip(present, present[1:]):
+            if parsed_px[low_key] >= parsed_px[high_key]:
+                _emit_inversion(low_key, high_key, strict_lt=True)
+
+    for inner_name, pad_name, outer_name in NESTED_SPACING_TRIPLES:
+        inner_key = lower_to_key.get(inner_name)
+        pad_key = lower_to_key.get(pad_name)
+        outer_key = lower_to_key.get(outer_name)
+        if inner_key is not None and pad_key is not None:
+            if parsed_px[inner_key] > parsed_px[pad_key]:
+                _emit_inversion(inner_key, pad_key, strict_lt=False)
+        if pad_key is not None and outer_key is not None:
+            if parsed_px[pad_key] >= parsed_px[outer_key]:
+                _emit_inversion(pad_key, outer_key, strict_lt=True)
+        if inner_key is not None and outer_key is not None:
+            if parsed_px[inner_key] >= parsed_px[outer_key]:
+                _emit_inversion(inner_key, outer_key, strict_lt=True)
 
 
 def _color_css_candidates(key: str) -> list[str]:
@@ -2014,6 +2215,10 @@ def validate_design_file(
         if fm is not None:
             _check_contrast(fm, line_map, diagnostics)
 
+        # WARN: spacing-off-grid & spacing-hierarchy-inversion
+        if fm is not None:
+            _check_spacing(fm, line_map, raw_text, catalog_dir, diagnostics)
+
         # WARN: token-drift
         if check_drift and fm is not None:
             _check_token_drift(fm, line_map, root, diagnostics)
@@ -2136,19 +2341,27 @@ CAPTURE_ROUNDED_PRIORITY: tuple[str, ...] = (
     "full",
 )
 CAPTURE_SPACING_PRIORITY: tuple[str, ...] = (
+    "2xs",
     "xs",
     "sm",
     "md",
     "lg",
     "xl",
     "2xl",
+    "tight",
+    "related",
+    "inset",
+    "group",
+    "section",
+    "inner",
+    "pad",
+    "outer",
     "1",
     "2",
     "3",
     "4",
     "6",
     "8",
-    "section",
     "gutter",
 )
 
@@ -2182,11 +2395,13 @@ DEFAULT_ROUNDED: dict[str, str] = {
     "full": "9999px",
 }
 DEFAULT_SPACING: dict[str, str] = {
-    "xs": "4px",
-    "sm": "8px",
+    "2xs": "4px",
+    "xs": "8px",
+    "sm": "12px",
     "md": "16px",
     "lg": "24px",
     "xl": "32px",
+    "2xl": "48px",
 }
 
 COMPANION_MODULE_SUMMARIES: dict[str, str] = {
@@ -2473,6 +2688,22 @@ def capture_tokens_from_project(root: Path) -> dict:
         notes=notes,
     )
 
+    off_grid_spacing: list[str] = []
+    for sp_key, sp_val in spacing.items():
+        sp_px = _parse_spacing_px(sp_val, {"spacing": spacing})
+        if sp_px is not None and _is_off_4px_grid(sp_px):
+            off_grid_spacing.append(f"{sp_key}={sp_val}")
+    if off_grid_spacing:
+        joined_off = ", ".join(off_grid_spacing)
+        omitted.append(
+            f"spacing-grid: captured non-4px spacing token(s) ({joined_off}); "
+            "preserved verbatim for CSS drift parity — align to 4px increments when refactoring"
+        )
+        notes.append(
+            f"spacing-grid: captured non-4px spacing token(s) ({joined_off}); "
+            "preserved verbatim so validate --check-drift stays clean"
+        )
+
     captured_counts = {
         "colors": len(light_colors),
         "dark_colors": len(dark_colors),
@@ -2551,6 +2782,15 @@ def _pick_token_ref(table: dict[str, str], preferred: tuple[str, ...], group: st
         return f"{{{group}.{first_key}}}"
     fallback = preferred[0] if preferred else "default"
     return f"`{group}.{fallback}`"
+
+
+def _optional_spacing_refs(
+    spacing: dict[str, str], keys: tuple[str, ...], target: str
+) -> str:
+    present = [f"{{spacing.{key}}}" for key in keys if key in spacing]
+    if present:
+        return f"{' / '.join(present)} (4px target: {target})"
+    return f"`{target}` (4px target)"
 
 
 def _render_companion_stub(mod: str, project_name: str) -> str:
@@ -2860,7 +3100,20 @@ def render_init_contract(
             "- Spacing tokens: "
             + ", ".join(f"`{k}` ({{spacing.{k}}})" for k in spacing)
             + ".",
-            f"- Grid & containment: align layout rhythm to {space_ref} increments, cap reading/app containers at 1280px, enforce 44px minimum touch targets and 0px horizontal overflow.",
+            f"- Grid & containment: align layout rhythm to 4px spacing steps (base {space_ref}), cap reading/app containers at 1280px, enforce 44px minimum touch targets and 0px horizontal overflow.",
+            "",
+            "### Gestalt Spacing Hierarchy",
+            "",
+            "| Semantic Role | Spacing Token | Typical Usage |",
+            "| :--- | :--- | :--- |",
+            f"| `tight` | {_optional_spacing_refs(spacing, ('tight', '2xs'), '4px')} | Icon-to-label gap, inline badges, and tightly coupled pairs |",
+            f"| `related` | {_optional_spacing_refs(spacing, ('related', 'xs', 'sm'), '8px–12px')} | Intra-group controls, form label-to-input, and list item rhythm |",
+            f"| `inset` | {_optional_spacing_refs(spacing, ('inset', 'md', 'lg'), '16px–24px')} | Card, dialog, and panel container padding |",
+            f"| `group` | {_optional_spacing_refs(spacing, ('group', 'lg', 'xl'), '24px–32px')} | Sibling cards, toolbar clusters, and adjacent content groups |",
+            f"| `section` | {_optional_spacing_refs(spacing, ('section', '2xl'), '48px+')} | Major page section separation and landmark breaks |",
+            "",
+            "- Proximity invariant: keep `intra-group < sibling-group < section` strictly monotonic so related items visually bind tighter than separate groups.",
+            "- Nested container invariant: enforce `inner-gap <= container-padding < outer-gap` so child spacing never exceeds its parent container padding or outer separation.",
         ]
     )
 
@@ -2896,7 +3149,7 @@ def render_init_contract(
             "### Do",
             "",
             f"- Anchor all surfaces and text to frontmatter tokens ({ground_ref}, {surface_ref}, {ink_ref}, {accent_ref}) mapped 1:1 to CSS custom properties.",
-            f"- Keep spacing on {space_ref} rhythm steps and maintain >= 4.5:1 contrast across light and dark themes.",
+            f"- Keep spacing on 4px rhythm steps (base {space_ref}) and maintain >= 4.5:1 contrast across light and dark themes.",
             "- Update `DESIGN.md` first (Spec-First) before introducing new semantic color, radius, or spacing tokens in code.",
             "",
             "### Don't",

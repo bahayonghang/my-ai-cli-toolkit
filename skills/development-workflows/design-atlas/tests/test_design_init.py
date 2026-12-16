@@ -600,6 +600,138 @@ class InitCliModesAndStructureTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 dd.render_init_contract(mode="scratch", name="Demo", root=root, modules=("3d",))
 
+    def test_init_scratch_and_adapt_emit_7_step_4px_scale_and_gestalt_hierarchy(self) -> None:
+        expected_spacing = {
+            "2xs": "4px",
+            "xs": "8px",
+            "sm": "12px",
+            "md": "16px",
+            "lg": "24px",
+            "xl": "32px",
+            "2xl": "48px",
+        }
+        cases = (
+            ("scratch", ("init", "--mode", "scratch", "--name", "Grid Scratch")),
+            ("adapt", ("init", "--mode", "adapt", "--name", "Grid Adapt", "--source", "brand:linear")),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            for label, base_args in cases:
+                with self.subTest(mode=label):
+                    root = Path(tmp) / label
+                    root.mkdir()
+                    proc = run_cli(*base_args, "--root", str(root))
+                    self.assertEqual(proc.returncode, 0, proc.stderr)
+                    text = assert_clean_utf8_lf(self, root / "DESIGN.md")
+
+                    fm_text, _body, _line = dd.split_frontmatter(text)
+                    self.assertIsNotNone(fm_text)
+                    fm, _ = dd.parse_yaml_frontmatter(fm_text or "", start_line=2)
+                    assert isinstance(fm, dict)
+                    spacing = fm.get("spacing")
+                    self.assertEqual(spacing, expected_spacing)
+                    assert isinstance(spacing, dict)
+                    self.assertEqual(spacing["md"], "16px")
+                    self.assertLessEqual(len(spacing), dd.CAPTURE_MAX_SPACING)
+
+                    layout_blob = "\n".join(extract_section_lines(text, "## Layout"))
+                    self.assertIn("Gestalt Spacing Hierarchy", layout_blob)
+                    for role in ("tight", "related", "inset", "group", "section"):
+                        self.assertIn(role, layout_blob)
+                    self.assertIn("`intra-group < sibling-group < section`", layout_blob)
+                    self.assertIn("`inner-gap <= container-padding < outer-gap`", layout_blob)
+
+                    val = run_cli("validate", "--root", str(root), "--format", "json")
+                    self.assertEqual(val.returncode, 0, val.stdout + val.stderr)
+                    payload = json.loads(val.stdout)
+                    self.assertEqual(payload["summary"]["errors"], 0, payload["errors"])
+                    forbidden = {
+                        "spacing-off-grid",
+                        "spacing-hierarchy-inversion",
+                        "dangling-token-ref",
+                        "unresolved-placeholder",
+                    }
+                    found = {d["rule"] for d in payload["diagnostics"]} & forbidden
+                    self.assertEqual(found, set(), f"unexpected diagnostics: {payload['diagnostics']}")
+
+    def test_init_capture_preserves_non_4px_css_verbatim_and_records_spacing_grid_note(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            # 1. Project with non-4px spacing CSS vars
+            root_off = Path(tmp) / "off-grid"
+            root_off.mkdir()
+            css_content = (
+                ":root {\n"
+                "  --color-canvas: #ffffff;\n"
+                "  --color-surface: #f8fafc;\n"
+                "  --color-ink: #0f172a;\n"
+                "  --color-primary: #1d4ed8;\n"
+                "  --color-on-primary: #ffffff;\n"
+                "  --font-body: Inter, sans-serif;\n"
+                "  --radius-md: 8px;\n"
+                "  --space-sm: 10px;\n"
+                "  --space-md: 16px;\n"
+                "  --space-card: 18px;\n"
+                "}\n"
+            )
+            css_path = write_utf8(root_off / "src" / "tokens.css", css_content)
+            before_bytes = css_path.read_bytes()
+
+            captured = dd.capture_tokens_from_project(root_off)
+            self.assertEqual(captured["spacing"], {"sm": "10px", "md": "16px", "card": "18px"})
+            self.assertTrue(
+                any("spacing-grid:" in n for n in captured["notes"]),
+                f"expected spacing-grid: in notes, got: {captured['notes']}",
+            )
+            self.assertTrue(
+                any("spacing-grid:" in o for o in captured["omitted"]),
+                f"expected spacing-grid: in omitted, got: {captured['omitted']}",
+            )
+
+            proc = run_cli("init", "--mode", "capture", "--root", str(root_off))
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(css_path.read_bytes(), before_bytes)
+            self.assertIn("spacing-grid:", proc.stdout)
+            text = assert_clean_utf8_lf(self, root_off / "DESIGN.md")
+            self.assertIn("spacing-grid:", text)
+
+            val = run_cli("validate", "--root", str(root_off), "--check-drift", "--format", "json")
+            self.assertEqual(val.returncode, 0, val.stdout + val.stderr)
+            payload = json.loads(val.stdout)
+            self.assertEqual(payload["summary"]["errors"], 0, payload["errors"])
+            self.assertEqual(
+                [d for d in payload["diagnostics"] if d["rule"] == "token-drift"],
+                [],
+            )
+            self.assertEqual(
+                [d for d in payload["diagnostics"] if d["rule"] == "dangling-token-ref"],
+                [],
+            )
+            off_tokens = {
+                w["token"] for w in payload["warnings"] if w["rule"] == "spacing-off-grid"
+            }
+            self.assertEqual(off_tokens, {"spacing.sm", "spacing.card"})
+
+            # 2. Project with clean 4px spacing CSS vars must not emit spacing-grid noise
+            root_clean = Path(tmp) / "clean-grid"
+            root_clean.mkdir()
+            write_utf8(
+                root_clean / "src" / "tokens.css",
+                ":root {\n"
+                "  --color-canvas: #ffffff;\n"
+                "  --color-ink: #0f172a;\n"
+                "  --space-sm: 8px;\n"
+                "  --space-md: 16px;\n"
+                "  --space-lg: 24px;\n"
+                "}\n",
+            )
+            clean_captured = dd.capture_tokens_from_project(root_clean)
+            self.assertFalse(any("spacing-grid" in n for n in clean_captured["notes"]))
+            self.assertFalse(any("spacing-grid" in o for o in clean_captured["omitted"]))
+            proc_clean = run_cli("init", "--mode", "capture", "--root", str(root_clean))
+            self.assertEqual(proc_clean.returncode, 0, proc_clean.stderr)
+            self.assertNotIn("spacing-grid", proc_clean.stdout)
+            clean_text = assert_clean_utf8_lf(self, root_clean / "DESIGN.md")
+            self.assertNotIn("spacing-grid", clean_text)
+
 
 class InitRejectionsAndOverwriteTests(unittest.TestCase):
     def test_rejections_exit_2_with_zero_disk_writes(self) -> None:

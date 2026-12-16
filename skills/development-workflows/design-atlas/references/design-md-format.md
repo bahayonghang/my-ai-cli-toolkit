@@ -34,7 +34,7 @@ Frontmatter roles map from the hallmark `:root` tokens:
 - Copy the `:root` block under `## Colors` into the project's token layer as written. Colourway tables in that section are alternates; state the chosen one in `DESIGN.md`.
 - Body sections: Overview, Colors, Typography, Layout (material range), Elevation & Depth, Components, Motion, Voice, Do's and Don'ts, Implementation Hint, Known Gaps.
 - Gate numbers such as `(83)` or `waive 38iii` refer to `anti-slop.md`. Record a waiver under `## Anti-slop Waivers` in `DESIGN.md`. Texture recipes are in `texture.md`.
-- `Known Gaps` lists shared tokens the theme uses but does not define (`--dur-*`, `--ease-*`, `--space-*`), font sources, and the online preview picture (`preview_url` in `index.json`, not bundled).
+- `Known Gaps` lists shared tokens the theme uses but does not define (`--dur-*`, `--ease-*`, `--space-*`), font sources, and the online preview picture (`preview_url` in `index.json`, not bundled). For the default project-side `--space-*` fallback ladder without editing catalog `theme:*` files, see [spacing-gestalt.md](spacing-gestalt.md) section 4.
 
 ## 2. Frontmatter keys
 
@@ -85,7 +85,7 @@ Project-root **Design Contracts** (`DESIGN.md`) may add optional fields without 
 1. `## Overview` — intent, key characteristics.
 2. `## Colors` — groups such as Brand & Accent, Surface, Text, Semantic.
 3. `## Typography` — font families, hierarchy table, principles, font substitutes.
-4. `## Layout` — spacing system, grid and container, whitespace rules.
+4. `## Layout` — spacing system (see [spacing-gestalt.md](spacing-gestalt.md) for the **4px Spacing Scale**, semantic roles, and `validate` rules `spacing-off-grid` / `spacing-hierarchy-inversion`), grid and container, whitespace rules.
 5. `## Elevation & Depth` — shadow and layer rules.
 6. `## Shapes` — radius scale, imagery rules.
 7. `## Components` — one bold `component-key` per component with tokens.

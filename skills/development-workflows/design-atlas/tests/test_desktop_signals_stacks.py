@@ -184,6 +184,7 @@ class TauriSignalsTests(unittest.TestCase):
 
     def test_tauri_patch_and_local_path_never_trigger_vendored_gpui_warning(self) -> None:
         self.assertNotIn("tauri", dc.CARGO_FRAMEWORKS)
+        self.assertTrue(dc.TAURI_CARGO_PACKAGES.isdisjoint(dc.GPUI_PATCH_PACKAGES))
         self.assertFalse(dc._is_gpui_package("tauri", {"path": "vendor/tauri"}))
         self.assertFalse(
             dc._is_gpui_package("shell", {"package": "tauri", "path": "vendor/tauri"})

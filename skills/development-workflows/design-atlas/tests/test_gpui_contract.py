@@ -60,8 +60,11 @@ PROBED = (
     "ScrollHandle::bounds",
 )
 GPUI_KIT_PROBED = (
+    "=0.3.0",
+    "gpui_platform",
     "gpui-pre",
-    "=0.3.15",
+    "gpui-fast",
+    "gpui-pre-macros",
     "Theme::update",
     "apply_semantic_tokens",
     "Theme::sync_base",
@@ -69,6 +72,8 @@ GPUI_KIT_PROBED = (
     "Root",
     "LayoutDirection",
     "set_locale",
+    "open_window",
+    "gpui_kit::driver",
 )
 LINK_DEFINITION = re.compile(r"^\[([^\]]+)\]:\s*(\S+)\s*$", re.MULTILINE)
 WINDOWS_SECTIONS = (
@@ -255,7 +260,21 @@ class GpuiReferenceTests(unittest.TestCase):
 
     def test_opening_defines_three_tier_evidence_policy(self) -> None:
         opening = spec_text().split("## 1. ", 1)[0]
-        for token in ("**run**", "**source**", "**未验证**", "322cd509", "v0.12.0", "Microsoft Learn", "gpui-pre"):
+        for token in (
+            "**run**",
+            "**source**",
+            "**未验证**",
+            "322cd509",
+            "v0.12.0",
+            "Microsoft Learn",
+            "gpui-pre",
+            "zed-industries/gpui",
+            "v0.3.0",
+            "531fd5df",
+            "v1.0.0",
+            "gpui v0.3.0",
+            "gpui-kit v1.0.0",
+        ):
             with self.subTest(token=token):
                 self.assertIn(token, opening)
 
@@ -296,10 +315,12 @@ class GpuiReferenceTests(unittest.TestCase):
 
     def test_probe_table_names_the_required_symbols(self) -> None:
         probe = section_body(spec_text(), "## 2. Probe capabilities", "## 3. ")
-        upstream_table = subsection_body(probe, "Upstream GPUI (`322cd509`)")
-        kit_table = subsection_body(probe, "gpui-kit (`v0.12.0`)")
-        self.assertIn("At `322cd509`", upstream_table)
-        self.assertIn("At `v0.12.0`", kit_table)
+        self.assertIn("gpui_platform_windows", probe)
+        self.assertIn("gpui_renderer_d3d11", probe)
+        upstream_table = subsection_body(probe, "Upstream GPUI (`v0.3.0` / `531fd5df`)")
+        kit_table = subsection_body(probe, "gpui-kit (`v1.0.0`)")
+        self.assertIn("At `v0.3.0`", upstream_table)
+        self.assertIn("At `v1.0.0`", kit_table)
         for symbol in PROBED:
             with self.subTest(table="upstream", symbol=symbol):
                 self.assertIn(symbol, upstream_table)
@@ -359,7 +380,7 @@ class GpuiReferenceTests(unittest.TestCase):
         section7 = section_body(text, "## 7. Layout", "## 8. ")
         pitfalls = subsection_body(section7, "Runtime pitfalls")
         rows = parse_markdown_table(pitfalls)
-        self.assertGreaterEqual(len(rows), 11)
+        self.assertGreaterEqual(len(rows), 16)
         for marker in (
             ".hover()",
             "img()",
@@ -369,6 +390,12 @@ class GpuiReferenceTests(unittest.TestCase):
             "use super::*",
             "gpui::test",
             ".cached(",
+            "open_window",
+            "Task",
+            "'static",
+            "detach_and_log_err",
+            "Colorize::mix",
+            "Hsla::mix",
         ):
             with self.subTest(marker=marker):
                 self.assertIn(marker, pitfalls)
@@ -377,10 +404,16 @@ class GpuiReferenceTests(unittest.TestCase):
             with self.subTest(original_pitfall=row[0]):
                 self.assertTrue("source" in status.lower() or "未验证" in status, row)
                 self.assertIsNone(re.search(r"\brun\b", status, re.IGNORECASE), row)
-        for row in rows[6:]:
+        for row in rows[6:14]:
             status = row[-1]
             with self.subTest(stock_pitfall=row[0]):
                 self.assertIn(STOCK_RUN, status, row)
+        for row in rows[14:]:
+            status = row[-1]
+            with self.subTest(v100_pitfall=row[0]):
+                self.assertIn("source", status.lower(), row)
+                self.assertIn("未验证", status, row)
+                self.assertIsNone(re.search(r"\brun\b", status, re.IGNORECASE), row)
         for marker in (
             "window_control_hitboxes",
             "reuse_paint",
@@ -400,10 +433,10 @@ class GpuiReferenceTests(unittest.TestCase):
         self.assertIn("gpui-pre", " ".join(popup_rows[0]))
         self.assertEqual(unanchored_run_claims(pitfalls, allow_devsweep=False), [])
 
-    def test_gpui_kit_section_uses_verified_v012_symbols_and_scoped_run_claims(self) -> None:
+    def test_gpui_kit_section_uses_verified_v100_symbols_and_scoped_run_claims(self) -> None:
         kit = section_body(spec_text(), "## 10. gpui-kit", "## 11. ")
         for token in (
-            "v0.12.0",
+            "v1.0.0",
             "Theme::update",
             "apply_semantic_tokens",
             "Theme::sync_base",
@@ -414,7 +447,29 @@ class GpuiReferenceTests(unittest.TestCase):
             "line_height",
             "gpui_base::LayoutDirection",
             "set_locale",
+            "ar",
+            "da",
+            "en",
+            "es",
+            "fr",
+            "it",
+            "ja",
+            "pt-BR",
+            "ru",
+            "uk",
+            "zh-CN",
+            "zh-HK",
+            "zh-TW",
+            "IconName",
+            "#[non_exhaustive]",
+            "gpui-kit-assets",
+            "bundled",
             "gpui-kit#3598",
+            "closed as not planned",
+            "2026-11-27",
+            "gpui_kit::driver",
+            "GPUI_KIT_DRIVER",
+            "debug_assertions",
             "RootPlugin",
             "PopupMenu",
             "Button::tooltip",
@@ -433,10 +488,16 @@ class GpuiReferenceTests(unittest.TestCase):
             self.assertNotIn(forbidden, text)
         self.assertIn("No text in this file comes from the `longbridge/gpui-kit` skills.", text)
         defined = dict(LINK_DEFINITION.findall(text))
-        kit_links = [url for url in defined.values() if "longbridge/gpui-kit/blob/v0.12.0/" in url]
-        self.assertGreaterEqual(len(kit_links), 6)
+        gpui_links = [url for url in defined.values() if "zed-industries/gpui/blob/v0.3.0/" in url]
+        self.assertGreaterEqual(len(gpui_links), 18)
+        self.assertTrue(any("gpui_platform_windows" in url for url in gpui_links))
+        self.assertTrue(any("gpui_renderer_d3d11" in url for url in gpui_links))
+        kit_links = [url for url in defined.values() if "longbridge/gpui-kit/blob/v1.0.0/" in url]
+        self.assertGreaterEqual(len(kit_links), 10)
         for url in defined.values():
             with self.subTest(url=url):
+                self.assertNotIn("zed-industries/zed/blob/322cd509", url)
+                self.assertNotIn("longbridge/gpui-kit/blob/v0.12.0/", url)
                 self.assertNotIn("/skills/", url)
         platform = section_body(text, "## 11. Platform status and sources")
         for os_name in ("macOS", "Linux"):
@@ -484,6 +545,11 @@ class GpuiReferenceTests(unittest.TestCase):
         for label, url in defined.items():
             with self.subTest(label=label):
                 self.assertNotIn("/skills/", url)
+                self.assertNotIn("zed-industries/zed/blob/322cd509", url)
+        gpui_links = [url for url in defined.values() if "zed-industries/gpui/blob/v0.3.0/" in url]
+        self.assertGreaterEqual(len(gpui_links), 13)
+        self.assertTrue(any("gpui_platform_windows" in url for url in gpui_links))
+        self.assertTrue(any("gpui_renderer_d3d11" in url for url in gpui_links))
         self.assertTrue(
             any(url.startswith("https://learn.microsoft.com/") for url in defined.values()),
             "gpui-windows.md must cite Microsoft Learn official docs",
@@ -778,6 +844,15 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
             "Tokens::dark().opaque()",
             "`<= 1` frame",
             "dual-track",
+            "gpui_kit::driver",
+            "--features driver",
+            "debug_assertions",
+            "GPUI_KIT_DRIVER",
+            "Metal",
+            "WGPU",
+            "no offscreen",
+            "Track A",
+            "Track B",
         ):
             with self.subTest(verify_token=token):
                 self.assertIn(token, verify)
@@ -802,6 +877,13 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
                 self.assertIn(item, os_line[0])
         self.assertEqual(os_line[0].count(";"), len(UNTESTED_OS_SWITCHES) - 1)
         self.assertIn("any reproduction of the `stock gpui-pre 0.3.15` rows on upstream `322cd509`", platform)
+        for token in ("gpui v0.3.0", "gpui-kit v1.0.0", "devsweep#5", "stock gpui-pre 0.3.15"):
+            with self.subTest(platform_token=token):
+                self.assertIn(token, platform)
+        self.assertRegex(
+            platform,
+            r"devsweep#5.*stock gpui-pre 0\.3\.15.*未验证.*gpui v0\.3\.0.*gpui-kit v1\.0\.0",
+        )
 
     def test_windows_r1_table_dark_mode_sync_and_runtime_opaque_switch(self) -> None:
         sec1 = section_body(windows_spec_text(), "## 1. Window material and rendering pitfalls", "## 2. ")
@@ -883,6 +965,12 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
         self.assertEqual(len(gasp), 1)
         self.assertIn("FontWeight::MEDIUM", gasp[0][0])
         self.assertIn("未验证", gasp[0][1])
+        hidden_paint = [row for row in parse_markdown_table(sec5) if "ValidateRect" in row[0]]
+        self.assertEqual(len(hidden_paint), 1)
+        hidden_text = " ".join(hidden_paint[0])
+        for token in ("events.rs", "1386", "ValidateRect", "is_window_presentable", "RedrawWindow", "未验证"):
+            with self.subTest(hidden_paint_token=token):
+                self.assertIn(token, hidden_text)
 
     def test_review_prompt_native_variant_is_dual_track(self) -> None:
         review = (REFERENCES / "review-prompt.md").read_text(encoding="utf-8")

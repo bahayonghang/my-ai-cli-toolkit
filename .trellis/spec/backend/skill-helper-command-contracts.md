@@ -444,21 +444,31 @@ design_catalog.py palette <id> [--root DIR] [--prompt TEXT] [--palette ...] [--f
     relative path. Each GPUI hit adds a note naming `<rel>/Cargo.toml` and
     `--root "<root>/<rel>"`, while unreadable manifests emit
     `<rel>/Cargo.toml skipped: ...`; `frameworks` does not change.
-  - Vendored / patched GPUI warning: checked on the root `Cargo.toml` directly
-    and, when running on a GPUI-dependent member crate whose own `Cargo.toml`
-    does not declare `[workspace]`, by walking upward from `root.resolve()` to
-    the nearest ancestor `Cargo.toml` with `[workspace]` whose resolved
-    `members` (respecting `exclude`) cover `root.resolve()` (stopping at the
-    first `[workspace]` boundary and never reading `.cargo/config.toml`).
-    Triggered when any `[patch.*]` table (any source: `path`, `git`, or
-    registry) in the root or enclosing workspace `Cargo.toml` references a
-    recognized `CARGO_FRAMEWORKS` package (including renamed `package =`), or
-    when an ordinary dependency table (`[dependencies]`,
-    `[workspace.dependencies]`, `[target.<cfg>.dependencies]` at root;
-    `[workspace.dependencies]` in an enclosing workspace) specifies a local
-    `path =` for one. Ordinary registry versions, `git` dependencies,
-    `[dev-dependencies]`, `.cargo/config.toml`, and non-GPUI sibling members
-    do not trigger the warning. When triggered, `notes` appends one warning
+  - Vendored / patched GPUI warning (extended in 0.15.0 via
+    `bahayonghang/my-ai-cli-toolkit#139` / `#140`): checked on the root
+    `Cargo.toml` directly and, when running on a GPUI-dependent member crate
+    whose own `Cargo.toml` does not declare `[workspace]`, by walking upward
+    from `root.resolve()` to the nearest ancestor `Cargo.toml` with
+    `[workspace]` whose resolved `members` (respecting `exclude`) cover
+    `root.resolve()` (stopping at the first `[workspace]` boundary and never
+    reading `.cargo/config.toml`). Triggered when any `[patch.*]` table (any
+    source: `path`, `git`, or registry) in the root or enclosing workspace
+    `Cargo.toml` references a recognized `CARGO_FRAMEWORKS` package or a split
+    platform/renderer/macro crate in `GPUI_PATCH_PACKAGES` (`gpui_platform`,
+    `gpui_platform_windows`, `gpui_platform_macos`, `gpui_platform_linux`,
+    `gpui_platform_apple`, `gpui_platform_web`, `gpui_renderer_d3d11`,
+    `gpui_renderer_metal`, `gpui_renderer_wgpu`, `gpui-fast-platform`,
+    `gpui-fast-web`, `gpui-pre-macros`, including renamed `package =`), or when
+    an ordinary dependency table (`[dependencies]`, `[workspace.dependencies]`,
+    `[target.<cfg>.dependencies]` at root; `[workspace.dependencies]` in an
+    enclosing workspace) specifies a local `path =` for one. `GPUI_PATCH_PACKAGES`
+    is consulted strictly for vendored/patched warnings and never adds `"gpui"`
+    to `frameworks` (only `CARGO_FRAMEWORKS` populates `frameworks`, where
+    `gpui-kit 1.0.0+` defaults to official `gpui 0.3.0`). `TAURI_CARGO_PACKAGES`
+    remains strictly disjoint from both `CARGO_FRAMEWORKS` and
+    `GPUI_PATCH_PACKAGES`. Ordinary registry versions, `git` dependencies,
+    `[dev-dependencies]`, `.cargo/config.toml`, and non-GPUI sibling members do
+    not trigger the warning. When triggered, `notes` appends one warning
     instructing `cargo metadata` inspection of the resolved crate source
     instead of assuming standard upstream GPUI APIs.
   - **Tauri & native macOS Swift/AppKit detection** (extended in 0.12.0 via
@@ -628,20 +638,23 @@ design_catalog.py palette <id> [--root DIR] [--prompt TEXT] [--palette ...] [--f
 - `tests/fixtures/slop/airy-glass-field/DESIGN.md` equals current `apply` output.
 
 `tests/test_routing.py` (`CargoSignalTests`) must keep one fixture for each
-`signals.frameworks` case above — including `[workspace] members` (explicit +
-glob) unioned with one-level child scanning, `workspace.exclude` / `SKIP_DIRS`
-/ path-escape filtering, `gpui-kit` single-source theme note without repeating
-`GPUI_SPEC`, root and member upward-lookup vendored/patched GPUI warnings (and
-non-triggering registry/`git`/`dev-dependencies`/`.cargo/config.toml`/non-GPUI
+`signals.frameworks` case above — including `gpui = "=0.3.0"` / `gpui-kit = "1.0.0"`,
+`[workspace] members` (explicit + glob) unioned with one-level child scanning,
+`workspace.exclude` / `SKIP_DIRS` / path-escape filtering, `gpui-kit`
+single-source theme note without repeating `GPUI_SPEC`, root and member
+upward-lookup vendored/patched GPUI warnings across both `CARGO_FRAMEWORKS` and
+all 12 `GPUI_PATCH_PACKAGES` split crates (without polluting non-GPUI
+`frameworks`, plus non-triggering registry/`git`/`dev-dependencies`/`.cargo/config.toml`/non-GPUI
 sibling cases) — and `SignalTests` must keep `frameworks == ["next"]` for the
 npm fixture. `tests/test_desktop_signals_stacks.py` must cover all five Tauri
 detection fixtures (root `@tauri-apps/*`, root `Cargo.toml`, root
 `tauri.conf.json`, nested `src-tauri/Cargo.toml`, nested
 `src-tauri/tauri.conf.json`), Tauri `[patch.*]` / `path =` isolation from
-vendored GPUI warnings, unchanged generic nested Cargo scanning, positive and
-negative Swift/AppKit fixtures plus Swift-only token note replacement, 9-key
-read-only CLI invariance, and contract checks on
-`references/implementation-tauri.md` and `references/implementation-macos.md`.
+vendored GPUI warnings (including `TAURI_CARGO_PACKAGES.isdisjoint(GPUI_PATCH_PACKAGES)`),
+unchanged generic nested Cargo scanning, positive and negative Swift/AppKit
+fixtures plus Swift-only token note replacement, 9-key read-only CLI
+invariance, and contract checks on `references/implementation-tauri.md` and
+`references/implementation-macos.md`.
 
 `tests/test_semantic_ink_engine.py` and `tests/test_ink_paper.py` must keep asserting:
 
@@ -686,7 +699,7 @@ backup_existing(root)         # only after every check passed
 
 ## Scenario: design-atlas Design Contract CLI (init, validate, slop_check NOTE)
 
-Source: `design-atlas` 0.13.0 (`#127`–`#131`). Pure-stdlib contract engine in
+Source: `design-atlas` 0.13.0 (`#127`–`#131`), extended in 0.14.0 (`#135`–`#138`) and 0.16.0 (`#144`–`#147`, ADR-0006). Pure-stdlib contract engine in
 `skills/development-workflows/design-atlas/scripts/design_doc.py`, wired through
 `scripts/design_catalog.py`, plus non-blocking contract metadata `NOTE`s in
 `scripts/slop_check.mjs`.
@@ -759,7 +772,24 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
     number, color literal, `{group.token}`, or `--css-var` anchor on the same
     line), `raw-style-dump` (`> 65536` bytes, `> 80` frontmatter colors, or
     `> 30` undeclared body color literals), `contrast-below-aa`, `token-drift`
-    (with `--check-drift`), and `upstream-token-ref`.
+    (with `--check-drift`), `upstream-token-ref`, `spacing-off-grid`, and
+    `spacing-hierarchy-inversion`.
+  - **4px spacing grid & Gestalt hierarchy checks (`0.14.0`)**:
+    - `spacing-off-grid` (`WARN`; `ERROR` under `--strict`) checks numeric `px`
+      and `rem` (`1rem = 16px`) entries under `spacing:` that are `> 2px` and
+      not multiples of `4px`. Exemptions: `0`, `1px`, `2px`, non-numeric
+      metadata such as `sourceScale`, and values matching a declared upstream
+      catalog entry's own `spacing:` (so all 205 offline catalog entries,
+      including `brand:apple` `17px`, pass default `validate` with 0 `ERROR`).
+    - `spacing-hierarchy-inversion` (`WARN`; `ERROR` under `--strict`) flags
+      non-monotonic step ladders or inverted semantic spacing ordering.
+  - **4px Gestalt `init` skeleton & verbatim `capture` reminders (`0.14.0`)**:
+    - `init --mode scratch|adapt` emits a 4px spacing ladder preserving `md: 16px`
+      plus a `## Layout` Gestalt role table and the `intra-group < sibling-group < section`
+      and `inner-gap <= container-padding < outer-gap` invariants.
+    - `init --mode capture` preserves captured non-4px CSS spacing variables
+      verbatim for `validate --check-drift` parity and appends a `spacing-grid:`
+      reminder to both `notes` and `omitted`.
   - **Unrounded WCAG 2.x reuse**: `_check_contrast` reuses `palette.over`,
     `palette.contrast`, and `palette.TEXT_MIN` (`4.5`) with unrounded comparison
     over light and `-dark` foreground/background pairs (skipping translucent
@@ -771,13 +801,23 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
     `upstream-token-ref` (`WARN`) so all 205 catalog entries pass `validate`
     with exit `0`, while user-introduced dangling references remain
     `dangling-token-ref` (`ERROR`).
-- **`slop_check.mjs` non-blocking `NOTE` contract**: `readContractNotes(design)`
-  inspects parsed `DESIGN.md` frontmatter and emits `NOTE` findings
-  (`gate: "contract"`, `tier: "note"`, `grade: "NOTE"`) with `rule: "design-omitted"`
-  for non-empty `omitted` lists and `rule: "design-status"` for `status` in
-  `seed` / `draft`. These `NOTE`s never affect Floor/House/Reflex counts or
-  change `slop_check.mjs` exit codes (`0` / `1` / `2`), and structural
-  validation remains exclusively in `design_catalog.py validate`.
+- **`slop_check.mjs` non-blocking `NOTE` & `DA9`/`DA10`/`DA11` registration contract**:
+  `readContractNotes(design)` inspects parsed `DESIGN.md` frontmatter and emits
+  `NOTE` findings (`gate: "contract"`, `tier: "note"`, `grade: "NOTE"`) with
+  `rule: "design-omitted"` for non-empty `omitted` lists and
+  `rule: "design-status"` for `status` in `seed` / `draft`. These `NOTE`s never
+  affect Floor/House/Reflex counts or change `slop_check.mjs` exit codes
+  (`0` / `1` / `2`), and structural validation remains exclusively in
+  `design_catalog.py validate`. In `0.14.0`, `DA9` is registered strictly in
+  `TIERS` (`"reflex"`) and `CLASSES` (`"J"`) with zero mechanical CSS
+  `margin`/`padding`/`gap` detector, accepting valid manual Reflex waivers
+  without altering exit codes. In `0.16.0` (`ADR-0006`), `DA10` (**Focal Budget**)
+  and `DA11` (**Metric Context**) follow the identical judged-only contract:
+  registered strictly in `TIERS` (`"reflex"`) and `CLASSES` (`"J"`) with zero
+  mechanical detectors (keeping `IMPLEMENTED` at 33 mechanical gates), accepting
+  valid manual Reflex waivers without altering exit codes (`0` / `1` / `2`),
+  linking missing `DA11` baselines to marked slots under unwaivable Floor gate
+  `46a`, and adding no `validate` radius rule.
 
 ### 4. Exit-Code Matrix
 
@@ -800,7 +840,14 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   generated `DESIGN.md` passing `validate` with exit `0` (`capture` also passing
   `validate --check-drift` with 0 `token-drift`).
 - `tests/slop_check.test.mjs`: `design-omitted` and `design-status` non-blocking
-  `NOTE` findings in text and `--json` output with exit `0` preserved.
-- `tests/test_design_modules_contract.py` & `tests/test_release_0130_contract.py`:
-  1+5 reference reachability, `SKILL.md` / `README.md` / `agents/interface.yaml`
-  / `evals.json` (`1..78`, ID `37` verbatim) release lock, and clean-room scan.
+  `NOTE` findings in text and `--json` output with exit `0` preserved, plus
+  `DA9`, `DA10`, and `DA11` `TIERS`/`CLASSES` parity, zero new detectors,
+  `tests/fixtures/slop/da10-da11-waiver/` Reflex waiver acceptance paired with
+  unwaivable Floor `46a` rejection, and inline waiver edge cases.
+- `tests/test_design_modules_contract.py`, `tests/test_spacing_gestalt_contract.py`,
+  `tests/test_information_hierarchy_contract.py`,
+  `tests/test_release_0130_contract.py`, `tests/test_release_0140_contract.py`,
+  `tests/test_release_0150_contract.py`, & `tests/test_release_0160_contract.py`:
+  1+5, spacing-gestalt, and information-hierarchy reference reachability,
+  `SKILL.md` / `README.md` / `agents/interface.yaml` / `evals.json` (`1..96`,
+  ID `37` verbatim) release locks, and clean-room scan.

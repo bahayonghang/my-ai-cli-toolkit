@@ -8,8 +8,11 @@ import unittest
 from pathlib import Path
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = SKILL_ROOT.parents[2]
 REFERENCES = SKILL_ROOT / "references"
 DESKTOP_MATERIALS_SPEC = REFERENCES / "desktop-materials.md"
+ADR_0002 = REPO_ROOT / "docs" / "adr" / "0002-hyperglass-external-composition-without-gpui-fork.md"
+ADR_0005 = REPO_ROOT / "docs" / "adr" / "0005-gpui-030-directcomposition-and-source-baseline.md"
 
 LINK_DEFINITION = re.compile(r"^\[([^\]]+)\]:\s*(\S+)\s*$", re.MULTILINE)
 LOCAL_USER_PATH = re.compile(r"[A-Za-z]:[\\/]+Users[\\/]|/home/[a-z]|/Users/[A-Za-z]")
@@ -95,7 +98,7 @@ class DesktopMaterialsContractTests(unittest.TestCase):
         self.assertEqual([int(num) for num, _title in headings], list(range(1, len(REQUIRED_SECTIONS) + 1)))
 
         opening = text.split("## 1. ", 1)[0]
-        for token in ("GPUI", "Tauri/WebView", "macOS Swift/AppKit", "ADR-0001", "ADR-0002"):
+        for token in ("GPUI", "Tauri/WebView", "macOS Swift/AppKit", "ADR-0001", "ADR-0002", "ADR-0005", "v0.3.0"):
             with self.subTest(opening_token=token):
                 self.assertIn(token, opening)
 
@@ -117,6 +120,12 @@ class DesktopMaterialsContractTests(unittest.TestCase):
             with self.subTest(label=label):
                 self.assertTrue(url.startswith("https://"), url)
                 self.assertNotIn("/skills/", url)
+                self.assertNotIn("zed-industries/zed/blob/322cd509", url)
+
+        gpui_links = [url for url in defined.values() if "zed-industries/gpui/blob/v0.3.0/" in url]
+        self.assertGreaterEqual(len(gpui_links), 3)
+        self.assertTrue(any("gpui_platform_windows" in url for url in gpui_links))
+        self.assertTrue(any("gpui_renderer_d3d11" in url for url in gpui_links))
 
         stamps = re.findall(r"Last verified: (\d{4}-\d{2}-\d{2}) against \[[^\]]+\]\[([^\]]+)\]", text)
         self.assertTrue(stamps, "desktop-materials.md must carry dated `Last verified` source lines")
@@ -251,6 +260,14 @@ class DesktopMaterialsContractTests(unittest.TestCase):
         )
         for token in (
             "DirectComposition",
+            "ADR-0005",
+            "v0.3.0",
+            "322cd509",
+            "gpui_renderer_d3d11",
+            "CreateTargetForHwnd(hwnd, false)",
+            "DCOMPOSITION_ERROR_WINDOW_ALREADY_COMPOSED",
+            "Tauri WebView2",
+            "cargo metadata",
             "topmost = false",
             "CreateTargetForHwnd",
             "26100",
@@ -374,6 +391,33 @@ class DesktopMaterialsContractTests(unittest.TestCase):
 
         # Anti-doxxing: zero local OS user paths
         self.assertIsNone(LOCAL_USER_PATH.search(text), "desktop-materials.md must not contain local user paths")
+
+    def test_adr_0005_amends_adr_0002_for_gpui_030_topmost_false_conflict(self) -> None:
+        self.assertTrue(ADR_0005.is_file(), "docs/adr/0005-gpui-030-directcomposition-and-source-baseline.md must exist")
+        adr5 = ADR_0005.read_text(encoding="utf-8")
+        for token in (
+            "status: accepted",
+            "ADR-0002",
+            "322cd509",
+            "CreateTargetForHwnd(hwnd, true)",
+            "v0.3.0",
+            "531fd5df",
+            "gpui_renderer_d3d11/src/directx_renderer.rs",
+            "CreateTargetForHwnd(hwnd, false)",
+            "topmost = false",
+            "MicaBackdrop",
+            "Opaque",
+            "v1.0.0",
+            "devsweep#5",
+            "stock gpui-pre 0.3.15",
+            "未验证",
+        ):
+            with self.subTest(adr5_token=token):
+                self.assertIn(token, adr5)
+
+        adr2 = ADR_0002.read_text(encoding="utf-8")
+        self.assertIn("ADR-0005", adr2)
+        self.assertIn("0005-gpui-030-directcomposition-and-source-baseline.md", adr2)
 
 
 if __name__ == "__main__":

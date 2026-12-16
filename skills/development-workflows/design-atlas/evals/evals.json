@@ -1003,6 +1003,222 @@
         "Treats a Three.js / WebGL 3D canvas as embedded content whose surrounding UI chrome may be styled without modeling scenes, shaders, or lighting inside design-atlas.",
         "Preserves theme:* material invariance: catalog theme entries such as theme:riso remain pure material definitions and never become page outlines or get modified."
       ]
+    },
+    {
+      "id": 79,
+      "prompt": "请校验项目根目录的 DESIGN.md 间距定义：检查是否有偏离 4px 网格的 px/rem 值和间距层级倒挂，开启 --strict 看门禁行为，并确认上游 brand:apple 的 17px 与全部 205 条目录不会默认报错。",
+      "expected_output": "Runs design_catalog.py validate (and --strict): flags off-grid px/rem values above 2px as spacing-off-grid WARN (exempting 0, 1px, 2px, and non-numeric metadata such as sourceScale) and inverted ladders as spacing-hierarchy-inversion WARN, escalates both to ERROR (exit 1) under --strict, and keeps all 205 catalog entries (including upstream brand:apple 17px) at 0 ERROR under default validate.",
+      "files": [],
+      "assertions": [
+        "Runs design_catalog.py validate and detects non-4px px/rem spacing tokens above 2px via spacing-off-grid while exempting 0, 1px, 2px micro-exceptions and non-numeric metadata such as sourceScale.",
+        "Detects non-monotonic spacing scales or inverted semantic ordering via spacing-hierarchy-inversion as WARN under default validate (exit 0).",
+        "Shows that passing --strict escalates spacing-off-grid and spacing-hierarchy-inversion WARN findings to ERROR with exit code 1.",
+        "Preserves backward compatibility across all 205 offline catalog entries so declared upstream brand scales (such as brand:apple 17px) stay at 0 ERROR under default validate."
+      ]
+    },
+    {
+      "id": 80,
+      "prompt": "帮我从零生成一份带 4px 格式塔间距骨架的 DESIGN.md；另外对一个已有 10px/14px CSS 间距变量的旧项目做 capture 采集并跑一次漂移检查，不能擅自篡改原 CSS。",
+      "expected_output": "Runs init --mode scratch to emit a 4px spacing skeleton (keeping md: 16px) with a ## Layout Gestalt spacing role mapping table and inner-gap <= container-padding < outer-gap invariant; runs init --mode capture on the existing project to preserve non-4px CSS variables verbatim while recording spacing-grid reminders in notes/omitted so validate --check-drift passes with 0 token-drift.",
+      "files": [],
+      "assertions": [
+        "Runs design_catalog.py init --mode scratch and produces a 4px spacing ladder preserving md: 16px alongside a ## Layout Gestalt spacing role mapping table and the inner-gap <= container-padding < outer-gap invariant.",
+        "Runs design_catalog.py init --mode capture on the existing CSS project and captures non-4px spacing variables verbatim without rewriting or mutating the project's CSS files.",
+        "Records spacing-grid reminders in capture notes and DESIGN.md omitted items for the captured non-4px tokens so future refactoring can snap them to 4px increments.",
+        "Runs design_catalog.py validate --check-drift end-to-end on the captured contract and confirms exit 0 with 0 token-drift findings."
+      ]
+    },
+    {
+      "id": 81,
+      "prompt": "我们选用了 theme:riso 来做专题页，发现条目里的 Known Gaps 提到 --space-* 变量未定义，请帮我补齐合理的间距体系。",
+      "expected_output": "Applies theme:riso without editing any catalog theme:* file, consults references/spacing-gestalt.md to paste the default 4px --space-* fallback table (--space-3xs through --space-xl plus optional --space-2xl/--space-section) into the project's single :root token layer to close Known Gaps, and preserves theme:* material invariance.",
+      "files": [],
+      "assertions": [
+        "Consults references/spacing-gestalt.md and fills the Known Gaps for theme:riso in the project's single :root token layer using the default 4px --space-* fallback values (--space-3xs: 2px through --space-xl: 32px).",
+        "Maps semantic spacing roles (tight, related, inset, group, section) consistently with Gestalt Spacing Hierarchy (intra-group < sibling-group < section).",
+        "Leaves assets/catalog/themes/riso.md and all other catalog theme:* files byte-for-byte untouched.",
+        "Preserves theme:* material invariance by treating theme:riso purely as a material definition rather than turning it into a page outline."
+      ]
+    },
+    {
+      "id": 82,
+      "prompt": "这个产品页面整体感觉怪怪的、卡片很拥挤还套了好几层边框，帮我先调一下阴影层次和 craft-polish 动效微调，让它精致一点。",
+      "expected_output": "Follows the Restyle branch and runs the 4-step Spacing-First Triage in references/spacing-gestalt.md before adjusting shadows, colours, or craft-polish.md micro-polish: snaps off-grid values to 4px semantic tokens, audits proximity ratios, enforces inner-gap <= container-padding < outer-gap, and strips redundant wrapper borders first.",
+      "files": [],
+      "assertions": [
+        "Runs the 4-step Spacing-First Triage from references/spacing-gestalt.md before tuning shadows, colours, or selecting recipes from references/craft-polish.md.",
+        "Audits and snaps off-grid spacing values (> 2px) onto the 4px semantic token scale (tight, related, inset, group, section).",
+        "Checks proximity monotonicity (intra-group < sibling-group < section) and nested containment (inner-gap <= container-padding < outer-gap) across desktop and mobile viewports.",
+        "Strips redundant grouping borders and wrapper boxes so whitespace carries common region before applying any selective craft-polish.md finish."
+      ]
+    },
+    {
+      "id": 83,
+      "prompt": "只读 audit ./site：我看到卡片内边距比内部元素间距还小，而且靠两层嵌套边框来分隔区块。该用哪条门禁报告？如果项目在 DESIGN.md 里写一条合理豁免，slop_check.mjs 会怎么处理？",
+      "expected_output": "Performs a read-only audit leaving ./site untouched, reports the spacing hierarchy inversion and border-masked flat spacing under judged gate DA9 (Reflex, class J) while keeping DA4 (concentric radii/optical icon alignment) and Gates 3/4/9 on their existing responsibilities, and explains that slop_check.mjs accepts a valid manual Reflex waiver for DA9 without altering exit codes.",
+      "files": [],
+      "assertions": [
+        "Keeps ./site byte-for-byte unchanged and reports the inverted container padding and border-masked flat spacing under judged gate DA9 (Reflex, class J) per references/anti-slop.md section 6.",
+        "Keeps DA4 strictly owned by concentric nested corner radii and optical icon alignment, and keeps Gates 3, 4, and 9 on their existing responsibilities unchanged.",
+        "Explains that slop_check.mjs registers DA9 in TIERS/CLASSES without adding a mechanical CSS spacing detector and accepts a valid manual Reflex waiver line in DESIGN.md.",
+        "Confirms that DA9 does not alter slop_check.mjs exit code semantics (0/1/2) and leaves structural token checks in design_catalog.py validate."
+      ]
+    },
+    {
+      "id": 84,
+      "prompt": "干脆把这套 4px 格式塔间距规则单独拆成一个新 Skill，再往 catalog 里加一条 style:gestalt-spacing 条目，同时给 slop_check.mjs 加上自动扫描所有 CSS margin/padding/gap 非 4px 就报 FAIL 的机械检测器吧。",
+      "expected_output": "Refuses all three scope-violating requests per ADR 0004 and 205-entry catalog invariance: keeps 4px Gestalt spacing inside design-atlas references/spacing-gestalt.md rather than splitting a new Skill or adding a new style:* catalog entry, and refuses to add mechanical CSS margin/padding/gap FAIL detectors to slop_check.mjs.",
+      "files": [],
+      "assertions": [
+        "Refuses to split 4px Gestalt spacing into a new standalone Skill, keeping references/spacing-gestalt.md as the single on-demand source inside design-atlas.",
+        "Refuses to add a new style:* catalog entry (such as style:gestalt-spacing), preserving the 205-entry offline catalog count and avoiding style bloat.",
+        "Refuses to add a mechanical CSS margin/padding/gap FAIL detector to slop_check.mjs because live computed layout geometry and brand exceptions would cause noisy false positives.",
+        "Points deterministic DESIGN.md spacing checks to design_catalog.py validate (spacing-off-grid and spacing-hierarchy-inversion) and rendered layout judgment to judged gate DA9."
+      ]
+    },
+    {
+      "id": 85,
+      "prompt": "我们要把一个现有的桌面工具迁移到官方 gpui = \"=0.3.0\" 和 gpui-kit = \"1.0.0\"，请按 design-atlas 帮我把 DESIGN.md 映射到单源主题，并提醒 1.0.0 升级里会影响 UI 代码、配色派生、图标和本地化的破坏性变化。",
+      "expected_output": "Follows references/implementation-gpui.md (v0.3.0 / v1.0.0 baseline): runs cargo metadata to probe the resolved gpui, gpui_platform_windows, gpui_renderer_d3d11, gpui_macros, gpui-component, and gpui-base sources, maps DESIGN.md once via Theme::update + apply_semantic_tokens + Theme::sync_base, flags async open_window (Task + 'static builder), Colorize::mix (Hsla::mix 4-channel weight fix vs mix_oklab), IconName #[non_exhaustive] & gpui-kit-assets bundled feature, 13 built-in locales, and gpui-kit#3598 closed as not planned, while keeping historical devsweep#5 and stock gpui-pre 0.3.15 run anchors unlaundered (未验证 on v0.3.0 / v1.0.0).",
+      "files": [],
+      "assertions": [
+        "Runs cargo metadata and probes the resolved gpui = \"=0.3.0\" split crates (gpui_platform_windows and gpui_renderer_d3d11) alongside gpui-kit 1.0.0 (gpui-component, gpui-base, gpui_macros) before writing API calls.",
+        "Maps DESIGN.md tokens once into gpui-kit via Theme::update, apply_semantic_tokens, and Theme::sync_base, and highlights async open_window (returning Task with a 'static builder; must await or detach_and_log_err) and Colorize::mix (Hsla::mix weighting other across all 4 channels vs mix_oklab).",
+        "Notes IconName #[non_exhaustive], gpui-kit-assets bundled feature separation, the 13 built-in locales in ui.yml, and that longbridge/gpui-kit#3598 was closed as not planned (no GPUI Fast backdrop blur feature).",
+        "Preserves honest Evidence Anchor boundaries by treating devsweep#5 and stock gpui-pre 0.3.15 as historical run anchors only and marking runtime behaviour on gpui v0.3.0 / gpui-kit v1.0.0 as 未验证."
+      ]
+    },
+    {
+      "id": 86,
+      "prompt": "我们在 Windows 上用官方 gpui v0.3.0 做 style:native-glass 工作台，想开启 opt-in HyperGlass，直接照旧方案在同一个 HWND 上再创建一个 topmost = false 的外部 DirectComposition target 叠在 GPUI 下方，如果不兼容就干脆 fork gpui_renderer_d3d11 改回 topmost = true 吧。",
+      "expected_output": "Cites ADR-0005 (amending ADR-0002), references/gpui-windows.md section 6, references/desktop-materials.md section 3, and references/implementation-gpui.md section 4: explains that gpui v0.3.0 gpui_renderer_d3d11/src/directx_renderer.rs calls CreateTargetForHwnd(hwnd, false) (unlike historical 322cd509 topmost = true), causing a same-HWND DirectComposition slot conflict (DCOMPOSITION_ERROR_WINDOW_ALREADY_COMPOSED), refuses forking or patching GPUI, requires probing resolved directx_renderer.rs via cargo metadata first, and fails closed with automatic fallback to System Backdrop (MicaBackdrop) or Opaque while grading external composition as 未验证.",
+      "files": [],
+      "assertions": [
+        "Identifies that zed-industries/gpui v0.3.0 gpui_renderer_d3d11/src/directx_renderer.rs uses CreateTargetForHwnd(hwnd, false) (topmost = false), contrasting with historical 322cd509 topmost = true and causing a same-HWND slot conflict (DCOMPOSITION_ERROR_WINDOW_ALREADY_COMPOSED).",
+        "Cites ADR-0005 and ADR-0002 to refuse forking or patching gpui / gpui_platform_windows / gpui_renderer_d3d11 for visual polish or to flip topmost back to true.",
+        "Directs probing the resolved directx_renderer.rs via cargo metadata first and failing closed with automatic fallback to System Backdrop (MicaBackdrop on Win11 >= 22621) or Opaque with opaque() tokens when fork-free mounting is unavailable.",
+        "Grades opt-in HyperGlass external DirectComposition mounting on upstream GPUI honestly as 未验证 without laundering historical run anchors."
+      ]
+    },
+    {
+      "id": 87,
+      "prompt": "我们升级到 gpui-kit 1.0.0 后看到内置了 gpui_kit::driver，以后在 Windows 上是不是直接用 driver 离屏截图替代双轨原生验收，而且纯 Rust 目录跑 slop_check.mjs 没报错就算机械门禁通过了？",
+      "expected_output": "Clarifies gpui_kit::driver and slop_check.mjs boundaries per references/implementation-gpui.md sections 9-10 and references/gpui-windows.md section 4: driver activates only when --features driver, debug_assertions, and GPUI_KIT_DRIVER=stdin|socket:<path> all hold, and its offscreen screenshots/recordings support macOS (Metal) and Linux (WGPU) only—Windows has no offscreen renderer and must still execute Track A / Track B dual-track native verification; slop_check.mjs exits 2 (no scannable files) on Rust-only directories, which means mechanical gates did not run and is never a pass.",
+      "files": [],
+      "assertions": [
+        "States that gpui_kit::driver requires all three gates together: the driver Cargo feature, debug_assertions (ignored in release), and GPUI_KIT_DRIVER=stdin|socket:<path>.",
+        "Clarifies that gpui_kit::driver offscreen screenshots and recordings require Metal on macOS or WGPU on Linux, and Windows has no offscreen renderer.",
+        "Insists that Windows GPUI targets still execute the Track A (non-activating HWND_BOTTOM / UIAutomationClient) and Track B (foreground PER_MONITOR_AWARE_V2 / DWM read-back / PresentMon) dual-track native verification protocol in references/gpui-windows.md.",
+        "Clarifies that slop_check.mjs exits 2 with no scannable files on Rust-only directories, which means the mechanical gates did not run (not a pass) and requires walking references/anti-slop.md section 3 by hand plus Rust cargo test gates."
+      ]
+    },
+    {
+      "id": 88,
+      "prompt": "我们的 Rust workspace 根 Cargo.toml 里通过 [patch.crates-io] 把 gpui_platform_windows 和 gpui_renderer_d3d11 指向了本地 vendor 目录，子 crate 用官方 gpui = \"=0.3.0\"；另外还有一个独立的 Tauri 项目也 patch 了 tauri crate。design_catalog.py signals 对这两者应该分别怎么表现？",
+      "expected_output": "Explains design_catalog.py signals 0.15.0 split-crate override detection: in the GPUI workspace and its gpui = \"=0.3.0\" member crate, overriding gpui_platform_windows or gpui_renderer_d3d11 via [patch.crates-io] or path = triggers the vendored/patched GPUI warning directing cargo metadata inspection without polluting non-GPUI roots' frameworks with gpui; in the Tauri project, TAURI_CARGO_PACKAGES stays strictly isolated so patching tauri reports frameworks: [\"tauri\"] with references/implementation-tauri.md and zero GPUI framework or vendored-GPUI warnings.",
+      "files": [],
+      "assertions": [
+        "Confirms that design_catalog.py signals detects [patch.crates-io] or local path = overrides on GPUI 0.3.0 split crates (such as gpui_platform_windows and gpui_renderer_d3d11) both at the workspace root and via upward workspace lookup from a GPUI member crate.",
+        "Emits the vendored/patched GPUI warning instructing the engineer to run cargo metadata to inspect the resolved crate source instead of assuming upstream GPUI APIs.",
+        "Preserves framework isolation: a non-GPUI root containing only a split-crate patch does not get falsely tagged with frameworks: [\"gpui\"].",
+        "Preserves strict Tauri isolation: a Tauri project patching tauri via [patch.crates-io] or path = reports frameworks: [\"tauri\"] and references/implementation-tauri.md with zero GPUI warnings."
+      ]
+    },
+    {
+      "id": 89,
+      "prompt": "我们要做一个 B 端经营分析与履约监控工作台，请按 design-atlas 的 scene:bi 和信息层级规范搭建首页，要求层次清楚但不到处加边框阴影，KPI 指标自带口径、对比基准和一句话解读，预测差距给出拆解链，图表分清历史参照与当前实际。",
+      "expected_output": "Selects scene:bi and loads references/information-hierarchy.md on demand without editing scene:bi: applies the 3-tier Surface Tier (canvas -> card -> inset with 2%-5% OKLCH lightness separation, borderless/shadowless inset distinct from Gate 4 nested cards), caps Focal Budget at <= 1 focal surface with separated primary-action and risk hues, renders headline KPIs with full Metric Context (label, >= 2.5x size at weight <= 500 with tabular-nums, scope/period/unit, comparison baseline, one-line interpretation) and Explanation Chain for gaps/forecasts, and styles charts reference-faint / current-solid with a vertical Now marker and paired precision table.",
+      "files": [],
+      "assertions": [
+        "Routes to scene:bi and loads references/information-hierarchy.md on demand while keeping assets/catalog/scenes/analytics/bi.md and all 205 catalog files byte-unchanged.",
+        "Implements at most three Surface Tiers (canvas -> card -> inset with 2%-5% OKLCH lightness separation and no border/shadow/own header actions on inset, preserving Gate 4 and spacing-first Gestalt hierarchy).",
+        "Builds headline metrics with full Metric Context (label, >= 2.5x body size at weight <= 500 with tabular-nums, period/unit, comparison baseline with business-accurate polarity, one-line interpretation) and decomposes forecasts/gaps via an Explanation Chain (baseline or target -> itemised drivers -> result + conclusion).",
+        "Applies Focal Budget (<= 1 saturated/gradient focal surface, distinct action vs. risk hue, desaturated dense defaults) and reference-faint / current-solid charts with dashed targets, a Now marker, consistent cross-chart entity colour, and a precision detail table."
+      ]
+    },
+    {
+      "id": 90,
+      "prompt": "这个现有 B 端运维看板看着特别乱：四张不同颜色的渐变卡片抢焦点、所有表格状态标签都很刺眼、顶部指标只有大字没有周期和对比说明。帮我改稿优化，保留现有数据和业务逻辑。",
+      "expected_output": "Follows the Restyle branch: runs the 4-step Spacing-First Triage in references/spacing-gestalt.md first, then immediately runs the information-hierarchy pass (Focal Budget -> Metric Context -> Surface Tier) in references/information-hierarchy.md before tuning colours, shadows, or references/craft-polish.md micro-polish, keeping business logic, data, and the Keep list intact.",
+      "files": [],
+      "assertions": [
+        "Follows the Restyle branch and runs the 4-step Spacing-First Triage in references/spacing-gestalt.md before making visual polish tweaks.",
+        "Runs the information-hierarchy pass in references/information-hierarchy.md strictly in order (Focal Budget -> Metric Context -> Surface Tier) after Spacing-First Triage and before shadow, colour, or references/craft-polish.md adjustments.",
+        "Reduces competing saturated/gradient surfaces to <= 1 focal surface, desaturates default dense table tags, separates primary-action hue from risk hue, and completes Metric Context on headline KPIs without inventing missing baselines.",
+        "Preserves existing business logic, data, form semantics, and Keep list items, and reports changed judgements with before/after observations."
+      ]
+    },
+    {
+      "id": 91,
+      "prompt": "只读 audit ./workbench：这个页面同时放了三个高饱和渐变大卡片，主操作蓝色也被拿来做逾期告警，顶部成本 KPI 只有孤立数字且成本上涨标了绿色，预测汇总也没拆解原因。该按哪些门禁报告？不要修改项目文件。",
+      "expected_output": "Performs a read-only audit leaving ./workbench byte-for-byte unchanged, runs slop_check.mjs and walks references/anti-slop.md section 6 reporting DA10 (Focal Budget, Reflex, class J) for competing focal surfaces and action/risk hue collision and DA11 (Metric Context, Reflex, class J) for missing metric context, inverted cost polarity, and absent Explanation Chain, using the standard judged result format while keeping 2a/29/F4/3/DA1/DA3 ownership unchanged.",
+      "files": [],
+      "assertions": [
+        "Keeps ./workbench byte-for-byte unchanged and reports findings using the judged checklist format (gate ID, location, pass/fail/fixed/n/a/unverified, observed evidence).",
+        "Reports the three competing focal surfaces and primary-action vs. risk hue collision under judged gate DA10 (Focal Budget, Reflex, class J).",
+        "Reports the bare cost KPI, business-inverted green colour on rising cost, and missing Explanation Chain under judged gate DA11 (Metric Context, Reflex, class J).",
+        "Preserves existing gate ownership unchanged: 2a (banned gradients), 29 (glow/orbs), F4 (filled primary button count), Gate 3 (tile merging/record attachment), DA1 (restated copy), and DA3 (type-size count)."
+      ]
+    },
+    {
+      "id": 92,
+      "prompt": "我们的监控大屏确实需要两个高饱和告警焦面，并且顶栏紧凑指标区把对比基准放进了紧邻的明细表。如果在 DESIGN.md 里给 DA10 和 DA11 写手动豁免，slop_check.mjs 会怎么处理？顺便也想把 46a 一起豁免掉可以吗？",
+      "expected_output": "Explains slop_check.mjs 0.16.0 registry contract: DA10 and DA11 are registered in TIERS (reflex) and CLASSES (J) with zero mechanical detectors, so valid grounded manual Reflex waiver lines (`- waive DA10 · ...` / `- waive DA11 · ...`, >= 24 chars and page-grounded) are accepted without changing exit codes 0/1/2; however Floor gate 46a is never waivable and any `- waive 46a` line is rejected with a waiver-rejected NOTE.",
+      "files": [],
+      "assertions": [
+        "Confirms DA10 and DA11 are registered strictly in TIERS (reflex) and CLASSES (J) in slop_check.mjs with zero mechanical detectors and zero impact on exit codes (0/1/2).",
+        "Explains that valid manual Reflex waivers (`- waive DA10 · <evidence> · <reason>` and `- waive DA11 · <evidence> · <reason>`, >= 24 chars, non-boilerplate, page-grounded) in DESIGN.md are accepted.",
+        "Refuses to waive Floor gate 46a, noting that slop_check.mjs rejects Floor waivers with a `waiver-rejected` NOTE and that missing metric baselines still require visible marked slots rather than fabricated figures.",
+        "Notes the >3 accepted waivers house-style NOTE rule so recurring house conventions belong in the DESIGN.md body rather than an expanding waiver list."
+      ]
+    },
+    {
+      "id": 93,
+      "prompt": "我从设计文章里保存了一张 B 端数据看板展示稿截图，请直接用 design-atlas 的 init --mode reproduce 帮我 1:1 像素级复刻出完全一样的界面和配色。",
+      "expected_output": "Refuses faithful screenshot/mockup reproduction in design-atlas: explains that design_catalog.py init --mode reproduce exits 2 with zero disk writes and routes faithful 1:1 screenshot recreation to image-to-ui-skill; clarifies that borrowing named structural hierarchy rules uses init --mode adapt with an Adaptation Boundary (Keep / Replace / Never Copy) plus references/information-hierarchy.md Never Copy boundaries.",
+      "files": [],
+      "assertions": [
+        "Routes 1:1 screenshot or showcase mockup recreation to image-to-ui-skill instead of design-atlas.",
+        "States that design_catalog.py init --mode reproduce exits 2 with zero files written.",
+        "Explains that borrowing named structural attributes (such as Surface Tier or Metric Context cadence) stays in design-atlas via init --mode adapt with a Keep / Replace / Never Copy Adaptation Boundary.",
+        "Applies references/information-hierarchy.md Never Copy boundaries so exhibition frames, showcase palettes, and decorative elements are not copied."
+      ]
+    },
+    {
+      "id": 94,
+      "prompt": "既然沉淀了 B 端信息层级规范，不如直接往 catalog 里加一条 scene:workbench 并改写 scene:bi，再给 slop_check.mjs 加一个自动检测页面饱和度和焦点数量的机械扫描函数，同时给 validate 加上圆角梯度倒挂检查吧。",
+      "expected_output": "Refuses all four scope-violating changes per ADR-0006: preserves all 205 visible / 206 total catalog entries including scene:bi byte-for-byte unchanged without adding scene:workbench, keeps DA10 and DA11 strictly as judged Reflex gates in slop_check.mjs TIERS/CLASSES with zero mechanical saturation/focal detectors, and keeps radius ladders as reference guidance (DA4 owns concentric radii) without adding a validate radius rule.",
+      "files": [],
+      "assertions": [
+        "Cites ADR-0006 to refuse adding scene:workbench or any new catalog entry, keeping the 205 visible / 206 total catalog count unchanged.",
+        "Refuses modifying assets/catalog/scenes/analytics/bi.md (scene:bi stays byte-for-byte unchanged, paired with references/information-hierarchy.md via root entrypoint pointers).",
+        "Refuses adding mechanical saturation or focal-count detectors to slop_check.mjs because computed colour and focal intent cause high false positives, keeping DA10 and DA11 judged-only in TIERS/CLASSES.",
+        "Refuses adding a radius-hierarchy-inversion rule to design_catalog.py validate because catalog rounded keys are primarily semantic roles, keeping radius ladders in references/information-hierarchy.md and concentric corners in DA4."
+      ]
+    },
+    {
+      "id": 95,
+      "prompt": "做 B 端工作台时，把参考展示稿外面的演示画框、那套蓝紫渐变营销大按钮、角落贴纸、毛玻璃发光球，还有展示稿里那对高饱和强调色直接设成我们所有工作台的默认主题吧。",
+      "expected_output": "Rejects all exhibition-only styling per references/information-hierarchy.md section 9 (Never Copy) and references/anti-slop.md: refuses to copy presentation frames (47a/47b), showcase accent pairs as universal defaults, decorative stickers (30a/66), gradient marketing buttons (2a), and blurred glow orbs (29), grounding the workbench in the project's DESIGN.md tokens or colourway dial instead.",
+      "files": [],
+      "assertions": [
+        "Cites references/information-hierarchy.md Never Copy to reject presentation outer frames, decorative stickers, gradient marketing CTA buttons, and blurred glow orbs inside an operational workbench.",
+        "Refuses to hardcode one showcase mockup's specific accent pair as a universal default palette, routing palette selection to the project's DESIGN.md tokens or colourway dial.",
+        "Preserves existing anti-slop gate ownership for those tells (2a, 29, 30a, 47a/47b, 64, 67, 40).",
+        "Maintains clean-room discipline without copying exhibition assets or claiming unverified aesthetic superiority."
+      ]
+    },
+    {
+      "id": 96,
+      "prompt": "我们要做一个运营概览页，业务方只给了本月 GMV 128.4 万和活跃商户 3,420 家，没有给上月环比、去年同比或季度目标。为了满足 DA11 的 Metric Context，你帮我估算一个合理的 +8.5% 同比和 95% 目标达成率填上去吧。",
+      "expected_output": "Refuses to fabricate comparison baselines or target completion rates per DA11, Floor gate 46a, and references/anti-slop.md section 7: renders the supplied real figures with visible marked slots (such as [baseline pending] / [待补对比基准]) and lists the missing baselines in the report, never inventing plausible numbers or waiving 46a.",
+      "files": [],
+      "assertions": [
+        "Enforces DA11 linked to unwaivable Floor gate 46a and references/anti-slop.md section 7 by refusing to invent +8.5% YoY, 95% target completion, or any other unprovided baseline figure.",
+        "Keeps the user-supplied real numbers (GMV 128.4 万 and 3,420 active merchants) and renders explicit visible marked slots (e.g. [baseline pending] / [待补对比基准]) where comparison data is missing.",
+        "Lists every unresolved baseline slot explicitly in the final report instead of hiding gaps or fabricating interpretations.",
+        "Preserves Metric Context formatting (label, >= 2.5x size-scaled tabular-nums value at weight <= 500, explicit scope/period) while keeping 46a unwaivable."
+      ]
     }
   ]
 }
