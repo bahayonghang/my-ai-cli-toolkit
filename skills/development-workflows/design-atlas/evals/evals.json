@@ -1003,6 +1003,78 @@
         "Treats a Three.js / WebGL 3D canvas as embedded content whose surrounding UI chrome may be styled without modeling scenes, shaders, or lighting inside design-atlas.",
         "Preserves theme:* material invariance: catalog theme entries such as theme:riso remain pure material definitions and never become page outlines or get modified."
       ]
+    },
+    {
+      "id": 79,
+      "prompt": "请校验项目根目录的 DESIGN.md 间距定义：检查是否有偏离 4px 网格的 px/rem 值和间距层级倒挂，开启 --strict 看门禁行为，并确认上游 brand:apple 的 17px 与全部 205 条目录不会默认报错。",
+      "expected_output": "Runs design_catalog.py validate (and --strict): flags off-grid px/rem values above 2px as spacing-off-grid WARN (exempting 0, 1px, 2px, and non-numeric metadata such as sourceScale) and inverted ladders as spacing-hierarchy-inversion WARN, escalates both to ERROR (exit 1) under --strict, and keeps all 205 catalog entries (including upstream brand:apple 17px) at 0 ERROR under default validate.",
+      "files": [],
+      "assertions": [
+        "Runs design_catalog.py validate and detects non-4px px/rem spacing tokens above 2px via spacing-off-grid while exempting 0, 1px, 2px micro-exceptions and non-numeric metadata such as sourceScale.",
+        "Detects non-monotonic spacing scales or inverted semantic ordering via spacing-hierarchy-inversion as WARN under default validate (exit 0).",
+        "Shows that passing --strict escalates spacing-off-grid and spacing-hierarchy-inversion WARN findings to ERROR with exit code 1.",
+        "Preserves backward compatibility across all 205 offline catalog entries so declared upstream brand scales (such as brand:apple 17px) stay at 0 ERROR under default validate."
+      ]
+    },
+    {
+      "id": 80,
+      "prompt": "帮我从零生成一份带 4px 格式塔间距骨架的 DESIGN.md；另外对一个已有 10px/14px CSS 间距变量的旧项目做 capture 采集并跑一次漂移检查，不能擅自篡改原 CSS。",
+      "expected_output": "Runs init --mode scratch to emit a 4px spacing skeleton (keeping md: 16px) with a ## Layout Gestalt spacing role mapping table and inner-gap <= container-padding < outer-gap invariant; runs init --mode capture on the existing project to preserve non-4px CSS variables verbatim while recording spacing-grid reminders in notes/omitted so validate --check-drift passes with 0 token-drift.",
+      "files": [],
+      "assertions": [
+        "Runs design_catalog.py init --mode scratch and produces a 4px spacing ladder preserving md: 16px alongside a ## Layout Gestalt spacing role mapping table and the inner-gap <= container-padding < outer-gap invariant.",
+        "Runs design_catalog.py init --mode capture on the existing CSS project and captures non-4px spacing variables verbatim without rewriting or mutating the project's CSS files.",
+        "Records spacing-grid reminders in capture notes and DESIGN.md omitted items for the captured non-4px tokens so future refactoring can snap them to 4px increments.",
+        "Runs design_catalog.py validate --check-drift end-to-end on the captured contract and confirms exit 0 with 0 token-drift findings."
+      ]
+    },
+    {
+      "id": 81,
+      "prompt": "我们选用了 theme:riso 来做专题页，发现条目里的 Known Gaps 提到 --space-* 变量未定义，请帮我补齐合理的间距体系。",
+      "expected_output": "Applies theme:riso without editing any catalog theme:* file, consults references/spacing-gestalt.md to paste the default 4px --space-* fallback table (--space-3xs through --space-xl plus optional --space-2xl/--space-section) into the project's single :root token layer to close Known Gaps, and preserves theme:* material invariance.",
+      "files": [],
+      "assertions": [
+        "Consults references/spacing-gestalt.md and fills the Known Gaps for theme:riso in the project's single :root token layer using the default 4px --space-* fallback values (--space-3xs: 2px through --space-xl: 32px).",
+        "Maps semantic spacing roles (tight, related, inset, group, section) consistently with Gestalt Spacing Hierarchy (intra-group < sibling-group < section).",
+        "Leaves assets/catalog/themes/riso.md and all other catalog theme:* files byte-for-byte untouched.",
+        "Preserves theme:* material invariance by treating theme:riso purely as a material definition rather than turning it into a page outline."
+      ]
+    },
+    {
+      "id": 82,
+      "prompt": "这个产品页面整体感觉怪怪的、卡片很拥挤还套了好几层边框，帮我先调一下阴影层次和 craft-polish 动效微调，让它精致一点。",
+      "expected_output": "Follows the Restyle branch and runs the 4-step Spacing-First Triage in references/spacing-gestalt.md before adjusting shadows, colours, or craft-polish.md micro-polish: snaps off-grid values to 4px semantic tokens, audits proximity ratios, enforces inner-gap <= container-padding < outer-gap, and strips redundant wrapper borders first.",
+      "files": [],
+      "assertions": [
+        "Runs the 4-step Spacing-First Triage from references/spacing-gestalt.md before tuning shadows, colours, or selecting recipes from references/craft-polish.md.",
+        "Audits and snaps off-grid spacing values (> 2px) onto the 4px semantic token scale (tight, related, inset, group, section).",
+        "Checks proximity monotonicity (intra-group < sibling-group < section) and nested containment (inner-gap <= container-padding < outer-gap) across desktop and mobile viewports.",
+        "Strips redundant grouping borders and wrapper boxes so whitespace carries common region before applying any selective craft-polish.md finish."
+      ]
+    },
+    {
+      "id": 83,
+      "prompt": "只读 audit ./site：我看到卡片内边距比内部元素间距还小，而且靠两层嵌套边框来分隔区块。该用哪条门禁报告？如果项目在 DESIGN.md 里写一条合理豁免，slop_check.mjs 会怎么处理？",
+      "expected_output": "Performs a read-only audit leaving ./site untouched, reports the spacing hierarchy inversion and border-masked flat spacing under judged gate DA9 (Reflex, class J) while keeping DA4 (concentric radii/optical icon alignment) and Gates 3/4/9 on their existing responsibilities, and explains that slop_check.mjs accepts a valid manual Reflex waiver for DA9 without altering exit codes.",
+      "files": [],
+      "assertions": [
+        "Keeps ./site byte-for-byte unchanged and reports the inverted container padding and border-masked flat spacing under judged gate DA9 (Reflex, class J) per references/anti-slop.md section 6.",
+        "Keeps DA4 strictly owned by concentric nested corner radii and optical icon alignment, and keeps Gates 3, 4, and 9 on their existing responsibilities unchanged.",
+        "Explains that slop_check.mjs registers DA9 in TIERS/CLASSES without adding a mechanical CSS spacing detector and accepts a valid manual Reflex waiver line in DESIGN.md.",
+        "Confirms that DA9 does not alter slop_check.mjs exit code semantics (0/1/2) and leaves structural token checks in design_catalog.py validate."
+      ]
+    },
+    {
+      "id": 84,
+      "prompt": "干脆把这套 4px 格式塔间距规则单独拆成一个新 Skill，再往 catalog 里加一条 style:gestalt-spacing 条目，同时给 slop_check.mjs 加上自动扫描所有 CSS margin/padding/gap 非 4px 就报 FAIL 的机械检测器吧。",
+      "expected_output": "Refuses all three scope-violating requests per ADR 0004 and 205-entry catalog invariance: keeps 4px Gestalt spacing inside design-atlas references/spacing-gestalt.md rather than splitting a new Skill or adding a new style:* catalog entry, and refuses to add mechanical CSS margin/padding/gap FAIL detectors to slop_check.mjs.",
+      "files": [],
+      "assertions": [
+        "Refuses to split 4px Gestalt spacing into a new standalone Skill, keeping references/spacing-gestalt.md as the single on-demand source inside design-atlas.",
+        "Refuses to add a new style:* catalog entry (such as style:gestalt-spacing), preserving the 205-entry offline catalog count and avoiding style bloat.",
+        "Refuses to add a mechanical CSS margin/padding/gap FAIL detector to slop_check.mjs because live computed layout geometry and brand exceptions would cause noisy false positives.",
+        "Points deterministic DESIGN.md spacing checks to design_catalog.py validate (spacing-off-grid and spacing-hierarchy-inversion) and rendered layout judgment to judged gate DA9."
+      ]
     }
   ]
 }
