@@ -545,6 +545,11 @@ class GpuiReferenceTests(unittest.TestCase):
         for label, url in defined.items():
             with self.subTest(label=label):
                 self.assertNotIn("/skills/", url)
+                self.assertNotIn("zed-industries/zed/blob/322cd509", url)
+        gpui_links = [url for url in defined.values() if "zed-industries/gpui/blob/v0.3.0/" in url]
+        self.assertGreaterEqual(len(gpui_links), 13)
+        self.assertTrue(any("gpui_platform_windows" in url for url in gpui_links))
+        self.assertTrue(any("gpui_renderer_d3d11" in url for url in gpui_links))
         self.assertTrue(
             any(url.startswith("https://learn.microsoft.com/") for url in defined.values()),
             "gpui-windows.md must cite Microsoft Learn official docs",
@@ -961,6 +966,12 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
         self.assertEqual(len(gasp), 1)
         self.assertIn("FontWeight::MEDIUM", gasp[0][0])
         self.assertIn("未验证", gasp[0][1])
+        hidden_paint = [row for row in parse_markdown_table(sec5) if "ValidateRect" in row[0]]
+        self.assertEqual(len(hidden_paint), 1)
+        hidden_text = " ".join(hidden_paint[0])
+        for token in ("events.rs", "1386", "ValidateRect", "is_window_presentable", "RedrawWindow", "未验证"):
+            with self.subTest(hidden_paint_token=token):
+                self.assertIn(token, hidden_text)
 
     def test_review_prompt_native_variant_is_dual_track(self) -> None:
         review = (REFERENCES / "review-prompt.md").read_text(encoding="utf-8")

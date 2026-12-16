@@ -18,3 +18,7 @@ On Windows, the **HyperGlass** blueprint specifies automatic dual capture select
 
 - Projects can stay on stock upstream `gpui` / `gpui-pre` / `gpui-kit` or Tauri WebView2 while opting into **HyperGlass** behind the scene.
 - All unexecuted **HyperGlass**, Windows 10, Tauri, and macOS recipes remain honestly graded as `source` or `未验证` until verified on real target hosts.
+
+## Amendments
+
+- **2026-12-16 — Amended by [ADR-0005](0005-gpui-030-directcomposition-and-source-baseline.md)**: In `zed-industries/gpui` `v0.3.0` (`531fd5df`), `crates/gpui_renderer_d3d11/src/directx_renderer.rs:1085` changed stock GPUI's DirectComposition target from `CreateTargetForHwnd(hwnd, true)` (`322cd509`) to `CreateTargetForHwnd(hwnd, false)` (`topmost = false`). On `gpui v0.3.0+`, binding a second `topmost = false` external target on the same `HWND` now causes a slot conflict; ADR-0005 preserves this ADR's **System Backdrop** default and no-fork GPUI red line while requiring resolved-source probing and automatic fail-closed fallback to `MicaBackdrop` or `Opaque` on conflict.
