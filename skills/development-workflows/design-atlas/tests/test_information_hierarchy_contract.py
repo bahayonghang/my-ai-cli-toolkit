@@ -226,6 +226,55 @@ class InformationHierarchyContractTests(unittest.TestCase):
             with self.subTest(doc="craft-polish.md", forbidden_gate=forbidden_gate):
                 self.assertNotRegex(craft_doc, forbidden_gate)
 
+    def test_da10_da11_registered_in_anti_slop_and_review_prompt_q9(self) -> None:
+        anti_slop = (REFERENCES / "anti-slop.md").read_text(encoding="utf-8")
+        gate_table_match = re.search(
+            r"^## 3\. Gate table\n(?P<body>.*?)(?=^## |\Z)",
+            anti_slop,
+            re.MULTILINE | re.DOTALL,
+        )
+        self.assertIsNotNone(gate_table_match)
+        assert gate_table_match is not None
+        gate_table = gate_table_match.group("body")
+        self.assertRegex(gate_table, r"(?m)^\|\s*DA10\s*\|\s*Reflex\s*\|\s*J\s*\|", "DA10 row missing")
+        self.assertRegex(gate_table, r"(?m)^\|\s*DA11\s*\|\s*Reflex\s*\|\s*J\s*\|", "DA11 row missing")
+        for token in (
+            "[information-hierarchy.md](information-hierarchy.md)",
+            "46a",
+            "Explanation Chain",
+        ):
+            self.assertIn(token, gate_table)
+
+        checklist_match = re.search(
+            r"^## 6\. Judged checklist\n(?P<body>.*?)(?=^## |\Z)",
+            anti_slop,
+            re.MULTILINE | re.DOTALL,
+        )
+        self.assertIsNotNone(checklist_match)
+        assert checklist_match is not None
+        checklist = checklist_match.group("body")
+        self.assertIn("- [ ] **DA10**", checklist)
+        self.assertIn("- [ ] **DA11**", checklist)
+        da10_idx = checklist.index("- [ ] **DA10**")
+        da11_idx = checklist.index("- [ ] **DA11**")
+        da10_block = checklist[da10_idx:da11_idx]
+        da11_block = checklist[da11_idx:]
+        for token in ("Focal Budget", "2a", "29", "F4", "[information-hierarchy.md](information-hierarchy.md)"):
+            with self.subTest(da10_token=token):
+                self.assertIn(token, da10_block)
+        for token in ("Metric Context", "Explanation Chain", "46a", "3", "DA1", "DA3", "[information-hierarchy.md](information-hierarchy.md)"):
+            with self.subTest(da11_token=token):
+                self.assertIn(token, da11_block)
+
+        review_doc = (REFERENCES / "review-prompt.md").read_text(encoding="utf-8")
+        q9_match = re.search(r"^9\..*?(?=^10\.)", review_doc, re.MULTILINE | re.DOTALL)
+        self.assertIsNotNone(q9_match, "review-prompt.md must retain question 9")
+        assert q9_match is not None
+        q9_text = q9_match.group(0).lower()
+        for token in ("focal budget", "metric context", "explanation chain", "46a"):
+            with self.subTest(q9_token=token):
+                self.assertIn(token, q9_text)
+
     def test_catalog_count_and_scene_bi_invariance(self) -> None:
         scene_bi = (CATALOG / "scenes" / "analytics" / "bi.md").read_bytes()
         first_party_bi = (CATALOG / "first-party" / "bi.md").read_bytes()

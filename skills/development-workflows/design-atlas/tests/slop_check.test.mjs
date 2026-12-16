@@ -345,6 +345,77 @@ test('DA9 manual Reflex waiver rejects short or malformed entries and accepts gr
   });
 });
 
+test('DA10 and DA11 are registered as Reflex judgement gates with no mechanical detectors', () => {
+  for (const gate of ['DA10', 'DA11']) {
+    assert.equal(TIERS[gate], 'reflex', `${gate} tier`);
+    assert.equal(CLASSES[gate], 'J', `${gate} class`);
+    assert.equal(IMPLEMENTED.includes(gate), false, `${gate} must not have a mechanical detector`);
+  }
+  assert.equal(IMPLEMENTED.length, 33, 'mechanical detector count must stay at 33');
+});
+
+test('da10-da11-waiver accepts Reflex waivers for DA10 and DA11 and rejects Floor waiver 46a', () => {
+  const design = readDesign(join(FIX, 'da10-da11-waiver', 'DESIGN.md'));
+  for (const gate of ['DA10', 'DA11']) {
+    assert.ok(
+      design.waiverSec && design.waiverSec.lines.some((l) => new RegExp(`^-\\s+waive\\s+${gate}\\b`).test(l.text.trim())),
+      `da10-da11-waiver DESIGN.md must include a ${gate} waiver line`
+    );
+  }
+  const r = check(join(FIX, 'da10-da11-waiver'));
+  const notes = r.findings.filter((f) => f.grade === 'NOTE');
+  assert.equal(notes.length, 1, r.output);
+  assert.equal(notes[0].gate, '46a');
+  assert.equal(notes[0].rule, 'waiver-rejected');
+  assert.match(notes[0].message, /waiver rejected/);
+  assert.match(notes[0].message, /Floor/);
+  assert.equal(r.code, 0, r.output);
+});
+
+test('DA10 and DA11 manual Reflex waivers reject short, malformed, or ungrounded entries and accept grounded reasons without changing exit code', () => {
+  for (const gate of ['DA10', 'DA11']) {
+    const shortDesign = `${PLAIN_DESIGN}\n## Anti-slop Waivers\n\n- waive ${gate} · compact panel · too short\n`;
+    withProject({ 'DESIGN.md': shortDesign, 'index.html': page({ body: '<p>Inline case page.</p>' }) }, (dir) => {
+      const r = check(dir);
+      assert.equal(r.code, 0, r.output);
+      const notes = r.findings.filter((f) => f.grade === 'NOTE');
+      assert.ok(
+        notes.some((n) => n.gate === gate && n.rule === 'waiver-rejected' && /24 characters/.test(n.message)),
+        r.output
+      );
+    });
+
+    const malformedDesign = `${PLAIN_DESIGN}\n## Anti-slop Waivers\n\n- waive ${gate} missing the third field\n`;
+    withProject({ 'DESIGN.md': malformedDesign, 'index.html': page({ body: '<p>Inline case page.</p>' }) }, (dir) => {
+      const r = check(dir);
+      assert.equal(r.code, 0, r.output);
+      const notes = r.findings.filter((f) => f.grade === 'NOTE');
+      assert.ok(
+        notes.some((n) => n.grade === 'NOTE' && /malformed/.test(n.message)),
+        r.output
+      );
+    });
+
+    const ungroundedDesign = `${PLAIN_DESIGN}\n## Anti-slop Waivers\n\n- waive ${gate} · sidebar panel · quarterly warehouse throughput requires custom emphasis rules\n`;
+    withProject({ 'DESIGN.md': ungroundedDesign, 'index.html': page({ body: '<p>Inline case page.</p>' }) }, (dir) => {
+      const r = check(dir);
+      assert.equal(r.code, 0, r.output);
+      const notes = r.findings.filter((f) => f.grade === 'NOTE');
+      assert.ok(
+        notes.some((n) => n.gate === gate && n.rule === 'waiver-rejected' && /shares no word/.test(n.message)),
+        r.output
+      );
+    });
+
+    const validDesign = `${PLAIN_DESIGN}\n## Anti-slop Waivers\n\n- waive ${gate} · inline case header · this inline case page justifies its compact metric summary because detail baselines sit directly below\n`;
+    withProject({ 'DESIGN.md': validDesign, 'index.html': page({ body: '<p>Inline case page.</p>' }) }, (dir) => {
+      const r = check(dir);
+      assert.equal(r.code, 0, r.output);
+      assert.equal(r.findings.filter((f) => f.grade === 'NOTE').length, 0, r.output);
+    });
+  }
+});
+
 test('waiver reason must relate to the page', () => {
   const design = PLAIN_DESIGN + '\n## Anti-slop Waivers\n\n- waive 1 · --font-display · quarterly velocity metrics demand neutrality everywhere\n';
   withProject({ 'DESIGN.md': design, 'index.html': page({ tokens: '--font-display: "Inter", sans-serif;' }) }, (dir) => {

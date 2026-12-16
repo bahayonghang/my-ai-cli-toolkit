@@ -44,7 +44,10 @@ Whole page (full-page screenshot and source)
    could sit on any product.
 9. Check the details at close range: alignment edges, spacing rhythm and nested proximity proportions
    (intra-group < sibling-group < section; inner-gap <= container-padding < outer-gap), whether redundant
-   borders or boxes are masking flat spacing, one icon style, image crops, focus rings, hover and disabled
+   borders or boxes are masking flat spacing, focal budget (at most one saturated or gradient focal surface,
+   action hue separate from a consistent risk hue, dense defaults neutral), metric context (label, scaled
+   tabular value, period/unit, comparison baseline or marked 46a slot, one-line interpretation, and
+   explanation chain on gaps/forecasts), one icon style, image crops, focus rings, hover and disabled
    states visible in the source.
 10. Did a change remove or hide information a visitor needs (a form label, an input limit, an error, a price,
    consent or legal text, a risk or irreversible-action warning, or a credit), including by moving it into a
