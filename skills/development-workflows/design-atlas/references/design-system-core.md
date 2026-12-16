@@ -30,6 +30,7 @@ When rules conflict, resolve strictly in the unified 5-level conflict priority o
 - Every text/background pair that a token set allows must meet WCAG 2.2 AA contrast: 4.5:1 for body text, and 3:1 for text at 24px or 18.66px bold and above.
 - Non-text contrast (WCAG 1.4.11): the visual information needed to identify a control and its state must reach 3:1 against adjacent colors. Focus indicators also need 3:1. A button, tag, or segmented item that has a text label and a fill is identified by them. It does not need a 3:1 outline, so do not add one to meet this rule. An input, checkbox, radio, or switch whose boundary is its only identifier needs that boundary at 3:1.
 - Spacing uses the entry's scale only (defaulting to the **4px Spacing Scale** and **Gestalt Spacing Hierarchy** in [spacing-gestalt.md](spacing-gestalt.md) for new or custom token sets, while respecting declared legacy brand scales). Do not add an off-scale value to fix one layout; change the layout.
+- For B-end workbenches and dense product views, organize surface tokens along the 3-level **Surface Tier** (`canvas` → `card` → `inset`), decreasing radius ladder (`frame > card > inset > control`), and **Focal Budget** action-vs-risk separation in [information-hierarchy.md](information-hierarchy.md).
 - When the entry names a proprietary font, use the substitute that the entry or `brand-boundary.md` names. Keep the same role (display, body, mono) and similar metrics.
 
 ## 4. Component rules
@@ -77,6 +78,7 @@ Run this list in code review or after implementation:
 
 - [ ] No raw color, font-size, radius, or spacing values outside the token layer.
 - [ ] Spacing tokens follow [spacing-gestalt.md](spacing-gestalt.md) (**4px Spacing Scale**, `intra-group < sibling-group < section`, and `inner-gap <= container-padding < outer-gap`, unless a declared legacy brand scale overrides the base step).
+- [ ] Product views and dashboards hold [information-hierarchy.md](information-hierarchy.md) (**Surface Tier** `canvas` → `card` → `inset`, `<= 1` **Focal Budget** surface with separated action/risk hues, **Metric Context** with `46a` slots on missing baselines, and **Explanation Chain** on gaps/forecasts).
 - [ ] Text contrast meets section 3 for every used pair, in every theme.
 - [ ] Every interactive component shows the states in section 4.
 - [ ] Keyboard-only use reaches and runs every action; focus is always visible.
