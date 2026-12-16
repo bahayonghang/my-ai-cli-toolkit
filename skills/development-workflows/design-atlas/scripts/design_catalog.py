@@ -445,8 +445,9 @@ TAURI_CARGO_PACKAGES = frozenset({"tauri"})
 MACOS_PACKAGE_PLATFORM = re.compile(r"\.macOS\s*\(")
 MACOS_XCODE_SDKROOT = re.compile(r"\bSDKROOT\s*=\s*macosx\b")
 # Cargo package name (as published on crates.io) -> the frameworks it implies.
-# gpui-pre is the Zed snapshot that gpui-kit pins, gpui-fast its optional
-# renderer, gpui-ce the community fork.
+# gpui-kit 1.0.0+ defaults to official gpui 0.3.0; gpui-pre is kept for legacy
+# snapshot compatibility, gpui-fast is its optional renderer, and gpui-ce is
+# the community fork.
 CARGO_FRAMEWORKS = {
     "gpui": ("gpui",),
     "gpui-pre": ("gpui",),
@@ -455,6 +456,23 @@ CARGO_FRAMEWORKS = {
     "gpui-component": ("gpui", "gpui-kit"),
     "gpui-kit": ("gpui", "gpui-kit"),
 }
+# Split GPUI 0.3.0+ platform/renderer and companion crates checked only for
+# vendored/patched overrides ([patch.*] and local path =); never reported as
+# top-level frameworks on their own.
+GPUI_PATCH_PACKAGES = frozenset({
+    "gpui_platform",
+    "gpui_platform_windows",
+    "gpui_platform_macos",
+    "gpui_platform_linux",
+    "gpui_platform_apple",
+    "gpui_platform_web",
+    "gpui_renderer_d3d11",
+    "gpui_renderer_metal",
+    "gpui_renderer_wgpu",
+    "gpui-fast-platform",
+    "gpui-fast-web",
+    "gpui-pre-macros",
+})
 SKIP_DIRS = {
     "node_modules", ".git", "dist", "build", ".next", "out", "target", "worktrees",
     ".claude", "__pycache__", "vendor", "coverage", ".venv", "venv", ".nuxt",
@@ -1153,11 +1171,14 @@ def _cargo_child_candidates(root: Path, root_manifest: dict | None) -> list[tupl
 
 def _is_gpui_package(key: str, spec: object) -> bool:
     package = spec.get("package") if isinstance(spec, dict) else None
-    return any(isinstance(name, str) and name in CARGO_FRAMEWORKS for name in (key, package))
+    return any(
+        isinstance(name, str) and (name in CARGO_FRAMEWORKS or name in GPUI_PATCH_PACKAGES)
+        for name in (key, package)
+    )
 
 
 def _cargo_has_patch_gpui(manifest: dict | None) -> bool:
-    """True when any [patch.*] table references a recognized CARGO_FRAMEWORKS package."""
+    """True when any [patch.*] table references a CARGO_FRAMEWORKS or GPUI_PATCH_PACKAGES crate."""
     if not isinstance(manifest, dict):
         return False
     patch = manifest.get("patch")
