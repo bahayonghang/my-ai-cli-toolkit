@@ -170,6 +170,15 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 - **`slop_check.mjs` 非阻塞契约提示（`NOTE`）**：当项目 `DESIGN.md` 声明非空 `omitted` 列表或 `status` 仍处于 `seed` / `draft` 时，`slop_check.mjs` 输出 `design-omitted` / `design-status` 两条非阻塞 `NOTE`，保持原有 Floor / House / Reflex 归属与退出码 `0` / `1` / `2` 不变。
 - **统一治理与 Spec-First 同步**：沉淀统一 5 级冲突取舍顺序（信息准确与操作可达 > 无障碍可读性 > 空间层级与零溢出 > 品牌视觉特征 > 局部微动效）、`mode: adapt` 迁移边界（`Keep / Replace / Never Copy`，保留 / 替换 / 禁止照搬）、`status` 生命周期（`seed -> draft -> verified`）、Spec-First 纪律（先改 `DESIGN.md` 与 `@design/<mod>.md` 再同步代码并跑 `validate --check-drift`）、4 层验收顺序与文末 3 行 Agent 速查卡。
 
+## 4px 全局间距体系、格式塔层级与微调前间距分诊（0.14.0）
+
+0.14.0 在保持 205 条离线目录、`theme:*` 材质不变性与现有 CLI 退出码契约不变的前提下，沉淀单源按需参考 `references/spacing-gestalt.md`，并打通“静态间距校验 → 脚手架骨架 → 微调前间距分诊 → 判断门禁 `DA9`”闭环：
+
+- **4px 间距标尺与双层语义 token（`references/spacing-gestalt.md`）**：统一以 `4px` 倍数（`0`/`4px`–`64px`，允许 `0`、`1px` 细线、`2px` 光学微调例外）作为原始层，分离 5 档语义间距角色（`tight` / `related` / `inset` / `group` / `section`）；明确 **Gestalt Spacing Hierarchy**（`intra-group < sibling-group < section` 与嵌套不变量 `inner-gap <= container-padding < outer-gap`），并为 50 条 hallmark `theme:*` 材质提供项目 token 层默认 4px `--space-*` 回退表（绝不修改 `assets/catalog/themes/` 源文件）。
+- **微调前 4 步间距分诊（Spacing-First Triage）**：在改稿或界面“感觉怪异/拥挤/边框堆砌”时，要求先于阴影、配色与 `references/craft-polish.md` 微调执行 4 步排查（4px token 对齐 → 接近律层级比 → 嵌套不变量与 `DA4` 同心圆角 → 剥离多余分组边框）。
+- **无破坏 `validate` 间距校验与 `init` 格式塔骨架**：`design_catalog.py validate` 新增 `spacing-off-grid`（校验 `px`/`rem` 数值 token，豁免 `0`/`1px`/`2px`、非数值元数据如 `sourceScale` 以及上游目录声明标尺如 `brand:apple` `17px`）与 `spacing-hierarchy-inversion`（检测标尺或语义层级倒挂），默认 `WARN`（退出码 `0`）、`--strict` 升格 `ERROR`（退出码 `1`），205 条离线目录全量保持 0 `ERROR`。`init --mode scratch|adapt` 输出 4px 间距骨架（保留 `md: 16px`）与 `## Layout` 格式塔映射表；`init --mode capture` 如实采集项目非 4px CSS 变量并在 `notes`/`omitted` 记录 `spacing-grid:` 提醒，确保 `validate --check-drift` 零误报。
+- **格式塔间距判断门禁 `DA9`**：在 `references/anti-slop.md` 与 `scripts/slop_check.mjs`（仅登记 `TIERS`/`CLASSES`，不新增机械 CSS `margin`/`padding`/`gap` 报错检测器）注册 `Reflex` 级判断门禁 `DA9`（类 `J`），接纳合法手动豁免，保持 `DA4`（同心圆角/图标对齐）与 Gate `3`/`4`/`9` 既有归属及 `slop_check.mjs` 退出码不变。
+
 ## Anti-AI-slop
 
 规则见 `references/anti-slop.md`，沿用 hallmark 的 gate 编号，分四级：
@@ -181,7 +190,7 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 
 `slop_check.mjs` 检查 33 个可机械判断的 gate；其余由 agent 按判断清单检查，并做一次新鲜上下文复核（`references/review-prompt.md`）。
 
-一方判断项 `DA1`–`DA8` 只登记层级，由判断清单回答，不改变 `slop_check` 的退出码。gate 19 同时检查一组高精度中文套话和套路次要行动（与英文 buzzword 同为 House，可在 `DESIGN.md` 豁免）；页面因此被命中时，退出码会从 0 变为 1。这是 0.4.0 的有意变化。
+一方判断项 `DA1`–`DA9` 只登记层级，由判断清单回答，不改变 `slop_check` 的退出码。gate 19 同时检查一组高精度中文套话和套路次要行动（与英文 buzzword 同为 House，可在 `DESIGN.md` 豁免）；页面因此被命中时，退出码会从 0 变为 1。这是 0.4.0 的有意变化。
 
 ## 类别概览
 
@@ -230,9 +239,9 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 - `slop_check.mjs` 只做静态检查，不启动浏览器。
 - `slop_check.mjs` 只读 `.css`、`.html`、`.jsx`、`.tsx`、`.vue`、`.svelte`、`.astro` 和 `tailwind.config.*`。路径下没有这些文件时（例如只有 `.rs` 的原生源码目录），脚本从 0.7.0 起以退出码 2 结束，stderr 写明 `no scannable files`，stdout 为空；此前是输出 `files 0` 并以 0 退出。这表示机械门禁没有运行，不是通过；此时按 `references/anti-slop.md` 第 3 节手动走每个 gate。
 - GPUI 实施规范采用三态证据标注（`run` / `source` / `未验证`），`run` 有两个 MIT 锚点且只对各自的引擎、构建类型与 Windows 版本成立：`devsweep#5`（GPUI `gpui` 0.2.2，`zed-industries/zed` `322cd509`，debug，2026-11-16）实跑了部分 `style:airy-glass` 与窗口材质条目；`stock gpui-pre 0.3.15`（一方 MIT 项目的 GPUI 桌面控制台，未打补丁的 `gpui-pre =0.3.15` + `gpui-kit` `v0.12.0` 线，release，Windows 11 Build 26300 @ 125% DPI，2026-12-06）实跑了系统 Mica / Fluent 中性层、R1 材质表第 1/3/6 行、暗色同步读回、免重启 `Mica -> Opaque`、新增运行时陷阱与双轨验收；该锚点没有公开链接，`Last verified` 行引用机制所在的公开源码。其余 `style:ink-paper` / `semantic-ink` GPUI 表面、`gpui-kit` 指引中未标 `run` 的条目与 Windows API 符号只做到固定源码或 Microsoft Learn 一手核验（`source`）。以下保持「未验证」：未改动宿主系统设置而未测的 9 项 OS 开关（运行中切换系统浅/深色的首帧、关闭系统透明效果、开启高对比度、Windows 11 Bloom 默认壁纸上的对比度、Windows 10 / 11 21H2 的 release 回退、en-US 原生截图、150% 缩放、Snap Layouts 弹出层本身、开启动画效果）；`stock gpui-pre 0.3.15` 结果在 upstream `322cd509` 上的复现；第三方 patched `gpui-pre` 环境的运行期观察；macOS 与 Linux 全部条目。Rust 源码没有机械门禁（`slop_check.mjs` 对纯 Rust 目录以退出码 2 结束并输出 `no scannable files`），其他原生框架没有对应规范。
-- 精修参考及确定性测试不证明生成效果更好；行为 eval 的 schema 检查不执行模型，人工审美比较未运行时仍为缺失证据。
+- 精修参考、4px 格式塔间距校验与确定性包/CLI 测试及 `evals.json` schema 检查仅证明结构与命令契约，不证明生成效果更好；真实模型输出对比与人工审美盲测未运行时仍属 `missing evidence`。
 - 3D 场景建模与灯光、独立 SVG 资产优化、代码动画与视频不在本技能范围内。页面里嵌着画布、视频或插画时，仍可改外围界面，不改嵌入物自身的建模、灯光或绘制。
-- `DA1`–`DA8` 不改变 `slop_check` 退出码。gate 19 的中文套话命中会使退出码从 0 变为 1。
+- `DA1`–`DA9` 不改变 `slop_check` 退出码。gate 19 的中文套话命中会使退出码从 0 变为 1。
 - 目录是离线快照，不自动跟随上游更新。
 
 ## 来源与许可
@@ -255,6 +264,8 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 [Jakevin 对 Kubai 设计技巧的二次整理](https://x.com/jakevin/status/2120416309859021185)（2026-11-11 阅读）：精修机制的思路参考，未复制原文或代码；原始实现和参数未独立核验。适用条件、取舍和标准链接见 `references/craft-polish.md`。
 
 Google `design.md`、Vercel `design.md` 与 `@tanglele0318`（木渡川）：0.13.0 模块化设计契约、Spec-First 工作流与静态校验方法论的概念与思路启发；全程洁净室独立编写，未复制任何外部文本、模板或代码。
+
+枯白（`@Kubai087`）与 Michael Filipiuk（`@MichaelFilipiuk`）：0.14.0 格式塔接近律、嵌套容器间距不变量与微调前间距分诊的概念致谢；双目录先例取舍参考了 `wshobson/agents@visual-design-foundations`（取其 4px 间距网格与双层 token 思路，不拆新 Skill）、`pbakaus/impeccable`（取其微调前结构排查与反箱化克制，不引入独立检测器）与 `julianoczkowski/designer-skills@design-tokens`（取其基础层/语义层分离原则，不扩充目录条目）；全程洁净室编写，零复制外部文本或代码。
 
 许可证原文在 `assets/catalog/LICENSES/`。维护者更新目录：
 

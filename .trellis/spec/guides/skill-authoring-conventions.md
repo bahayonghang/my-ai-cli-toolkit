@@ -452,6 +452,40 @@ Source: `design-atlas` 0.13.0 (`#127`–`#131`).
   copied external text or code and clean-room forbidden-token scans assembled
   from string fragments so test files never contain literal forbidden tokens.
 
+### 4px Gestalt spacing, non-breaking validate rules, and DA9 parity (design-atlas 0.14.0)
+
+Source: `design-atlas` 0.14.0 (`#135`–`#138`, ADR 0004).
+
+- **Single-source spacing reference (`references/spacing-gestalt.md`)**: keep the
+  4px Spacing Scale, 5 semantic spacing roles (`tight` / `related` / `inset` /
+  `group` / `section`), Gestalt Spacing Hierarchy (`intra-group < sibling-group < section`
+  and `inner-gap <= container-padding < outer-gap`), default 4px `--space-*`
+  fallback table, and 4-step **Spacing-First Triage** in one on-demand file.
+  Root `SKILL.md` and sibling references only carry lightweight pointers and
+  never split spacing into a new Skill or add a new catalog `style:*` entry
+  (preserving the 205-entry catalog count).
+- **`theme:*` material invariance**: never edit files under
+  `assets/catalog/themes/` to inject spacing scales. Projects implementing
+  hallmark `theme:*` entries paste the default 4px `--space-*` fallback into
+  their own `:root` token layer to resolve `Known Gaps`.
+- **Non-breaking `validate` spacing rules**: `spacing-off-grid` and
+  `spacing-hierarchy-inversion` emit `WARN` by default and escalate to `ERROR`
+  only under `--strict`, exempting `0`, `1px`, `2px`, `sourceScale`, and
+  upstream catalog brand scales so all 205 catalog entries stay at 0 `ERROR`.
+- **`DA9` registration and `da-waiver` lock**: `DA9` (`Reflex`, `J`) is owned
+  by `references/anti-slop.md` and registered in `slop_check.mjs` `TIERS` /
+  `CLASSES` without adding mechanical CSS spacing detectors. Keep `DA4`
+  (concentric radii / optical icon alignment) and Gates `3`, `4`, `9` unchanged,
+  and lock manual Reflex waiver acceptance in `tests/fixtures/slop/da-waiver/`.
+- **Backward-compatible release contract tests**: relax
+  `test_release_0130_contract.py` to `skill_version >= (0, 13, 0)` and
+  `set(range(1, 79)).issubset(by_id)` while locking exact `(0, 14, 0)` and full
+  eval ID set `1..84` (ID `37` verbatim) in `test_release_0140_contract.py`.
+- **Evidence boundary (`missing evidence`)**: deterministic package/CLI tests
+  and `evals.json` schema validation verify structural and command contracts
+  only; live model comparison runs and human blind aesthetic review remain
+  `missing evidence` until executed and recorded.
+
 ### 6. Tests Required
 
 - Parse every bundled `.ps1` file with the PowerShell AST parser.

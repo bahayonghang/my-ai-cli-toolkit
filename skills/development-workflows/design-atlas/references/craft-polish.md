@@ -6,7 +6,7 @@ Load this reference for build/restyle details that affect feedback, reading, ove
 
 Read `DESIGN.md`, the existing component variants/props, tokens, and the Restyle Keep list first. Extend that system. Preserve public APIs, semantics, dependency set, business behavior, and the user's chosen look. When keeping an existing design, do not run `route` or `apply`; if it is not yet recorded, follow [restyle.md](restyle.md) section 4 to capture it.
 
-Choose a mechanism only for an observed problem. A flat, terminal, or brutalist interface can be finished with clear type, stable content, immediate focus, and restrained state feedback. Depth, blur, bounce, and gradients are not prerequisites. Do not add an animation dependency or parallel component implementation for polish.
+When a page feels visually off, run the 4-step **Spacing-First Triage** in [spacing-gestalt.md](spacing-gestalt.md) first before choosing any polish mechanism here. Choose a mechanism only for an observed problem. A flat, terminal, or brutalist interface can be finished with clear type, stable content, immediate focus, and restrained state feedback. Depth, blur, bounce, and gradients are not prerequisites. Do not add an animation dependency or parallel component implementation for polish.
 
 For each selected change, record this applicability sheet before coding:
 

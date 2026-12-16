@@ -686,7 +686,7 @@ backup_existing(root)         # only after every check passed
 
 ## Scenario: design-atlas Design Contract CLI (init, validate, slop_check NOTE)
 
-Source: `design-atlas` 0.13.0 (`#127`–`#131`). Pure-stdlib contract engine in
+Source: `design-atlas` 0.13.0 (`#127`–`#131`), extended in 0.14.0 (`#135`–`#138`). Pure-stdlib contract engine in
 `skills/development-workflows/design-atlas/scripts/design_doc.py`, wired through
 `scripts/design_catalog.py`, plus non-blocking contract metadata `NOTE`s in
 `scripts/slop_check.mjs`.
@@ -759,7 +759,24 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
     number, color literal, `{group.token}`, or `--css-var` anchor on the same
     line), `raw-style-dump` (`> 65536` bytes, `> 80` frontmatter colors, or
     `> 30` undeclared body color literals), `contrast-below-aa`, `token-drift`
-    (with `--check-drift`), and `upstream-token-ref`.
+    (with `--check-drift`), `upstream-token-ref`, `spacing-off-grid`, and
+    `spacing-hierarchy-inversion`.
+  - **4px spacing grid & Gestalt hierarchy checks (`0.14.0`)**:
+    - `spacing-off-grid` (`WARN`; `ERROR` under `--strict`) checks numeric `px`
+      and `rem` (`1rem = 16px`) entries under `spacing:` that are `> 2px` and
+      not multiples of `4px`. Exemptions: `0`, `1px`, `2px`, non-numeric
+      metadata such as `sourceScale`, and values matching a declared upstream
+      catalog entry's own `spacing:` (so all 205 offline catalog entries,
+      including `brand:apple` `17px`, pass default `validate` with 0 `ERROR`).
+    - `spacing-hierarchy-inversion` (`WARN`; `ERROR` under `--strict`) flags
+      non-monotonic step ladders or inverted semantic spacing ordering.
+  - **4px Gestalt `init` skeleton & verbatim `capture` reminders (`0.14.0`)**:
+    - `init --mode scratch|adapt` emits a 4px spacing ladder preserving `md: 16px`
+      plus a `## Layout` Gestalt role table and the `intra-group < sibling-group < section`
+      and `inner-gap <= container-padding < outer-gap` invariants.
+    - `init --mode capture` preserves captured non-4px CSS spacing variables
+      verbatim for `validate --check-drift` parity and appends a `spacing-grid:`
+      reminder to both `notes` and `omitted`.
   - **Unrounded WCAG 2.x reuse**: `_check_contrast` reuses `palette.over`,
     `palette.contrast`, and `palette.TEXT_MIN` (`4.5`) with unrounded comparison
     over light and `-dark` foreground/background pairs (skipping translucent
@@ -771,13 +788,17 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
     `upstream-token-ref` (`WARN`) so all 205 catalog entries pass `validate`
     with exit `0`, while user-introduced dangling references remain
     `dangling-token-ref` (`ERROR`).
-- **`slop_check.mjs` non-blocking `NOTE` contract**: `readContractNotes(design)`
-  inspects parsed `DESIGN.md` frontmatter and emits `NOTE` findings
-  (`gate: "contract"`, `tier: "note"`, `grade: "NOTE"`) with `rule: "design-omitted"`
-  for non-empty `omitted` lists and `rule: "design-status"` for `status` in
-  `seed` / `draft`. These `NOTE`s never affect Floor/House/Reflex counts or
-  change `slop_check.mjs` exit codes (`0` / `1` / `2`), and structural
-  validation remains exclusively in `design_catalog.py validate`.
+- **`slop_check.mjs` non-blocking `NOTE` & `DA9` registration contract**:
+  `readContractNotes(design)` inspects parsed `DESIGN.md` frontmatter and emits
+  `NOTE` findings (`gate: "contract"`, `tier: "note"`, `grade: "NOTE"`) with
+  `rule: "design-omitted"` for non-empty `omitted` lists and
+  `rule: "design-status"` for `status` in `seed` / `draft`. These `NOTE`s never
+  affect Floor/House/Reflex counts or change `slop_check.mjs` exit codes
+  (`0` / `1` / `2`), and structural validation remains exclusively in
+  `design_catalog.py validate`. In `0.14.0`, `DA9` is registered strictly in
+  `TIERS` (`"reflex"`) and `CLASSES` (`"J"`) with zero mechanical CSS
+  `margin`/`padding`/`gap` detector, accepting valid manual Reflex waivers
+  without altering exit codes.
 
 ### 4. Exit-Code Matrix
 
@@ -801,6 +822,8 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   `validate --check-drift` with 0 `token-drift`).
 - `tests/slop_check.test.mjs`: `design-omitted` and `design-status` non-blocking
   `NOTE` findings in text and `--json` output with exit `0` preserved.
-- `tests/test_design_modules_contract.py` & `tests/test_release_0130_contract.py`:
-  1+5 reference reachability, `SKILL.md` / `README.md` / `agents/interface.yaml`
-  / `evals.json` (`1..78`, ID `37` verbatim) release lock, and clean-room scan.
+- `tests/test_design_modules_contract.py`, `tests/test_spacing_gestalt_contract.py`,
+  `tests/test_release_0130_contract.py`, & `tests/test_release_0140_contract.py`:
+  1+5 and spacing-gestalt reference reachability, `SKILL.md` / `README.md` /
+  `agents/interface.yaml` / `evals.json` (`1..84`, ID `37` verbatim) release
+  locks, and clean-room scan.

@@ -31,7 +31,7 @@ Scaffold the root contract and any requested stubs together:
 python "<skill-dir>/scripts/design_catalog.py" init --mode scratch --root "<project-root>" --modules routes,components,icons,motion,interaction
 ```
 
-Companion files consume tokens from root `DESIGN.md`; they never declare a parallel token layer.
+Companion files consume tokens from root `DESIGN.md` (following the two-layer spacing roles in [spacing-gestalt.md](spacing-gestalt.md)); they never declare a parallel token layer.
 
 ### Mount Security Rules
 
@@ -46,7 +46,7 @@ When design rules, layout constraints, and aesthetic preferences collide, resolv
 
 1. **Information accuracy & actionable reach (信息准确与操作可达)** — Keep task data, labels, errors, disclosures, and primary actions accurate and reachable (44x44 CSS px minimum touch target).
 2. **Accessibility & WCAG 2.2 AA readability (无障碍可读性)** — Hold >= 4.5:1 contrast for body text and >= 3:1 for large text, UI controls, and `:focus-visible` indicators; preserve full keyboard access and `prefers-reduced-motion`.
-3. **Spatial hierarchy & zero overflow (空间层级与零溢出)** — Maintain clear visual grouping, token-bound spacing cadence, and 0px horizontal page overflow across desktop and mobile viewports (1440px / 390px / 320px).
+3. **Spatial hierarchy & zero overflow (空间层级与零溢出)** — Maintain clear visual grouping, token-bound spacing cadence (see [spacing-gestalt.md](spacing-gestalt.md) for **4px Spacing Scale** and **Gestalt Spacing Hierarchy** invariants), and 0px horizontal page overflow across desktop and mobile viewports (1440px / 390px / 320px).
 4. **Brand visual character (品牌视觉特征)** — Express visual identity through declared colour roles, typography, radius, elevation, and material voice without violating levels 1–3.
 5. **Local micro-motion (局部微动效)** — Constrain hover, press, and state transitions to 120ms–320ms GPU-composited `transform` and `opacity` changes with immediate focus indicators and reduced-motion fallbacks.
 
@@ -90,7 +90,7 @@ Every visual, token, layout, or interaction change updates `DESIGN.md` (and any 
 
 Verify from contract outward to rendered UI in four ordered layers:
 
-1. **Document structure & contract gates (文档结构与契约门禁)**: Run `python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>"` (add `--strict` before final delivery) to verify YAML frontmatter, `{group.token}` references, `@design/*.md` mount safety, contrast pairs, and anchored constraint language.
+1. **Document structure & contract gates (文档结构与契约门禁)**: Run `python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>"` (add `--strict` before final delivery) to verify YAML frontmatter, `{group.token}` references, `@design/*.md` mount safety, contrast pairs, spacing cadence ([spacing-gestalt.md](spacing-gestalt.md)), and anchored constraint language.
 2. **Asset & token alignment (素材与 Token 对齐)**: Run `python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>" --check-drift` to confirm 0 `token-drift` warnings between `DESIGN.md` frontmatter and project CSS/Tailwind custom properties, and confirm licensed fonts and assets obey [brand-boundary.md](brand-boundary.md).
 3. **Multi-viewport layout & component states (多屏排版与组件状态)**: Verify the running UI at desktop (`1440px`), mobile (`390px`), and narrow (`320px`) widths for 0px horizontal overflow, full keyboard focus continuity, WCAG 2.2 AA contrast on painted surfaces, and every applicable component state (see [implementation.md](implementation.md) section 5).
 4. **Interaction & anti-AI-slop gates (交互与防 AI 味门禁)**: Run `node "<skill-dir>/scripts/slop_check.mjs" <page-or-src-dir>` until it reports 0 FAIL and every REFLEX is fixed or waived, walk the judged checklist in [anti-slop.md](anti-slop.md) section 6, and run the fresh-context review in [review-prompt.md](review-prompt.md).
