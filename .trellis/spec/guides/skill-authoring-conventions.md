@@ -302,6 +302,8 @@ Source: `bahayonghang/my-ai-cli-toolkit#93` (`#94`–`#98`).
 
 ### GPUI implementation reference (design-atlas 0.7.0, expanded in 0.10.0 and 0.11.0)
 
+> Updated in `design-atlas 0.15.0`: current upstream `**source**` anchors are `zed-industries/gpui` `v0.3.0` (`531fd5df`) and `longbridge/gpui-kit` `v1.0.0`, `references/gpui-windows.md` has six numbered sections, and `ADR-0005` amends external DirectComposition mounting; see `### GPUI v0.3.0 & GPUI Kit v1.0.0 source baseline and ADR-0005 boundary (design-atlas 0.15.0)` below. Historical 0.7.0–0.11.0 baseline facts remain below for provenance.
+
 Source: `bahayonghang/my-ai-cli-toolkit#52`, parent `#47` (D3, D4, D10); updated by `#99` (`#100`–`#103`); 0.11.0 by a user-approved handoff (2026-12-06) carrying first-party MIT evidence from a stock `gpui-pre =0.3.15` desktop console, implemented via handoff (PR #117) and closing #112 (#113–#116).
 
 - Two-layer on-demand routing. General GPUI guidance lives in

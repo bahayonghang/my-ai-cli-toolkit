@@ -882,8 +882,7 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
                 self.assertIn(token, platform)
         self.assertRegex(
             platform,
-            r"devsweep#5.*stock gpui-pre 0\.3\.15.*未验证.*gpui v0\.3\.0.*gpui-kit v1\.0\.0|"
-            r"未验证.*gpui v0\.3\.0.*gpui-kit v1\.0\.0",
+            r"devsweep#5.*stock gpui-pre 0\.3\.15.*未验证.*gpui v0\.3\.0.*gpui-kit v1\.0\.0",
         )
 
     def test_windows_r1_table_dark_mode_sync_and_runtime_opaque_switch(self) -> None:
