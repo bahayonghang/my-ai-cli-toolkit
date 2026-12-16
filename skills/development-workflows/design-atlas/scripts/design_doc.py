@@ -160,6 +160,7 @@ THEME_COLOR_ALIASES: dict[str, tuple[str, ...]] = {
 }
 
 _INDEX_CACHE: dict[Path, dict] = {}
+_UPSTREAM_ENTRY_CACHE: dict[tuple[Path, str], tuple[dict[str, object], str] | None] = {}
 _UPSTREAM_DANGLING_CACHE: dict[tuple[Path, str], frozenset[tuple[str, str]]] = {}
 _UPSTREAM_SPACING_CACHE: dict[tuple[Path, str], dict[str, str]] = {}
 
@@ -1218,6 +1219,11 @@ def _normalize_font_family(value: object) -> str:
     return ", ".join(cleaned)
 
 
+def _is_off_4px_grid(px: float) -> bool:
+    """Return True when px > 2px and not an integer multiple of 4px."""
+    return px > 2.0 and abs(px - round(px / 4.0) * 4.0) > 1e-6
+
+
 def _parse_spacing_px(value: object, fm: dict[str, object]) -> float | None:
     """Parse a spacing token value into non-negative pixels (1rem = 16px), or None."""
     if value is None or isinstance(value, (bool, dict, list)):
@@ -1228,17 +1234,6 @@ def _parse_spacing_px(value: object, fm: dict[str, object]) -> float | None:
         return None
     resolved = _resolve_fm_token_ref(value, fm)
     if resolved is None:
-        return None
-    # Handle {group.key} pointing directly to numeric YAML 0
-    ref_match = TOKEN_REF_RE.fullmatch(resolved)
-    if ref_match:
-        group, key = ref_match.group(1), ref_match.group(2)
-        norm_group = "components" if group == "component" else group
-        table = fm.get(norm_group)
-        if isinstance(table, dict) and key in table:
-            target = table[key]
-            if not isinstance(target, bool) and isinstance(target, (int, float)) and target == 0:
-                return 0.0
         return None
     m = _SPACING_DIM_RE.fullmatch(resolved.strip())
     if not m:
@@ -1271,6 +1266,8 @@ def _resolve_fm_token_ref(value: object, fm: dict[str, object]) -> str | None:
         if not isinstance(table, dict) or key not in table:
             break
         target = table[key]
+        if isinstance(target, (int, float)) and not isinstance(target, bool) and target == 0:
+            return "0"
         if not isinstance(target, str):
             break
         cur = target.strip()
@@ -1309,47 +1306,66 @@ def _token_exists(fm: dict[str, object], group: str, token: str) -> bool:
     return False
 
 
-def _upstream_dangling_body_refs(
+def _load_upstream_catalog_entry(
     raw_text: str, catalog_dir: Path | None
-) -> frozenset[tuple[str, str]]:
-    """Collect pre-existing dangling (norm_group, token) body refs for an upstream entry."""
+) -> tuple[tuple[Path, str], tuple[dict[str, object], str] | None] | None:
+    """Load and cache parsed (frontmatter, body) for a non-first-party catalog provenance."""
     m = PROVENANCE_RE.search(raw_text)
     if not m:
-        return frozenset()
+        return None
     entry_id, source = m.group(1), m.group(2)
     if source == "first-party":
-        return frozenset()
+        return None
     cat = (catalog_dir or DEFAULT_CATALOG).resolve()
     cache_key = (cat, entry_id)
-    if cache_key in _UPSTREAM_DANGLING_CACHE:
-        return _UPSTREAM_DANGLING_CACHE[cache_key]
+    if cache_key in _UPSTREAM_ENTRY_CACHE:
+        return cache_key, _UPSTREAM_ENTRY_CACHE[cache_key]
     index = _load_catalog_index(cat)
     if not index:
-        return frozenset()
+        return cache_key, None
     entry = next(
         (e for e in index.get("entries", []) if e.get("id") == entry_id),
         None,
     )
     if entry is None or entry.get("source") == "first-party":
-        _UPSTREAM_DANGLING_CACHE[cache_key] = frozenset()
-        return frozenset()
+        _UPSTREAM_ENTRY_CACHE[cache_key] = None
+        return cache_key, None
     entry_path = cat / entry["path"]
     if not entry_path.is_file():
-        _UPSTREAM_DANGLING_CACHE[cache_key] = frozenset()
-        return frozenset()
+        _UPSTREAM_ENTRY_CACHE[cache_key] = None
+        return cache_key, None
     try:
         upstream_text = entry_path.read_text(encoding="utf-8")
         up_fm_text, up_body, _ = split_frontmatter(upstream_text)
         if up_fm_text is None:
-            _UPSTREAM_DANGLING_CACHE[cache_key] = frozenset()
-            return frozenset()
+            _UPSTREAM_ENTRY_CACHE[cache_key] = None
+            return cache_key, None
         up_fm, _ = parse_yaml_frontmatter(up_fm_text, start_line=2)
     except (OSError, YamlParseError):
-        _UPSTREAM_DANGLING_CACHE[cache_key] = frozenset()
-        return frozenset()
+        _UPSTREAM_ENTRY_CACHE[cache_key] = None
+        return cache_key, None
     if not isinstance(up_fm, dict):
+        _UPSTREAM_ENTRY_CACHE[cache_key] = None
+        return cache_key, None
+    parsed = (up_fm, up_body)
+    _UPSTREAM_ENTRY_CACHE[cache_key] = parsed
+    return cache_key, parsed
+
+
+def _upstream_dangling_body_refs(
+    raw_text: str, catalog_dir: Path | None
+) -> frozenset[tuple[str, str]]:
+    """Collect pre-existing dangling (norm_group, token) body refs for an upstream entry."""
+    loaded = _load_upstream_catalog_entry(raw_text, catalog_dir)
+    if loaded is None:
+        return frozenset()
+    cache_key, parsed = loaded
+    if cache_key in _UPSTREAM_DANGLING_CACHE:
+        return _UPSTREAM_DANGLING_CACHE[cache_key]
+    if parsed is None:
         _UPSTREAM_DANGLING_CACHE[cache_key] = frozenset()
         return frozenset()
+    up_fm, up_body = parsed
     masked = mask_html_comments(mask_markdown_code(up_body))
     dangling: set[tuple[str, str]] = set()
     for ref in TOKEN_REF_RE.finditer(masked):
@@ -1366,41 +1382,17 @@ def _upstream_catalog_spacing(
     raw_text: str, catalog_dir: Path | None
 ) -> dict[str, str]:
     """Collect normalized upstream spacing values {key: norm_dim} for non-first-party entries."""
-    m = PROVENANCE_RE.search(raw_text)
-    if not m:
+    loaded = _load_upstream_catalog_entry(raw_text, catalog_dir)
+    if loaded is None:
         return {}
-    entry_id, source = m.group(1), m.group(2)
-    if source == "first-party":
-        return {}
-    cat = (catalog_dir or DEFAULT_CATALOG).resolve()
-    cache_key = (cat, entry_id)
+    cache_key, parsed = loaded
     if cache_key in _UPSTREAM_SPACING_CACHE:
         return _UPSTREAM_SPACING_CACHE[cache_key]
-    index = _load_catalog_index(cat)
-    if not index:
-        return {}
-    entry = next(
-        (e for e in index.get("entries", []) if e.get("id") == entry_id),
-        None,
-    )
-    if entry is None or entry.get("source") == "first-party":
+    if parsed is None:
         _UPSTREAM_SPACING_CACHE[cache_key] = {}
         return {}
-    entry_path = cat / entry["path"]
-    if not entry_path.is_file():
-        _UPSTREAM_SPACING_CACHE[cache_key] = {}
-        return {}
-    try:
-        upstream_text = entry_path.read_text(encoding="utf-8")
-        up_fm_text, _up_body, _ = split_frontmatter(upstream_text)
-        if up_fm_text is None:
-            _UPSTREAM_SPACING_CACHE[cache_key] = {}
-            return {}
-        up_fm, _ = parse_yaml_frontmatter(up_fm_text, start_line=2)
-    except (OSError, YamlParseError):
-        _UPSTREAM_SPACING_CACHE[cache_key] = {}
-        return {}
-    if not isinstance(up_fm, dict) or not isinstance(up_fm.get("spacing"), dict):
+    up_fm, _up_body = parsed
+    if not isinstance(up_fm.get("spacing"), dict):
         _UPSTREAM_SPACING_CACHE[cache_key] = {}
         return {}
     normalized: dict[str, str] = {}
@@ -1765,7 +1757,7 @@ def _check_spacing(
             continue
         parsed_px[key_str] = px
         lower_to_key.setdefault(key_str.lower(), key_str)
-        if px > 2.0 and abs(px - round(px / 4.0) * 4.0) > 1e-6:
+        if _is_off_4px_grid(px):
             if isinstance(raw_val, str):
                 resolved_str = _resolve_fm_token_ref(raw_val, fm) or raw_val.strip()
             else:
@@ -1830,7 +1822,7 @@ def _check_spacing(
         if pad_key is not None and outer_key is not None:
             if parsed_px[pad_key] >= parsed_px[outer_key]:
                 _emit_inversion(pad_key, outer_key, strict_lt=True)
-        elif pad_key is None and inner_key is not None and outer_key is not None:
+        if inner_key is not None and outer_key is not None:
             if parsed_px[inner_key] >= parsed_px[outer_key]:
                 _emit_inversion(inner_key, outer_key, strict_lt=True)
 
@@ -2699,7 +2691,7 @@ def capture_tokens_from_project(root: Path) -> dict:
     off_grid_spacing: list[str] = []
     for sp_key, sp_val in spacing.items():
         sp_px = _parse_spacing_px(sp_val, {"spacing": spacing})
-        if sp_px is not None and sp_px > 2.0 and abs(sp_px - round(sp_px / 4.0) * 4.0) > 1e-6:
+        if sp_px is not None and _is_off_4px_grid(sp_px):
             off_grid_spacing.append(f"{sp_key}={sp_val}")
     if off_grid_spacing:
         joined_off = ", ".join(off_grid_spacing)
@@ -3157,7 +3149,7 @@ def render_init_contract(
             "### Do",
             "",
             f"- Anchor all surfaces and text to frontmatter tokens ({ground_ref}, {surface_ref}, {ink_ref}, {accent_ref}) mapped 1:1 to CSS custom properties.",
-            f"- Keep spacing on {space_ref} rhythm steps and maintain >= 4.5:1 contrast across light and dark themes.",
+            f"- Keep spacing on 4px rhythm steps (base {space_ref}) and maintain >= 4.5:1 contrast across light and dark themes.",
             "- Update `DESIGN.md` first (Spec-First) before introducing new semantic color, radius, or spacing tokens in code.",
             "",
             "### Don't",

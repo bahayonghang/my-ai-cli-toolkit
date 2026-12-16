@@ -1157,6 +1157,29 @@ typography:
         self.assertEqual(inv[0]["high_px"], 24)
         self.assertEqual(inv[0]["line"], 6)
 
+        # 7. Nested container double inversion: inner-gap > container-padding AND inner-gap >= outer-gap
+        nested_double_bad = (
+            "---\n"                          # line 1
+            "name: Nested Double Bad\n"      # line 2
+            "spacing:\n"                     # line 3
+            "  inner-gap: 24px\n"            # line 4
+            "  container-padding: 16px\n"    # line 5
+            "  outer-gap: 20px\n"            # line 6
+            "---\n"
+        )
+        (rc0, d0), (rc1, d1) = self._run_both(nested_double_bad)
+        self.assertEqual(rc0, 0, d0)
+        self.assertEqual(rc1, 1, d1)
+        inv = [w for w in d0["warnings"] if w["rule"] == "spacing-hierarchy-inversion"]
+        pairs = {(w["low_token"], w["high_token"]): w["line"] for w in inv}
+        self.assertEqual(
+            pairs,
+            {
+                ("spacing.inner-gap", "spacing.container-padding"): 5,
+                ("spacing.inner-gap", "spacing.outer-gap"): 6,
+            },
+        )
+
 
 class ValidateCliContractTests(unittest.TestCase):
     def test_exit_2_on_missing_or_invalid_paths(self) -> None:

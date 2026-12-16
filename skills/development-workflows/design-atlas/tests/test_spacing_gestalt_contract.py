@@ -206,7 +206,11 @@ class SpacingGestaltContractTests(unittest.TestCase):
                 self.assertIn(token, restyle_doc)
 
         craft_doc = (REFERENCES / "craft-polish.md").read_text(encoding="utf-8")
-        self.assertNotRegex(craft_doc, r"\bDA9\b", "craft-polish.md must not cite unregistered DA9 in Wave 1")
+        self.assertNotRegex(
+            craft_doc,
+            r"\bDA9\b",
+            "craft-polish.md routes spacing triage via spacing-gestalt.md rather than duplicating DA9 ownership",
+        )
         for token in (
             "[spacing-gestalt.md](spacing-gestalt.md)",
             "Spacing-First Triage",

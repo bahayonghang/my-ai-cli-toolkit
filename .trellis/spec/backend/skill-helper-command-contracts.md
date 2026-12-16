@@ -771,7 +771,7 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
     - `spacing-hierarchy-inversion` (`WARN`; `ERROR` under `--strict`) flags
       non-monotonic step ladders or inverted semantic spacing ordering.
   - **4px Gestalt `init` skeleton & verbatim `capture` reminders (`0.14.0`)**:
-    - `init --mode scratch` emits a 4px spacing ladder preserving `md: 16px`
+    - `init --mode scratch|adapt` emits a 4px spacing ladder preserving `md: 16px`
       plus a `## Layout` Gestalt role table and the `intra-group < sibling-group < section`
       and `inner-gap <= container-padding < outer-gap` invariants.
     - `init --mode capture` preserves captured non-4px CSS spacing variables
