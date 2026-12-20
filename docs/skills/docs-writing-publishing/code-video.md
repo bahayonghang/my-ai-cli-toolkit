@@ -34,9 +34,9 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill code-video
 | --- | --- | ---: | --- |
 | `skills/docs-writing-publishing/code-video/agents` | 目录 | 1 | 配套 agent |
 | `skills/docs-writing-publishing/code-video/evals` | 目录 | 1 | 评测样例 |
-| `skills/docs-writing-publishing/code-video/references` | 目录 | 3 | 引用资料 |
+| `skills/docs-writing-publishing/code-video/references` | 目录 | 12 | 引用资料 |
 | `skills/docs-writing-publishing/code-video/scripts` | 目录 | 1 | 可执行脚本 |
-| `skills/docs-writing-publishing/code-video/tests` | 目录 | 13 | 自动化测试 |
+| `skills/docs-writing-publishing/code-video/tests` | 目录 | 14 | 自动化测试 |
 
 ## 脚本、引用与测试资源
 

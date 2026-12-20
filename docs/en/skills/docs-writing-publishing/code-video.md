@@ -34,9 +34,9 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill code-video
 | --- | --- | ---: | --- |
 | `skills/docs-writing-publishing/code-video/agents` | directory | 1 | Companion agents |
 | `skills/docs-writing-publishing/code-video/evals` | directory | 1 | Evaluation samples |
-| `skills/docs-writing-publishing/code-video/references` | directory | 3 | Reference material |
+| `skills/docs-writing-publishing/code-video/references` | directory | 12 | Reference material |
 | `skills/docs-writing-publishing/code-video/scripts` | directory | 1 | Executable scripts |
-| `skills/docs-writing-publishing/code-video/tests` | directory | 13 | Automated tests |
+| `skills/docs-writing-publishing/code-video/tests` | directory | 14 | Automated tests |
 
 ## Scripts, references, and test resources
 
