@@ -38,7 +38,7 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill academic-diag
 | `skills/academic-research-tools/academic-diagram-prompt/references` | directory | 8 | Reference material |
 | `skills/academic-research-tools/academic-diagram-prompt/reports` | directory | 4 | Top-level directory |
 | `skills/academic-research-tools/academic-diagram-prompt/scripts` | directory | 1 | Executable scripts |
-| `skills/academic-research-tools/academic-diagram-prompt/tests` | directory | 14 | Automated tests |
+| `skills/academic-research-tools/academic-diagram-prompt/tests` | directory | 15 | Automated tests |
 
 ## Scripts, references, and test resources
 

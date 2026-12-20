@@ -38,7 +38,7 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill academic-diag
 | `skills/academic-research-tools/academic-diagram-prompt/references` | 目录 | 8 | 引用资料 |
 | `skills/academic-research-tools/academic-diagram-prompt/reports` | 目录 | 4 | 顶层目录 |
 | `skills/academic-research-tools/academic-diagram-prompt/scripts` | 目录 | 1 | 可执行脚本 |
-| `skills/academic-research-tools/academic-diagram-prompt/tests` | 目录 | 14 | 自动化测试 |
+| `skills/academic-research-tools/academic-diagram-prompt/tests` | 目录 | 15 | 自动化测试 |
 
 ## 脚本、引用与测试资源
 
