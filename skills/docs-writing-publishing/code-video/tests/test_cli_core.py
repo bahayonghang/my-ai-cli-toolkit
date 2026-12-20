@@ -487,6 +487,62 @@ class TestCodeVideoCliCore(unittest.TestCase):
             self.assertFalse(bad_out.exists(), "Refused --output inside scratch_dir must not create file")
             self.assertEqual(snapshot(scratch), scratch_before)
 
+    def test_review_regressions_declared_assets_file_scratch_and_validate_output_guard(self) -> None:
+        base = load_fixture_json("valid_track3_hybrid.json")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # 1. Safe relative declared_assets containing 'home' or 'users' segments must PASS
+            ok_rel = copy.deepcopy(base)
+            ok_rel["declared_assets"] = ["assets/home/hero.png", "assets/users/list.mp4"]
+            p_ok = run_cli(["validate", "-", "--project-root", str(root), "--json"], input_bytes=json.dumps(ok_rel).encode("utf-8"))
+            self.assertEqual(p_ok.returncode, 0, p_ok.stdout.decode("utf-8", errors="replace"))
+
+            # 2. Root-relative leading '/' or '\\' declared_assets must FAIL
+            for bad_asset in ("/etc/passwd.png", "\\Windows\\win.png", "../escape.mp4"):
+                bad_bp = copy.deepcopy(base)
+                bad_bp["declared_assets"] = [bad_asset]
+                p_bad = run_cli(["validate", "-", "--project-root", str(root), "--json"], input_bytes=json.dumps(bad_bp).encode("utf-8"))
+                self.assertEqual(p_bad.returncode, 1, f"Expected reject for declared_asset={bad_asset!r}")
+
+            # 3. Existing regular file at scratch_dir path must FAIL validate and plan-cleanup
+            existing_file = root / "not-a-dir.txt"
+            existing_file.write_text("file", encoding="utf-8")
+            file_bp = copy.deepcopy(base)
+            file_bp["scratch_dir"] = "not-a-dir.txt"
+            for subcmd in ("validate", "plan-cleanup"):
+                p_f = run_cli([subcmd, "-", "--project-root", str(root), "--json"], input_bytes=json.dumps(file_bp).encode("utf-8"))
+                self.assertEqual(p_f.returncode, 1, f"{subcmd} must reject existing regular file as scratch_dir")
+
+            # 4. validate and compile refuse --output inside scratch_dir (exit 2)
+            scratch = root / ".code-video-scratch" / "cli-demo"
+            scratch.mkdir(parents=True)
+            bad_out = scratch / "report.json"
+            raw_bp = json.dumps(base).encode("utf-8")
+            for subcmd in ("validate", "compile"):
+                p_out = run_cli([subcmd, "-", "--project-root", str(root), "--output", str(bad_out)], input_bytes=raw_bp)
+                self.assertEqual(p_out.returncode, 2, f"{subcmd} must exit 2 when --output targets scratch_dir")
+                self.assertFalse(bad_out.exists())
+
+            # 5. doctor supports macos x86_64 metal consistency
+            p_mac_x64 = run_cli(
+                [
+                    "doctor",
+                    "--track",
+                    "track1_3d",
+                    "--probe-os",
+                    "macos",
+                    "--probe-arch",
+                    "x86_64",
+                    "--probe-free-gb",
+                    "30.0",
+                    "--probe-tools",
+                    "clang++,metal,ffmpeg",
+                    "--json",
+                ]
+            )
+            self.assertEqual(p_mac_x64.returncode, 0)
+            self.assertEqual(decode_json_stdout(p_mac_x64)["tracks"]["track1_3d"]["selected_backend"], "metal")
+
 
 if __name__ == "__main__":
     unittest.main()

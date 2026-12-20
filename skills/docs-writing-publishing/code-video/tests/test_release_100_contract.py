@@ -15,7 +15,7 @@ SKILLS_ROOT = REPO_ROOT / "skills"
 
 # Zero-exemption privacy & credential scan patterns (applied to every file under SKILL_DIR)
 USER_PATH_PATTERNS = (
-    re.compile(r"(?<![A-Za-z0-9_])[A-Za-z]:[/\\]Users[/\\][^/\\\s\"'<>|]+"),
+    re.compile(r"(?<![A-Za-z0-9_])[A-Za-z]:[/\\]Users[/\\][^/\\\s\"'<>|]+", re.IGNORECASE),
     re.compile(r"(?<![A-Za-z0-9_:/])/Users/[A-Za-z0-9._-]+(?:/|[\s\"'<>]|$)"),
     re.compile(r"(?<![A-Za-z0-9_:/])/home/[A-Za-z0-9._-]+(?:/|[\s\"'<>]|$)"),
 )

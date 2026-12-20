@@ -48,9 +48,6 @@ DISK_WARN_3D_GB = 20
 DISK_BLOCK_3D_GB = 10
 TIMELINE_EPS = 1e-6
 
-WINDOWS_USER_PATH_HINTS = ("c:\\users\\", "c:/users/")
-POSIX_USER_PATH_HINTS = ("/users/", "/home/")
-
 
 def configure_stdio() -> None:
     for stream in (sys.stdout, sys.stderr):
@@ -125,25 +122,22 @@ def is_link_or_junction(path: str | Path) -> bool:
     return False
 
 
-def is_strictly_under(child: Path, base: Path) -> bool:
-    c = norm_fs_path(child)
+def _base_prefix(base: Path) -> tuple[str, str]:
     b = norm_fs_path(base)
     sep = os.sep
-    if not b.endswith(sep):
-        b_prefix = b + sep
-    else:
-        b_prefix = b
+    return b, b if b.endswith(sep) else b + sep
+
+
+def is_strictly_under(child: Path, base: Path) -> bool:
+    c = norm_fs_path(child)
+    _, b_prefix = _base_prefix(base)
     return c.startswith(b_prefix)
 
 
 def is_same_or_under(child: Path, base: Path) -> bool:
     c = norm_fs_path(child)
-    b = norm_fs_path(base)
-    if c == b:
-        return True
-    sep = os.sep
-    b_prefix = b if b.endswith(sep) else b + sep
-    return c.startswith(b_prefix)
+    b, b_prefix = _base_prefix(base)
+    return c == b or c.startswith(b_prefix)
 
 
 def _has_windows_drive_or_unc(raw: str) -> bool:
@@ -198,6 +192,8 @@ def resolve_safe_scratch_dir(raw_scratch: Any, project_root: Path) -> tuple[Path
     resolved = Path(os.path.realpath(str(cur)))
     if not is_strictly_under(resolved, root_real):
         return None, [f"scratch_dir '{cleaned}' resolves outside project_root"]
+    if resolved.exists() and not resolved.is_dir():
+        return None, [f"scratch_dir '{cleaned}' points to an existing file rather than a directory"]
 
     return resolved, errors
 
@@ -264,6 +260,8 @@ def _probe_live_tools(os_name: str) -> set[str]:
         "g++": ("g++",),
         "cl": ("cl",),
         "vulkan": ("vulkaninfo", "glslc", "glslangValidator"),
+        "opengl": ("glxinfo", "wglinfo", "eglinfo"),
+        "webgpu": ("tint", "dawn", "wgpu-info"),
         "chromium": ("chromium", "chromium-browser", "google-chrome", "chrome", "msedge"),
         "playwright": ("playwright",),
         "node": ("node",),
@@ -273,10 +271,24 @@ def _probe_live_tools(os_name: str) -> set[str]:
     for canonical, candidates in binary_map.items():
         if any(shutil.which(cmd) for cmd in candidates):
             found.add(canonical)
-    if os_name == "macos" and shutil.which("xcrun"):
-        found.add("metal")
+    if os_name == "macos":
+        if shutil.which("xcrun"):
+            found.add("metal")
+        if Path("/System/Library/Frameworks/OpenGL.framework").exists():
+            found.add("opengl")
+    elif os_name == "windows":
+        sys_root = os.environ.get("SystemRoot")
+        if sys_root and (Path(sys_root) / "System32" / "opengl32.dll").is_file():
+            found.add("opengl")
+    elif os_name == "linux":
+        for gl_lib in ("/usr/lib/x86_64-linux-gnu/libGL.so.1", "/usr/lib/aarch64-linux-gnu/libGL.so.1", "/usr/lib64/libGL.so.1"):
+            if Path(gl_lib).exists():
+                found.add("opengl")
+                break
     if os.environ.get("VULKAN_SDK"):
         found.add("vulkan")
+    if os.environ.get("DAWN_ROOT") or os.environ.get("WGPU_NATIVE_PATH"):
+        found.add("webgpu")
     return found
 
 
@@ -286,7 +298,7 @@ def _evaluate_track_toolchain(track: str, os_name: str, arch: str, tools: set[st
     has_ffmpeg = "ffmpeg" in tools
 
     if track == "track1_3d":
-        if os_name == "macos" and arch == "arm64":
+        if os_name == "macos":
             primary_backend = "metal"
             primary_ready = has_cpp and ("metal" in tools) and has_ffmpeg
             primary_missing = [
@@ -490,9 +502,35 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 # --- validate implementation ---
 
 
-def _looks_like_user_home_path(text: str) -> bool:
-    low = text.lower()
-    return any(hint in low for hint in WINDOWS_USER_PATH_HINTS + POSIX_USER_PATH_HINTS)
+def _validate_declared_assets(raw_assets: Any, asset_mode: Any) -> tuple[list[str], list[str]]:
+    """Validate declared_assets entries as safe relative paths matching asset_mode."""
+    errors: list[str] = []
+    normalized: list[str] = []
+    if not isinstance(raw_assets, list) or not all(isinstance(a, str) and a.strip() for a in raw_assets):
+        return [], ["declared_assets must be a list of non-empty relative path strings"]
+
+    for asset in raw_assets:
+        cleaned = asset.strip()
+        if (
+            cleaned.startswith(("/", "\\"))
+            or Path(cleaned).is_absolute()
+            or _has_windows_drive_or_unc(cleaned)
+            or ".." in PurePosixPath(cleaned.replace("\\", "/")).parts
+        ):
+            errors.append(f"declared_assets entry '{cleaned}' must be a safe relative path without leading slash or '..'")
+            continue
+        if any(pat.search(cleaned) for pat in _USER_PATH_PATTERNS):
+            errors.append(f"declared_assets entry '{cleaned}' must not contain host user directory paths")
+            continue
+        normalized.append(_normalize_asset_ref(cleaned))
+
+    if asset_mode == "pure_code" and raw_assets:
+        errors.append(
+            "asset_mode 'pure_code' forbids declared_assets; remove them or explicitly switch to asset_mode='hybrid'"
+        )
+    if asset_mode == "hybrid" and not raw_assets:
+        errors.append("asset_mode 'hybrid' requires at least one allowlisted path in declared_assets")
+    return normalized, errors
 
 
 def validate_blueprint_data(data: dict[str, Any], project_root: Path) -> tuple[bool, list[str], list[str], Path | None]:
@@ -535,21 +573,8 @@ def validate_blueprint_data(data: dict[str, Any], project_root: Path) -> tuple[b
     if asset_mode not in VALID_ASSET_MODES:
         errors.append(f"asset_mode must be one of {list(VALID_ASSET_MODES)}, got {asset_mode!r}")
 
-    declared_assets = data.get("declared_assets", [])
-    if not isinstance(declared_assets, list) or not all(isinstance(a, str) and a.strip() for a in declared_assets):
-        errors.append("declared_assets must be a list of non-empty relative path strings")
-    else:
-        for asset in declared_assets:
-            if ".." in PurePosixPath(asset.replace("\\", "/")).parts or Path(asset).is_absolute() or _has_windows_drive_or_unc(asset):
-                errors.append(f"declared_assets entry '{asset}' must be a safe relative path without '..'")
-            elif _looks_like_user_home_path(asset):
-                errors.append(f"declared_assets entry '{asset}' must not contain host user directory paths")
-        if asset_mode == "pure_code" and declared_assets:
-            errors.append(
-                "asset_mode 'pure_code' forbids declared_assets; remove them or explicitly switch to asset_mode='hybrid'"
-            )
-        if asset_mode == "hybrid" and not declared_assets:
-            errors.append("asset_mode 'hybrid' requires at least one allowlisted path in declared_assets")
+    _, asset_errors = _validate_declared_assets(data.get("declared_assets", []), asset_mode)
+    errors.extend(asset_errors)
 
     # Resolution & FPS
     res = data.get("resolution")
@@ -668,6 +693,13 @@ def cmd_validate(args: argparse.Namespace) -> int:
         return 2
 
     ok, errors, warnings, resolved_scratch = validate_blueprint_data(data, project_root)
+    if args.output and resolved_scratch is not None and _output_targets_scratch(args.output, resolved_scratch):
+        print(
+            "Error: --output must not point inside scratch_dir (CLI writes only outside scratch_dir).",
+            file=sys.stderr,
+        )
+        return 2
+
     rel_scratch = None
     if resolved_scratch is not None:
         rel_scratch = resolved_scratch.relative_to(project_root).as_posix()
@@ -803,8 +835,8 @@ def compile_blueprint_prompt(data: dict[str, Any], *, profile: str, rel_scratch:
     character_line = (
         "- **Procedural character requirement**: Build hierarchical IK + skeletal skinning + phase-driven gait control, "
         "and emit a standalone local interactive slow-motion/pose-switching preview HTML page alongside the Contact Sheet Gate."
-        if (character_rig or track == "track1_3d")
-        else "- If articulated characters are introduced later, pair procedural IK/skinning with an interactive slow-motion pose-preview page."
+        if character_rig
+        else "- If articulated characters are introduced later, pair procedural IK/skinning/gait with a standalone local slow-motion pose-preview page."
     )
 
     track_lines = "\n".join(f"- {item}" for item in TRACK_DIRECTIVES[track])
@@ -896,6 +928,13 @@ def cmd_compile(args: argparse.Namespace) -> int:
         effective["profile"] = args.profile
 
     ok, errors, _warnings, resolved_scratch = validate_blueprint_data(effective, project_root)
+    if args.output and resolved_scratch is not None and _output_targets_scratch(args.output, resolved_scratch):
+        print(
+            "Error: --output must not point inside scratch_dir (CLI writes only outside scratch_dir).",
+            file=sys.stderr,
+        )
+        return 2
+
     if not ok or resolved_scratch is None:
         payload = {"ok": False, "command": "compile", "errors": errors}
         human = "FAIL: Cannot compile invalid Video Blueprint:\n" + "\n".join(f"  - {e}" for e in errors)
@@ -945,11 +984,13 @@ _BASE64_RASTER_RE = re.compile(r"data:image/(?:png|jpeg|jpg|webp|gif);base64,[A-
 _ASSET_EXT_PATTERN = r"[^\s\"'()<>]+?\.(?:png|jpe?g|webp|gif|bmp|mp4|mov|webm|mkv)"
 _ASSET_LOAD_PATTERNS = (
     re.compile(rf"""(?ix)<(?:img|video|source)\b[^>]*\bsrc\s*=\s*["']({_ASSET_EXT_PATTERN})["']"""),
+    re.compile(rf"""(?ix)<image\b[^>]*\b(?:xlink:)?href\s*=\s*["']({_ASSET_EXT_PATTERN})["']"""),
+    re.compile(rf"""(?ix)\burl\(\s*["']?({_ASSET_EXT_PATTERN})["']?\s*\)"""),
     re.compile(rf"""(?ix)\b(?:loadImage|stbi_load|TextureLoader\s*\(\s*\)\.load)\s*\(\s*["']({_ASSET_EXT_PATTERN})["']"""),
     re.compile(rf"""(?ix)\.\s*src\s*=\s*["']({_ASSET_EXT_PATTERN})["']"""),
 )
 _USER_PATH_PATTERNS = (
-    re.compile(r"(?<![A-Za-z0-9_])[A-Za-z]:[/\\]Users[/\\][^/\\\s\"'<>|]+"),
+    re.compile(r"(?<![A-Za-z0-9_])[A-Za-z]:[/\\]Users[/\\][^/\\\s\"'<>|]+", re.IGNORECASE),
     re.compile(r"(?<![A-Za-z0-9_:/])/Users/[A-Za-z0-9._-]+(?:/|[\s\"'<>]|$)"),
     re.compile(r"(?<![A-Za-z0-9_:/])/home/[A-Za-z0-9._-]+(?:/|[\s\"'<>]|$)"),
 )
@@ -984,6 +1025,104 @@ def _normalize_asset_ref(raw: str) -> str:
 
 def _line_number_at(text: str, offset: int) -> int:
     return text.count("\n", 0, offset) + 1
+
+
+def _mask_js_comments(text: str) -> str:
+    """Replace // and /* */ comments outside string literals with spaces, preserving offsets & newlines."""
+    out = list(text)
+    n = len(text)
+    i = 0
+    in_single = False
+    in_double = False
+    in_template = False
+    escaped = False
+    while i < n:
+        ch = text[i]
+        if escaped:
+            escaped = False
+            i += 1
+            continue
+        if (in_single or in_double or in_template) and ch == "\\":
+            escaped = True
+            i += 1
+            continue
+        if in_single:
+            if ch == "'":
+                in_single = False
+            i += 1
+            continue
+        if in_double:
+            if ch == '"':
+                in_double = False
+            i += 1
+            continue
+        if in_template:
+            if ch == "`":
+                in_template = False
+            i += 1
+            continue
+        if ch == "'":
+            in_single = True
+            i += 1
+            continue
+        if ch == '"':
+            in_double = True
+            i += 1
+            continue
+        if ch == "`":
+            in_template = True
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "/":
+            # Preserve URL schemes like http:// or https://
+            if i > 0 and text[i - 1] == ":":
+                i += 2
+                continue
+            while i < n and text[i] != "\n":
+                out[i] = " "
+                i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            out[i] = " "
+            out[i + 1] = " "
+            i += 2
+            while i < n:
+                if text[i] == "*" and i + 1 < n and text[i + 1] == "/":
+                    out[i] = " "
+                    out[i + 1] = " "
+                    i += 2
+                    break
+                if text[i] != "\n":
+                    out[i] = " "
+                i += 1
+            continue
+        i += 1
+    return "".join(out)
+
+
+_SCRIPT_BLOCK_RE = re.compile(r"<script\b[^>]*>(.*?)</script>", re.IGNORECASE | re.DOTALL)
+
+
+def _mask_js_in_source(text: str) -> str:
+    """Mask JS comments inside <script> blocks for HTML, or full text for standalone scripts, preserving offsets."""
+    matches = list(_SCRIPT_BLOCK_RE.finditer(text))
+    if not matches:
+        return _mask_js_comments(text)
+    pieces: list[str] = []
+    cursor = 0
+    for m in matches:
+        s_start, s_end = m.start(1), m.end(1)
+        pieces.append(text[cursor:s_start])
+        pieces.append(_mask_js_comments(text[s_start:s_end]))
+        cursor = s_end
+    pieces.append(text[cursor:])
+    return "".join(pieces)
+def _mask_css_comments(css: str) -> str:
+    return re.sub(
+        r"/\*[\s\S]*?\*/",
+        lambda m: "".join("\n" if c == "\n" else " " for c in m.group(0)),
+        css,
+    )
 
 
 def _find_matching_brace(text: str, open_brace_idx: int) -> int:
@@ -1027,11 +1166,11 @@ def _find_matching_brace(text: str, open_brace_idx: int) -> int:
     return len(text) - 1
 
 
-def _preview_guard_spans(text: str) -> list[tuple[int, int]]:
+def _preview_guard_spans(masked_text: str) -> list[tuple[int, int]]:
     spans: list[tuple[int, int]] = []
-    for match in _PREVIEW_GUARD_RE.finditer(text):
+    for match in _PREVIEW_GUARD_RE.finditer(masked_text):
         brace_idx = match.end() - 1
-        close_idx = _find_matching_brace(text, brace_idx)
+        close_idx = _find_matching_brace(masked_text, brace_idx)
         spans.append((brace_idx, close_idx))
     return spans
 
@@ -1040,11 +1179,24 @@ def _in_any_span(pos: int, spans: list[tuple[int, int]]) -> bool:
     return any(start <= pos <= end for start, end in spans)
 
 
+_PREVIEW_CONTROLS_SELECTOR_RE = re.compile(
+    r"^\.preview-controls(?![A-Za-z0-9_-])"
+    r"(?:(?:\.[A-Za-z0-9_-]+|:[A-Za-z0-9_()+-]+|\[[^\]]+\])*)"
+    r"(?:\s*(?:>|\s)\s*[A-Za-z0-9_.*#:\[\]=\"'()+-]+)*$"
+)
+
+
 def _is_preview_controls_selector(selector_group: str) -> bool:
     parts = [part.strip() for part in selector_group.split(",") if part.strip()]
     if not parts:
         return False
-    return all(".preview-controls" in part for part in parts)
+    for part in parts:
+        # Reject sibling combinators (~ or +) that escape .preview-controls and prefix collisions like .preview-controls-stage
+        if re.search(r"[~+]", part):
+            return False
+        if not _PREVIEW_CONTROLS_SELECTOR_RE.fullmatch(part):
+            return False
+    return True
 
 
 def _audit_css_blocks(text: str, violations: list[dict[str, Any]]) -> None:
@@ -1056,7 +1208,8 @@ def _audit_css_blocks(text: str, violations: list[dict[str, Any]]) -> None:
         if "<html" not in text.lower() and "<script" not in text.lower():
             blocks.append((text, 0))
 
-    for css, base_offset in blocks:
+    for raw_css, base_offset in blocks:
+        css = _mask_css_comments(raw_css)
         for kf in _CSS_KEYFRAMES_RE.finditer(css):
             violations.append(
                 {
@@ -1067,7 +1220,12 @@ def _audit_css_blocks(text: str, violations: list[dict[str, Any]]) -> None:
                 }
             )
         # Strip @keyframes blocks before inspecting property rules to avoid double-matching inner frames
-        cleaned_css = re.sub(r"@keyframes\s+[A-Za-z0-9_-]+\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}", lambda m: " " * len(m.group(0)), css, flags=re.IGNORECASE | re.DOTALL)
+        cleaned_css = re.sub(
+            r"@keyframes\s+[A-Za-z0-9_-]+\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}",
+            lambda m: "".join("\n" if c == "\n" else " " for c in m.group(0)),
+            css,
+            flags=re.IGNORECASE | re.DOTALL,
+        )
         for rule in _CSS_RULE_RE.finditer(cleaned_css):
             selector = rule.group(1).strip()
             body = rule.group(2)
@@ -1114,8 +1272,9 @@ def audit_source_text(
             }
         )
 
-    preview_spans = _preview_guard_spans(text)
-    for match in re.finditer(r"\brequestAnimationFrame\s*\(", text):
+    masked_js = _mask_js_in_source(text)
+    preview_spans = _preview_guard_spans(masked_js)
+    for match in re.finditer(r"\brequestAnimationFrame\s*\(", masked_js):
         if _in_any_span(match.start(), preview_spans):
             continue
         violations.append(
@@ -1216,6 +1375,13 @@ def cmd_audit(args: argparse.Namespace) -> int:
     mode = args.mode
     declared_assets: set[str] = set()
 
+    if args.source == "-" and args.blueprint == "-":
+        print(
+            "Error: cannot read both source and --blueprint from '-' stdin simultaneously.",
+            file=sys.stderr,
+        )
+        return 2
+
     if mode == "hybrid":
         if not args.blueprint:
             print(
@@ -1227,11 +1393,17 @@ def cmd_audit(args: argparse.Namespace) -> int:
         if bp_err is not None or bp_data is None:
             print(f"Error loading --blueprint: {bp_err}", file=sys.stderr)
             return 2
-        raw_assets = bp_data.get("declared_assets")
-        if not isinstance(raw_assets, list) or not all(isinstance(a, str) and a.strip() for a in raw_assets):
-            print("Error: --blueprint must declare a list of string paths in declared_assets.", file=sys.stderr)
+        if bp_data.get("asset_mode") != "hybrid":
+            print(
+                "Error: --mode hybrid requires a blueprint with asset_mode='hybrid' (fail-closed).",
+                file=sys.stderr,
+            )
             return 2
-        declared_assets = {_normalize_asset_ref(a) for a in raw_assets}
+        norm_assets, asset_errors = _validate_declared_assets(bp_data.get("declared_assets"), "hybrid")
+        if asset_errors:
+            print("Error in --blueprint declared_assets: " + "; ".join(asset_errors), file=sys.stderr)
+            return 2
+        declared_assets = set(norm_assets)
     elif args.blueprint:
         bp_data, bp_err = load_json_input(args.blueprint)
         if bp_err is not None or bp_data is None:

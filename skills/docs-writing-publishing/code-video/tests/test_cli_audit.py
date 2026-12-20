@@ -169,6 +169,7 @@ class TestCodeVideoAuditAndTracks(unittest.TestCase):
     def test_audit_catches_runtime_synthesized_host_paths_and_secrets(self) -> None:
         # Dynamically concatenate synthetic fragments at runtime so repo files remain zero-literal
         win_path = "C:" + "\\" + "Us" + "ers" + "\\" + "alice" + "\\" + "Desktop" + "\\" + "demo.mp4"
+        win_path_lower = "c:" + "\\" + "us" + "ers" + "\\" + "alice" + "\\" + "demo.mp4"
         mac_path = "/" + "Us" + "ers" + "/" + "bob" + "/" + "Movies" + "/" + "raw.mov"
         lin_path = "/" + "ho" + "me" + "/" + "charlie" + "/" + "clips" + "/" + "out.mp4"
         fake_sk = "sk" + "-" + "live" + "1234567890abcdef12345678"
@@ -176,6 +177,7 @@ class TestCodeVideoAuditAndTracks(unittest.TestCase):
 
         for label, snippet, expected_rule in (
             ("win_user_path", f'const p = "{win_path}";\n', "priv_user_path"),
+            ("win_user_path_lower", f'const p = "{win_path_lower}";\n', "priv_user_path"),
             ("mac_user_path", f'const p = "{mac_path}";\n', "priv_user_path"),
             ("lin_user_path", f'const p = "{lin_path}";\n', "priv_user_path"),
             ("openai_style_key", f'const k = "{fake_sk}";\n', "priv_secret_token"),
@@ -185,6 +187,60 @@ class TestCodeVideoAuditAndTracks(unittest.TestCase):
             self.assertEqual(proc.returncode, 1, f"{label} should exit 1")
             rules = {v["rule"] for v in decode_json_stdout(proc)["violations"]}
             self.assertIn(expected_rule, rules, f"{label} missing rule {expected_rule}: {rules}")
+
+    def test_audit_blocks_comment_selector_css_svg_and_hybrid_bypass_edge_cases(self) -> None:
+        # 1. JS apostrophe in comment inside preview guard must NOT allow unguarded rAF after closing brace
+        raf_comment_bypass = (
+            "<!doctype html><html><body><div>Don't break</div><script>\n"
+            "if (!IS_RENDER) { // don't stop preview\n  requestAnimationFrame(loop);\n}\n"
+            "function renderFrame() { requestAnimationFrame(renderFrame); }\n"
+            "</script></body></html>\n"
+        )
+        p_raf = run_cli(["audit", "-", "--json"], input_bytes=raf_comment_bypass.encode("utf-8"))
+        self.assertEqual(p_raf.returncode, 1)
+        self.assertIn("det_raf_in_render", {v["rule"] for v in decode_json_stdout(p_raf)["violations"]})
+
+        # 2. Commented fake preview guard must NOT create an allowlist span
+        commented_guard = (
+            "<script>\n// if (!IS_RENDER) {\nrequestAnimationFrame(tick);\n</script>\n"
+        )
+        p_cg = run_cli(["audit", "-", "--json"], input_bytes=commented_guard.encode("utf-8"))
+        self.assertEqual(p_cg.returncode, 1)
+        self.assertIn("det_raf_in_render", {v["rule"] for v in decode_json_stdout(p_cg)["violations"]})
+
+        # 3. CSS selector bypasses (.preview-controls ~ .stage, .preview-controls-stage, comment spoofing) must FAIL
+        for label, css_rule in (
+            ("sibling_tilde", ".preview-controls ~ .stage { transition: opacity 0.3s; }"),
+            ("prefix_collision", ".preview-controls-stage { transition: transform 0.3s; }"),
+            ("comment_spoof", "/* .preview-controls */ .hero { transition: opacity 0.3s; }"),
+        ):
+            html = f"<style>{css_rule}</style>"
+            p_css = run_cli(["audit", "-", "--json"], input_bytes=html.encode("utf-8"))
+            self.assertEqual(p_css.returncode, 1, f"Expected CSS bypass '{label}' to fail audit")
+            self.assertIn("det_css_animation", {v["rule"] for v in decode_json_stdout(p_css)["violations"]})
+
+        # 4. CSS url() and SVG <image href=> raster pastes must be caught in pure_code
+        for label, snippet in (
+            ("css_url_png", '<style>.bg { background: url("assets/cheat.png"); }</style>'),
+            ("svg_image_href", '<svg><image href="assets/cheat2.jpg" width="100" height="100"/></svg>'),
+        ):
+            p_img = run_cli(["audit", "-", "--mode", "pure_code", "--json"], input_bytes=snippet.encode("utf-8"))
+            self.assertEqual(p_img.returncode, 1, f"Expected '{label}' to fail pure_code audit")
+            self.assertIn("pc_static_asset", {v["rule"] for v in decode_json_stdout(p_img)["violations"]})
+
+        # 5. hybrid mode rejects pure_code blueprint and rejects dual '-' stdin conflict with exit 2
+        p_dual_stdin = run_cli(["audit", "-", "--mode", "hybrid", "--blueprint", "-"], input_bytes=b"ok")
+        self.assertEqual(p_dual_stdin.returncode, 2)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pure_bp = copy.deepcopy(load_fixture_json("valid_track2_windows.json"))
+            pure_bp["declared_assets"] = ["assets/clean-terminal-capture.mp4"]
+            bp_file = Path(tmp) / "pure_mismatch.json"
+            bp_file.write_text(json.dumps(pure_bp), encoding="utf-8")
+            p_mismatch = run_cli(
+                ["audit", str(FIXTURES_DIR / "audit_hybrid_single_asset.html.txt"), "--mode", "hybrid", "--blueprint", str(bp_file)]
+            )
+            self.assertEqual(p_mismatch.returncode, 2)
 
 
 if __name__ == "__main__":

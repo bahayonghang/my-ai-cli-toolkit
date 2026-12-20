@@ -179,6 +179,17 @@ class TestCompileAndModes(unittest.TestCase):
             # Ensure the 4 profile compilations are materially distinct
             self.assertEqual(len(set(outputs_by_profile.values())), 4)
 
+            # Verify character_rig controls mandatory vs conditional IK/pose-preview wording
+            p_no_rig = run_cli(["compile", str(FIXTURES_DIR / "valid_track1_macos_metal.json"), "--project-root", str(root), "--json"])
+            self.assertEqual(p_no_rig.returncode, 0)
+            self.assertNotIn("Procedural character requirement", decode_json_stdout(p_no_rig)["prompt_markdown"])
+
+            rig_bp = copy.deepcopy(load_fixture_json("valid_track1_macos_metal.json"))
+            rig_bp["character_rig"] = True
+            p_with_rig = run_cli(["compile", "-", "--project-root", str(root), "--json"], input_bytes=json.dumps(rig_bp).encode("utf-8"))
+            self.assertEqual(p_with_rig.returncode, 0)
+            self.assertIn("Procedural character requirement", decode_json_stdout(p_with_rig)["prompt_markdown"])
+
     def test_compile_bom_stdin_output_lf_and_exit_codes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

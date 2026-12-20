@@ -50,7 +50,7 @@ Choose exactly one entry mode **before** probing host capabilities or touching t
 After selecting the mode, probe two axes independently:
 
 1. **Python CLI execution axis**:
-   - **Python available**: run `<skill-dir>/scripts/code_video_cli.py` (`doctor`, `validate`, `plan-cleanup`, plus upcoming `audit` and `compile`).
+   - **Python available**: run `<skill-dir>/scripts/code_video_cli.py` (`doctor`, `validate`, `compile`, `audit`, `plan-cleanup`).
    - **No Python execution (`no_python_exec`)**: degrade explicitly to `manual checklist only`—deliver a manual verification checklist (track/OS match, gapless **Beat Sheet**, **Pure-Code Contract**, **Deterministic Seek Contract**, **Contact Sheet Gate**, disk space) plus exact local CLI commands. Never claim automated preflight passed.
 2. **Local render toolchain axis**:
    - Evaluate the minimum toolchain for the chosen track and target OS. Check the primary backend first; if missing, evaluate the track's declared fallback backend next (for example, Track 1 without a C++ compiler still succeeds on `WebGL2 / Three.js` when Chromium/Playwright + FFmpeg are ready).
