@@ -78,8 +78,10 @@ def inline_targets(text: str) -> list[str]:
 
 def manifest_sha256(paths: list[Path], base: Path) -> str:
     h = hashlib.sha256()
-    for p in sorted(paths):
-        rel = p.relative_to(base).as_posix()
+    # The release manifest used Windows ordering, including the uppercase LICENSES directory.
+    relative_paths = (p.relative_to(base).as_posix() for p in paths)
+    for rel in sorted(relative_paths, key=lambda name: (name.casefold(), name)):
+        p = base / rel
         digest = hashlib.sha256(p.read_bytes()).hexdigest()
         h.update(f"{rel}\0{digest}\n".encode("utf-8"))
     return h.hexdigest()
