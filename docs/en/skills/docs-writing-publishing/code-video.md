@@ -33,10 +33,12 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill code-video
 | Path | Type | Files | Notes |
 | --- | --- | ---: | --- |
 | `skills/docs-writing-publishing/code-video/agents` | directory | 1 | Companion agents |
-| `skills/docs-writing-publishing/code-video/evals` | directory | 1 | Evaluation samples |
+| `skills/docs-writing-publishing/code-video/evals` | directory | 2 | Evaluation samples |
+| `skills/docs-writing-publishing/code-video/README.md` | file | 1 | Top-level file |
 | `skills/docs-writing-publishing/code-video/references` | directory | 12 | Reference material |
+| `skills/docs-writing-publishing/code-video/reports` | directory | 4 | Top-level directory |
 | `skills/docs-writing-publishing/code-video/scripts` | directory | 1 | Executable scripts |
-| `skills/docs-writing-publishing/code-video/tests` | directory | 14 | Automated tests |
+| `skills/docs-writing-publishing/code-video/tests` | directory | 15 | Automated tests |
 
 ## Scripts, references, and test resources
 

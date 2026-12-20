@@ -33,10 +33,12 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill code-video
 | 路径 | 类型 | 文件数 | 说明 |
 | --- | --- | ---: | --- |
 | `skills/docs-writing-publishing/code-video/agents` | 目录 | 1 | 配套 agent |
-| `skills/docs-writing-publishing/code-video/evals` | 目录 | 1 | 评测样例 |
+| `skills/docs-writing-publishing/code-video/evals` | 目录 | 2 | 评测样例 |
+| `skills/docs-writing-publishing/code-video/README.md` | 文件 | 1 | 顶层文件 |
 | `skills/docs-writing-publishing/code-video/references` | 目录 | 12 | 引用资料 |
+| `skills/docs-writing-publishing/code-video/reports` | 目录 | 4 | 顶层目录 |
 | `skills/docs-writing-publishing/code-video/scripts` | 目录 | 1 | 可执行脚本 |
-| `skills/docs-writing-publishing/code-video/tests` | 目录 | 14 | 自动化测试 |
+| `skills/docs-writing-publishing/code-video/tests` | 目录 | 15 | 自动化测试 |
 
 ## 脚本、引用与测试资源
 
