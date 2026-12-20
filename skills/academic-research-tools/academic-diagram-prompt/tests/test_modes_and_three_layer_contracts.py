@@ -11,37 +11,15 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import shutil
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-SKILL_DIR = Path(__file__).resolve().parents[1]
-CLI_PATH = SKILL_DIR / "scripts" / "diagram_prompt_cli.py"
-FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
+from _helpers import FIXTURES_DIR, SKILL_DIR, run_cli
+
 REFERENCES_DIR = SKILL_DIR / "references"
 MODES_DIR = REFERENCES_DIR / "modes"
-
-
-def run_cli(
-    args: list[str],
-    *,
-    input_bytes: bytes | None = None,
-    cwd: Path | None = None,
-) -> subprocess.CompletedProcess[bytes]:
-    env = dict(os.environ)
-    env["PYTHONUTF8"] = "1"
-    return subprocess.run(
-        [sys.executable, "-X", "utf8", str(CLI_PATH), *args],
-        input=input_bytes,
-        capture_output=True,
-        cwd=str(cwd) if cwd else None,
-        env=env,
-        check=False,
-    )
 
 
 def snapshot_dir(root: Path) -> dict[str, str]:
@@ -150,6 +128,32 @@ class TestModesAndThreeLayerContracts(unittest.TestCase):
         # Duplicate '-' stdin for check-delta exits 2
         dup_stdin = run_cli(["check-delta", "-", "-"])
         self.assertEqual(dup_stdin.returncode, 2)
+
+        # Locked node label/region edit, locked edge style edit, and locked_fields drift MUST fail check-delta
+        with tempfile.TemporaryDirectory() as tmp:
+            prev = json.loads(base_path.read_text(encoding="utf-8"))
+            prev["locked_fields"] = ["preset", "aspect_ratio", "reading_order"]
+            prev_file = Path(tmp) / "prev_locked.json"
+            prev_file.write_text(json.dumps(prev, ensure_ascii=False), encoding="utf-8", newline="\n")
+
+            mut_node = json.loads(json.dumps(prev))
+            mut_node["nodes"][2]["label"] = "Renamed Attention"
+            mut_node["visible_text"].append("Renamed Attention")
+            res_mn = run_cli(["check-delta", str(prev_file), "-", "--json"], input_bytes=json.dumps(mut_node).encode("utf-8"))
+            self.assertEqual(res_mn.returncode, 1)
+            self.assertIn("locked_node_modified", {e["code"] for e in json.loads(res_mn.stdout.decode("utf-8"))["errors"]})
+
+            mut_edge = json.loads(json.dumps(prev))
+            mut_edge["edges"][0]["style"] = "dashed"
+            res_me = run_cli(["check-delta", str(prev_file), "-", "--json"], input_bytes=json.dumps(mut_edge).encode("utf-8"))
+            self.assertEqual(res_me.returncode, 1)
+            self.assertIn("locked_edge_modified", {e["code"] for e in json.loads(res_me.stdout.decode("utf-8"))["errors"]})
+
+            mut_field = json.loads(json.dumps(prev))
+            mut_field["aspect_ratio"] = "21:9"
+            res_mf = run_cli(["check-delta", str(prev_file), "-", "--json"], input_bytes=json.dumps(mut_field).encode("utf-8"))
+            self.assertEqual(res_mf.returncode, 1)
+            self.assertIn("locked_field_changed", {e["code"] for e in json.loads(res_mf.stdout.decode("utf-8"))["errors"]})
 
     def test_layer3_diagnose_cli_zero_write_workspace_snapshot(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

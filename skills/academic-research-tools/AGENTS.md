@@ -56,13 +56,22 @@ for heavy content + bundled `scripts`, `tests`, and `evals`.
   `test-prompts.json`.
 - Keep prompts in their natural language; write `expected_output` and
   `assertions` in English.
-- Cover all four internal modes (`advise`, `journal-spec`, `from-data`,
-  `from-image`), the display branch of `from-data`, the explicit-journal
-  precedence rule, and create/review behavior. Include at
-  least two near-neighbor routing negatives: single-paper reading belongs to
-  `literature-mentor`, and multi-paper synthesis stays outside this skill.
-  That synthesis job is `idea-bib-review` only when the user already supplied
-  an argument and BibTeX.
+- Cover each skill's core modes and boundary rules:
+  - `academic-figure`: all four internal modes (`advise`, `journal-spec`,
+    `from-data`, `from-image`), the display branch of `from-data`, the
+    explicit-journal precedence rule for data charts, create/review behavior,
+    and Figure Intent Pre-Routing to `academic-diagram-prompt` for graphical
+    abstracts and architecture diagrams.
+  - `academic-diagram-prompt`: all four modes (`construct`, `diagnose`,
+    `revise`, `from-reference`), 4+1 Visual Grammar Presets, independent
+    two-axis degradation (`no_python_exec` and `no_native_image_gen`),
+    prompt-only stop, and bounded Four-Axis Veto Audit.
+  - Include near-neighbor routing negatives across skills: numeric data charts
+    belong to `academic-figure`, conceptual/architecture diagrams belong to
+    `academic-diagram-prompt`, single-paper reading belongs to
+    `literature-mentor`, and `idea-bib-review` applies only when the user
+    already supplies both an argument and BibTeX (general multi-paper synthesis
+    stays outside).
 - `just evals-check` checks this schema. It does not call a model.
   `scripts/check_skill_frontmatter.py` still validates only `SKILL.md` frontmatter, and
   `node-test` runs `tests/*.mjs`.

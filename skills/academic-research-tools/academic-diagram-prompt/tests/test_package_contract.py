@@ -5,30 +5,19 @@ from __future__ import annotations
 
 import re
 import unittest
-from pathlib import Path
 
-import yaml
+from _helpers import SKILL_DIR, has_bilingual_triggers, load_yaml_file, parse_frontmatter
 
-SKILL_DIR = Path(__file__).resolve().parents[1]
 SKILL_MD = SKILL_DIR / "SKILL.md"
 INTERFACE_YAML = SKILL_DIR / "agents" / "interface.yaml"
 
 REQUIRED_FRONTMATTER_KEYS = {"name", "description", "category", "tags", "version"}
 
 
-def parse_frontmatter(text: str) -> tuple[dict, str]:
-    assert text.startswith("---\n"), "SKILL.md must start with YAML frontmatter"
-    lines = text.splitlines()
-    end_idx = lines[1:].index("---") + 1
-    fm = yaml.safe_load("\n".join(lines[1:end_idx]))
-    body = "\n".join(lines[end_idx + 1 :])
-    return fm, body
-
-
 class TestPackageContract(unittest.TestCase):
     def test_skill_frontmatter_five_top_level_fields_and_no_redundant_manifests(self) -> None:
         self.assertTrue(SKILL_MD.is_file(), "SKILL.md missing")
-        fm, _ = parse_frontmatter(SKILL_MD.read_text(encoding="utf-8"))
+        fm, _ = parse_frontmatter(SKILL_MD)
         self.assertIsInstance(fm, dict)
         self.assertEqual(
             set(fm.keys()),
@@ -47,16 +36,14 @@ class TestPackageContract(unittest.TestCase):
         self.assertLessEqual(len(desc), 1024, f"description length {len(desc)} exceeds 1024")
         self.assertNotIn("<", desc)
         self.assertNotIn(">", desc)
-        # Bilingual triggers
-        self.assertTrue(re.search(r"[\u4e00-\u9fff]", desc), "description must include Chinese triggers")
-        self.assertTrue(re.search(r"[A-Za-z]{4,}", desc), "description must include English triggers")
+        self.assertTrue(has_bilingual_triggers(desc), "description must include bilingual Chinese and English triggers")
 
         # Single version source of truth: no manifest.json or package.json
         self.assertFalse((SKILL_DIR / "manifest.json").exists(), "manifest.json must not exist")
         self.assertFalse((SKILL_DIR / "package.json").exists(), "package.json must not exist")
 
     def test_skill_body_modes_dual_axis_and_script_path_conventions(self) -> None:
-        _, body = parse_frontmatter(SKILL_MD.read_text(encoding="utf-8"))
+        _, body = parse_frontmatter(SKILL_MD)
         for mode in ("construct", "diagnose", "revise", "from-reference"):
             self.assertIn(mode, body, f"SKILL.md must declare mode {mode}")
 
@@ -91,7 +78,7 @@ class TestPackageContract(unittest.TestCase):
 
     def test_agent_interface_aligns_with_category_contract(self) -> None:
         self.assertTrue(INTERFACE_YAML.is_file(), "agents/interface.yaml missing")
-        data = yaml.safe_load(INTERFACE_YAML.read_text(encoding="utf-8"))
+        data = load_yaml_file(INTERFACE_YAML)
         self.assertIsInstance(data, dict)
 
         for section in ("interface", "compatibility"):

@@ -5,39 +5,20 @@ from __future__ import annotations
 
 import ast
 import json
-import os
-import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-SKILL_DIR = Path(__file__).resolve().parents[1]
-CLI_PATH = SKILL_DIR / "scripts" / "diagram_prompt_cli.py"
-FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
-
-POSITIVE_START = "[POSITIVE_PROMPT_START]"
-POSITIVE_END = "[POSITIVE_PROMPT_END]"
-NEGATIVE_START = "[NEGATIVE_CONSTRAINTS_START]"
-NEGATIVE_END = "[NEGATIVE_CONSTRAINTS_END]"
-
-
-def run_cli(
-    args: list[str],
-    *,
-    input_bytes: bytes | None = None,
-    cwd: Path | None = None,
-) -> subprocess.CompletedProcess[bytes]:
-    env = dict(os.environ)
-    env["PYTHONUTF8"] = "1"
-    return subprocess.run(
-        [sys.executable, "-X", "utf8", str(CLI_PATH), *args],
-        input=input_bytes,
-        capture_output=True,
-        cwd=str(cwd) if cwd else None,
-        env=env,
-        check=False,
-    )
+from _helpers import (
+    CLI_PATH,
+    FIXTURES_DIR,
+    NEGATIVE_END,
+    NEGATIVE_START,
+    POSITIVE_END,
+    POSITIVE_START,
+    run_cli,
+)
 
 
 class TestDiagramPromptCli(unittest.TestCase):
@@ -193,19 +174,80 @@ class TestDiagramPromptCli(unittest.TestCase):
 
         violations = [
             ("raw_latex_command", clean + r" Show \theta and \mathbb{R}."),
+            ("raw_latex_extra_cmd", clean + r" Show \nabla and \partial loss."),
             ("raw_latex_subscript", clean + " Render F_{\\theta} directly."),
+            ("raw_latex_underscore", clean + " Show token z_t inside tray."),
             ("markdown_divider", "=== LAYOUT ===\n" + clean),
             ("markdown_heading", "## Purpose\n" + clean),
             ("markdown_list", clean + "\n- Input block\n- Output block"),
             ("negation_leak", clean + " Do not draw 3D gradients or shadows."),
+            ("negation_brand_logo", clean + " Never add brand logos or avoid vertical text."),
             ("engineering_scaffolding", clean + " Connect DataLoader to ConfigParser and Logger."),
             ("in_image_caption", clean + ' Add "Figure 1: Overall architecture" at the bottom.'),
             ("black_background", clean + " Set a black background with glowing lines."),
+            ("dark_background", clean + " Set a dark background canvas."),
         ]
         for case_name, text in violations:
             with self.subTest(case=case_name):
                 res = run_cli(["lint", "-", "--json"], input_bytes=text.encode("utf-8"))
                 self.assertEqual(res.returncode, 1, f"{case_name} should fail lint")
+
+    def test_lint_rejects_overlapping_markers_and_trailing_leakage(self) -> None:
+        clean = (
+            "Create a crisp publication-grade 16:9 academic architecture diagram on a pure white canvas. "
+            "Flow left to right across Input and Output stages using uniform thin vector arrows."
+        )
+        overlap = f"{POSITIVE_START}\n{clean}\n{NEGATIVE_START}{POSITIVE_END}\nAvoid black background.\n{NEGATIVE_END}\n"
+        self.assertEqual(run_cli(["lint", "-", "--json"], input_bytes=overlap.encode("utf-8")).returncode, 1)
+
+        trailing = (
+            f"{POSITIVE_START}\n{clean}\n{POSITIVE_END}\n\n"
+            f"{NEGATIVE_START}\nAvoid black background.\n{NEGATIVE_END}\n"
+            "Trailing leak: black background and F_{\\theta} with DataLoader.\n"
+        )
+        self.assertEqual(run_cli(["lint", "-", "--json"], input_bytes=trailing.encode("utf-8")).returncode, 1)
+
+    def test_validate_and_compile_review_edge_cases(self) -> None:
+        base = json.loads((FIXTURES_DIR / "valid_pipeline_telescoping.json").read_text(encoding="utf-8"))
+
+        # Rejects invalid reading_order, edge.style, zero/square aspect ratios, non-bool locked, and Markdown in blueprint
+        bad_mutations = [
+            ("bad_reading_order", lambda b: b.__setitem__("reading_order", "left-to-right on black background")),
+            ("bad_edge_style", lambda b: b["edges"][0].__setitem__("style", "black background")),
+            ("zero_ratio", lambda b: b.__setitem__("aspect_ratio", "0:0")),
+            ("square_2_2", lambda b: b.__setitem__("aspect_ratio", "2:2")),
+            ("non_bool_locked", lambda b: b["nodes"][0].__setitem__("locked", "true")),
+            ("markdown_in_purpose", lambda b: b.__setitem__("purpose", "## Heading\nPresent framework.")),
+        ]
+        for name, mutate in bad_mutations:
+            with self.subTest(case=name):
+                candidate = json.loads(json.dumps(base))
+                mutate(candidate)
+                res = run_cli(["validate", "-", "--json"], input_bytes=json.dumps(candidate).encode("utf-8"))
+                self.assertEqual(res.returncode, 1, f"{name} must fail validate")
+
+        # Justified 1:1 compiles as 'square 1:1' (not 'wide 1:1') and round-trips lint
+        sq = json.loads(json.dumps(base))
+        sq["aspect_ratio"] = "1:1"
+        sq["aspect_ratio_justification"] = "Explicit single-column square figure request."
+        comp_sq = run_cli(["compile", "-"], input_bytes=json.dumps(sq).encode("utf-8"))
+        self.assertEqual(comp_sq.returncode, 0, comp_sq.stdout.decode("utf-8", "replace"))
+        sq_out = comp_sq.stdout.decode("utf-8")
+        self.assertIn("square 1:1", sq_out)
+        self.assertNotIn("wide 1:1", sq_out)
+        self.assertEqual(run_cli(["lint", "-"], input_bytes=comp_sq.stdout).returncode, 0)
+
+        # Dense 9-edge blueprint splits edge sentences so compile + round-trip lint stays exit 0
+        dense = json.loads(json.dumps(base))
+        for i in range(1, 7):
+            nid = f"extra{i}"
+            label = f"Module {i}"
+            dense["nodes"].append({"id": nid, "region": "core_stage", "label": label})
+            dense["visible_text"].append(label)
+            dense["edges"].append({"source": "raw_seq", "target": nid, "style": "solid"})
+        comp_dense = run_cli(["compile", "-"], input_bytes=json.dumps(dense).encode("utf-8"))
+        self.assertEqual(comp_dense.returncode, 0, comp_dense.stdout.decode("utf-8", "replace"))
+        self.assertEqual(run_cli(["lint", "-"], input_bytes=comp_dense.stdout).returncode, 0)
 
     def test_lint_invalid_utf8_and_missing_file_exit_2(self) -> None:
         self.assertEqual(run_cli(["lint", "-"], input_bytes=b"\x80\xff").returncode, 2)

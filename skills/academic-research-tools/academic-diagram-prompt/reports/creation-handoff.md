@@ -38,7 +38,7 @@ Full candidate table, metric semantics, and public URLs live in [prior-art-resea
 ## Verification, Exporter Limitations & `missing evidence`
 
 - **Repository gates**: `just ci` (all 8 stages: `docs-check` + VitePress build, `skills-check`, `python-check`, `python-test`, `install-projects-test`, `node-test`, `evals-check`, `git diff --check`) — pass.
-- **Skill IR exporter limitation**: `reports/skill-ir.json` was generated directly via `qiaomu-meta`'s `export_skill_ir.py` without hand-editing. Its `package.version`, `owner`, `maturity_tier`, and `lifecycle_stage` fields remain `null` because `export_skill_ir.py` reads those fields exclusively from a Qiaomu `manifest.json`. Per `skills/academic-research-tools/AGENTS.md` and ADR-0007, this repository keeps `SKILL.md` frontmatter (`version: 1.0.0`) as the single version source of truth and intentionally omits `manifest.json` / `package.json`.
+- **Skill IR exporter limitation**: `reports/skill-ir.json` was generated directly via `qiaomu-meta`'s `export_skill_ir.py` without hand-editing. Its `package.version`, `owner`, `maturity_tier`, and `lifecycle_stage` fields remain `null` because `export_skill_ir.py` reads those fields exclusively from a Qiaomu `manifest.json`, and its relative `resources.*` entries retain host OS path separators produced by the exporter. Per `skills/academic-research-tools/AGENTS.md` and ADR-0007, this repository keeps `SKILL.md` frontmatter (`version: 1.0.0`) as the single version source of truth and intentionally omits `manifest.json` / `package.json`.
 - **Explicit `missing evidence` items**:
   1. Live image-generation model comparison (Gemini / Nano Banana, GPT-image, etc.): `missing evidence`.
   2. Human blind aesthetic evaluation: `missing evidence`.

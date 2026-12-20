@@ -38,7 +38,7 @@ When the user specifies neither a preset nor a reference image, auto-select **on
 
 - **Canvas & Containers**: Pure white canvas (`#FFFFFF`) with light-neutral horizontal sequence trays (`#F1F5F9`, crisp thin borders) holding compact saturated rounded token/symbol chips (uniform pill height and width). Frozen foundation-model backbones use compact dark-charcoal anchor blocks (`#1E293B`) with high-contrast white labels **confined strictly to the small frozen-module chip** (the global canvas remains pure white).
 - **Semantic Hue Budget**: Distinct saturated chip colors per modality (e.g. visual tokens vs text tokens vs special control tokens) from a colorblind-safe palette, contrasted against neutral grey structural trays.
-- **Typography**: Crisp geometric sans-serif with monospace-like legibility on short mathematical tokens (`x₁`, `z_t`, `[CLS]`, `ℝ^(L×D)` in Printable Glyph Form).
+- **Typography**: Crisp geometric sans-serif with monospace-like legibility on short mathematical tokens (`x₁`, `z subscript t`, `[CLS]`, `ℝ^(L×D)` in Printable Glyph Form).
 - **Connector Grammar**: Uniform crisp thin solid arrows for token projection and sequence flow; fine dashed or dotted curves for cross-attention, masking, or alignment links.
 
 ### `closed-loop-grid` (净化版闭环系统网格)

@@ -11,10 +11,10 @@ description: >
   Use for 论文配图, 期刊图, 科研绘图, 审阅投稿图, 用某论文风格画数据, 复现这张图,
   a named catalog style, figures4papers 风格, 海报图 / 幻灯片配图, 不知道用什么图 / 选图 / 怎么展示这份实验数据, what chart
   should I use, 投稿前审计图的字号 DPI 与导出合规, pre-submission figure audit, or
-  参考图筛选 with AgentFigureGallery. An explicit journal target takes precedence
-  over a style or reference image. Exploratory data checks with no publication
-  goal and paper reading route to their dedicated skills. Multi-paper
-  synthesis stays outside this skill.
+  参考图筛选 with AgentFigureGallery. For data charts, an explicit journal target
+  outranks a style or reference image. Conceptual/architecture diagrams and
+  graphical abstracts route to academic-diagram-prompt; exploratory plots and
+  paper reading route elsewhere; multi-paper synthesis stays outside.
 category: academic-research-tools
 tags:
   [

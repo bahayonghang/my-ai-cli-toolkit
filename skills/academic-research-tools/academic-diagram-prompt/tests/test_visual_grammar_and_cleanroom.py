@@ -14,18 +14,27 @@ from __future__ import annotations
 import json
 import os
 import re
-import subprocess
 import sys
 import unittest
-from pathlib import Path
 
-SKILL_DIR = Path(__file__).resolve().parents[1]
-CLI_PATH = SKILL_DIR / "scripts" / "diagram_prompt_cli.py"
-FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
+from _helpers import FIXTURES_DIR, POSITIVE_END, POSITIVE_START, SKILL_DIR, run_cli
+
 REFERENCES_DIR = SKILL_DIR / "references"
 
-POSITIVE_START = "[POSITIVE_PROMPT_START]"
-POSITIVE_END = "[POSITIVE_PROMPT_END]"
+GENERIC_CI_USERS = {
+    "user",
+    "root",
+    "admin",
+    "runner",
+    "dev",
+    "test",
+    "ci",
+    "github",
+    "actions",
+    "ubuntu",
+    "vscode",
+    "codespace",
+}
 
 ALL_PRESETS = [
     "telescoping-blueprint",
@@ -69,18 +78,6 @@ FORBIDDEN_BINARY_EXTS = {
     ".psd",
     ".fig",
 }
-
-
-def run_cli(args: list[str], *, input_bytes: bytes | None = None) -> subprocess.CompletedProcess[bytes]:
-    env = dict(os.environ)
-    env["PYTHONUTF8"] = "1"
-    return subprocess.run(
-        [sys.executable, "-X", "utf8", str(CLI_PATH), *args],
-        input=input_bytes,
-        capture_output=True,
-        env=env,
-        check=False,
-    )
 
 
 def make_blueprint(preset: str, archetype: str, palette: str = "okabe-ito") -> dict:
@@ -208,6 +205,13 @@ class TestVisualGrammarAndCleanRoom(unittest.TestCase):
         res_leak = run_cli(["validate", "-", "--json"], input_bytes=json.dumps(bp_leak).encode("utf-8"))
         self.assertEqual(res_leak.returncode, 1)
 
+        # reference-led with default non-custom palette MUST still emit reference_style.palette_roles
+        bp_default_pal = make_blueprint("reference-led", "pipeline", palette="okabe-ito")
+        comp_def = run_cli(["compile", "-"], input_bytes=json.dumps(bp_default_pal).encode("utf-8"))
+        self.assertEqual(comp_def.returncode, 0, comp_def.stdout.decode("utf-8", "replace"))
+        self.assertIn("deep navy primary", comp_def.stdout.decode("utf-8"))
+        self.assertEqual(run_cli(["lint", "-"], input_bytes=comp_def.stdout).returncode, 0)
+
     def test_layer1_privacy_and_path_sanitization_full_package(self) -> None:
         # Build regex patterns via concatenation so this test file does not self-match literals.
         win_users_pattern = re.compile(r"[A-Za-z]:" + r"\\Users\\" + r"[^\s\"'`<>]+", re.IGNORECASE)
@@ -218,7 +222,7 @@ class TestVisualGrammarAndCleanRoom(unittest.TestCase):
         os_user = (os.environ.get("USERNAME") or os.environ.get("USER") or "").strip()
         user_pattern = (
             re.compile(r"(?<![A-Za-z0-9_])" + re.escape(os_user) + r"(?![A-Za-z0-9_])", re.IGNORECASE)
-            if len(os_user) >= 3
+            if len(os_user) >= 3 and os_user.lower() not in GENERIC_CI_USERS
             else None
         )
 

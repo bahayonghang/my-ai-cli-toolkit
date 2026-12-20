@@ -52,7 +52,7 @@ npx skills add https://github.com/bahayonghang/my-ai-cli-toolkit --skill academi
 
 ## 前置条件与本地验证
 
-- **前置条件**：Python `>= 3.10`（仅依赖标准库，零第三方包、零 API Key）；原生生图初稿能力由宿主 Agent 可选提供。
+- **前置条件**：CLI 脚本（`scripts/diagram_prompt_cli.py`）仅需 Python `>= 3.10` 标准库（零第三方包、零 API Key）；运行包元数据契约单测与仓库校验时亦可在纯标准库或安装 `PyYAML` 的仓库环境中执行；原生生图初稿能力由宿主 Agent 可选提供。
 - **确定性验证命令**（在仓库根目录运行；Windows PowerShell 先设 `$env:PYTHONUTF8 = '1'`）：
 
 ```bash

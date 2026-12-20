@@ -13,45 +13,26 @@ from __future__ import annotations
 
 import json
 import unittest
-from pathlib import Path
 
-import yaml
+from _helpers import SKILL_DIR, load_yaml_file, parse_frontmatter
 
-SKILL_DIR = Path(__file__).resolve().parents[1]
 CATEGORY_DIR = SKILL_DIR.parent
 ACADEMIC_FIGURE_DIR = CATEGORY_DIR / "academic-figure"
 
 
-def parse_frontmatter(path: Path) -> tuple[dict, str]:
-    text = path.read_text(encoding="utf-8")
-    assert text.startswith("---\n"), f"{path} must start with YAML frontmatter"
-    lines = text.splitlines()
-    end_idx = lines[1:].index("---") + 1
-    return yaml.safe_load("\n".join(lines[1:end_idx])), "\n".join(lines[end_idx + 1 :])
-
-
 class TestRelease100Contract(unittest.TestCase):
-    def test_release_metadata_locked_to_1_0_0_five_keys(self) -> None:
-        fm, _ = parse_frontmatter(SKILL_DIR / "SKILL.md")
-        self.assertEqual(set(fm.keys()), {"name", "description", "category", "tags", "version"})
-        self.assertEqual(fm["name"], "academic-diagram-prompt")
-        self.assertEqual(fm["category"], "academic-research-tools")
+    def test_release_version_and_bidirectional_routing_and_preconditions(self) -> None:
+        # 1. Version 1.0.0 lock & academic-diagram-prompt routes elsewhere accurately
+        fm, diag_body = parse_frontmatter(SKILL_DIR / "SKILL.md")
         self.assertEqual(str(fm["version"]), "1.0.0")
-        self.assertLessEqual(len(str(fm["description"]).strip()), 1024)
-        self.assertNotIn("<", str(fm["description"]))
-        self.assertNotIn(">", str(fm["description"]))
-        self.assertFalse((SKILL_DIR / "manifest.json").exists())
-        self.assertFalse((SKILL_DIR / "package.json").exists())
-
-    def test_static_bidirectional_routing_and_preconditions(self) -> None:
-        # 1. academic-diagram-prompt routes elsewhere accurately
-        _, diag_body = parse_frontmatter(SKILL_DIR / "SKILL.md")
         for target in ("academic-figure", "literature-mentor", "idea-bib-review", ".drawio"):
             self.assertIn(target, diag_body, f"academic-diagram-prompt SKILL.md missing route target {target}")
         self.assertIn("BibTeX", diag_body)
 
-        # 2. academic-figure places Figure Intent Pre-Routing BEFORE Pick a mode
-        _, fig_body = parse_frontmatter(ACADEMIC_FIGURE_DIR / "SKILL.md")
+        # 2. academic-figure places Figure Intent Pre-Routing BEFORE Pick a mode AND notes it in frontmatter
+        fig_fm, fig_body = parse_frontmatter(ACADEMIC_FIGURE_DIR / "SKILL.md")
+        self.assertIn("academic-diagram-prompt", str(fig_fm["description"]))
+        self.assertLessEqual(len(str(fig_fm["description"]).strip()), 1024)
         self.assertIn("academic-diagram-prompt", fig_body)
         pre_route_idx = fig_body.find("academic-diagram-prompt")
         pick_mode_idx = fig_body.find("\n## Pick a mode")
@@ -67,7 +48,7 @@ class TestRelease100Contract(unittest.TestCase):
         self.assertIn("academic-diagram-prompt", fig_body[route_elsewhere_idx:])
 
         # 3. academic-figure agents/interface.yaml synced
-        fig_iface = yaml.safe_load((ACADEMIC_FIGURE_DIR / "agents" / "interface.yaml").read_text(encoding="utf-8"))
+        fig_iface = load_yaml_file(ACADEMIC_FIGURE_DIR / "agents" / "interface.yaml")
         self.assertIn("academic-diagram-prompt", fig_iface["interface"]["default_prompt"])
 
         # 4. Suite AGENTS.md documents 3-skill division & preserves idea-bib-review precondition
