@@ -5,29 +5,24 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import unittest
 from pathlib import Path
 
-SKILL_ROOT = Path(__file__).resolve().parents[1]
-REPO_ROOT = SKILL_ROOT.parents[2]
+TESTS_DIR = Path(__file__).resolve().parent
+if str(TESTS_DIR) not in sys.path:
+    sys.path.insert(0, str(TESTS_DIR))
+
+from _contract_helpers import (  # noqa: E402
+    REPO_ROOT,
+    SKILL_ROOT,
+    assert_adr_0008_and_glossary,
+    assert_clean_room_and_anti_doxxing,
+)
+
 EVALS_PATH = SKILL_ROOT / "evals" / "evals.json"
 BACKEND_SPEC_PATH = REPO_ROOT / ".trellis" / "spec" / "backend" / "skill-helper-command-contracts.md"
 AUTHORING_SPEC_PATH = REPO_ROOT / ".trellis" / "spec" / "guides" / "skill-authoring-conventions.md"
-ADR_0008_PATH = REPO_ROOT / "docs" / "adr" / "0008-workbench-sidebar-architecture-and-da12-gate.md"
-GLOSSARY_PATH = REPO_ROOT / "GLOSSARY.md"
-
-LOCAL_USER_PATH = re.compile(r"(?:[A-Za-z]:[\\/]+Users[\\/]|/Users/|/home/)[A-Za-z0-9._-]+")
-_FORBIDDEN_NAME = "Ar" + "gus"
-FORBIDDEN_TOKENS = (
-    f"ref/{_FORBIDDEN_NAME}",
-    f"ref/repo/{_FORBIDDEN_NAME}",
-    _FORBIDDEN_NAME,
-    "set_content_" + "zoom",
-    "paint_composition_" + "overlay",
-    "hover_fills_" + "in_place",
-    "request_isolated_" + "animation_frame",
-    "report_a11y_" + "text",
-)
 
 LOCKED_0120_DESC_TOKENS = (
     "205",
@@ -306,31 +301,7 @@ class Release0170EvalsAdrSpecsAndCleanRoomTests(unittest.TestCase):
                     self.assertIn(token, dumped)
 
     def test_adr_0008_glossary_and_trellis_specs_document_0170_contracts(self) -> None:
-        self.assertTrue(ADR_0008_PATH.is_file())
-        adr8 = ADR_0008_PATH.read_text(encoding="utf-8")
-        for token in (
-            "status: accepted",
-            "DA12",
-            "205",
-            "206",
-            "style:riso",
-            "33",
-            "64",
-            "67",
-            "Never Copy",
-        ):
-            with self.subTest(adr8_token=token):
-                self.assertIn(token, adr8)
-
-        glossary = GLOSSARY_PATH.read_text(encoding="utf-8")
-        for term in (
-            "Workbench Sidebar Anatomy",
-            "Ballast Widget",
-            "Badge-Count Decoupling",
-            "Translucent Rail Wash",
-        ):
-            with self.subTest(glossary_term=term):
-                self.assertIn(f"**{term}**", glossary)
+        assert_adr_0008_and_glossary(self)
 
         self.assertTrue(BACKEND_SPEC_PATH.is_file())
         backend_spec = BACKEND_SPEC_PATH.read_text(encoding="utf-8")
@@ -361,16 +332,7 @@ class Release0170EvalsAdrSpecsAndCleanRoomTests(unittest.TestCase):
                 self.assertIn(token, authoring_spec)
 
     def test_clean_room_and_anti_doxxing_across_skill_root(self) -> None:
-        suffixes = {".md", ".json", ".yaml", ".yml", ".py", ".mjs", ".js", ".html", ".css", ".txt"}
-        for path in sorted(SKILL_ROOT.rglob("*")):
-            if not path.is_file() or "__pycache__" in path.parts or path.suffix not in suffixes:
-                continue
-            text = path.read_text(encoding="utf-8", errors="replace")
-            rel = path.relative_to(SKILL_ROOT).as_posix()
-            with self.subTest(file=rel):
-                for bad in FORBIDDEN_TOKENS:
-                    self.assertNotIn(bad, text)
-                self.assertIsNone(LOCAL_USER_PATH.search(text))
+        assert_clean_room_and_anti_doxxing(self)
 
 
 if __name__ == "__main__":

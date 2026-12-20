@@ -7,16 +7,23 @@ import hashlib
 import json
 import os
 import re
+import sys
 import unittest
 from pathlib import Path
 
-SKILL_ROOT = Path(__file__).resolve().parents[1]
-REPO_ROOT = SKILL_ROOT.parents[2]
+TESTS_DIR = Path(__file__).resolve().parent
+if str(TESTS_DIR) not in sys.path:
+    sys.path.insert(0, str(TESTS_DIR))
+
+from _contract_helpers import (  # noqa: E402
+    SKILL_ROOT,
+    assert_adr_0008_and_glossary,
+    assert_clean_room_and_anti_doxxing,
+)
+
 REFERENCES = SKILL_ROOT / "references"
 CATALOG = SKILL_ROOT / "assets" / "catalog"
 SIDEBAR_DOC = REFERENCES / "sidebar-architecture.md"
-ADR_0008_PATH = REPO_ROOT / "docs" / "adr" / "0008-workbench-sidebar-architecture-and-da12-gate.md"
-GLOSSARY_PATH = REPO_ROOT / "GLOSSARY.md"
 
 POINTER_REFERENCES = (
     "references/desktop-shell-settings.md",
@@ -36,6 +43,7 @@ ALL_TOUCHED_DOCS = (
 
 ALL_TOUCHED_FILES = (
     *ALL_TOUCHED_DOCS,
+    "tests/_contract_helpers.py",
     "tests/test_sidebar_architecture_contract.py",
 )
 
@@ -55,19 +63,6 @@ BASELINE_KEY_FILES_SHA256 = {
     "styles/riso.md": "5eb019f5518294d588e3be67492a5dbd8b702f3e1da2a6c7483341467441c67a",
     "scenes/analytics/bi.md": "1fd9f35a9cc36d6edbab2bcfdd0f1dad788154da130a2afb762e44470aa0b6f3",
 }
-
-LOCAL_USER_PATH = re.compile(r"(?:[A-Za-z]:[\\/]+Users[\\/]|/Users/|/home/)[A-Za-z0-9._-]+")
-_FORBIDDEN_NAME = "Ar" + "gus"
-FORBIDDEN_TOKENS = (
-    f"ref/{_FORBIDDEN_NAME}",
-    f"ref/repo/{_FORBIDDEN_NAME}",
-    _FORBIDDEN_NAME,
-    "set_content_" + "zoom",
-    "paint_composition_" + "overlay",
-    "hover_fills_" + "in_place",
-    "request_isolated_" + "animation_frame",
-    "report_a11y_" + "text",
-)
 
 UNANCHORED_HYPE_PATTERNS = (
     re.compile(r"高级感"),
@@ -92,38 +87,7 @@ def manifest_sha256(paths: list[Path], base: Path) -> str:
 
 class SidebarArchitectureContractTests(unittest.TestCase):
     def test_glossary_and_adr_0008_lock_domain_baseline(self) -> None:
-        glossary = GLOSSARY_PATH.read_text(encoding="utf-8")
-        for term in (
-            "Workbench Sidebar Anatomy",
-            "Ballast Widget",
-            "Badge-Count Decoupling",
-            "Translucent Rail Wash",
-        ):
-            with self.subTest(glossary_term=term):
-                self.assertIn(f"**{term}**:", glossary)
-
-        self.assertTrue(ADR_0008_PATH.is_file(), "docs/adr/0008-*.md must exist")
-        adr8 = ADR_0008_PATH.read_text(encoding="utf-8")
-        for token in (
-            "status: accepted",
-            "0.17.0",
-            "references/sidebar-architecture.md",
-            "DA12",
-            "Reflex",
-            "33",
-            "205",
-            "206",
-            "style:riso",
-            "64",
-            "67",
-            "Never Copy",
-            "Workbench Sidebar Anatomy",
-            "Ballast Widget",
-            "Badge-Count Decoupling",
-            "Translucent Rail Wash",
-        ):
-            with self.subTest(adr8_token=token):
-                self.assertIn(token, adr8)
+        assert_adr_0008_and_glossary(self)
 
     def test_sidebar_doc_exists_and_is_reachable_from_all_eight_references(self) -> None:
         self.assertTrue(
@@ -355,6 +319,8 @@ class SidebarArchitectureContractTests(unittest.TestCase):
             "Mica",
             "ADR-0005",
             "desktop-materials.md",
+            "`4`",
+            "`40`",
             "46a",
             "49a",
             "64",
@@ -393,7 +359,8 @@ class SidebarArchitectureContractTests(unittest.TestCase):
             "ADR-0005",
             "[sidebar-architecture.md](sidebar-architecture.md)",
             "`pass` / `fail` / `fixed` / `n/a` / `unverified`",
-            "40",
+            "`4`",
+            "`40`",
             "46a",
             "49a",
             "64",
@@ -486,16 +453,7 @@ class SidebarArchitectureContractTests(unittest.TestCase):
                         f"{relative}:{idx} has trailing whitespace",
                     )
 
-        suffixes = {".md", ".json", ".yaml", ".yml", ".py", ".mjs", ".js", ".html", ".css", ".txt"}
-        for path in sorted(SKILL_ROOT.rglob("*")):
-            if not path.is_file() or "__pycache__" in path.parts or path.suffix not in suffixes:
-                continue
-            text = path.read_text(encoding="utf-8", errors="replace")
-            rel = path.relative_to(SKILL_ROOT).as_posix()
-            with self.subTest(clean_room=rel):
-                for bad in FORBIDDEN_TOKENS:
-                    self.assertNotIn(bad, text)
-                self.assertIsNone(LOCAL_USER_PATH.search(text))
+        assert_clean_room_and_anti_doxxing(self)
 
 
 if __name__ == "__main__":
