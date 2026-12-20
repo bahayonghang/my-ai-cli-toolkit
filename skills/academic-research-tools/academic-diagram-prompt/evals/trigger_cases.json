@@ -1,0 +1,205 @@
+{
+  "note": "academic-diagram-prompt 1.0.0 lexical trigger-boundary smoke suite. Positive cases cover all 4 modes, 4+1 presets, dual-mode delivery, and bilingual phrasing. Negatives and near-neighbors guard academic-figure, literature-mentor, idea-bib-review, general multi-paper synthesis, and editable vector code backends. Lexical smoke evidence only; live model routing accuracy remains missing evidence.",
+  "recommended_threshold": 0.34,
+  "description_required_concepts": [
+    "diagram_kind",
+    "prompt_workflow",
+    "mode_action"
+  ],
+  "positive_concepts": {
+    "diagram_kind": [
+      "architecture",
+      "method framework",
+      "mechanism",
+      "closed-loop",
+      "token-flow",
+      "survey taxonomy",
+      "graphical abstract",
+      "diagram",
+      "学术架构图",
+      "方法框架图",
+      "模型架构图",
+      "系统框架图",
+      "概念图",
+      "图形摘要",
+      "综述分类图",
+      "架构图",
+      "框架图"
+    ],
+    "prompt_workflow": [
+      "prompt",
+      "prompts",
+      "compile",
+      "lint",
+      "blueprint",
+      "visual grammar",
+      "提示词",
+      "生图提示词",
+      "架构图提示词",
+      "只写 prompt",
+      "nano banana",
+      "gpt-image",
+      "gemini"
+    ],
+    "academic_venue": [
+      "academic",
+      "top-venue",
+      "学术",
+      "顶会",
+      "顶刊",
+      "论文",
+      "ieee",
+      "neurips",
+      "iclr",
+      "icml",
+      "acl"
+    ],
+    "mode_action": [
+      "construct",
+      "diagnose",
+      "revise",
+      "from-reference",
+      "audit",
+      "draft",
+      "veto",
+      "参考图",
+      "风格提取",
+      "诊断",
+      "修改",
+      "生图",
+      "编译"
+    ],
+    "visual_style": [
+      "presets",
+      "reference",
+      "telescoping",
+      "soft-zone",
+      "token-flow",
+      "closed-loop",
+      "风格",
+      "预设",
+      "宽幅"
+    ]
+  },
+  "negative_patterns": [
+    "csv",
+    "折线图",
+    "柱状图",
+    "箱线图",
+    "热力图",
+    "matplotlib",
+    "seaborn",
+    "plotly",
+    "深读这篇",
+    "bibtex",
+    "文献综述",
+    "drawio",
+    "tikz",
+    "svg 源码",
+    "bi 大屏",
+    "抠图",
+    "多篇文献综合"
+  ],
+  "should_trigger": [
+    {
+      "text": "帮我把这段双流去噪方法文字编译成顶会风格的英文学术架构图提示词，只写 prompt，不要生图。",
+      "family": "construct-prompt-only-zh"
+    },
+    {
+      "text": "Compile my multimodal method framework into a top-venue architecture diagram prompt for Gemini Nano Banana.",
+      "family": "construct-web-en"
+    },
+    {
+      "text": "帮我审计并诊断这段已有的模型架构图生图提示词，检查为什么渲染出反斜杠乱码和黑底。",
+      "family": "diagnose-zh"
+    },
+    {
+      "text": "Audit and diagnose this existing academic architecture prompt for LaTeX leaks and scaffolding without editing files.",
+      "family": "diagnose-en"
+    },
+    {
+      "text": "在保留锁定节点的前提下修改架构图蓝图，补充一个校准模块并重新编译生图提示词。",
+      "family": "revise-zh"
+    },
+    {
+      "text": "Revise our neural architecture diagram blueprint to add a gating head while preserving locked arrows and compile a new prompt.",
+      "family": "revise-en"
+    },
+    {
+      "text": "参考这张参考图风格提取配色和排版，帮我编译一张 IEEE 闭环系统框架图提示词。",
+      "family": "from-reference-ieee-zh"
+    },
+    {
+      "text": "Use from-reference style transfer on this paper figure to draft a token-flow academic diagram prompt.",
+      "family": "from-reference-en"
+    },
+    {
+      "text": "帮我做一张论文的图形摘要生图提示词，按顶刊宽幅预设出图初稿并做审计。",
+      "family": "graphical-abstract-zh"
+    },
+    {
+      "text": "Generate a graphical abstract and survey taxonomy diagram prompt draft with Four-Axis Veto audit.",
+      "family": "graphical-abstract-en"
+    },
+    {
+      "text": "把我们的多分支方法框架图编译成生图提示词，用默认风格预设并方便复制到 GPT-image。",
+      "family": "construct-auto-preset-zh"
+    },
+    {
+      "text": "帮我写一张概念图和综述分类图的架构图提示词，只写 prompt。",
+      "family": "taxonomy-prompt-only-zh"
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "text": "把这份消融实验 results.csv 用 matplotlib 画成符合 IEEE 双栏规范的折线图。",
+      "family": "academic-figure-line"
+    },
+    {
+      "text": "Plot a seaborn grouped bar chart from my benchmark CSV for Nature submission.",
+      "family": "academic-figure-bar"
+    },
+    {
+      "text": "帮我像导师一样深读这篇 arXiv 论文的方法创新和实验设计。",
+      "family": "literature-mentor"
+    },
+    {
+      "text": "根据我的论证大纲和 references.bib 撰写一篇带引文核验的文献综述。",
+      "family": "idea-bib-review"
+    },
+    {
+      "text": "把这 6 篇论文做个多篇文献综合对比，找出研究空白。",
+      "family": "general-multi-paper-synthesis"
+    },
+    {
+      "text": "请直接输出可编辑的 drawio XML 和 LaTeX TikZ 代码来画流程图。",
+      "family": "downstream-vector-code"
+    },
+    {
+      "text": "帮我做一个实时联动的运营数据 BI 大屏看板。",
+      "family": "bi-dashboard"
+    },
+    {
+      "text": "把这张人像照片抠图换白底背景。",
+      "family": "photo-editing"
+    }
+  ],
+  "near_neighbor": [
+    {
+      "text": "用 plotly 画一张 Elsevier 投稿用的相关性热力图并导出矢量文件。",
+      "family": "academic-figure-heatmap"
+    },
+    {
+      "text": "用箱线图加散点展示 5 组实验样本分布，确保字号大于 5pt。",
+      "family": "academic-figure-boxplot"
+    },
+    {
+      "text": "请直接给我写一份可手工拖拽坐标的 SVG 源码来画系统框图。",
+      "family": "svg-code-backend"
+    },
+    {
+      "text": "帮我修改这份 Python 脚本里的柱状图图例位置。",
+      "family": "python-plot-edit"
+    }
+  ]
+}

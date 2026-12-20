@@ -837,3 +837,23 @@ payload itself said “execute”.
   (for example under the ignored `ref/`), records the upstream commit, and fails
   without writing when an entry has no category. The skill runtime reads only the
   committed catalog.
+
+## Partition-scoped prompt linters & two-axis capability probing (academic-diagram-prompt 1.0.0)
+
+- When a prompt compiler enforces **Positive-Negative Isolation**, emit explicit
+  machine-parseable partition markers (`[POSITIVE_PROMPT_START]`..`[POSITIVE_PROMPT_END]`
+  and `[NEGATIVE_CONSTRAINTS_START]`..`[NEGATIVE_CONSTRAINTS_END]`) so `lint`
+  scans forbidden style tokens only inside the positive block (treating unmarked
+  plain-text input as positive by default) and allows full compiled packages to
+  round-trip cleanly without false-flagging legal negative exclusions.
+- Probe Python CLI execution (`no_python_exec`) and native image generation
+  (`no_native_image_gen`) independently, strictly **after** mode selection so a
+  read-only `diagnose` mode never triggers file writes or image generation.
+- Never conflate single-prompt lexical `lint` with semantic topology preservation
+  or live host side-effect audits: compare locked blueprint nodes/edges via
+  `check-delta` for `revise`, test CLI zero-write snapshots separately, and keep
+  unexecuted live image/model/host-trace claims labelled `missing evidence`.
+- In `academic-research-tools`, run Figure Intent Pre-Routing (data charts →
+  `academic-figure` vs conceptual/architecture diagrams & graphical abstracts →
+  `academic-diagram-prompt`) **before** `academic-figure`'s journal/reference-image
+  conflict rules.

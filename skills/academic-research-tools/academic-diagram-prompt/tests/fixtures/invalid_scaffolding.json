@@ -1,0 +1,37 @@
+{
+  "title": "Engineering Scaffolding Blueprint",
+  "purpose": "Test rejection of engineering scaffolding class names.",
+  "archetype": "pipeline",
+  "preset": "telescoping-blueprint",
+  "aspect_ratio": "16:9",
+  "reading_order": "left-to-right",
+  "regions": [
+    {
+      "id": "r1",
+      "label": "Training Loop"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "region": "r1",
+      "label": "PyTorch DataLoader"
+    },
+    {
+      "id": "n2",
+      "region": "r1",
+      "label": "Logger"
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2"
+    }
+  ],
+  "visible_text": [
+    "Training Loop",
+    "PyTorch DataLoader",
+    "Logger"
+  ]
+}

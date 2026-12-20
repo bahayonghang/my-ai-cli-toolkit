@@ -1,14 +1,28 @@
 # academic-research-tools — suite conventions
 
-House standard for academic research tooling skills. This category currently
-holds `academic-figure` and `idea-bib-review`. `academic-figure` creates or
-reviews journal-compliant figures and also reproduces paper styles from data
-or uploaded images. `idea-bib-review` drafts an evidence-grounded literature
-review only when the user supplies both an argument and BibTeX. Future academic
-research tools belong here and should follow the same conventions.
-`academic-figure` is the structural template for figure skills: a lean
-`SKILL.md` router + a `references/` layer for heavy content + bundled
-`scripts`, `assets`, `tests`, and `evals`.
+House standard for academic research tooling skills. This category holds
+`academic-figure`, `academic-diagram-prompt`, `idea-bib-review`,
+`literature-mentor`, and `laoyeye`. Within the three-skill research production
+division:
+
+- `academic-figure` creates or reviews journal-compliant **numeric and
+  experimental data figures** (`matplotlib`, `seaborn`, `plotly`, `pubfig`,
+  `industrytslib`) and reproduces paper data styles from data or uploaded
+  images.
+- `academic-diagram-prompt` compiles structured **Diagram Blueprint** prompts
+  and optional audited AI drafts for **conceptual, architecture, method
+  framework, mechanism, comparison, closed-loop system, token-flow, survey
+  taxonomy, and graphical-abstract figures** (zero external API keys, stdlib
+  deterministic CLI, dual-mode native draft vs web copy degradation).
+- `idea-bib-review` drafts an evidence-grounded literature review **only when
+  the user supplies both an argument and BibTeX** (general multi-paper
+  synthesis without both stays outside these skills; single-paper deep reading
+  belongs to `literature-mentor`).
+
+Future academic research tools belong here and should follow the same
+conventions. `academic-figure` and `academic-diagram-prompt` are the structural
+templates for figure skills: a lean `SKILL.md` router + a `references/` layer
+for heavy content + bundled `scripts`, `tests`, and `evals`.
 
 ## Script path resolution
 
@@ -42,13 +56,22 @@ research tools belong here and should follow the same conventions.
   `test-prompts.json`.
 - Keep prompts in their natural language; write `expected_output` and
   `assertions` in English.
-- Cover all four internal modes (`advise`, `journal-spec`, `from-data`,
-  `from-image`), the display branch of `from-data`, the explicit-journal
-  precedence rule, and create/review behavior. Include at
-  least two near-neighbor routing negatives: single-paper reading belongs to
-  `literature-mentor`, and multi-paper synthesis stays outside this skill.
-  That synthesis job is `idea-bib-review` only when the user already supplied
-  an argument and BibTeX.
+- Cover each skill's core modes and boundary rules:
+  - `academic-figure`: all four internal modes (`advise`, `journal-spec`,
+    `from-data`, `from-image`), the display branch of `from-data`, the
+    explicit-journal precedence rule for data charts, create/review behavior,
+    and Figure Intent Pre-Routing to `academic-diagram-prompt` for graphical
+    abstracts and architecture diagrams.
+  - `academic-diagram-prompt`: all four modes (`construct`, `diagnose`,
+    `revise`, `from-reference`), 4+1 Visual Grammar Presets, independent
+    two-axis degradation (`no_python_exec` and `no_native_image_gen`),
+    prompt-only stop, and bounded Four-Axis Veto Audit.
+  - Include near-neighbor routing negatives across skills: numeric data charts
+    belong to `academic-figure`, conceptual/architecture diagrams belong to
+    `academic-diagram-prompt`, single-paper reading belongs to
+    `literature-mentor`, and `idea-bib-review` applies only when the user
+    already supplies both an argument and BibTeX (general multi-paper synthesis
+    stays outside).
 - `just evals-check` checks this schema. It does not call a model.
   `scripts/check_skill_frontmatter.py` still validates only `SKILL.md` frontmatter, and
   `node-test` runs `tests/*.mjs`.
@@ -66,14 +89,29 @@ research tools belong here and should follow the same conventions.
 
 ## Scope & boundaries
 
-- `academic-figure` owns four modes and selects one output contract before
-  loading branch guidance. `advise` recommends a chart and draws nothing.
-  `journal-spec` is vector/compliance-first; `from-data` and `from-image` are
-  matplotlib/300-DPI-PNG mimicry modes. The `from-data` display branch serves
-  poster, slide, and README figures with no journal target.
-- An explicit journal or thesis target selects `journal-spec`, even when a
-  style or reference image is also present. If exact mimicry and journal
-  compliance are both explicit, ask once which contract is authoritative.
+- **Figure intent pre-routing**: separate numeric/experimental data plotting
+  (`academic-figure`) from conceptual/architecture diagrams and AI graphical
+  abstracts (`academic-diagram-prompt`) **before** applying `academic-figure`'s
+  four modes or journal/reference-image conflict rules. A request for a method
+  architecture diagram with a journal target and reference image routes to
+  `academic-diagram-prompt` (`from-reference`).
+- `academic-figure` owns four data-plotting modes and selects one output
+  contract before loading branch guidance. `advise` recommends a chart and draws
+  nothing. `journal-spec` is vector/compliance-first; `from-data` and
+  `from-image` are matplotlib/300-DPI-PNG mimicry modes. The `from-data` display
+  branch serves poster, slide, and README figures with no journal target.
+- For numeric data figures, an explicit journal or thesis target selects
+  `journal-spec`, even when a style or reference image is also present. If exact
+  mimicry and journal compliance are both explicit, ask once which contract is
+  authoritative.
+- `academic-diagram-prompt` owns four modes (`construct`, `diagnose`, `revise`,
+  `from-reference`) where mode selection precedes independent two-axis
+  capability probing (Python CLI execution and native image generation).
+  Editable `.drawio` / TikZ / SVG vector refinement stays with downstream vector
+  tools.
+- `idea-bib-review` applies **only** when the user already supplies both an
+  argument and BibTeX; general multi-paper synthesis without both remains
+  outside `academic-figure` and `academic-diagram-prompt`.
 - Integration with `industrytslib` is call-only: use its visualization API,
   never modify that library from a skill.
 

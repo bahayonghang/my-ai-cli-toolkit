@@ -1,6 +1,6 @@
 # Skills
 
-`skills/` 是一方 skill catalog。当前自动索引到 **5 个分类、24 个 skill**；每个条目都有独立详情页。
+`skills/` 是一方 skill catalog。当前自动索引到 **5 个分类、25 个 skill**；每个条目都有独立详情页。
 
 ## 快速安装
 
@@ -20,8 +20,9 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill '<skill-name>
 
 ### 学术研究工具
 
-`academic-research-tools` · 4 skills
+`academic-research-tools` · 5 skills
 
+- [academic-diagram-prompt](/skills/academic-research-tools/academic-diagram-prompt) — Compile top-venue academic architecture, method framework, mechanism, comparison, closed-loop system, token-flow, survey taxonomy, and graphical abstract prompts from structured Diagram Blueprints, with capability-aware native AI draft generation or web-ready copy delivery (Gemini / Nano Banana, GPT-image) in four modes: construct, diagnose, revise, and from-reference.
 - [academic-figure](/skills/academic-research-tools/academic-figure) — Create, advise on, or audit academic figures in four modes.
 - [idea-bib-review](/skills/academic-research-tools/idea-bib-review) — Draft an evidence-grounded literature review or related-work section from both a user-provided idea, argument, reasoning outline, 思路, 框架, or 论证主线 and one or more supplied BibTeX .bib files.
 - [laoyeye](/skills/academic-research-tools/laoyeye) — 整合式思考与学习伙伴：理清问题、追问设计、讲透概念、拆解范例、横纵深度研究、核查说法、多视角解题、比较两项选择、设计最小实验；明确请求时做持续教学、agent 任务书、知识收尾、天赋探索与人生设计。支持 Socratic questioning, grilling, critical thinking, first principles, steelman, fact check；可点名原方法。排除普通润色翻译、学术论文精读综述、生产 UI 实施、专业 diff 或 Trellis 规划审查、原生 Goal 管理；代码诊断与治理仅在明确选择本包或其流程内执行。
