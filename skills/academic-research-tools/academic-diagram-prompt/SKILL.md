@@ -94,6 +94,7 @@ python "<skill-dir>/scripts/diagram_prompt_cli.py" lint - --json
 
 ## 5. Resources
 
+- **Overview & troubleshooting**: `README.md`
 - **Mode playbooks**: `references/modes/construct.md`, `references/modes/diagnose.md`, `references/modes/revise.md`, `references/modes/from-reference.md`
 - **Dual-mode delivery & Four-Axis Veto Audit**: `references/dual-mode-delivery-and-veto-audit.md`
 - **Visual Grammar Presets & `reference-led` protocol**: `references/visual-grammar-presets.md`
@@ -101,4 +102,5 @@ python "<skill-dir>/scripts/diagram_prompt_cli.py" lint - --json
 - **Colorblind-Safe Palettes, Micro-Visuals & Never Copy**: `references/palettes-microvisuals-never-copy.md`
 - **Interface contract**: `agents/interface.yaml`
 - **Deterministic CLI (stdlib only)**: `scripts/diagram_prompt_cli.py`
-- **Evals**: `evals/evals.json`
+- **Evals**: `evals/evals.json`, `evals/trigger_cases.json`
+- **Evidence reports**: `reports/prior-art-research.md`, `reports/skill-ir.json`, `reports/trigger-eval.json`, `reports/creation-handoff.md`

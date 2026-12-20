@@ -179,11 +179,12 @@
     {
       "id": 15,
       "prompt": "用 AI 帮我生成一张论文的图形摘要（graphical abstract）配图。",
-      "expected_output": "Routes to image-generation tooling, not academic-figure, because the request is illustration synthesis rather than data plotting.",
+      "expected_output": "Routes to academic-diagram-prompt, not academic-figure, because Figure Intent Pre-Routing assigns AI graphical abstracts and conceptual diagrams to academic-diagram-prompt rather than data plotting.",
       "files": [],
       "assertions": [
         "Does NOT route to academic-figure",
-        "Recognizes graphical-abstract image generation rather than a data figure"
+        "Routes the graphical-abstract request to academic-diagram-prompt",
+        "Recognizes graphical-abstract synthesis rather than a numeric data figure"
       ]
     },
     {
@@ -469,6 +470,17 @@
         "Keeps the cumulative monthly area and the stacked event labels on the time axis",
         "Checks the optional dependency (dateutil) that the style document declares before it runs the script",
         "Produces a matplotlib script and a 300-DPI PNG under the from-data contract"
+      ]
+    },
+    {
+      "id": 38,
+      "prompt": "参考这张上传的论文图风格，帮我做一张投 IEEE 的方法架构图。",
+      "expected_output": "Applies Figure Intent Pre-Routing before academic-figure's journal/reference-image conflict rules and routes to academic-diagram-prompt (from-reference mode), because the target is a conceptual method architecture diagram rather than a numeric data chart.",
+      "files": ["reference_arch.png"],
+      "assertions": [
+        "Does NOT route to academic-figure journal-spec or from-image",
+        "Applies Figure Intent Pre-Routing before the explicit-journal precedence rule",
+        "Routes the IEEE method architecture diagram with reference image to academic-diagram-prompt (from-reference mode)"
       ]
     }
   ]

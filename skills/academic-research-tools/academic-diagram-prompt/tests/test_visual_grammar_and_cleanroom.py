@@ -153,18 +153,20 @@ class TestVisualGrammarAndCleanRoom(unittest.TestCase):
         self.assertEqual(broken, [], f"Broken relative Markdown links: {broken}")
 
     def test_all_presets_archetypes_and_palettes_compile_and_roundtrip_lint(self) -> None:
-        # Matrix of all 5 presets x 7 archetypes (35 combinations)
+        # Import the CLI module to verify the full 35 preset x archetype matrix + 5 palettes quickly,
+        # and verify representative CLI subprocess invocations covering every preset and every archetype.
+        sys.path.insert(0, str(SKILL_DIR / "scripts"))
+        try:
+            import diagram_prompt_cli as cli
+        finally:
+            sys.path.pop(0)
+
         for preset in ALL_PRESETS:
             for archetype in ALL_ARCHETYPES:
                 with self.subTest(preset=preset, archetype=archetype):
                     bp = make_blueprint(preset, archetype)
-                    payload = json.dumps(bp, ensure_ascii=False).encode("utf-8")
-                    val_res = run_cli(["validate", "-", "--json"], input_bytes=payload)
-                    self.assertEqual(val_res.returncode, 0, val_res.stdout.decode("utf-8", "replace"))
-
-                    comp_res = run_cli(["compile", "-"], input_bytes=payload)
-                    self.assertEqual(comp_res.returncode, 0, comp_res.stderr.decode("utf-8", "replace"))
-                    compiled_text = comp_res.stdout.decode("utf-8")
+                    self.assertEqual(cli.validate_blueprint(bp), [])
+                    compiled_text = cli.compile_blueprint(bp)
                     self.assertIn(f"Visual Grammar Preset: {preset}", compiled_text)
                     self.assertIn(f"Archetype: {archetype}", compiled_text)
 
@@ -173,14 +175,14 @@ class TestVisualGrammarAndCleanRoom(unittest.TestCase):
                     self.assertNotIn("black background", pos.lower())
                     self.assertNotIn("do not draw", pos.lower())
                     self.assertNotIn("===", pos)
+                    self.assertEqual(cli.lint_prompt_text(compiled_text), [])
 
-                    lint_res = run_cli(["lint", "-", "--json"], input_bytes=compiled_text.encode("utf-8"))
-                    self.assertEqual(lint_res.returncode, 0, lint_res.stdout.decode("utf-8", "replace"))
-
-        # All 5 palettes
-        for palette in ALL_PALETTES:
-            with self.subTest(palette=palette):
-                bp = make_blueprint("soft-zone-pastel", "neural-architecture", palette=palette)
+        # End-to-end CLI subprocess verification covering every preset and every archetype
+        for idx, archetype in enumerate(ALL_ARCHETYPES):
+            preset = ALL_PRESETS[idx % len(ALL_PRESETS)]
+            palette = ALL_PALETTES[idx % len(ALL_PALETTES)]
+            with self.subTest(subprocess_preset=preset, subprocess_archetype=archetype, palette=palette):
+                bp = make_blueprint(preset, archetype, palette=palette)
                 payload = json.dumps(bp, ensure_ascii=False).encode("utf-8")
                 comp_res = run_cli(["compile", "-"], input_bytes=payload)
                 self.assertEqual(comp_res.returncode, 0, comp_res.stdout.decode("utf-8", "replace"))
