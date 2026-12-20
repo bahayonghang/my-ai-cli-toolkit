@@ -34,8 +34,9 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill academic-diag
 | --- | --- | ---: | --- |
 | `skills/academic-research-tools/academic-diagram-prompt/agents` | 目录 | 1 | 配套 agent |
 | `skills/academic-research-tools/academic-diagram-prompt/evals` | 目录 | 1 | 评测样例 |
+| `skills/academic-research-tools/academic-diagram-prompt/references` | 目录 | 3 | 引用资料 |
 | `skills/academic-research-tools/academic-diagram-prompt/scripts` | 目录 | 1 | 可执行脚本 |
-| `skills/academic-research-tools/academic-diagram-prompt/tests` | 目录 | 7 | 自动化测试 |
+| `skills/academic-research-tools/academic-diagram-prompt/tests` | 目录 | 9 | 自动化测试 |
 
 ## 脚本、引用与测试资源
 
@@ -43,6 +44,7 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill academic-diag
 | --- | --- | --- |
 | agents | `skills/academic-research-tools/academic-diagram-prompt/agents` | 配套 agent |
 | evals | `skills/academic-research-tools/academic-diagram-prompt/evals` | 评测样例 |
+| references | `skills/academic-research-tools/academic-diagram-prompt/references` | 引用资料 |
 | scripts | `skills/academic-research-tools/academic-diagram-prompt/scripts` | 可执行脚本 |
 | tests | `skills/academic-research-tools/academic-diagram-prompt/tests` | 自动化测试 |
 

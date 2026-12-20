@@ -34,8 +34,9 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill academic-diag
 | --- | --- | ---: | --- |
 | `skills/academic-research-tools/academic-diagram-prompt/agents` | directory | 1 | Companion agents |
 | `skills/academic-research-tools/academic-diagram-prompt/evals` | directory | 1 | Evaluation samples |
+| `skills/academic-research-tools/academic-diagram-prompt/references` | directory | 3 | Reference material |
 | `skills/academic-research-tools/academic-diagram-prompt/scripts` | directory | 1 | Executable scripts |
-| `skills/academic-research-tools/academic-diagram-prompt/tests` | directory | 7 | Automated tests |
+| `skills/academic-research-tools/academic-diagram-prompt/tests` | directory | 9 | Automated tests |
 
 ## Scripts, references, and test resources
 
@@ -43,6 +44,7 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill academic-diag
 | --- | --- | --- |
 | agents | `skills/academic-research-tools/academic-diagram-prompt/agents` | Companion agents |
 | evals | `skills/academic-research-tools/academic-diagram-prompt/evals` | Evaluation samples |
+| references | `skills/academic-research-tools/academic-diagram-prompt/references` | Reference material |
 | scripts | `skills/academic-research-tools/academic-diagram-prompt/scripts` | Executable scripts |
 | tests | `skills/academic-research-tools/academic-diagram-prompt/tests` | Automated tests |
 

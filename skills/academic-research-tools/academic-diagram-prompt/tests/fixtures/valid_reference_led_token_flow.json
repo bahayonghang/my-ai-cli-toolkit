@@ -1,0 +1,81 @@
+{
+  "title": "Cross-Modal Sparse Token Alignment",
+  "purpose": "Illustrate reference-styled token routing across frozen visual encoder and sparse text decoder.",
+  "archetype": "token-sequence",
+  "preset": "reference-led",
+  "palette": "custom",
+  "custom_hex": ["#1B365D", "#D55E00", "#0F766E", "#4A5568"],
+  "reading_order": "left-to-right",
+  "reference_style": {
+    "canvas_tone": "pure white flat vector canvas",
+    "container_grammar": "rounded hairline trays with 6px corners and pure white inner token chips",
+    "palette_roles": "deep navy anchors, vermilion highlighted tokens, teal output heads, muted slate connectors",
+    "typography_grammar": "clean geometric sans-serif with bold stage headers and regular short labels",
+    "connector_grammar": "uniform thin solid orthogonal arrows with dashed cross-attention links",
+    "layout_rhythm": "balanced horizontal spacing with compact rectangular framing"
+  },
+  "regions": [
+    {
+      "id": "input_tray",
+      "label": "Multimodal Token Tray"
+    },
+    {
+      "id": "align_core",
+      "label": "Sparse Cross-Attention"
+    },
+    {
+      "id": "out_head",
+      "label": "Aligned Representation"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "vis_tok",
+      "region": "input_tray",
+      "label": "Visual Tokens V",
+      "micro_visual": "token-tray"
+    },
+    {
+      "id": "txt_tok",
+      "region": "input_tray",
+      "label": "Text Tokens T"
+    },
+    {
+      "id": "router",
+      "region": "align_core",
+      "label": "Top-k Sparse Gate",
+      "micro_visual": "attention-heatmap"
+    },
+    {
+      "id": "aligned",
+      "region": "out_head",
+      "label": "Fused Embedding ℝ^(L×D)"
+    }
+  ],
+  "edges": [
+    {
+      "source": "vis_tok",
+      "target": "router",
+      "style": "solid"
+    },
+    {
+      "source": "txt_tok",
+      "target": "router",
+      "style": "dashed"
+    },
+    {
+      "source": "router",
+      "target": "aligned",
+      "style": "solid"
+    }
+  ],
+  "visible_text": [
+    "Multimodal Token Tray",
+    "Sparse Cross-Attention",
+    "Aligned Representation",
+    "Visual Tokens V",
+    "Text Tokens T",
+    "Top-k Sparse Gate",
+    "Fused Embedding ℝ^(L×D)"
+  ]
+}

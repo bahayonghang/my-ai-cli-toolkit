@@ -39,6 +39,28 @@ FORBIDDEN_BLUEPRINT_KEYS = {
     "watermark",
 }
 
+HEX_COLOR_PATTERN = re.compile(r"^#[0-9A-Fa-f]{6}$")
+
+REQUIRED_REFERENCE_STYLE_FIELDS = (
+    "canvas_tone",
+    "container_grammar",
+    "palette_roles",
+    "typography_grammar",
+    "connector_grammar",
+    "layout_rhythm",
+)
+
+FORBIDDEN_REFERENCE_STYLE_KEYS = {
+    "copied_labels",
+    "source_labels",
+    "source_topology",
+    "source_edges",
+    "source_data",
+    "source_numbers",
+    "source_image_path",
+    "original_caption",
+}
+
 PRESETS: dict[str, dict[str, str]] = {
     "telescoping-blueprint": {
         "display_name": "Telescoping Vector Blueprint",
@@ -48,7 +70,38 @@ PRESETS: dict[str, dict[str, str]] = {
             "connecting zoomed module insets, crisp geometric sans-serif typography, and uniform "
             "thin solid vector arrows with dashed secondary paths"
         ),
-        "default_switch_note": "telescoping-blueprint (active)",
+    },
+    "soft-zone-pastel": {
+        "display_name": "Soft-Zone Pastel Pipeline",
+        "grammar": (
+            "pure white canvas partitioned into low-saturation pastel semantic zones with soft "
+            "rounded corners, pure white inner operator pills with crisp dark-slate borders, "
+            "top-aligned bold zone headers, crisp geometric sans-serif typography, and uniform "
+            "thin solid dark-slate vector arrows with dashed auxiliary supervision links"
+        ),
+    },
+    "token-flow": {
+        "display_name": "High-Contrast Token Flow",
+        "grammar": (
+            "pure white canvas with light-neutral horizontal sequence trays holding compact "
+            "saturated rounded token chips, compact dark-charcoal frozen-backbone anchor blocks "
+            "carrying crisp white labels strictly inside the small frozen chip, clean geometric "
+            "sans-serif typography, and uniform thin solid projection arrows with fine dashed "
+            "cross-attention links"
+        ),
+    },
+    "closed-loop-grid": {
+        "display_name": "Purified Closed-Loop System Grid",
+        "grammar": (
+            "pure white canvas organized into crisp orthogonal rectangular grid frames with clean "
+            "white vector engineering blocks, uniform horizontal sans-serif typography, orthogonal "
+            "thin solid forward signal arrows, and clearly distinct dashed feedback and "
+            "optimization return paths"
+        ),
+    },
+    "reference-led": {
+        "display_name": "Reference-Led Visual Grammar",
+        "grammar": "",
     },
 }
 
@@ -57,6 +110,36 @@ ARCHETYPES: dict[str, dict[str, str]] = {
         "display_name": "Overall Framework / Pipeline",
         "default_aspect_ratio": "16:9",
         "composition": "horizontal staged pipeline arranged cleanly across aligned left-to-right bands",
+    },
+    "neural-architecture": {
+        "display_name": "Neural / Modular Architecture",
+        "default_aspect_ratio": "16:9",
+        "composition": "structured multi-branch neural architecture detailing encoders, core operators, fusion gates, and output heads",
+    },
+    "telescoping-mechanism": {
+        "display_name": "Core Trunk + Dashed Zoom-Cone Mechanism Inset",
+        "default_aspect_ratio": "2:1",
+        "composition": "compact macro pipeline connected by dashed zoom-cone callout lines to an expanded internal mechanism panel",
+    },
+    "isomorphic-comparison": {
+        "display_name": "Isomorphic Side-by-Side Comparison / Paradigm Evolution",
+        "default_aspect_ratio": "21:9",
+        "composition": "isomorphic parallel side-by-side panels with matched framing contrasting baseline paradigms against the proposed method",
+    },
+    "closed-loop-system": {
+        "display_name": "Closed-Loop Control / Industrial CPS",
+        "default_aspect_ratio": "16:9",
+        "composition": "disciplined rectangular grid of forward plant and controller blocks linked with explicit dashed feedback loops",
+    },
+    "token-sequence": {
+        "display_name": "Token / Multimodal Sequence Flow",
+        "default_aspect_ratio": "21:9",
+        "composition": "wide horizontal sequence trays routing discrete multimodal token chips through frozen and trainable blocks",
+    },
+    "graphical-abstract": {
+        "display_name": "Graphical Abstract & Survey Taxonomy",
+        "default_aspect_ratio": "16:9",
+        "composition": "high-level visual thesis linking problem context, structured core mechanism or taxonomy branches, and key scientific takeaway",
     },
 }
 
@@ -69,6 +152,49 @@ PALETTES: dict[str, dict[str, str]] = {
             "output heads, and muted neutral slate (#4A5568) for structural borders and connectors"
         ),
     },
+    "navy-coral": {
+        "display_name": "Navy & Coral Academic",
+        "description": (
+            "Navy-Coral academic accents: deep navy (#1B365D) for structural backbones, "
+            "muted coral (#E05A47) for core novel modules, steel blue (#4A7C9B) for secondary "
+            "branches, pale blue-grey wash (#E8EEF5) for light region fills, and slate (#4A5568) "
+            "for borders and connectors"
+        ),
+    },
+    "teal-amber": {
+        "display_name": "Teal & Amber Academic",
+        "description": (
+            "Teal-Amber academic accents: deep teal (#0F766E) for primary stages, warm amber "
+            "(#D97706) for novel gating or emphasis modules, clean cyan (#0284C7) for auxiliary "
+            "streams, pale mint tint (#ECFDF5) for soft zone fills, and slate (#475569) for "
+            "borders and connectors"
+        ),
+    },
+    "minimal-grey": {
+        "display_name": "Minimal Monochrome Grey + Single Accent",
+        "description": (
+            "Minimal Grey scholarly restraint: charcoal ink (#1F2937) for typography, mid grey "
+            "(#6B7280) and pale fill (#F3F4F6) for standard containers, hairline borders (#D1D5DB), "
+            "and a single deep blue accent (#0072B2) reserved strictly for the core novel module"
+        ),
+    },
+    "custom": {
+        "display_name": "Custom Hex Palette",
+        "description": "",
+    },
+}
+
+MICRO_VISUALS: dict[str, str] = {
+    "waveform": "crisp monochrome time-series waveform icon",
+    "fft-spectrum": "clean vertical spectral-bar FFT mini-plot",
+    "attention-heatmap": "compact dual-tone square attention-weight matrix grid",
+    "tensor-slab": "flat layered multi-channel rectangular tensor slice icon",
+    "token-tray": "aligned row of uniform rounded token chips",
+    "gate-sum": "minimalist circular arithmetic junction icon",
+    "distribution-curve": "clean unimodal density curve glyph",
+    "graph-nodes": "minimalist four-node connected graph glyph",
+    "trapezoid-block": "tapered flat vector encoder-decoder trapezoid glyph",
+    "feedback-loop": "compact circular comparator with dashed return arc",
 }
 
 DEFAULT_NEGATIVE_ITEMS = [
@@ -336,6 +462,55 @@ def validate_blueprint(data: Any) -> list[Diagnostic]:
                 location="palette",
             )
         )
+    elif palette == "custom":
+        custom_hex = data.get("custom_hex")
+        if (
+            not isinstance(custom_hex, list)
+            or not (2 <= len(custom_hex) <= 5)
+            or not all(isinstance(c, str) and HEX_COLOR_PATTERN.fullmatch(c.strip()) for c in custom_hex)
+        ):
+            issues.append(
+                Diagnostic(
+                    code="invalid_custom_hex",
+                    message="Palette 'custom' requires 'custom_hex' with 2 to 5 valid #RRGGBB hex colors.",
+                    location="custom_hex",
+                )
+            )
+
+    if preset == "reference-led":
+        ref_style = data.get("reference_style")
+        if not isinstance(ref_style, dict):
+            issues.append(
+                Diagnostic(
+                    code="missing_reference_style",
+                    message="Preset 'reference-led' requires a structured 'reference_style' object.",
+                    location="reference_style",
+                )
+            )
+        else:
+            for bad_key in sorted(set(ref_style.keys()) & FORBIDDEN_REFERENCE_STYLE_KEYS):
+                issues.append(
+                    Diagnostic(
+                        code="reference_isolation_violation",
+                        message=(
+                            f"Forbidden key '{bad_key}' inside 'reference_style': "
+                            "only visual grammar may be transferred, never source labels, data, or topology."
+                        ),
+                        location=f"reference_style.{bad_key}",
+                    )
+                )
+            for req_key in REQUIRED_REFERENCE_STYLE_FIELDS:
+                val = ref_style.get(req_key)
+                if not isinstance(val, str) or not val.strip():
+                    issues.append(
+                        Diagnostic(
+                            code="missing_reference_style_field",
+                            message=f"Required 'reference_style.{req_key}' field is missing or empty.",
+                            location=f"reference_style.{req_key}",
+                        )
+                    )
+                else:
+                    issues.extend(check_clean_field(val, f"reference_style.{req_key}"))
 
     aspect_ratio = data.get("aspect_ratio")
     if aspect_ratio is not None:
@@ -419,6 +594,19 @@ def validate_blueprint(data: Any) -> list[Diagnostic]:
             else:
                 node_labels.append(nlabel.strip())
                 issues.extend(check_clean_field(nlabel, f"{loc}.label", enforce_label_budget=True))
+            mv = node.get("micro_visual")
+            if mv is not None:
+                if not isinstance(mv, str) or mv not in MICRO_VISUALS:
+                    issues.append(
+                        Diagnostic(
+                            code="unregistered_micro_visual",
+                            message=(
+                                f"Node micro_visual '{mv}' is not registered "
+                                f"(allowed: {', '.join(sorted(MICRO_VISUALS))})."
+                            ),
+                            location=f"{loc}.micro_visual",
+                        )
+                    )
 
     edges = data.get("edges")
     if not isinstance(edges, list) or not edges:
@@ -523,7 +711,11 @@ def compile_blueprint(data: dict[str, Any]) -> str:
     # 3. Closed Topology
     nodes_by_region: dict[str, list[str]] = {r["id"]: [] for r in data["regions"]}
     for node in data["nodes"]:
-        nodes_by_region[node["region"]].append(f'"{node_map[node["id"]]}"')
+        desc = f'"{node_map[node["id"]]}"'
+        mv = node.get("micro_visual")
+        if isinstance(mv, str) and mv in MICRO_VISUALS:
+            desc += f" paired with a {MICRO_VISUALS[mv]}"
+        nodes_by_region[node["region"]].append(desc)
     placement_clauses = [
         f'Place {", ".join(labels)} inside "{region_map[rid]}"'
         for rid, labels in nodes_by_region.items()
@@ -552,9 +744,36 @@ def compile_blueprint(data: dict[str, Any]) -> str:
     )
 
     # 5. Visual Grammar & Semantic Color
+    if preset_key == "reference-led":
+        ref_style = data["reference_style"]
+        grammar_desc = (
+            f"{_clean_sentence_fragment(ref_style['canvas_tone'])}, "
+            f"{_clean_sentence_fragment(ref_style['container_grammar'])}, "
+            f"{_clean_sentence_fragment(ref_style['typography_grammar'])}, "
+            f"{_clean_sentence_fragment(ref_style['connector_grammar'])}, and "
+            f"{_clean_sentence_fragment(ref_style['layout_rhythm'])}"
+        )
+    else:
+        grammar_desc = preset_info["grammar"]
+
+    if palette_key == "custom":
+        hex_list = ", ".join(c.strip().upper() for c in data["custom_hex"])
+        if preset_key == "reference-led":
+            palette_desc = (
+                f"custom academic palette ({hex_list}) following "
+                f"{_clean_sentence_fragment(data['reference_style']['palette_roles'])}"
+            )
+        else:
+            palette_desc = (
+                f"custom high-contrast academic palette ({hex_list}) mapped consistently "
+                "across primary encoders, highlighted novel modules, and neutral structural lines"
+            )
+    else:
+        palette_desc = palette_info["description"]
+
     part_visual_grammar = (
-        f"Apply the {preset_info['display_name']} visual grammar featuring {preset_info['grammar']}. "
-        f"Use {palette_info['description']}."
+        f"Apply the {preset_info['display_name']} visual grammar featuring {grammar_desc}. "
+        f"Use {palette_desc}."
     )
 
     # 6. Geometry & Canvas Framing (strictly positive framing; exclusions live in negative block)
@@ -582,8 +801,9 @@ def compile_blueprint(data: dict[str, Any]) -> str:
                 neg_items.append(item.strip())
     negative_block = "Avoid " + "; ".join(neg_items) + "."
 
-    other_presets = [k for k in sorted(PRESETS.keys()) if k != preset_key]
-    switch_summary = ", ".join(other_presets) if other_presets else "none registered yet"
+    empirical_presets = ("telescoping-blueprint", "soft-zone-pastel", "token-flow", "closed-loop-grid")
+    other_presets = [k for k in empirical_presets if k != preset_key]
+    switch_summary = ", ".join(other_presets)
 
     lines = [
         f"Aspect Ratio: {aspect_ratio}",

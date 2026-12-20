@@ -93,6 +93,9 @@ python "<skill-dir>/scripts/diagram_prompt_cli.py" lint - --json
 
 ## 5. Resources
 
+- **Visual Grammar Presets & `reference-led` protocol**: `references/visual-grammar-presets.md`
+- **7 Archetypes & Wide Aspect-Ratio Defaults**: `references/archetypes-and-layout.md`
+- **Colorblind-Safe Palettes, Micro-Visuals & Never Copy**: `references/palettes-microvisuals-never-copy.md`
 - **Interface contract**: `agents/interface.yaml`
 - **Deterministic CLI (stdlib only)**: `scripts/diagram_prompt_cli.py`
 - **Evals**: `evals/evals.json`
