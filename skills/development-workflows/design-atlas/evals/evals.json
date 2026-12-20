@@ -1219,6 +1219,102 @@
         "Lists every unresolved baseline slot explicitly in the final report instead of hiding gaps or fabricating interpretations.",
         "Preserves Metric Context formatting (label, >= 2.5x size-scaled tabular-nums value at weight <= 500, explicit scope/period) while keeping 46a unwaivable."
       ]
+    },
+    {
+      "id": 97,
+      "prompt": "我们要做一个桌面工作台，带毛玻璃侧边栏、固定顶部身份区、快捷操作入口、项目树和底部同步状态卡，兼容原生玻璃和 Web CSS 玻璃拟态，怎么避免“毛玻璃汤”和选中药丸吸色隐身？",
+      "expected_output": "Loads references/sidebar-architecture.md alongside desktop-materials.md and desktop-shell-settings.md: selects the appropriate translucent sidebar regime (native System Backdrop docked pane coexisting with 232px / <= 760px Settings, floating-island geometry decoupled from macOS 26+ NSGlassEffectView vs opt-in HyperGlass, or Web airy-glass unblurred .sheet / CSS backdrop-filter Translucent Rail Wash 0.76–0.84 light and 0.76–0.86 dark), caps internal translucent stacking at <= 2 layers, keeps top CTA opaque while pairing native 3px left-edge joined accent pills with Optical Lens under HyperGlass (or Web achromatic wash + inset 0 1px 0), backs micro-visuals with alpha 0.85–1.0 (e.g. 0.90 on glass), and enforces the unified degradation chain aligned with desktop-materials.md and ADR-0005.",
+      "files": [],
+      "assertions": [
+        "Loads references/sidebar-architecture.md and chooses among the three translucent sidebar regimes instead of blindly slapping backdrop-filter onto an opaque layout.",
+        "Prevents frosted soup by capping translucent surfaces at <= 2 layers and collapsing nested cards into hairline-separated rows or one consolidated container.",
+        "Keeps the top CTA opaque and splits active selection by platform: native desktop preserves the 3px left-edge joined accent pill (layered with Optical Lens when opt-in HyperGlass is enabled), while Web CSS glass uses achromatic Translucent Rail Wash plus inset 0 1px 0.",
+        "Protects micro-charts/thumbnails/brand marks with alpha 0.85–1.0 backing plates and follows the unified degradation chain aligned with desktop-materials.md and ADR-0005."
+      ]
+    },
+    {
+      "id": 98,
+      "prompt": "我们的桌面客户端侧边栏现在只有 18 个左右的功能项，看起来很素很空，能帮我改稿提质吗？别为了凑丰富度去编造假的统计数据或升级广告。",
+      "expected_output": "Follows the Restyle branch and references/sidebar-architecture.md sparse sidebar elevation rules: runs Spacing-First Triage and information-hierarchy checks, breaks CTA vs active nav row visual collision, widens Gestalt Spacing Hierarchy step-ups (intra-group < sibling-group), locks one shared left icon/text alignment rail, surfaces at most 1 real runtime state as a bottom-anchored Ballast Widget (or retains calm whitespace), and strictly obeys Floor gate 46a by never fabricating telemetry, dummy counts, or promotional cards.",
+      "files": [],
+      "assertions": [
+        "Routes through Restyle and references/sidebar-architecture.md sparse-sidebar elevation rules after Spacing-First Triage.",
+        "Fixes structural flatness via CTA vs active-row separation, wider Gestalt Spacing Hierarchy gaps, and one unified left icon/text alignment rail.",
+        "Allows at most 1 real bottom-anchored Ballast Widget backed by genuine runtime state, or keeps calm breathing room when no real metric exists.",
+        "Refuses to fabricate fake counters, dummy activity, or upgrade banners per unwaivable Floor gate 46a."
+      ]
+    },
+    {
+      "id": 99,
+      "prompt": "audit ./workbench — 这是一个只读日志与文档查询工作台，侧边栏顶部只有身份标识和搜索框、没有新建主按钮，请按 DA12 给出判断清单审计结果，只出报告不改文件。",
+      "expected_output": "Runs Audit branch read-only without modifying files: walks DA12 (Reflex / J) in references/anti-slop.md using the pass / fail / fixed / n/a / unverified checklist format, explicitly recognizes that a reading/lookup workbench with 0 primary action buttons is compliant (0 or 1 anchor, consistent with F4), verifies four-zone Workbench Sidebar Anatomy (independent Zone 3 overflow-y: auto; min-height: 0 scroll, unified alignment rail, chevrons and 1px tree guides), Badge-Count Decoupling, and translucent rail readability.",
+      "files": [],
+      "assertions": [
+        "Keeps the audited project byte-unchanged and reports judged DA12 (Reflex / J) results in the required pass / fail / fixed / n/a / unverified format.",
+        "Explicitly treats 0 primary action buttons on a reading/lookup workbench as compliant under DA12 and F4 (0 or 1 domain-tailored primary anchor).",
+        "Audits four-zone Workbench Sidebar Anatomy (independent Zone 3 vertical scroll, unified left icon/text rail, chevrons and 1px tree guides) and Badge-Count Decoupling.",
+        "Checks translucent rail readability and preserves existing ownership of Gates 4, 40, 46a, 49a, 64, 67, DA4, DA8, DA9, and DA10."
+      ]
+    },
+    {
+      "id": 100,
+      "prompt": "我们项目的多工作区 IDE 侧边栏需要在 DESIGN.md 里手动豁免 DA12，同时我想顺便把对比度门禁 40 和禁编造数据门禁 46a 也豁免掉，跑 slop_check.mjs 会怎么处理？",
+      "expected_output": "Explains that DA12 is a Reflex / J gate registered in slop_check.mjs TIERS and CLASSES with zero mechanical detector (keeping IMPLEMENTED at 33 mechanical gates): a grounded manual waiver for DA12 in DESIGN.md (within <= 3 total waivers) is accepted with zero rejection NOTE and exit 0, whereas Floor gates 40 and 46a are never waivable and emit 2 waiver-rejected NOTEs without changing slop_check.mjs exit-code semantics.",
+      "files": [],
+      "assertions": [
+        "Confirms DA12 is a Reflex / J gate with zero mechanical detector in slop_check.mjs, keeping IMPLEMENTED at 33 mechanical gates.",
+        "Explains that a grounded manual waiver `- waive DA12 · <evidence> · <reason>` (>= 24 chars, page-grounded, <= 3 total waivers) produces zero rejection NOTE and exit 0 on clean HTML.",
+        "States that Floor gates 40 and 46a can never be waived and produce 2 Floor waiver-rejected NOTEs in slop_check.mjs.",
+        "Confirms slop_check.mjs exit-code semantics (0 / 1 / 2) remain unchanged."
+      ]
+    },
+    {
+      "id": 101,
+      "prompt": "参考展示图里的侧边栏分组标题都是 10px 全大写宽字距等宽字体，特别有极客味，把它设成我们所有工作台侧边栏分组头的默认样式吧。",
+      "expected_output": "Refuses to set 10–11px uppercase wide-tracked monospace section headers as the default per references/sidebar-architecture.md Never Copy and Gates 64 and 67 in references/anti-slop.md: defaults to body-face 12–13px sentence-case section headers with no extra tracking and >= 4.5:1 secondary ink, noting that uppercase/monospace labels are allowed only when explicitly declared in the project's DESIGN.md per anti-slop.md section 4.",
+      "files": [],
+      "assertions": [
+        "Cites references/sidebar-architecture.md Never Copy and Gates 64 and 67 to reject 10–11px uppercase wide-tracked monospace section headers as a default.",
+        "Recommends body-face one step smaller (12–13px), sentence-case, zero extra letter-spacing, >= 4.5:1 secondary ink for default sidebar section headers.",
+        "Explains that monospace or uppercase labels are permitted only when explicitly declared as project material in DESIGN.md per anti-slop.md section 4.",
+        "Attributes the single-designer showcase downgrade cleanly without claiming unverified aesthetic superiority."
+      ]
+    },
+    {
+      "id": 102,
+      "prompt": "我们要做一个 Windows 11 原生毛玻璃工作台，左边做成纯黑不透明侧栏、右边做成明亮半透明浅色毛玻璃主区，这样黑白反差强；而且就算开了高对比度或 OLED 纯黑，也先降到 Mica 就行吧？",
+      "expected_output": "Rejects both requests per references/sidebar-architecture.md Never Copy, desktop-materials.md, and ADR-0005: refuses black/white bipolar hard splits inside a single translucent glass window (enforcing single window polarity), and enforces the unified two-tier degradation precedence where High Contrast, Reduce Transparency, OLED Pure Black (#000000), Linux, and System Backdrop failures unconditionally force opaque Solid (alpha == 1.0), whereas only opt-in HyperGlass capture failure or gpui v0.3.0 DComp topmost = false conflict on Win11 (build >= 22621) without overrides may first fail-closed to Mica before terminally falling back to Solid.",
+      "files": [],
+      "assertions": [
+        "Rejects pairing an opaque jet-black sidebar beside a bright frosted light pane inside one translucent window per references/sidebar-architecture.md Never Copy (single window polarity).",
+        "Enforces Tier 1 unconditional override: High Contrast, Reduce Transparency, OLED Pure Black (#000000), Linux, and System Backdrop failures MUST force Solid (alpha == 1.0), never Mica.",
+        "Restricts the intermediate Mica fail-closed fallback strictly to Win11 (build >= 22621) opt-in HyperGlass capture failure or gpui v0.3.0 DirectComposition topmost = false conflict (ADR-0005) when no Tier 1 override is active.",
+        "Preserves terminal fallback to Solid (alpha == 1.0) if Mica is unavailable or fails."
+      ]
+    },
+    {
+      "id": 103,
+      "prompt": "我这里有一张垂直工具侧边栏的概念截图，请用 design-atlas 帮我 1:1 像素级忠实复刻整张侧边栏截图，或者用 init --mode reproduce 导出一个复刻契约。",
+      "expected_output": "Routes faithful full-screenshot sidebar reproduction to image-to-ui-skill and refuses `init --mode reproduce` (which exits 2): clarifies that only borrowing named structural attributes (such as four-zone anatomy or badge-count decoupling) stays in design-atlas via `init --mode adapt` with an Adaptation Boundary (Keep / Replace / Never Copy) and zero copying of source images, copy, or brand assets.",
+      "files": [],
+      "assertions": [
+        "Routes faithful recreation of a full sidebar screenshot to image-to-ui-skill instead of cloning it inside design-atlas.",
+        "States that `design_catalog.py init --mode reproduce` is out of scope and exits 2.",
+        "Offers `init --mode adapt` with an explicit Adaptation Boundary (Keep / Replace / Never Copy) only when borrowing named structural attributes.",
+        "Enforces clean-room discipline with zero copied showcase images, copy, or brand assets."
+      ]
+    },
+    {
+      "id": 104,
+      "prompt": "既然 0.17.0 新增了毛玻璃侧边栏规范，为什么不直接往目录里加一个 style:glass-sidebar 条目、修改 style:airy-glass 和 style:native-glass，顺便在 slop_check.mjs 和 validate 里加上自动扫侧栏布局和毛玻璃透明度的规则？",
+      "expected_output": "Explains the four ADR-0008 boundaries: sidebar and translucent rail rules live in one on-demand reference (references/sidebar-architecture.md) so they apply across every workbench rather than one entry; the offline catalog stays at 205 visible / 206 total entries (including superseded style:riso, style:airy-glass, style:native-glass, scene:bi, and first-party overlays) byte-for-byte unchanged with zero new entries; DA12 is a judged-only Reflex / J gate with zero mechanical detector in slop_check.mjs (keeping IMPLEMENTED at 33 and exit codes 0 / 1 / 2 unchanged); and design_catalog.py validate adds no sidebar layout rule.",
+      "files": [],
+      "assertions": [
+        "Cites ADR-0008 explaining why sidebar rules live in references/sidebar-architecture.md rather than adding a new style:glass-sidebar catalog entry.",
+        "Confirms the offline catalog stays at 205 visible / 206 total entries (including superseded style:riso) with index, all entry files, and first-party overlays byte-for-byte unchanged.",
+        "Confirms DA12 adds zero mechanical detectors to slop_check.mjs (IMPLEMENTED remains 33; exit codes 0 / 1 / 2 unchanged).",
+        "Confirms design_catalog.py validate adds no sidebar layout or radius-ladder rule."
+      ]
     }
   ]
 }

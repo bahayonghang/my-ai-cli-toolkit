@@ -103,7 +103,7 @@ def subsection_body(text: str, heading: str) -> str:
 class Release0160EntrypointContractTests(unittest.TestCase):
     def test_skill_md_0160_frontmatter_and_description_budget(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertEqual(skill_version(skill_md), (0, 16, 0))
+        self.assertGreaterEqual(skill_version(skill_md), (0, 16, 0))
         m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
         self.assertIsNotNone(m, "SKILL.md description missing")
         assert m is not None
@@ -167,7 +167,6 @@ class Release0160EntrypointContractTests(unittest.TestCase):
             "Explanation Chain",
             "DA10",
             "DA11",
-            "DA1`–`DA11",
             "ADR-0006",
             "随心系",
             "优设AIGC",
@@ -180,11 +179,19 @@ class Release0160EntrypointContractTests(unittest.TestCase):
         ):
             with self.subTest(readme_token=token):
                 self.assertIn(token, readme)
+        self.assertRegex(
+            readme,
+            r"DA1`–`DA(?:1[1-9]|[2-9]\d)",
+            "README must preserve judged DA range >= DA11",
+        )
 
         limits = section_body(readme, "## 限制")
-        for token in ("DA1`–`DA11", "missing evidence"):
-            with self.subTest(limits_token=token):
-                self.assertIn(token, limits)
+        self.assertIn("missing evidence", limits)
+        self.assertRegex(
+            limits,
+            r"DA1`–`DA(?:1[1-9]|[2-9]\d)",
+            "README ## 限制 must preserve judged DA range >= DA11",
+        )
 
         interface_yaml = (SKILL_ROOT / "agents" / "interface.yaml").read_text(encoding="utf-8")
         keys = [
@@ -214,7 +221,10 @@ class Release0160EvalsAdrSpecsAndCleanRoomTests(unittest.TestCase):
         evals = manifest["evals"]
         by_id = {case["id"]: case for case in evals}
         self.assertEqual(len(by_id), len(evals), "Duplicate eval IDs")
-        self.assertEqual(sorted(by_id), list(range(1, 97)))
+        self.assertTrue(
+            set(range(1, 97)).issubset(by_id),
+            "Eval IDs 1..96 must remain preserved in evals.json",
+        )
 
         case_37 = by_id[37]
         self.assertEqual(
