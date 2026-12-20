@@ -48,8 +48,15 @@ Whole page (full-page screenshot and source)
    borders or boxes are masking flat spacing, focal budget (at most one saturated or gradient focal surface,
    action hue separate from a consistent risk hue, dense defaults neutral), metric context (label, scaled
    tabular value, period/unit, comparison baseline or marked 46a slot, one-line interpretation, and
-   explanation chain on gaps/forecasts), one icon style, image crops, focus rings, hover and disabled
-   states visible in the source.
+   explanation chain on gaps/forecasts), workbench sidebar anatomy (fixed top identity with optional 0 or 1
+   primary anchor allowing zero primary CTA on reading/lookup views, top CTA clearly separated from the active
+   nav row, shared left alignment rail with chevrons and 1px tree guides on nested items, independent middle
+   vertical scroll so the footer never clips, badge-count decoupling keeping inventory totals borderless vs.
+   filled alert pills, and no fabricated sparse-rail widgets per 46a), translucent rail readability (at most
+   two translucent layers, native 3px left accent pill or Web achromatic wash + top specular highlight, >= 4.5:1
+   worst-case text, 0.85–1.0 backing plates behind micro-charts/thumbnails/brand marks, single window polarity,
+   and solid fallback under reduced transparency/high contrast), one icon style, image crops, focus rings,
+   hover and disabled states visible in the source.
 10. Did a change remove or hide information a visitor needs (a form label, an input limit, an error, a price,
    consent or legal text, a risk or irreversible-action warning, or a credit), including by moving it into a
    hover-only tooltip? Check its prominence and contrast on the surface where it appears. For affected colours,

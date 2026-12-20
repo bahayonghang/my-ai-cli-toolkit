@@ -330,6 +330,98 @@ class SidebarArchitectureContractTests(unittest.TestCase):
             with self.subTest(doc=rel):
                 self.assertIn("[sidebar-architecture.md](sidebar-architecture.md)", (REFERENCES / rel).read_text(encoding="utf-8"))
 
+    def test_da12_registered_in_anti_slop_and_review_prompt_q9(self) -> None:
+        anti_slop = (REFERENCES / "anti-slop.md").read_text(encoding="utf-8")
+        gate_table_match = re.search(
+            r"^## 3\. Gate table\n(?P<body>.*?)(?=^## |\Z)",
+            anti_slop,
+            re.MULTILINE | re.DOTALL,
+        )
+        self.assertIsNotNone(gate_table_match)
+        assert gate_table_match is not None
+        gate_table = gate_table_match.group("body")
+        da12_row_match = re.search(r"(?m)^\|\s*DA12\s*\|\s*Reflex\s*\|\s*J\s*\|.*$", gate_table)
+        self.assertIsNotNone(da12_row_match, "DA12 Reflex / J row missing from Gate table")
+        assert da12_row_match is not None
+        da12_row = da12_row_match.group(0)
+        for token in (
+            "[sidebar-architecture.md](sidebar-architecture.md)",
+            "0` or `1",
+            "0.85–1.0",
+            "0.90",
+            "alpha == 1.0",
+            "3px",
+            "Optical Lens",
+            "Mica",
+            "ADR-0005",
+            "desktop-materials.md",
+            "46a",
+            "49a",
+            "64",
+            "67",
+            "DA4",
+            "DA8",
+            "DA9",
+            "DA10",
+            "F4",
+        ):
+            with self.subTest(gate_table_token=token):
+                self.assertIn(token, da12_row)
+
+        checklist_match = re.search(
+            r"^## 6\. Judged checklist\n(?P<body>.*?)(?=^## |\Z)",
+            anti_slop,
+            re.MULTILINE | re.DOTALL,
+        )
+        self.assertIsNotNone(checklist_match)
+        assert checklist_match is not None
+        checklist = checklist_match.group("body")
+        self.assertIn("- [ ] **DA12**", checklist)
+        da12_block = checklist[checklist.index("- [ ] **DA12**"):]
+        for token in (
+            "Workbench Sidebar Anatomy",
+            "Badge-Count Decoupling",
+            "Ballast Widget",
+            "0` or `1",
+            "overflow-y: auto",
+            "3px",
+            "Optical Lens",
+            "0.85–1.0",
+            "0.90",
+            "alpha == 1.0",
+            "Mica",
+            "ADR-0005",
+            "[sidebar-architecture.md](sidebar-architecture.md)",
+            "`pass` / `fail` / `fixed` / `n/a` / `unverified`",
+            "40",
+            "46a",
+            "49a",
+            "64",
+            "67",
+            "DA4",
+            "DA8",
+            "DA9",
+            "DA10",
+        ):
+            with self.subTest(da12_checklist_token=token):
+                self.assertIn(token, da12_block)
+
+        review_doc = (REFERENCES / "review-prompt.md").read_text(encoding="utf-8")
+        q9_match = re.search(r"^9\..*?(?=^10\.)", review_doc, re.MULTILINE | re.DOTALL)
+        self.assertIsNotNone(q9_match, "review-prompt.md must retain question 9")
+        assert q9_match is not None
+        q9_text = q9_match.group(0).lower()
+        for token in (
+            "sidebar",
+            "scroll",
+            "badge-count decoupling",
+            "translucent",
+            "3px",
+            "0.85",
+        ):
+            with self.subTest(q9_token=token):
+                self.assertIn(token, q9_text)
+
     def test_catalog_count_and_byte_invariance_against_release_baseline(self) -> None:
         index_path = CATALOG / "index.json"
         index = json.loads(index_path.read_text(encoding="utf-8"))
