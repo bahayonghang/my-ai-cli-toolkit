@@ -1,6 +1,6 @@
 # Skills
 
-`skills/` 是一方 skill catalog。当前自动索引到 **5 个分类、25 个 skill**；每个条目都有独立详情页。
+`skills/` 是一方 skill catalog。当前自动索引到 **5 个分类、26 个 skill**；每个条目都有独立详情页。
 
 ## 快速安装
 
@@ -53,9 +53,10 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill '<skill-name>
 
 ### 文档写作与发布
 
-`docs-writing-publishing` · 3 skills
+`docs-writing-publishing` · 4 skills
 
 - [bidwriter](/skills/docs-writing-publishing/bidwriter) — 智能招投标文件编写专家，覆盖工程咨询、建筑设计、市政、IT、软件开发、货物与服务采购等各类招投标，工程建设类为深度强项。能解析招标文件、提取评分标准与废标条款、制定投标策略、撰写技术标与商务标、做逐条响应与合规性及废标风险审核。当用户提到标书、投标、招标、技术标、商务标、评分标准提取、废标风险、逐条响应、偏离表、政府采购、tender、RFP response 时使用。不适用于通用商务写作、营销文案、学术论文或与招投标无关的文档。
+- [code-video](/skills/docs-writing-publishing/code-video) — Create deterministic, code-driven 3D animations, 2D explainers, and software/web/repo product motion videos across macOS, Windows, and Linux for multiple frontier models (GPT-6.3 Astra, Gemini 4 Neon, Claude Opus, generic) in four modes: plan, build, prompt, and review.
 - [renhua](/skills/docs-writing-publishing/renhua) — Chinese public-writing editor for AI/tech posts, X/Twitter threads, product notes, and public technical essays.
 - [touying](/skills/docs-writing-publishing/touying) — Author, refactor, migrate, or troubleshoot Typst slide decks using @preview/touying:0.8.0 (Typst 0.15.0+).
 
