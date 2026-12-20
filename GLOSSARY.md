@@ -96,6 +96,24 @@ _Avoid_: big number, KPI tile, vanity metric
 A presentation pattern that decomposes a result into its starting point and contributing parts (`baseline or target → itemised drivers → result`) and ends with a one-sentence conclusion, used for gaps, forecasts, and validation outcomes.
 _Avoid_: breakdown chart, waterfall (as a chart type only), drill-down
 
+### Workbench Sidebars & Translucent Rails
+
+**Workbench Sidebar Anatomy**:
+The cross-stack four-zone sidebar layout—fixed top identity with `0` or `1` domain-tailored primary anchor (visually distinct from active navigation rows), a compact `3–6`-item single-level primary navigation list, an independently scrollable (`overflow-y: auto; min-height: 0`) workspace context region sharing one left icon/text alignment rail (with chevrons and `1px` tree guides for nested items), and a pinned bottom footer with `0` or `1` **Ballast Widget**—preserving full access at `720–900px` laptop viewports.
+_Avoid_: nav column, left menu, sidebar box
+
+**Ballast Widget**:
+A single (`0` or `1`) bottom-anchored sidebar status card exposing one real runtime state (such as sync/index status, active model/quota, or workspace storage) to give sparse sidebars visual anchor and operational utility without fabricating fake data (strictly bound by Gate `46a`).
+_Avoid_: filler card, promo widget, fake status card
+
+**Badge-Count Decoupling**:
+The rule separating ordinary inventory totals (rendered as borderless right-aligned `tabular-nums` numerals) from unread, pending, or alert badges (rendered as filled rounded pills), while keeping cross-region totals arithmetically consistent.
+_Avoid_: pill counter, badge everything, bubble count
+
+**Translucent Rail Wash**:
+The minimum semi-opaque surface veil applied to a general CSS `backdrop-filter` translucent sidebar (`0.76–0.84` alpha in light mode, `0.76–0.86` alpha in dark mode, paired with moderate `blur(20–28px) saturate(130–160%)` and opaque fallbacks under reduced transparency or high contrast) so text, tree guides, and selection cues remain readable over arbitrary backgrounds.
+_Avoid_: raw blur, naked glass, frosted opacity
+
 ### Academic Diagram Prompting
 
 **Diagram Blueprint**:
