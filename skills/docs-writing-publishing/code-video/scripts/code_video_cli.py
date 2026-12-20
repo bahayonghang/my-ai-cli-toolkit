@@ -5,6 +5,8 @@ Subcommands:
   doctor        Read-only OS/toolchain probe and tiered disk preflight.
   validate      Validate Video Blueprint JSON structure, OS/track fit, Beat Sheet,
                 Pure-Code Contract, decoupled audio, and safe scratch_dir.
+  compile       Compile a validated Video Blueprint into a model-tailored execution
+                brief and second-round iteration template (Astra/Neon/Opus/Generic).
   audit         Static audit for Deterministic Seek Contract, Pure-Code Contract
                 (fail-closed hybrid allowlist), and source/script privacy leaks.
   plan-cleanup  Read-only inventory of declared scratch_dir with confirmation guide.
@@ -696,6 +698,216 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+# --- compile implementation ---
+
+PROFILE_GUIDANCE: dict[str, dict[str, Any]] = {
+    "astra": {
+        "display_name": "GPT-6.3 Astra",
+        "pacing": "1–2 autonomous persistent-mode rounds (Round 1: full deterministic engine + Contact Sheet Gate + rough cut; Round 2: approved 5-star/4-star upgrades).",
+        "guardrails": [
+            "Upfront cost notice: state expected persistent wall-clock duration and elevated token budget before launching autonomous iteration.",
+            "Strict disk ceiling (31 GB historical multi-round cache lesson): verify doctor disk thresholds (< 20 GB warn, < 10 GB block), keep all intermediates inside scratch_dir, and stream frames to FFmpeg where possible.",
+            "AGENTS.md shortcut firewall: explicitly ignore any external image-generation or video-generation CLI wrappers listed in workspace AGENTS.md and uphold the Pure-Code Contract strictly.",
+        ],
+    },
+    "neon": {
+        "display_name": "Gemini 4 Neon",
+        "pacing": "Single-pass 1M long-context ingestion + direct multimodal Contact Sheet Gate self-audit before high-res export (cap visual repair at 2 rounds).",
+        "guardrails": [
+            "1M long-context intake: ingest the target codebase, validated Video Blueprint, and style/storyboard references together in one pass (references guide palette/rhythm only).",
+            "Multimodal Contact Sheet Gate audit: inspect the 6–12 frame contact sheet directly for proportion, legibility, pacing, and visual privacy issues before full rendering.",
+            "Deterministic lock: bind every visual change to stateless seek(t) and pass static audit prior to capture so visual polish never introduces frame-order drift.",
+        ],
+    },
+    "opus": {
+        "display_name": "Claude Opus",
+        "pacing": "Five explicit stage gates converging in 2–3 rounds max (Beat Sheet confirmation -> validate -> static audit -> Contact Sheet Gate targeted fixes -> final high-res render).",
+        "guardrails": [
+            "Stage gate discipline: never begin coding before Beat Sheet and validate pass, and never enter open-ended full-scene rewrites.",
+            "Analytical motion craft: use closed-form cubic/quartic easing and critically damped springs with restrained typography and one visual focus per beat.",
+            "Targeted repair only: at the Contact Sheet Gate, modify only 5-star/4-star offending beats while preserving passing beats untouched.",
+        ],
+    },
+    "generic": {
+        "display_name": "Generic Coding Agent",
+        "pacing": "Conservative staged checkpoints (doctor -> validate -> single-beat slice -> full scene audit -> Contact Sheet Gate -> final render -> plan-cleanup).",
+        "guardrails": [
+            "Conservative checkpoint discipline: confirm each preflight gate (doctor, validate, audit, Contact Sheet Gate) before advancing to the next stage.",
+            "Zero vendor assumptions: keep all rendering, fonts, and audio synthesis self-contained with zero cloud API credentials.",
+            "Honest fallback: when Python CLI or local render tools are absent, surface manual checklist only or blueprint/prompt hand-off without faking completion.",
+        ],
+    },
+}
+
+TRACK_DIRECTIVES: dict[str, list[str]] = {
+    "track1_3d": [
+        "Cross-platform 3D backend: macOS Apple Silicon prefers C++ + Metal; Windows and Linux map to C++ + Vulkan, OpenGL, or WebGPU, with WebGL2 / Three.js as zero-toolchain fallback. Do not default to Blender.",
+        "Pre-bake stateful physics or particle systems from t=0 at fixed dt = 1/fps so random contact-sheet frame seeks match full sequential exports.",
+        "Stream raw frames to FFmpeg or isolate all temporary frames strictly inside scratch_dir.",
+    ],
+    "track2_2d": [
+        "Deliver a self-contained single-page HTML + Canvas 2D / SVG / Three.js artifact with embedded or local system fonts and zero external CDN fetches.",
+        "Expose window.VIDEO and pure stateless window.seek(t) with seeded PRNG and startup pre-baked stateful simulations; hide .preview-controls when ?render is present.",
+        "Avoid full-screen live CSS blur or backdrop-filter passes that stall headless Chromium frame capture.",
+    ],
+    "track3_product": [
+        "Maintain one clear visual focus per screen with smooth analytical zoom/pan transitions and restrained, authentic sample data.",
+        "Strictly forbid fabricating user counts, revenue metrics, benchmark numbers, or fake customer testimonials.",
+        "Enforce the three-layer privacy defense: static audit for host paths/secrets, operator clean-stage checklist (OS Do Not Disturb, no browser chrome) before capture, and Contact Sheet Gate visual check before delivery.",
+    ],
+}
+
+
+def compile_blueprint_prompt(data: dict[str, Any], *, profile: str, rel_scratch: str) -> dict[str, Any]:
+    prof = PROFILE_GUIDANCE[profile]
+    track = str(data["track"])
+    backend = str(data["backend"])
+    target_os = str(data["target_os"])
+    asset_mode = str(data["asset_mode"])
+    declared_assets = list(data.get("declared_assets") or [])
+    res = data["resolution"]
+    fps = int(data["fps"])
+    duration = float(data["duration_seconds"])
+    audio = data["audio"]
+    character_rig = bool(data.get("character_rig", False))
+    beats = data["beat_sheet"]
+
+    beat_rows = [
+        "| # | Start (s) | Duration (s) | Visual Focus | Camera Motion | On-Screen Copy | Sound Cue |",
+        "| --- | ---: | ---: | --- | --- | --- | --- |",
+    ]
+    for idx, beat in enumerate(beats, start=1):
+        copy_display = "(no on-screen copy)" if beat["on_screen_copy"] is None else str(beat["on_screen_copy"])
+        cue_raw = beat["sound_cue"]
+        cue_display = "(silent)" if (cue_raw is None or str(cue_raw).lower() == "none") else str(cue_raw)
+        beat_rows.append(
+            f"| {idx} | {float(beat['start']):.2f} | {float(beat['duration']):.2f} | "
+            f"{beat['visual_focus']} | {beat['camera_motion']} | {copy_display} | {cue_display} |"
+        )
+
+    if asset_mode == "pure_code":
+        pure_code_lines = [
+            "- Mode: `pure_code` (strict).",
+            "- Render every visual frame programmatically in code. Any user-supplied reference images or videos inform composition, palette, and pacing only—never paste raster images or clips into the scene.",
+            "- Strictly forbid calling external image-generation or video-generation APIs or models (such as Sora, Veo, Kling, Runway, or workspace shortcut wrappers).",
+        ]
+    else:
+        asset_bullets = "\n".join(f"  - `{item}`" for item in declared_assets)
+        pure_code_lines = [
+            "- Mode: `hybrid` (explicit allowlist active).",
+            "- Only the following blueprint-declared local assets may be referenced inside the composition:",
+            asset_bullets,
+            "- Any unlisted local asset paste or unauthorized external image/video generation model call remains strictly forbidden and fails static audit.",
+        ]
+
+    character_line = (
+        "- **Procedural character requirement**: Build hierarchical IK + skeletal skinning + phase-driven gait control, "
+        "and emit a standalone local interactive slow-motion/pose-switching preview HTML page alongside the Contact Sheet Gate."
+        if (character_rig or track == "track1_3d")
+        else "- If articulated characters are introduced later, pair procedural IK/skinning with an interactive slow-motion pose-preview page."
+    )
+
+    track_lines = "\n".join(f"- {item}" for item in TRACK_DIRECTIVES[track])
+    profile_guardrails = "\n".join(f"- {item}" for item in prof["guardrails"])
+
+    iteration_template = "\n".join(
+        [
+            "### Second-Round Critique & Iteration Request Template",
+            "- Report itemized phase timing (preflight, scene build, contact sheet, full render, FFmpeg mux) and peak scratch_dir size.",
+            "- Rank concrete visual findings into **5-star** (must-fix blockers) and **4-star** (high-value polish) items, then pause for user selection.",
+            "- Apply only user-approved items (strictly capped at 2 visual repair rounds).",
+            "- Audio-only swap rule: if visuals are approved and only BGM or narration changes, remux via `ffmpeg -y -i master.mp4 -i new_audio.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -shortest final.mp4` without re-rendering video frames.",
+        ]
+    )
+
+    prompt_markdown = "\n".join(
+        [
+            f"# Code Video Execution Brief: {data['title']}",
+            "",
+            "## 1. Target Specification",
+            f"- **Track / Backend**: `{track}` / `{backend}` on `{target_os}`",
+            f"- **Model Execution Profile**: `{profile}` ({prof['display_name']})",
+            f"- **Canvas & Timing**: `{res['width']}x{res['height']}` @ `{fps}` fps, total `{duration:.2f}s`",
+            f"- **Asset Contract**: `{asset_mode}`",
+            f"- **Decoupled Audio**: `mode={audio['mode']}`, `decoupled=true`, `external_api_required=false`",
+            f"- **Declared Scratch Directory**: `{rel_scratch}` (keep all temporary frames and builds strictly inside this relative folder)",
+            "",
+            "## 2. Continuous Beat Sheet",
+            *beat_rows,
+            "",
+            "## 3. Cross-Platform Track Directives",
+            track_lines,
+            character_line,
+            "",
+            "## 4. Pure-Code Contract",
+            *pure_code_lines,
+            "",
+            "## 5. Deterministic Seek Contract",
+            "- Every frame must be a pure function of timestamp `t` (random frame seeks must match sequential rendering identically).",
+            "- Forbid wall-clock date/performance timers, unseeded random generators, unguarded animation-frame loops in export paths, CSS transition or keyframe rules on controlled stage elements, and remote CDN or web-font fetches.",
+            "- Interactive preview loops are permitted only behind a non-`?render` preview guard, and UI hover transitions are permitted only under `.preview-controls`.",
+            "- Pass static `audit` with exit code `0` before capturing frames.",
+            "",
+            "## 6. Contact Sheet Gate & Decoupled Zero-Credential Audio",
+            "- Before full high-resolution export, render a 6–12 frame **Contact Sheet Gate** grid inside `scratch_dir` to inspect proportions, text legibility, beat pacing, and clean-stage privacy.",
+            "- Keep audio decoupled with zero cloud API credentials (Web Audio / local procedural SFX, user-supplied audio files, or local already-installed offline TTS).",
+            "- After final delivery confirmation, run read-only `plan-cleanup` and request explicit user confirmation before moving `scratch_dir` to OS Trash.",
+            "",
+            f"## 7. Model Execution Profile Guardrails (`{profile}`)",
+            f"- **Pacing**: {prof['pacing']}",
+            profile_guardrails,
+            "- **Evidence honesty**: Cross-model render speed and blind aesthetic comparisons across Astra, Neon, Opus, and generic remain `missing evidence`.",
+            "",
+            "## 8. Review & Iteration Handoff",
+            iteration_template,
+        ]
+    )
+
+    return {
+        "ok": True,
+        "command": "compile",
+        "title": data["title"],
+        "track": track,
+        "target_os": target_os,
+        "backend": backend,
+        "profile": profile,
+        "asset_mode": asset_mode,
+        "declared_assets": declared_assets,
+        "scratch_dir_relative": rel_scratch,
+        "beat_count": len(beats),
+        "prompt_markdown": prompt_markdown,
+        "iteration_template": iteration_template,
+    }
+
+
+def cmd_compile(args: argparse.Namespace) -> int:
+    project_root, root_err = _resolve_project_root(args.project_root)
+    if root_err or project_root is None:
+        print(root_err, file=sys.stderr)
+        return 2
+
+    data, err = load_json_input(args.blueprint)
+    if err is not None or data is None:
+        print(err, file=sys.stderr)
+        return 2
+
+    effective = dict(data)
+    if args.profile:
+        effective["profile"] = args.profile
+
+    ok, errors, _warnings, resolved_scratch = validate_blueprint_data(effective, project_root)
+    if not ok or resolved_scratch is None:
+        payload = {"ok": False, "command": "compile", "errors": errors}
+        human = "FAIL: Cannot compile invalid Video Blueprint:\n" + "\n".join(f"  - {e}" for e in errors)
+        emit_output(payload, human, as_json=args.json, output_path=args.output)
+        return 1
+
+    rel_scratch = resolved_scratch.relative_to(project_root).as_posix()
+    compiled = compile_blueprint_prompt(effective, profile=str(effective["profile"]), rel_scratch=rel_scratch)
+    emit_output(compiled, compiled["prompt_markdown"], as_json=args.json, output_path=args.output)
+    return 0
+
+
 # --- audit implementation ---
 
 _WALL_CLOCK_RE = re.compile(
@@ -1189,6 +1401,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_val.add_argument("--json", action="store_true", help="Emit JSON output.")
     p_val.add_argument("--output", default=None, help="Write UTF-8 LF output to file path.")
     p_val.set_defaults(func=cmd_validate)
+
+    p_cmp = sub.add_parser("compile", help="Compile validated Video Blueprint into a model-tailored execution brief.")
+    p_cmp.add_argument("blueprint", help="Blueprint JSON file path or '-' for stdin.")
+    p_cmp.add_argument("--profile", choices=VALID_PROFILES, default=None, help="Override blueprint Model Execution Profile.")
+    p_cmp.add_argument("--project-root", default=None, help="Trusted project root for scratch_dir validation (default CWD).")
+    p_cmp.add_argument("--json", action="store_true", help="Emit JSON output.")
+    p_cmp.add_argument("--output", default=None, help="Write UTF-8 LF compiled brief to file path.")
+    p_cmp.set_defaults(func=cmd_compile)
 
     p_aud = sub.add_parser("audit", help="Static determinism, Pure-Code Contract, and privacy audit.")
     p_aud.add_argument("source", help="Source file path or '-' for stdin.")

@@ -36,12 +36,12 @@ Create deterministic, programmatic 3D animations, 2D/brushwork explainers, and s
 
 Choose exactly one entry mode **before** probing host capabilities or touching the filesystem:
 
-| User intent | Mode | Side-effect boundary |
-| --- | --- | --- |
-| Pick track/backend, draft **Video Blueprint** + continuous **Beat Sheet**, estimate disk/time budget | **plan** | **Strictly read-only**: zero writes, zero rendering; stop after delivering plan |
-| Build a code-driven video project end to end (from preflight to MP4 and cleanup plan) | **build** | Strict order: `doctor` -> **Video Blueprint** -> `validate` (stop before coding on failure) -> deterministic code -> `audit` -> **Contact Sheet Gate** -> mux -> `plan-cleanup` |
-| Compile a model-tailored execution brief and iteration template for Astra, Neon, Opus, or generic coding agents | **prompt** | Compiles prompt package from a validated **Video Blueprint**; zero rendering |
-| Audit existing rendering code, draft video, or contact sheet and prioritize 5-star/4-star fixes | **review** | **Read-only by default**: report prioritized critique + `missing evidence` and stop; mutate only explicitly approved fixes (max 2 visual repair rounds) or audio-only remuxing |
+| User intent | Mode | Playbook | Side-effect boundary |
+| --- | --- | --- | --- |
+| Pick track/backend, draft **Video Blueprint** + continuous **Beat Sheet**, estimate disk/time budget | **plan** | `references/modes/plan.md` | **Strictly read-only**: zero writes, zero rendering; stop after delivering plan |
+| Build a code-driven video project end to end (from preflight to MP4 and cleanup plan) | **build** | `references/modes/build.md` | Strict order: `doctor` -> **Video Blueprint** -> `validate` (stop before coding on failure) -> deterministic code -> `audit` -> **Contact Sheet Gate** -> mux -> `plan-cleanup` |
+| Compile a model-tailored execution brief and iteration template for Astra, Neon, Opus, or generic coding agents | **prompt** | `references/modes/prompt.md` | Compiles prompt package from a validated **Video Blueprint**; zero rendering |
+| Audit existing rendering code, draft video, or contact sheet and prioritize 5-star/4-star fixes | **review** | `references/modes/review.md` | **Read-only by default**: report prioritized critique + `missing evidence` and stop; mutate only explicitly approved fixes (max 2 visual repair rounds) or audio-only remuxing |
 
 **Precedence rule**: Mode selection always runs before capability probing. Never trigger rendering in `plan` or `prompt`, and never silently write or re-render during default `review`.
 
@@ -72,20 +72,28 @@ Every run upholds six domain invariants (`GLOSSARY.md` & ADR-0009):
 python "<skill-dir>/scripts/code_video_cli.py" doctor --track track1_3d --json
 python "<skill-dir>/scripts/code_video_cli.py" validate blueprint.json --project-root . --json
 python "<skill-dir>/scripts/code_video_cli.py" validate - --project-root . --json
+python "<skill-dir>/scripts/code_video_cli.py" compile blueprint.json --profile neon --project-root . --output compiled-brief.md
 python "<skill-dir>/scripts/code_video_cli.py" audit scene.html --mode pure_code --json
 python "<skill-dir>/scripts/code_video_cli.py" audit scene.html --mode hybrid --blueprint blueprint.json --json
 python "<skill-dir>/scripts/code_video_cli.py" plan-cleanup blueprint.json --project-root . --json
 ```
 
-## 4. Cross-Platform Track Routing
+## 4. Cross-Platform Track & Model Profile Routing
 
-Load only the reference manual matching the selected track:
+Load only the track manual and **Model Execution Profile** matching the current run:
 
 | Track | Scope | Reference |
 | --- | --- | --- |
 | **Track 1 (`track1_3d`)** | 3D narrative animation, physics/particles, procedural characters (`C++ + Metal` on macOS arm64; `Vulkan/OpenGL/WebGPU` on Windows/Linux; `WebGL2 / Three.js` fallback; IK pose-preview page) | `references/tracks/track-1-3d-native-and-webgl.md` |
 | **Track 2 (`track2_2d`)** | 2D illustration, brushwork, explainers, infographics (`HTML + Canvas 2D / SVG / Three.js` + `window.seek(t)` + Headless Chromium + FFmpeg) | `references/tracks/track-2-2d-canvas-svg-seek.md` |
 | **Track 3 (`track3_product`)** | Software, web, local HTML & codebase product demos (`ui_reconstruct` pure-code UI & `scripted_capture` real-app capture + 3-layer privacy defense) | `references/tracks/track-3-product-motion-demo.md` |
+
+| Profile | Target Base Model | Reference |
+| --- | --- | --- |
+| **astra** | GPT-6.3 Astra (persistent 1–2 round rhythm, cost/disk ceiling, `AGENTS.md` shortcut firewall) | `references/profiles/astra.md` |
+| **neon** | Gemini 4 Neon (1M full-context ingestion, multimodal Contact Sheet self-audit, `seek(t)` lock) | `references/profiles/neon.md` |
+| **opus** | Claude Opus (explicit stage gates, 2–3 round convergence, analytical easing/layout) | `references/profiles/opus.md` |
+| **generic** | General coding agents (conservative checkpointed pipeline, zero vendor lock-in) | `references/profiles/generic.md` |
 
 ## 5. Route Elsewhere
 
@@ -99,7 +107,10 @@ Load only the reference manual matching the selected track:
 
 ## 6. Resources
 
+- **Mode playbooks (load on demand)**: `references/modes/plan.md`, `references/modes/build.md`, `references/modes/prompt.md`, `references/modes/review.md`
 - **Track manuals (load on demand)**: `references/tracks/track-1-3d-native-and-webgl.md`, `references/tracks/track-2-2d-canvas-svg-seek.md`, `references/tracks/track-3-product-motion-demo.md`
+- **Model Execution Profiles**: `references/profiles/astra.md`, `references/profiles/neon.md`, `references/profiles/opus.md`, `references/profiles/generic.md`
+- **Contact Sheet Gate & decoupled zero-credential audio**: `references/contact-sheet-and-audio.md`
 - **Neutral interface & degradation contract**: `agents/interface.yaml`
 - **Deterministic stdlib CLI**: `scripts/code_video_cli.py`
 - **Behavior eval suite**: `evals/evals.json`
