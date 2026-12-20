@@ -1,6 +1,6 @@
-# Design Atlas & Desktop Materials
+# Domain Glossary
 
-Shared domain vocabulary for catalogued design languages, colourway dials, cross-platform desktop glass materials, and evidence grading in this repository.
+Shared domain vocabulary for catalogued design languages, colourway dials, cross-platform desktop glass materials, academic diagram prompting, and evidence grading in this repository.
 
 ## Language
 
@@ -95,3 +95,43 @@ _Avoid_: big number, KPI tile, vanity metric
 **Explanation Chain**:
 A presentation pattern that decomposes a result into its starting point and contributing parts (`baseline or target → itemised drivers → result`) and ends with a one-sentence conclusion, used for gaps, forecasts, and validation outcomes.
 _Avoid_: breakdown chart, waterfall (as a chart type only), drill-down
+
+### Workbench Sidebars & Translucent Rails
+
+**Workbench Sidebar Anatomy**:
+The cross-stack four-zone sidebar layout—fixed top identity with `0` or `1` domain-tailored primary anchor (visually distinct from active navigation rows), a compact `3–6`-item single-level primary navigation list, an independently scrollable (`overflow-y: auto; min-height: 0`) workspace context region sharing one left icon/text alignment rail (with chevrons and `1px` tree guides for nested items), and a pinned bottom footer with `0` or `1` **Ballast Widget**—preserving full access at `720–900px` laptop viewports.
+_Avoid_: nav column, left menu, sidebar box
+
+**Ballast Widget**:
+A single (`0` or `1`) bottom-anchored sidebar status card exposing one real runtime state (such as sync/index status, active model/quota, or workspace storage) to give sparse sidebars visual anchor and operational utility without fabricating fake data (strictly bound by Gate `46a`).
+_Avoid_: filler card, promo widget, fake status card
+
+**Badge-Count Decoupling**:
+The rule separating ordinary inventory totals (rendered as borderless right-aligned `tabular-nums` numerals) from unread, pending, or alert badges (rendered as filled rounded pills), while keeping cross-region totals arithmetically consistent.
+_Avoid_: pill counter, badge everything, bubble count
+
+**Translucent Rail Wash**:
+The minimum semi-opaque surface veil applied to a general CSS `backdrop-filter` translucent sidebar (`0.76–0.84` alpha in light mode, `0.76–0.86` alpha in dark mode, paired with moderate `blur(20–28px) saturate(130–160%)` and opaque fallbacks under reduced transparency or high contrast) so text, tree guides, and selection cues remain readable over arbitrary backgrounds.
+_Avoid_: raw blur, naked glass, frosted opacity
+
+### Academic Diagram Prompting
+
+**Diagram Blueprint**:
+A structured intermediate specification of an academic figure—capturing diagram archetype, canvas aspect ratio, reading order, regions, semantic nodes, typed connections, closed visible-text list, and **Visual Grammar Preset**—compiled into an image-generation prompt without inventing new scientific claims.
+_Avoid_: raw prompt draft, JSON dump, outline
+
+**Visual Grammar Preset**:
+One of the empirically grounded top-venue aesthetic systems (`telescoping-blueprint`, `soft-zone-pastel`, `token-flow`, `closed-loop-grid`, or `reference-led` extraction) that governs container fills, strokes, typography, and connector style independently of scientific content.
+_Avoid_: theme, skin, journal template
+
+**Printable Glyph Form**:
+The canvas-rendered representation of mathematical symbols and tensor dimensions written in natural typographic prose or canonical Unicode (such as `italic F with subscript θ` or `ℝ^(N×D)`) rather than raw LaTeX markup (`F_{\theta}`), preventing image generators from rendering literal backslashes or underscores.
+_Avoid_: LaTeX formula, raw TeX string, equation text
+
+**Positive-Negative Isolation**:
+The compilation invariant that keeps forbidden styles, anti-patterns, and stripped engineering scaffolding strictly out of the positive rendering prompt—placing exclusions in a separate negative-constraints block—so image models do not attend to negated tokens and draw them.
+_Avoid_: negative prompt mixing, inline ban list
+
+**Four-Axis Veto Audit**:
+The pass/fail visual review over an AI-generated diagram draft checking Faithfulness, Conciseness, Readability, and Aesthetics against hard red-line veto rules (such as hallucinated modules, >15-word prose boxes, in-image `"Figure 1:"` captions, black backgrounds, or mixed arrow styles) within a bounded repair budget.
+_Avoid_: subjective polish, aesthetic score, vibe check

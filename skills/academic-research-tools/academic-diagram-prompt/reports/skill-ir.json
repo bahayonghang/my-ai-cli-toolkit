@@ -1,0 +1,127 @@
+{
+  "schema_version": "2.0.0-qiaomu-lite",
+  "generated_at": "2026-12-19",
+  "package": {
+    "name": "academic-diagram-prompt",
+    "version": null,
+    "owner": null,
+    "maturity_tier": null,
+    "lifecycle_stage": null,
+    "upstream_inspiration": null,
+    "upstream_sync": {}
+  },
+  "intent": {
+    "description": "Compile top-venue academic architecture, method framework, mechanism, comparison, closed-loop system, token-flow, survey taxonomy, and graphical abstract prompts from structured Diagram Blueprints, with capability-aware native AI draft generation or web-ready copy delivery (Gemini / Nano Banana, GPT-image) in four modes: construct, diagnose, revise, and from-reference. Use for 学术架构图, 方法框架图, 模型架构图, 系统框架图, 概念图, 图形摘要, 综述分类图, 架构图提示词, 生图提示词, 参考图风格提取, 诊断提示词, 修改架构图, or 只写 prompt. Auto-selects empirical Visual Grammar Presets, runs zero-API deterministic lint (or manual checklist fallback), and applies bounded Four-Axis Veto Audit. Numeric data charts route to academic-figure; single-paper reading routes to literature-mentor; literature review with argument and BibTeX routes to idea-bib-review; editable .drawio/SVG/TikZ stays with downstream vector tools.\n",
+    "job_to_be_done": "Compile top-venue academic architecture, method framework, mechanism, comparison, closed-loop system, token-flow, survey taxonomy, and graphical abstract prompts from structured Diagram Blueprints, with capability-aware native AI draft generation or web-ready copy delivery (Gemini / Nano Banana, GPT-image) in four modes: construct, diagnose, revise, and from-reference. Use for 学术架构图, 方法框架图, 模型架构图, 系统框架图, 概念图, 图形摘要, 综述分类图, 架构图提示词, 生图提示词, 参考图风格提取, 诊断提示词, 修改架构图, or 只写 prompt. Auto-selects empirical Visual Grammar Presets, runs zero-API deterministic lint (or manual checklist fallback), and applies bounded Four-Axis Veto Audit. Numeric data charts route to academic-figure; single-paper reading routes to literature-mentor; literature review with argument and BibTeX routes to idea-bib-review; editable .drawio/SVG/TikZ stays with downstream vector tools.\n",
+    "target_users": [
+      "Qiaomu operator"
+    ],
+    "inputs": [],
+    "outputs": [],
+    "exclusions": [],
+    "qiaomu_defaults": {}
+  },
+  "triggers": {
+    "should_trigger": [
+      "帮我把这段双流去噪方法文字编译成顶会风格的英文学术架构图提示词，只写 prompt，不要生图。",
+      "Compile my multimodal method framework into a top-venue architecture diagram prompt for Gemini Nano Banana.",
+      "帮我审计并诊断这段已有的模型架构图生图提示词，检查为什么渲染出反斜杠乱码和黑底。",
+      "Audit and diagnose this existing academic architecture prompt for LaTeX leaks and scaffolding without editing files.",
+      "在保留锁定节点的前提下修改架构图蓝图，补充一个校准模块并重新编译生图提示词。",
+      "Revise our neural architecture diagram blueprint to add a gating head while preserving locked arrows and compile a new prompt.",
+      "参考这张参考图风格提取配色和排版，帮我编译一张 IEEE 闭环系统框架图提示词。",
+      "Use from-reference style transfer on this paper figure to draft a token-flow academic diagram prompt.",
+      "帮我做一张论文的图形摘要生图提示词，按顶刊宽幅预设出图初稿并做审计。",
+      "Generate a graphical abstract and survey taxonomy diagram prompt draft with Four-Axis Veto audit.",
+      "把我们的多分支方法框架图编译成生图提示词，用默认风格预设并方便复制到 GPT-image。",
+      "帮我写一张概念图和综述分类图的架构图提示词，只写 prompt。"
+    ],
+    "should_not_trigger": [
+      "把这份消融实验 results.csv 用 matplotlib 画成符合 IEEE 双栏规范的折线图。",
+      "Plot a seaborn grouped bar chart from my benchmark CSV for Nature submission.",
+      "帮我像导师一样深读这篇 arXiv 论文的方法创新和实验设计。",
+      "根据我的论证大纲和 references.bib 撰写一篇带引文核验的文献综述。",
+      "把这 6 篇论文做个多篇文献综合对比，找出研究空白。",
+      "请直接输出可编辑的 drawio XML 和 LaTeX TikZ 代码来画流程图。",
+      "帮我做一个实时联动的运营数据 BI 大屏看板。",
+      "把这张人像照片抠图换白底背景。"
+    ],
+    "near_neighbor": [
+      "用 plotly 画一张 Elsevier 投稿用的相关性热力图并导出矢量文件。",
+      "用箱线图加散点展示 5 组实验样本分布，确保字号大于 5pt。",
+      "请直接给我写一份可手工拖拽坐标的 SVG 源码来画系统框图。",
+      "帮我修改这份 Python 脚本里的柱状图图例位置。"
+    ]
+  },
+  "workflow": {
+    "router_rules": [],
+    "compact_workflow": [],
+    "gate_ladder": [],
+    "output_contract": []
+  },
+  "resources": {
+    "references": [
+      "references\\archetypes-and-layout.md",
+      "references\\dual-mode-delivery-and-veto-audit.md",
+      "references\\modes\\construct.md",
+      "references\\modes\\diagnose.md",
+      "references\\modes\\from-reference.md",
+      "references\\modes\\revise.md",
+      "references\\palettes-microvisuals-never-copy.md",
+      "references\\visual-grammar-presets.md"
+    ],
+    "scripts": [
+      "scripts\\diagram_prompt_cli.py"
+    ],
+    "evals": [
+      "evals\\evals.json",
+      "evals\\trigger_cases.json"
+    ],
+    "reports": [
+      "reports\\creation-handoff.md",
+      "reports\\prior-art-research.md",
+      "reports\\skill-ir.json",
+      "reports\\trigger-eval.json"
+    ]
+  },
+  "portability": {
+    "canonical_format": "agent-skills",
+    "adapter_targets": [
+      "openai",
+      "claude",
+      "generic",
+      "agent-skills-compatible"
+    ],
+    "activation": {
+      "mode": "model-or-manual",
+      "paths": []
+    },
+    "execution": {
+      "context": "inline",
+      "shell": "portable-python"
+    },
+    "trust": {
+      "source_tier": "local",
+      "remote_inline_execution": "forbid",
+      "remote_metadata_policy": "allow-read-only"
+    },
+    "permissions": {
+      "local_reads": "user-supplied paper excerpts, blueprint JSON, existing prompt drafts, and reference images",
+      "local_writes": "only explicitly requested prompt output files via --output; diagnose mode writes nothing",
+      "network": "none",
+      "credentials": "forbid"
+    },
+    "degradation": {
+      "no_native_image_gen": "declare graceful degradation explicitly and deliver a web-ready copyable English prompt package (recommended aspect ratio, Visual Grammar Preset summary, isolated negative-constraints block, and one-turn preset switch options) for Gemini / Nano Banana, GPT-image, or similar web tools",
+      "no_python_exec": "declare explicit degradation without faking preflight pass: deliver an English prompt draft marked '未运行 CLI 预检（manual checklist only）', a manual verification checklist, and the reproducible local lint command",
+      "editable_vector_refinement": "after draft approval, hand off editable .drawio, TikZ, or SVG refinement to downstream vector tools rather than generating fragile vector code inside this skill"
+    }
+  },
+  "gates": {},
+  "evidence_boundary": {
+    "generated_reports_are_evidence": true,
+    "planned_work_is_evidence": false,
+    "missing_external_or_human_evidence_label": "missing evidence",
+    "public_claim_policy": "claim only what local validation, install proof, human review, or provider-backed evidence actually supports"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "title": "Hierarchical Dual-Stream Denoising Framework",
+  "purpose": "Lexically clean revision that accidentally drops locked node temp_branch.",
+  "archetype": "pipeline",
+  "preset": "telescoping-blueprint",
+  "palette": "okabe-ito",
+  "aspect_ratio": "16:9",
+  "reading_order": "left-to-right",
+  "regions": [
+    {
+      "id": "input_stage",
+      "label": "Input Signal",
+      "role": "input"
+    },
+    {
+      "id": "core_stage",
+      "label": "Dual-Stream Encoder",
+      "role": "core"
+    },
+    {
+      "id": "output_stage",
+      "label": "Reconstructed Output",
+      "role": "output"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "raw_seq",
+      "region": "input_stage",
+      "label": "Noisy Input ℝ^(N×D)",
+      "kind": "input",
+      "locked": true
+    },
+    {
+      "id": "spec_branch",
+      "region": "core_stage",
+      "label": "Spectral Filter italic F with subscript θ",
+      "kind": "operator",
+      "locked": true
+    },
+    {
+      "id": "fusion",
+      "region": "output_stage",
+      "label": "Gated Fusion",
+      "kind": "output",
+      "locked": true
+    }
+  ],
+  "edges": [
+    {
+      "source": "raw_seq",
+      "target": "spec_branch",
+      "label": "FFT",
+      "style": "solid",
+      "locked": true
+    },
+    {
+      "source": "spec_branch",
+      "target": "fusion",
+      "style": "solid",
+      "locked": true
+    }
+  ],
+  "visible_text": [
+    "Input Signal",
+    "Dual-Stream Encoder",
+    "Reconstructed Output",
+    "Noisy Input ℝ^(N×D)",
+    "Spectral Filter italic F with subscript θ",
+    "Gated Fusion",
+    "FFT"
+  ]
+}

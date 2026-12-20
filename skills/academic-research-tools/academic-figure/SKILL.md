@@ -11,10 +11,10 @@ description: >
   Use for 论文配图, 期刊图, 科研绘图, 审阅投稿图, 用某论文风格画数据, 复现这张图,
   a named catalog style, figures4papers 风格, 海报图 / 幻灯片配图, 不知道用什么图 / 选图 / 怎么展示这份实验数据, what chart
   should I use, 投稿前审计图的字号 DPI 与导出合规, pre-submission figure audit, or
-  参考图筛选 with AgentFigureGallery. An explicit journal target takes precedence
-  over a style or reference image. Exploratory data checks with no publication
-  goal and paper reading route to their dedicated skills. Multi-paper
-  synthesis stays outside this skill.
+  参考图筛选 with AgentFigureGallery. For data charts, an explicit journal target
+  outranks a style or reference image. Conceptual/architecture diagrams and
+  graphical abstracts route to academic-diagram-prompt; exploratory plots and
+  paper reading route elsewhere; multi-paper synthesis stays outside.
 category: academic-research-tools
 tags:
   [
@@ -42,10 +42,17 @@ version: 1.3.0
 
 # Academic Figure
 
-Pick one mode before loading its reference or writing plotting code.
+Classify figure intent first, then pick one mode before loading its reference or writing plotting code.
 
 > Replace `<skill-dir>` with the loaded skill directory. In Windows PowerShell,
 > set `$env:PYTHONUTF8 = '1'` before UTF-8 Python commands.
+
+## Figure Intent Pre-Routing (Before Mode Selection)
+
+Before applying the four-mode table or journal/reference-image conflict rules below, separate **data figures** from **conceptual/architecture diagrams**:
+
+- **Numeric, statistical, or experimental data charts** (line, bar, box, scatter, heatmap, radar, distribution, or journal export/font/DPI compliance) → stay in **academic-figure** and proceed to **Pick a mode** below (preserving explicit-journal precedence and conflict rules 1–3).
+- **Conceptual diagrams, architecture diagrams, method frameworks, mechanism insets, closed-loop system diagrams, token-flow diagrams, survey taxonomies, or AI graphical abstracts** → route immediately to **academic-diagram-prompt** (`skills/academic-research-tools/academic-diagram-prompt`), even when a journal target or reference image is also supplied (for example, "参考上传图片制作 IEEE 投稿方法架构图" routes to `academic-diagram-prompt` `from-reference`, not `journal-spec` or `from-image`).
 
 ## Pick a mode
 
@@ -82,7 +89,7 @@ The selected row is authoritative.
 | Deep-read or summarize one paper                         | **literature-mentor** (`skills/academic-research-tools/literature-mentor`) |
 | Intake, compare, or synthesize multiple papers           | Outside this skill. A synthesis table is not a plotted figure. **idea-bib-review** applies only when the user already supplies an argument and BibTeX. |
 | Build a BI dashboard or linked operational charts        | Dashboard or BI tooling                                                        |
-| Generate an AI graphical abstract or illustration        | Image-generation tooling                                                       |
+| Generate an AI conceptual diagram, architecture/method framework, or graphical abstract | **academic-diagram-prompt** (`skills/academic-research-tools/academic-diagram-prompt`) |
 | Explore a dataset with no publication or submission goal | General-purpose plotting; this skill adds no value there                       |
 
 ## Resources

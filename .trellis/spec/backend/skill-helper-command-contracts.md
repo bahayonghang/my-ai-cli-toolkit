@@ -699,7 +699,7 @@ backup_existing(root)         # only after every check passed
 
 ## Scenario: design-atlas Design Contract CLI (init, validate, slop_check NOTE)
 
-Source: `design-atlas` 0.13.0 (`#127`–`#131`), extended in 0.14.0 (`#135`–`#138`) and 0.16.0 (`#144`–`#147`, ADR-0006). Pure-stdlib contract engine in
+Source: `design-atlas` 0.13.0 (`#127`–`#131`), extended in 0.14.0 (`#135`–`#138`), 0.16.0 (`#144`–`#147`, ADR-0006), and 0.17.0 (`#154`–`#157`, ADR-0008). Pure-stdlib contract engine in
 `skills/development-workflows/design-atlas/scripts/design_doc.py`, wired through
 `scripts/design_catalog.py`, plus non-blocking contract metadata `NOTE`s in
 `scripts/slop_check.mjs`.
@@ -801,7 +801,7 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
     `upstream-token-ref` (`WARN`) so all 205 catalog entries pass `validate`
     with exit `0`, while user-introduced dangling references remain
     `dangling-token-ref` (`ERROR`).
-- **`slop_check.mjs` non-blocking `NOTE` & `DA9`/`DA10`/`DA11` registration contract**:
+- **`slop_check.mjs` non-blocking `NOTE` & `DA9`/`DA10`/`DA11`/`DA12` registration contract**:
   `readContractNotes(design)` inspects parsed `DESIGN.md` frontmatter and emits
   `NOTE` findings (`gate: "contract"`, `tier: "note"`, `grade: "NOTE"`) with
   `rule: "design-omitted"` for non-empty `omitted` lists and
@@ -817,7 +817,14 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   mechanical detectors (keeping `IMPLEMENTED` at 33 mechanical gates), accepting
   valid manual Reflex waivers without altering exit codes (`0` / `1` / `2`),
   linking missing `DA11` baselines to marked slots under unwaivable Floor gate
-  `46a`, and adding no `validate` radius rule.
+  `46a`, and adding no `validate` radius rule. In `0.17.0` (`ADR-0008`), `DA12`
+  (**Workbench Sidebar Anatomy** & translucent rail readability) extends this
+  exact judged-only parity contract: registered strictly in `TIERS` (`"reflex"`)
+  and `CLASSES` (`"J"`) with zero mechanical detectors (`IMPLEMENTED` stays at
+  33 mechanical gates; exit codes `0` / `1` / `2` unchanged; no new `validate`
+  sidebar rule), validated by `tests/fixtures/slop/da12-waiver/` (clean HTML +
+  `DESIGN.md` with `<= 3` waivers accepting `DA12` and rejecting Floor `40` and
+  `46a` with exactly 2 `waiver-rejected` `NOTE`s).
 
 ### 4. Exit-Code Matrix
 
@@ -841,13 +848,17 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   `validate --check-drift` with 0 `token-drift`).
 - `tests/slop_check.test.mjs`: `design-omitted` and `design-status` non-blocking
   `NOTE` findings in text and `--json` output with exit `0` preserved, plus
-  `DA9`, `DA10`, and `DA11` `TIERS`/`CLASSES` parity, zero new detectors,
-  `tests/fixtures/slop/da10-da11-waiver/` Reflex waiver acceptance paired with
-  unwaivable Floor `46a` rejection, and inline waiver edge cases.
+  `DA9`, `DA10`, `DA11`, and `DA12` `TIERS`/`CLASSES` parity, zero new detectors
+  (`IMPLEMENTED` stays 33), `tests/fixtures/slop/da10-da11-waiver/` and
+  `tests/fixtures/slop/da12-waiver/` Reflex waiver acceptance paired with
+  unwaivable Floor `40`/`46a` rejection, and inline waiver edge cases.
 - `tests/test_design_modules_contract.py`, `tests/test_spacing_gestalt_contract.py`,
   `tests/test_information_hierarchy_contract.py`,
+  `tests/test_sidebar_architecture_contract.py`,
   `tests/test_release_0130_contract.py`, `tests/test_release_0140_contract.py`,
-  `tests/test_release_0150_contract.py`, & `tests/test_release_0160_contract.py`:
-  1+5, spacing-gestalt, and information-hierarchy reference reachability,
-  `SKILL.md` / `README.md` / `agents/interface.yaml` / `evals.json` (`1..96`,
-  ID `37` verbatim) release locks, and clean-room scan.
+  `tests/test_release_0150_contract.py`, `tests/test_release_0160_contract.py`,
+  & `tests/test_release_0170_contract.py`:
+  1+5, spacing-gestalt, information-hierarchy, and sidebar-architecture
+  reference reachability, `SKILL.md` / `README.md` / `agents/interface.yaml` /
+  `evals.json` (`1..104`, ID `37` verbatim) release locks, 205/206 catalog
+  byte-invariance hashes, and clean-room scan.

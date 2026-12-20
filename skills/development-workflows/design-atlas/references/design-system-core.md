@@ -62,7 +62,7 @@ Inline icons that belong to one set follow one drawing rule.
 
 - Define breakpoints with a name, a width range, and the layout change at each range.
 - Reduce columns before you scale components down.
-- Navigation needs a stated collapse pattern and a stated breakpoint.
+- Navigation needs a stated collapse pattern and a stated breakpoint (for four-zone **Workbench Sidebar Anatomy**, collapse breakpoints, **Badge-Count Decoupling**, and translucent rail readability, see [sidebar-architecture.md](sidebar-architecture.md)).
 - Code blocks and data tables scroll horizontally inside their container. The page body does not scroll horizontally.
 
 ## 6. Constraint language
@@ -79,6 +79,7 @@ Run this list in code review or after implementation:
 - [ ] No raw color, font-size, radius, or spacing values outside the token layer.
 - [ ] Spacing tokens follow [spacing-gestalt.md](spacing-gestalt.md) (**4px Spacing Scale**, `intra-group < sibling-group < section`, and `inner-gap <= container-padding < outer-gap`, unless a declared legacy brand scale overrides the base step).
 - [ ] Product views and dashboards hold [information-hierarchy.md](information-hierarchy.md) (**Surface Tier** `canvas` → `card` → `inset`, `<= 1` **Focal Budget** surface with separated action/risk hues, **Metric Context** with `46a` slots on missing baselines, and **Explanation Chain** on gaps/forecasts).
+- [ ] Workbench sidebars and translucent rails follow [sidebar-architecture.md](sidebar-architecture.md) (four-zone **Workbench Sidebar Anatomy**, independent Zone 3 scroll, **Badge-Count Decoupling**, and translucent readability/degradation rules).
 - [ ] Text contrast meets section 3 for every used pair, in every theme.
 - [ ] Every interactive component shows the states in section 4.
 - [ ] Keyboard-only use reaches and runs every action; focus is always visible.

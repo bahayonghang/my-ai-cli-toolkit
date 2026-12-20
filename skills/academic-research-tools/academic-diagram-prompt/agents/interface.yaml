@@ -1,0 +1,30 @@
+interface:
+  display_name: "Academic Diagram Prompt"
+  short_description: "Compile top-venue academic architecture diagram prompts and audited AI drafts"
+  default_prompt: "Use $academic-diagram-prompt when I need an academic architecture diagram, method framework, mechanism inset, closed-loop system, token-flow, survey taxonomy, or graphical abstract prompt and optional AI draft. Pick one mode first (construct, diagnose, revise, or from-reference) before probing capabilities: diagnose stays strictly read-only with zero writes and zero image generation. Compile a compact English prompt with Printable Glyph Form and Positive-Negative Isolation, run deterministic CLI lint when Python is available, and either generate a Four-Axis Veto audited draft natively or degrade cleanly to a web-ready copy package."
+compatibility:
+  canonical_format: "agent-skills"
+  adapter_targets:
+    - "openai"
+    - "claude"
+    - "generic"
+    - "agent-skills-compatible"
+  activation:
+    mode: "model-or-manual"
+    paths: []
+  execution:
+    context: "inline"
+    shell: "portable-python"
+  trust:
+    source_tier: "local"
+    remote_inline_execution: "forbid"
+    remote_metadata_policy: "allow-read-only"
+  permissions:
+    local_reads: "user-supplied paper excerpts, blueprint JSON, existing prompt drafts, and reference images"
+    local_writes: "only explicitly requested prompt output files via --output; diagnose mode writes nothing"
+    network: "none"
+    credentials: "forbid"
+  degradation:
+    no_native_image_gen: "declare graceful degradation explicitly and deliver a web-ready copyable English prompt package (recommended aspect ratio, Visual Grammar Preset summary, isolated negative-constraints block, and one-turn preset switch options) for Gemini / Nano Banana, GPT-image, or similar web tools"
+    no_python_exec: "declare explicit degradation without faking preflight pass: deliver an English prompt draft marked '未运行 CLI 预检（manual checklist only）', a manual verification checklist, and the reproducible local lint command"
+    editable_vector_refinement: "after draft approval, hand off editable .drawio, TikZ, or SVG refinement to downstream vector tools rather than generating fragile vector code inside this skill"

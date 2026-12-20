@@ -1,0 +1,37 @@
+{
+  "title": "Raw LaTeX Leakage Blueprint",
+  "purpose": "Test rejection of raw LaTeX inside visible canvas text.",
+  "archetype": "pipeline",
+  "preset": "telescoping-blueprint",
+  "aspect_ratio": "16:9",
+  "reading_order": "left-to-right",
+  "regions": [
+    {
+      "id": "r1",
+      "label": "Encoder"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "region": "r1",
+      "label": "Projection F_{\\theta}"
+    },
+    {
+      "id": "n2",
+      "region": "r1",
+      "label": "Decoder"
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2"
+    }
+  ],
+  "visible_text": [
+    "Encoder",
+    "Projection F_{\\theta}",
+    "Decoder"
+  ]
+}

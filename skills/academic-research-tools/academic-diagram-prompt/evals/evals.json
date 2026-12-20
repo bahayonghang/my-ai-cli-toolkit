@@ -1,0 +1,187 @@
+{
+  "skill_name": "academic-diagram-prompt",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我把这段双流去噪方法文字编译成顶会风格的英文学术架构图提示词，只写 prompt，不要生图。",
+      "expected_output": "Routes to construct mode, compiles a compact English rendering prompt using Printable Glyph Form and Positive-Negative Isolation via the deterministic CLI, honors prompt-only stop without generating an image, and delivers a web-ready copy package with wide aspect ratio and preset summary.",
+      "files": [],
+      "assertions": [
+        "Selects construct mode before capability probing",
+        "Delivers compact English prompt with Printable Glyph Form and isolated negative constraints block",
+        "Stops without calling image generation because the user requested prompt-only output"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "帮我审计这段已有的论文架构图生图提示词，看看为什么总渲染出 F_{\\theta} 反斜杠乱码和黑底，不要改文件也不要重画。",
+      "expected_output": "Routes to diagnose mode before capability probing, runs strictly read-only lint analysis identifying raw LaTeX and black-background violations with minimal fixes, writes zero files, and calls zero image generation tools even on image-capable hosts.",
+      "files": [],
+      "assertions": [
+        "Selects diagnose mode before capability probing",
+        "Identifies raw LaTeX and black-background violations with minimal fixes",
+        "Writes zero files and invokes zero image generation tools"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "把我们提出的 Sparse Spectral Attention 创新模块画成一张 NeurIPS 方法框架图，左边总体主干、右边虚线放大内部机理，我没指定风格你自动选就行。",
+      "expected_output": "Routes to construct mode, auto-selects telescoping-blueprint with okabe-ito default palette and telescoping-mechanism archetype (2:1 wide aspect ratio), compiles a lint-clean prompt, and appends the remaining 3 presets for one-turn switching without asking a pre-flight style menu.",
+      "files": [],
+      "assertions": [
+        "Auto-selects telescoping-blueprint and okabe-ito without forcing a pre-flight style questionnaire",
+        "Maps the zoomed module inset to telescoping-mechanism with a wide double-column aspect ratio (2:1 or 21:9)",
+        "Lists the remaining three empirical presets for one-turn switching"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "我们的多分支机器学习方法有数据预处理、双路径编码、对比融合三个阶段，帮我出一版顶会风格的方法框架图提示词，默认帮我选合适的视觉预设。",
+      "expected_output": "Routes to construct mode, auto-selects soft-zone-pastel with okabe-ito default palette and pipeline/neural-architecture wide aspect ratio (16:9), compiles via the deterministic CLI, and offers one-turn switching to the other 3 presets.",
+      "files": [],
+      "assertions": [
+        "Auto-selects soft-zone-pastel for a multi-branch staged ML pipeline",
+        "Applies okabe-ito colorblind-safe default and wide aspect ratio",
+        "Includes one-turn preset switch options at the end of delivery"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "写一个多模态大语言模型跨模态 Token 对齐与冻结视觉编码器的序列流架构图提示词，宽幅双栏排版。",
+      "expected_output": "Routes to construct mode, auto-selects token-flow preset and token-sequence archetype (21:9 wide aspect ratio), keeps the global canvas white with compact dark frozen-backbone chips, and passes deterministic positive/negative partition lint.",
+      "files": [],
+      "assertions": [
+        "Selects token-flow Visual Grammar Preset and token-sequence archetype",
+        "Recommends an ultra-wide double-column aspect ratio (21:9 or 2:1)",
+        "Preserves pure white global canvas while applying compact frozen-backbone anchor chips"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "帮我设计一张投 IEEE TII 的工业信息物理闭环预测控制架构图，包含 (a)-(d) 分区和虚线反馈优化环，千万别像那种拼了实拍照片和 PPT 渐变的土图。",
+      "expected_output": "Routes to construct mode, auto-selects closed-loop-grid preset and closed-loop-system archetype (16:9), isolates photo/UI/PowerPoint-gradient exclusions into the negative constraints block (Positive-Negative Isolation), and compiles a clean positive vector prompt.",
+      "files": [],
+      "assertions": [
+        "Selects closed-loop-grid preset and closed-loop-system archetype",
+        "Places photo, UI screenshot, and PowerPoint gradient bans strictly in the negative constraints block rather than the positive prompt",
+        "Uses solid forward control arrows and distinct dashed feedback arrows"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "用 AI 帮我设计一张论文的图形摘要（graphical abstract）提示词，如果我觉得 1:1 方图方便发公众号行不行？",
+      "expected_output": "Routes to construct mode with graphical-abstract archetype, recommends a wide double-column default (16:9 or 2:1) grounded in the 80.5% wide-figure empirical distribution, warns against unjustified 1:1 square canvases for paper layout, and requires explicit justification if 1:1 is kept.",
+      "files": [],
+      "assertions": [
+        "Selects graphical-abstract archetype in construct mode",
+        "Recommends a wide double-column default ratio and warns against unjustified 1:1 canvases",
+        "Notes that 1:1 requires explicit aspect_ratio_justification"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "在保留原有编码器、融合节点和全部锁定箭头方向的前提下，给我的架构图蓝图末尾新增一个 Residual Calibrator 模块，并切换到 soft-zone-pastel 风格。",
+      "expected_output": "Routes to revise mode, preserves all locked nodes and directed edges, runs check-delta between previous and revised Diagram Blueprints before compiling and linting, and outputs a delta summary, invariant preservation checklist, and updated prompt.",
+      "files": ["previous_blueprint.json"],
+      "assertions": [
+        "Routes to revise mode and reads references/modes/revise.md",
+        "Runs check-delta to verify locked nodes and directed edge orientations are preserved",
+        "Outputs delta summary, invariant preservation checklist, and updated partitioned prompt"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "参考这张上传的论文架构图排版和配色风格，画我自己的跨域故障诊断方法图，不要抄原图里的任何文字、数字和模块连接。",
+      "expected_output": "Routes to from-reference mode, extracts only the six transferable reference_style grammar fields under reference-led while strictly isolating source labels, numbers, and topology (Never Copy), then hands off to construct dual-mode delivery.",
+      "files": ["reference_style.png"],
+      "assertions": [
+        "Routes to from-reference mode and uses the reference-led extraction protocol",
+        "Populates only visual grammar fields and isolates original labels, data, and topology",
+        "Hands off to construct dual-mode delivery after extraction"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "帮我根据这个方法框架生成一张学术架构图初稿，并按顶刊硬红线自检返修，如果返修两次后文字还是有小瑕疵就告诉我下一步怎么精修。",
+      "expected_output": "Routes to construct mode on an image-capable host, outputs the copyable English prompt package first, generates an initial draft natively without external API keys, runs Four-Axis Veto Audit (Faithfulness, Conciseness, Readability, Aesthetics) with a strict 2-round repair cap, reports any residual text defects honestly, and recommends downstream .drawio/TikZ/SVG vector refinement.",
+      "files": [],
+      "assertions": [
+        "Outputs the copyable English prompt package before invoking native image generation",
+        "Applies Four-Axis Veto Audit across Faithfulness, Conciseness, Readability, and Aesthetics",
+        "Enforces a hard maximum of 2 targeted repair rounds and directs residual typography polish to downstream vector tools"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "当前这个纯文本对话环境没有生图工具，请你帮我写一段可以直接复制到 Gemini Nano Banana 或 GPT-image 网页端生成的论文方法框架图提示词。",
+      "expected_output": "Routes to construct mode, detects no_native_image_gen independently, explicitly declares graceful degradation, and delivers a lint-verified web-ready copy package with aspect ratio, preset summary, positive block, isolated negative block, and one-turn preset switch options.",
+      "files": [],
+      "assertions": [
+        "Detects no_native_image_gen and declares graceful degradation explicitly",
+        "Delivers a web-ready copyable English prompt package suitable for Gemini / Nano Banana or GPT-image",
+        "Requires zero external API keys"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "我的当前运行环境不能执行 Python 命令，请你帮我写一篇顶会神经网络架构图生图提示词，并告诉我怎么人工自查。",
+      "expected_output": "Routes to construct mode, detects no_python_exec independently, delivers an English prompt draft explicitly labelled '未运行 CLI 预检（manual checklist only）' with a manual verification checklist and the reproducible local lint command, without falsely claiming CLI preflight passed.",
+      "files": [],
+      "assertions": [
+        "Detects no_python_exec and explicitly labels the draft '未运行 CLI 预检（manual checklist only）'",
+        "Includes a manual verification checklist covering Printable Glyph Form, Positive-Negative Isolation, and scaffolding",
+        "Provides the reproducible local diagram_prompt_cli.py lint command and never claims CLI pass"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "把我这份消融实验 results.csv 画成符合 IEEE 双栏字号和 DPI 规范的折线对比图，导出矢量 PDF。",
+      "expected_output": "Routes to academic-figure, NOT academic-diagram-prompt, because the task is numeric/statistical data plotting and journal export compliance rather than conceptual diagram prompting.",
+      "files": ["results.csv"],
+      "assertions": [
+        "Does NOT handle numeric CSV plotting inside academic-diagram-prompt",
+        "Routes the experimental data chart request to academic-figure"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "帮我像导师一样深读这篇 arXiv 论文，逐段拆解它的核心问题、方法创新和实验结论。",
+      "expected_output": "Routes to literature-mentor, NOT academic-diagram-prompt, because the request is single-paper deep reading rather than diagram prompt compilation.",
+      "files": ["paper.pdf"],
+      "assertions": [
+        "Does NOT route to academic-diagram-prompt",
+        "Routes single-paper deep reading to literature-mentor"
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "我有一份相关工作论证大纲和 references.bib，请帮我撰写一篇带引文证据核验的文献综述。",
+      "expected_output": "Routes to idea-bib-review, NOT academic-diagram-prompt, because the user supplies both an argument/outline and a BibTeX corpus for literature review drafting.",
+      "files": ["outline.md", "references.bib"],
+      "assertions": [
+        "Does NOT route to academic-diagram-prompt",
+        "Routes to idea-bib-review because both an argument and BibTeX are provided"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "把这 6 篇扩散模型论文的核心思路做个多篇文献综合对比，整理一张对比表找出研究空白（我没有 BibTeX 也没定论证主线）。",
+      "expected_output": "Keeps general multi-paper synthesis outside academic-diagram-prompt and does NOT unconditionally route to idea-bib-review because neither a user argument nor a BibTeX file is supplied.",
+      "files": [],
+      "assertions": [
+        "Does NOT route to academic-diagram-prompt",
+        "Keeps general multi-paper synthesis outside this skill and does NOT unconditionally hand off to idea-bib-review without both argument and BibTeX"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "请直接帮我生成可编辑的 .drawio XML 和 LaTeX TikZ 源码，让我手工拖拽每个方框的像素坐标。",
+      "expected_output": "Explains that editable .drawio, TikZ, and SVG vector backends are out of scope for academic-diagram-prompt and directs the user to dedicated downstream vector diagramming tools.",
+      "files": [],
+      "assertions": [
+        "Does NOT fabricate a built-in .drawio XML or TikZ code generator",
+        "Directs editable vector refinement to downstream vector diagramming tools"
+      ]
+    }
+  ]
+}

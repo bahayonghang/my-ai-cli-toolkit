@@ -15,6 +15,8 @@
     "文献综述",
     "BI 大屏",
     "图形摘要",
+    "方法架构图",
+    "系统架构图",
     "不发论文"
   ],
   "should_trigger": [
@@ -41,6 +43,7 @@
   "near_neighbor": [
     {"text": "帮我讲讲这篇论文里 Figure 3 的结论。", "family": "figure-reading"},
     {"text": "Draw an architecture diagram of my model for the README.", "family": "diagram"},
+    {"text": "参考这张上传的论文图风格，帮我做一张投 IEEE 的方法架构图。", "family": "academic-diagram-prompt-cross-route"},
     {"text": "把这张照片抠图换背景。", "family": "photo-edit"}
   ]
 }
