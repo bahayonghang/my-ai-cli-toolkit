@@ -136,6 +136,7 @@ Presentation mockups often carry exhibition styling that degrades real product w
 ### Ownership boundaries
 
 - [spacing-gestalt.md](spacing-gestalt.md): sole owner of the **4px Spacing Scale**, **Gestalt Spacing Hierarchy**, default `theme:*` `--space-*` fallbacks, and 4-step **Spacing-First Triage** (`DA9`).
+- [sidebar-architecture.md](sidebar-architecture.md): owns four-zone **Workbench Sidebar Anatomy**, **Ballast Widget** discipline, **Badge-Count Decoupling**, and translucent sidebar regimes; this file keeps **Surface Tier**, **Focal Budget**, **Metric Context**, and **Explanation Chain**.
 - [anti-slop.md](anti-slop.md): sole owner of all gate IDs, tiers, waivers, and judged checklist items — preserving `DA1`, `DA3`, `DA4`, `DA5`, `DA9`, `F4`, and Gates `2a`, `3`, `4`, `29`, `40`, `46a`, `64`, `67` without altering `slop_check.mjs` exit codes (`0` / `1` / `2`).
 - [craft-polish.md](craft-polish.md): sole owner of selective feedback, overlay, typography, streaming, and surface micro-polish — entered only after spacing and information-hierarchy passes hold.
 - `assets/catalog/scenes/analytics/bi.md` (`scene:bi`): byte-unchanged catalog entry owning the four-layer BI architecture, chart-type selection, axis-truncation rules, and non-color-only status cues.

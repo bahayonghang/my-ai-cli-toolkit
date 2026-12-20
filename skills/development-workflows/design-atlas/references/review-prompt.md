@@ -11,6 +11,7 @@ Use this prompt after `slop_check` reports no open FAIL and every REFLEX is fixe
 
 For spacing rhythm and nested containment checks referenced in question 9, see [spacing-gestalt.md](spacing-gestalt.md).
 For surface tiers, focal budget, and metric context checks referenced in question 9, see [information-hierarchy.md](information-hierarchy.md).
+For workbench sidebar anatomy, badge-count decoupling, and translucent rail readability checks referenced in question 9, see [sidebar-architecture.md](sidebar-architecture.md).
 
 ## Prompt
 
