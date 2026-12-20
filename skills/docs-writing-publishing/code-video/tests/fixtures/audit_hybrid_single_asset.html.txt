@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8" /></head>
+<body>
+  <video id="capture" src="assets/clean-terminal-capture.mp4" muted></video>
+  <canvas id="stage" width="1600" height="1000"></canvas>
+  <script>
+    window.VIDEO = { w: 1600, h: 1000, duration: 15.0, fps: 60 };
+    window.seek = function (t) {
+      const v = document.getElementById('capture');
+      v.currentTime = t;
+    };
+  </script>
+</body>
+</html>

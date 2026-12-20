@@ -1,0 +1,51 @@
+{
+  "title": "Orbital Mechanics 3D Short",
+  "track": "track1_3d",
+  "target_os": "macos",
+  "backend": "metal",
+  "profile": "astra",
+  "asset_mode": "pure_code",
+  "declared_assets": [],
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 60,
+  "duration_seconds": 18.0,
+  "audio": {
+    "decoupled": true,
+    "mode": "none",
+    "external_api_required": false
+  },
+  "scratch_dir": ".code-video-scratch/orbital-3d",
+  "character_rig": false,
+  "beat_sheet": [
+    {
+      "id": "b1",
+      "start": 0.0,
+      "duration": 6.0,
+      "visual_focus": "Central star and three orbital rings emerging from darkness",
+      "camera_motion": "slow dolly-in along polar arc",
+      "on_screen_copy": "Orbital Resonance",
+      "sound_cue": "none"
+    },
+    {
+      "id": "b2",
+      "start": 6.0,
+      "duration": 6.0,
+      "visual_focus": "Velocity vectors pulsing as inner planet reaches periapsis",
+      "camera_motion": "smooth orbital pan 45 degrees",
+      "on_screen_copy": null,
+      "sound_cue": null
+    },
+    {
+      "id": "b3",
+      "start": 12.0,
+      "duration": 6.0,
+      "visual_focus": "Full system pull-back highlighting 1:2:4 phase alignment",
+      "camera_motion": "gentle pullback to wide establishing frame",
+      "on_screen_copy": "1:2:4 Harmonic Lock",
+      "sound_cue": "none"
+    }
+  ]
+}

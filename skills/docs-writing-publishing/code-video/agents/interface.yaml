@@ -1,0 +1,30 @@
+interface:
+  display_name: "Code Video"
+  short_description: "Multi-model, cross-platform programmatic video and product-motion skill with deterministic stdlib guardrails"
+  default_prompt: "Use $code-video for code-driven 3D animations, 2D explainers, or software/web/codebase product motion videos across macOS, Windows, and Linux. Select one entry mode first (plan, build, prompt, or review) before probing capabilities: plan stays strictly read-only, and review stays read-only by default until fixes or audio-only remuxing are explicitly approved. Enforce Video Blueprint validation, Pure-Code Contract, Deterministic Seek Contract, Contact Sheet Gate, decoupled zero-credential audio, and tiered disk preflight across Astra, Neon, Opus, or generic profiles."
+compatibility:
+  canonical_format: "agent-skills"
+  adapter_targets:
+    - "openai"
+    - "claude"
+    - "gemini"
+    - "generic"
+    - "agent-skills-compatible"
+  activation:
+    mode: "model-or-manual"
+    paths: []
+  execution:
+    context: "inline"
+    shell: "portable-python"
+  trust:
+    source_tier: "local"
+    remote_inline_execution: "forbid"
+    remote_metadata_policy: "allow-read-only"
+  permissions:
+    local_reads: "user-supplied Video Blueprint JSON, source code, contact sheets, and declared scratch_dir inventory"
+    local_writes: "plan stays zero-write; review stays zero-write by default; CLI writes only explicit --output files outside scratch_dir; build creates project code and scratch_dir artifacts only under explicit build intent"
+    network: "none"
+    credentials: "forbid"
+  degradation:
+    no_python_exec: "declare explicit degradation as 'manual checklist only' without faking preflight pass: deliver a complete manual checklist (track/OS backend compatibility, gapless Beat Sheet, Pure-Code Contract, Deterministic Seek Contract, Contact Sheet Gate, and tiered disk checks) plus reproducible local code_video_cli.py commands"
+    no_local_render_toolchain: "evaluate the track's primary backend first and declared fallback backend next (for example, Track 1 without a C++ compiler still runs via WebGL2 / Three.js when Chromium/Playwright and FFmpeg are available); only when all applicable render paths lack minimum tools, declare degradation upfront with missing tools and deliver a validated Video Blueprint plus a model-tailored prompt package"
