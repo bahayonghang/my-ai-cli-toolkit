@@ -1,0 +1,31 @@
+{
+  "title": "Dangling Topology Blueprint",
+  "purpose": "Test that an edge referencing an unknown node fails validation.",
+  "archetype": "pipeline",
+  "preset": "telescoping-blueprint",
+  "aspect_ratio": "16:9",
+  "reading_order": "left-to-right",
+  "regions": [
+    {
+      "id": "r1",
+      "label": "Stage A"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "region": "r1",
+      "label": "Encoder"
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "missing_node"
+    }
+  ],
+  "visible_text": [
+    "Stage A",
+    "Encoder"
+  ]
+}

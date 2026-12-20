@@ -1,0 +1,38 @@
+{
+  "title": "Forbidden Key Blueprint",
+  "purpose": "Test rejection of forbidden credential fields.",
+  "archetype": "pipeline",
+  "preset": "telescoping-blueprint",
+  "aspect_ratio": "16:9",
+  "reading_order": "left-to-right",
+  "api_key": "should-never-be-accepted",
+  "regions": [
+    {
+      "id": "r1",
+      "label": "Stage"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "region": "r1",
+      "label": "Encoder"
+    },
+    {
+      "id": "n2",
+      "region": "r1",
+      "label": "Decoder"
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2"
+    }
+  ],
+  "visible_text": [
+    "Stage",
+    "Encoder",
+    "Decoder"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "skill_name": "academic-diagram-prompt",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我把这段双流去噪方法文字编译成顶会风格的英文学术架构图提示词，只写 prompt，不要生图。",
+      "expected_output": "Routes to construct mode, compiles a compact English rendering prompt using Printable Glyph Form and Positive-Negative Isolation via the deterministic CLI, honors prompt-only stop without generating an image, and delivers a web-ready copy package with wide aspect ratio and preset summary.",
+      "files": [],
+      "assertions": [
+        "Selects construct mode before capability probing",
+        "Delivers compact English prompt with Printable Glyph Form and isolated negative constraints block",
+        "Stops without calling image generation because the user requested prompt-only output"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "帮我审计这段已有的论文架构图生图提示词，看看为什么总渲染出反斜杠乱码和黑底，不要改文件也不要重画。",
+      "expected_output": "Routes to diagnose mode before capability probing, runs read-only lint analysis identifying raw LaTeX and black-background violations with minimal fixes, writes zero files, and calls zero image generation tools.",
+      "files": [],
+      "assertions": [
+        "Selects diagnose mode before capability probing",
+        "Reports concrete violation spans and minimal fixes without writing files or invoking image generation"
+      ]
+    }
+  ]
+}

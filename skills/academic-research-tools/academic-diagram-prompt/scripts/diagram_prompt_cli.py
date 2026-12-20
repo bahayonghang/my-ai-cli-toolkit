@@ -1,0 +1,902 @@
+#!/usr/bin/env python3
+"""Zero-dependency deterministic Diagram Blueprint validator, compiler, and prompt linter.
+
+Exit codes:
+  0: Validation, compilation, or lint passed.
+  1: Semantic validation or lint rule failure.
+  2: CLI argument error, missing/unreadable input, invalid UTF-8, or malformed JSON.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any, Sequence
+
+POSITIVE_START = "[POSITIVE_PROMPT_START]"
+POSITIVE_END = "[POSITIVE_PROMPT_END]"
+NEGATIVE_START = "[NEGATIVE_CONSTRAINTS_START]"
+NEGATIVE_END = "[NEGATIVE_CONSTRAINTS_END]"
+
+MAX_LABEL_WORDS = 15
+MAX_POSITIVE_WORDS = 450
+MAX_SENTENCE_WORDS = 95
+
+FORBIDDEN_BLUEPRINT_KEYS = {
+    "api_key",
+    "openrouter_api_key",
+    "google_api_key",
+    "openai_api_key",
+    "raw_latex",
+    "in_image_caption",
+    "figure_caption",
+    "black_background",
+    "photorealistic_background",
+    "watermark",
+}
+
+PRESETS: dict[str, dict[str, str]] = {
+    "telescoping-blueprint": {
+        "display_name": "Telescoping Vector Blueprint",
+        "grammar": (
+            "pure white canvas with crisp thin dark-slate borders on pure white operator cards, "
+            "subtle light-grey macro containers for outer grouping, dashed zoom-cone callout lines "
+            "connecting zoomed module insets, crisp geometric sans-serif typography, and uniform "
+            "thin solid vector arrows with dashed secondary paths"
+        ),
+        "default_switch_note": "telescoping-blueprint (active)",
+    },
+}
+
+ARCHETYPES: dict[str, dict[str, str]] = {
+    "pipeline": {
+        "display_name": "Overall Framework / Pipeline",
+        "default_aspect_ratio": "16:9",
+        "composition": "horizontal staged pipeline arranged cleanly across aligned left-to-right bands",
+    },
+}
+
+PALETTES: dict[str, dict[str, str]] = {
+    "okabe-ito": {
+        "display_name": "Okabe-Ito Colorblind-Safe",
+        "description": (
+            "Okabe-Ito colorblind-safe accents: deep blue (#0072B2) for primary encoders, "
+            "vermilion (#D55E00) for core novel modules, bluish green (#009E73) for fusion or "
+            "output heads, and muted neutral slate (#4A5568) for structural borders and connectors"
+        ),
+    },
+}
+
+DEFAULT_NEGATIVE_ITEMS = [
+    "black background",
+    "dark mode canvas",
+    "neon or rainbow gradients",
+    "3D extruded bevels or glossy drop shadows",
+    "photorealistic textures, stock photos, or UI screenshots",
+    "brand logos, mascots, clipart, or badge clutter",
+    'in-image "Figure 1:" captions or title banners',
+    "raw LaTeX syntax, backslashes, or literal underscores",
+    "prose paragraphs exceeding 15 words inside boxes",
+    "mixed arrow styles or inconsistent stroke weights",
+    "rotated 90-degree vertical text or overlapping labels",
+    "engineering scaffolding such as DataLoader, Trainer, Logger, or ConfigParser",
+    "hallucinated modules not listed in the closed visible text",
+]
+
+RAW_LATEX_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    (
+        "raw_latex_command",
+        re.compile(
+            r"\\(?:alpha|beta|gamma|delta|epsilon|theta|lambda|mu|sigma|omega|phi|psi|tau|rho|pi|"
+            r"mathbb|mathcal|mathbf|mathrm|mathit|text|textbf|textit|frac|sum|prod|int|sqrt|"
+            r"hat|tilde|bar|vec|cdot|times|otimes|oplus|in|notin|subset|to|rightarrow|leftarrow|"
+            r"left|right|begin|end|mathrm|operatorname)\b"
+        ),
+    ),
+    ("raw_latex_brace_script", re.compile(r"[_^]\{[^}\n]+\}")),
+    ("raw_latex_math_delim", re.compile(r"\$\$[^$\n]+\$\$|\$[^$\n]{1,80}\$|\\\(|\\\)|\\\[|\\\]")),
+]
+
+MARKDOWN_ARTIFACT_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("markdown_section_divider", re.compile(r"={3,}\s*[^=\n]+={3,}")),
+    ("markdown_heading", re.compile(r"(?m)^\s*#{1,6}\s+\S")),
+    ("markdown_bullet_list", re.compile(r"(?m)^\s*(?:[-*•]|\d+\.)\s+\S")),
+    ("markdown_code_fence", re.compile(r"```")),
+    ("markdown_bold", re.compile(r"\*\*[^*\n]+\*\*")),
+]
+
+NEGATION_LEAK_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    (
+        "negation_style_leak",
+        re.compile(
+            r"(?i)\b(?:do not|don't|never|avoid|without|forbid(?:den)?|prohibit(?:ed)?)\s+"
+            r"(?:(?:draw|use|include|add|render|show|apply|make|put|display)\s+)?"
+            r"(?:any\s+)?(?:black|dark|neon|rainbow|3d|gradient|gradients|shadow|shadows|"
+            r"drop shadows?|clutter|caption|captions|watermark|watermarks|photo|photos|"
+            r"mascot|mascots|clipart|bevels?|glossy|mixed arrows?|text clutter|background)"
+        ),
+    ),
+    (
+        "negation_no_style_leak",
+        re.compile(
+            r"(?i)\bno\s+(?:black background|dark mode|neon|rainbow|gradients?|3d|"
+            r"drop shadows?|shadows?|watermarks?|captions?|clutter|mascots?|photos?|"
+            r"brand logos?|logos?|badges?|mixed arrows?)"
+        ),
+    ),
+]
+
+FORBIDDEN_VISUAL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("black_background", re.compile(r"(?i)\b(?:black background|dark mode|dark canvas|pitch-black)\b")),
+    (
+        "forbidden_visual_style",
+        re.compile(
+            r"(?i)\b(?:neon glow|neon colors?|rainbow gradient|3d glossy|3d extruded|"
+            r"drop shadow|photorealistic|stock photo|ui screenshot|powerpoint gradient|"
+            r"clipart|mascot|watermark|comic style)\b"
+        ),
+    ),
+]
+
+SCAFFOLDING_PATTERN = re.compile(
+    r"(?i)\b(?:DataLoader|ConfigParser|Logger|LoggingHandler|BaseTrainer|Trainer|"
+    r"Checkpointer|ArgParser|ArgumentParser|CLIParser|Serializer|Deserializer|"
+    r"FileReader|JSONParser|HTTPClient|DatabaseConnector|ThreadPool|MutexLock|"
+    r"EnvLoader|PipelineRunner|HelperClass)\b"
+)
+
+IN_IMAGE_CAPTION_PATTERN = re.compile(
+    r"(?i)(?:\b(?:Figure|Fig\.?)\s*\d+\s*[:.\-]|图\s*\d+\s*[：:.])"
+)
+
+ASPECT_RATIO_PATTERN = re.compile(r"^\d+(?:\.\d+)?:\d+(?:\.\d+)?$")
+
+
+@dataclass
+class Diagnostic:
+    code: str
+    message: str
+    location: str = "document"
+
+
+class InputError(Exception):
+    """Raised on CLI/file/encoding/JSON input failures (exit code 2)."""
+
+
+class StrictArgumentParser(argparse.ArgumentParser):
+    def error(self, message: str) -> None:
+        self.print_usage(sys.stderr)
+        sys.stderr.write(f"error: {message}\n")
+        raise SystemExit(2)
+
+
+def configure_stdio() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8", newline="\n")
+
+
+def read_utf8_input(source: str) -> str:
+    if source == "-":
+        raw = sys.stdin.buffer.read()
+    else:
+        path = Path(source)
+        if not path.exists():
+            raise InputError(f"Input file not found: {source}")
+        if path.is_dir():
+            raise InputError(f"Input path is a directory: {source}")
+        try:
+            raw = path.read_bytes()
+        except OSError as exc:
+            raise InputError(f"Failed to read input file {source}: {exc}") from exc
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise InputError(f"Input is not valid UTF-8: {exc}") from exc
+
+
+def write_utf8_lf(output_path: str, content: str) -> None:
+    target = Path(output_path)
+    if target.exists() and target.is_dir():
+        raise InputError(f"Output path is a directory: {output_path}")
+    normalized = content.replace("\r\n", "\n").replace("\r", "\n")
+    if not normalized.endswith("\n"):
+        normalized += "\n"
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(normalized, encoding="utf-8", newline="\n")
+    except OSError as exc:
+        raise InputError(f"Failed to write output file {output_path}: {exc}") from exc
+
+
+def count_words(text: str) -> int:
+    tokens = re.findall(r"[A-Za-z0-9_ℝ×^()+\-/.]+|[\u4e00-\u9fff]", text)
+    return len(tokens)
+
+
+def check_clean_field(text: str, location: str, *, enforce_label_budget: bool = False) -> list[Diagnostic]:
+    issues: list[Diagnostic] = []
+    for code, pattern in RAW_LATEX_PATTERNS:
+        m = pattern.search(text)
+        if m:
+            issues.append(
+                Diagnostic(
+                    code=code,
+                    message=f"Raw LaTeX token '{m.group(0)}' violates Printable Glyph Form.",
+                    location=location,
+                )
+            )
+    scaff = SCAFFOLDING_PATTERN.search(text)
+    if scaff:
+        issues.append(
+            Diagnostic(
+                code="engineering_scaffolding",
+                message=f"Engineering scaffolding identifier '{scaff.group(0)}' must be stripped.",
+                location=location,
+            )
+        )
+    cap = IN_IMAGE_CAPTION_PATTERN.search(text)
+    if cap:
+        issues.append(
+            Diagnostic(
+                code="in_image_caption",
+                message=f"In-image figure caption '{cap.group(0)}' is forbidden.",
+                location=location,
+            )
+        )
+    for code, pattern in FORBIDDEN_VISUAL_PATTERNS:
+        m = pattern.search(text)
+        if m:
+            issues.append(
+                Diagnostic(
+                    code=code,
+                    message=f"Forbidden visual token '{m.group(0)}' is disallowed in positive blueprint content.",
+                    location=location,
+                )
+            )
+    for code, pattern in NEGATION_LEAK_PATTERNS:
+        m = pattern.search(text)
+        if m:
+            issues.append(
+                Diagnostic(
+                    code=code,
+                    message=f"Negated style phrasing '{m.group(0)}' violates Positive-Negative Isolation.",
+                    location=location,
+                )
+            )
+    if enforce_label_budget and count_words(text) > MAX_LABEL_WORDS:
+        issues.append(
+            Diagnostic(
+                code="verbose_label",
+                message=f"Label exceeds {MAX_LABEL_WORDS}-word conciseness budget ({count_words(text)} words).",
+                location=location,
+            )
+        )
+    return issues
+
+
+def validate_blueprint(data: Any) -> list[Diagnostic]:
+    issues: list[Diagnostic] = []
+    if not isinstance(data, dict):
+        return [Diagnostic(code="invalid_root", message="Diagram Blueprint must be a JSON object.")]
+
+    forbidden_present = sorted(set(data.keys()) & FORBIDDEN_BLUEPRINT_KEYS)
+    for key in forbidden_present:
+        issues.append(
+            Diagnostic(
+                code="forbidden_field",
+                message=f"Forbidden blueprint field '{key}' is not permitted.",
+                location=key,
+            )
+        )
+
+    required_strings = ("title", "purpose", "archetype", "preset", "reading_order")
+    for field in required_strings:
+        val = data.get(field)
+        if not isinstance(val, str) or not val.strip():
+            issues.append(
+                Diagnostic(
+                    code="missing_required_field",
+                    message=f"Required non-empty string field '{field}' is missing.",
+                    location=field,
+                )
+            )
+
+    archetype = data.get("archetype")
+    if isinstance(archetype, str) and archetype.strip() and archetype not in ARCHETYPES:
+        issues.append(
+            Diagnostic(
+                code="unregistered_archetype",
+                message=f"Archetype '{archetype}' is not registered (allowed: {', '.join(sorted(ARCHETYPES))}).",
+                location="archetype",
+            )
+        )
+
+    preset = data.get("preset")
+    if isinstance(preset, str) and preset.strip() and preset not in PRESETS:
+        issues.append(
+            Diagnostic(
+                code="unregistered_preset",
+                message=f"Visual Grammar Preset '{preset}' is not registered (allowed: {', '.join(sorted(PRESETS))}).",
+                location="preset",
+            )
+        )
+
+    palette = data.get("palette", "okabe-ito")
+    if not isinstance(palette, str) or palette not in PALETTES:
+        issues.append(
+            Diagnostic(
+                code="unregistered_palette",
+                message=f"Palette '{palette}' is not registered (allowed: {', '.join(sorted(PALETTES))}).",
+                location="palette",
+            )
+        )
+
+    aspect_ratio = data.get("aspect_ratio")
+    if aspect_ratio is not None:
+        if not isinstance(aspect_ratio, str) or not ASPECT_RATIO_PATTERN.fullmatch(aspect_ratio.strip()):
+            issues.append(
+                Diagnostic(
+                    code="invalid_aspect_ratio",
+                    message=f"Aspect ratio '{aspect_ratio}' must match W:H format (e.g. 16:9, 2:1, 21:9).",
+                    location="aspect_ratio",
+                )
+            )
+        elif aspect_ratio.strip() == "1:1":
+            justification = data.get("aspect_ratio_justification")
+            if not isinstance(justification, str) or not justification.strip():
+                issues.append(
+                    Diagnostic(
+                        code="unjustified_square_ratio",
+                        message="1:1 aspect ratio requires explicit 'aspect_ratio_justification' (wide double-column ratios are default).",
+                        location="aspect_ratio",
+                    )
+                )
+
+    for text_field in ("title", "purpose"):
+        val = data.get(text_field)
+        if isinstance(val, str) and val.strip():
+            issues.extend(check_clean_field(val, text_field, enforce_label_budget=(text_field == "title")))
+
+    regions = data.get("regions")
+    region_ids: set[str] = set()
+    if not isinstance(regions, list) or not regions:
+        issues.append(Diagnostic(code="missing_regions", message="'regions' must be a non-empty list.", location="regions"))
+    else:
+        for idx, region in enumerate(regions):
+            loc = f"regions[{idx}]"
+            if not isinstance(region, dict):
+                issues.append(Diagnostic(code="invalid_region", message="Region entry must be an object.", location=loc))
+                continue
+            rid = region.get("id")
+            rlabel = region.get("label")
+            if not isinstance(rid, str) or not rid.strip():
+                issues.append(Diagnostic(code="missing_region_id", message="Region requires non-empty string 'id'.", location=loc))
+            elif rid in region_ids:
+                issues.append(Diagnostic(code="duplicate_region_id", message=f"Duplicate region id '{rid}'.", location=loc))
+            else:
+                region_ids.add(rid)
+            if not isinstance(rlabel, str) or not rlabel.strip():
+                issues.append(Diagnostic(code="missing_region_label", message="Region requires non-empty string 'label'.", location=loc))
+            else:
+                issues.extend(check_clean_field(rlabel, f"{loc}.label", enforce_label_budget=True))
+
+    nodes = data.get("nodes")
+    node_ids: set[str] = set()
+    node_labels: list[str] = []
+    if not isinstance(nodes, list) or not nodes:
+        issues.append(Diagnostic(code="missing_nodes", message="'nodes' must be a non-empty list.", location="nodes"))
+    else:
+        for idx, node in enumerate(nodes):
+            loc = f"nodes[{idx}]"
+            if not isinstance(node, dict):
+                issues.append(Diagnostic(code="invalid_node", message="Node entry must be an object.", location=loc))
+                continue
+            nid = node.get("id")
+            nregion = node.get("region")
+            nlabel = node.get("label")
+            if not isinstance(nid, str) or not nid.strip():
+                issues.append(Diagnostic(code="missing_node_id", message="Node requires non-empty string 'id'.", location=loc))
+            elif nid in node_ids:
+                issues.append(Diagnostic(code="duplicate_node_id", message=f"Duplicate node id '{nid}'.", location=loc))
+            else:
+                node_ids.add(nid)
+            if not isinstance(nregion, str) or nregion not in region_ids:
+                issues.append(
+                    Diagnostic(
+                        code="dangling_node_region",
+                        message=f"Node '{nid}' references unknown region '{nregion}'.",
+                        location=f"{loc}.region",
+                    )
+                )
+            if not isinstance(nlabel, str) or not nlabel.strip():
+                issues.append(Diagnostic(code="missing_node_label", message="Node requires non-empty string 'label'.", location=loc))
+            else:
+                node_labels.append(nlabel.strip())
+                issues.extend(check_clean_field(nlabel, f"{loc}.label", enforce_label_budget=True))
+
+    edges = data.get("edges")
+    if not isinstance(edges, list) or not edges:
+        issues.append(Diagnostic(code="missing_edges", message="'edges' must be a non-empty list.", location="edges"))
+    else:
+        for idx, edge in enumerate(edges):
+            loc = f"edges[{idx}]"
+            if not isinstance(edge, dict):
+                issues.append(Diagnostic(code="invalid_edge", message="Edge entry must be an object.", location=loc))
+                continue
+            src = edge.get("source")
+            tgt = edge.get("target")
+            if not isinstance(src, str) or src not in node_ids:
+                issues.append(
+                    Diagnostic(
+                        code="dangling_edge_source",
+                        message=f"Edge source '{src}' does not reference a defined node id.",
+                        location=f"{loc}.source",
+                    )
+                )
+            if not isinstance(tgt, str) or tgt not in node_ids:
+                issues.append(
+                    Diagnostic(
+                        code="dangling_edge_target",
+                        message=f"Edge target '{tgt}' does not reference a defined node id.",
+                        location=f"{loc}.target",
+                    )
+                )
+            elabel = edge.get("label")
+            if elabel is not None:
+                if not isinstance(elabel, str):
+                    issues.append(Diagnostic(code="invalid_edge_label", message="Edge label must be a string.", location=f"{loc}.label"))
+                elif elabel.strip():
+                    issues.extend(check_clean_field(elabel, f"{loc}.label", enforce_label_budget=True))
+
+    visible_text = data.get("visible_text")
+    if not isinstance(visible_text, list) or not visible_text:
+        issues.append(
+            Diagnostic(
+                code="missing_visible_text",
+                message="'visible_text' must be a non-empty closed list of canvas labels.",
+                location="visible_text",
+            )
+        )
+    else:
+        visible_set: set[str] = set()
+        for idx, item in enumerate(visible_text):
+            loc = f"visible_text[{idx}]"
+            if not isinstance(item, str) or not item.strip():
+                issues.append(Diagnostic(code="invalid_visible_text", message="Visible text entry must be a non-empty string.", location=loc))
+                continue
+            clean_item = item.strip()
+            visible_set.add(clean_item)
+            issues.extend(check_clean_field(clean_item, loc, enforce_label_budget=True))
+        for nlabel in node_labels:
+            if nlabel not in visible_set:
+                issues.append(
+                    Diagnostic(
+                        code="unclosed_visible_text",
+                        message=f"Node label '{nlabel}' is missing from closed 'visible_text' list.",
+                        location="visible_text",
+                    )
+                )
+
+    return issues
+
+
+def _clean_sentence_fragment(text: str) -> str:
+    return re.sub(r"\s+", " ", text.strip()).rstrip(".")
+
+
+def compile_blueprint(data: dict[str, Any]) -> str:
+    archetype_key = data["archetype"]
+    preset_key = data["preset"]
+    palette_key = data.get("palette", "okabe-ito")
+    archetype_info = ARCHETYPES[archetype_key]
+    preset_info = PRESETS[preset_key]
+    palette_info = PALETTES[palette_key]
+
+    aspect_ratio = str(data.get("aspect_ratio") or archetype_info["default_aspect_ratio"]).strip()
+    reading_order = _clean_sentence_fragment(str(data["reading_order"]))
+    purpose = _clean_sentence_fragment(str(data["purpose"]))
+    title = _clean_sentence_fragment(str(data["title"]))
+
+    region_map: dict[str, str] = {r["id"]: _clean_sentence_fragment(r["label"]) for r in data["regions"]}
+    node_map: dict[str, str] = {n["id"]: _clean_sentence_fragment(n["label"]) for n in data["nodes"]}
+
+    # 1. Purpose
+    part_purpose = (
+        f"Create a clean, publication-grade flat vector academic diagram depicting {title}, "
+        f"designed to {purpose}."
+    )
+
+    # 2. Composition & Regions
+    ordered_regions = ", ".join(f'"{region_map[r["id"]]}"' for r in data["regions"])
+    part_composition = (
+        f"Compose the figure on a wide {aspect_ratio} rectangular canvas using a "
+        f"{archetype_info['composition']} with clear {reading_order} reading flow across "
+        f"distinct regions: {ordered_regions}."
+    )
+
+    # 3. Closed Topology
+    nodes_by_region: dict[str, list[str]] = {r["id"]: [] for r in data["regions"]}
+    for node in data["nodes"]:
+        nodes_by_region[node["region"]].append(f'"{node_map[node["id"]]}"')
+    placement_clauses = [
+        f'Place {", ".join(labels)} inside "{region_map[rid]}"'
+        for rid, labels in nodes_by_region.items()
+        if labels
+    ]
+    edge_clauses: list[str] = []
+    for edge in data["edges"]:
+        src = node_map[edge["source"]]
+        tgt = node_map[edge["target"]]
+        style = str(edge.get("style") or "solid").strip()
+        label = str(edge.get("label") or "").strip()
+        if label:
+            edge_clauses.append(f'"{src}" to "{tgt}" via a {style} arrow labeled "{label}"')
+        else:
+            edge_clauses.append(f'"{src}" to "{tgt}" via a {style} arrow')
+    part_topology = (
+        f"{'; '.join(placement_clauses)}. "
+        f"Connect modules strictly along directed pathways: {'; '.join(edge_clauses)}."
+    )
+
+    # 4. Visible Text
+    quoted_visible = ", ".join(f'"{_clean_sentence_fragment(t)}"' for t in data["visible_text"])
+    part_visible_text = (
+        f"Render strictly this closed set of short horizontal sans-serif labels in Printable Glyph Form "
+        f"with high contrast: {quoted_visible}."
+    )
+
+    # 5. Visual Grammar & Semantic Color
+    part_visual_grammar = (
+        f"Apply the {preset_info['display_name']} visual grammar featuring {preset_info['grammar']}. "
+        f"Use {palette_info['description']}."
+    )
+
+    # 6. Geometry & Canvas Framing (strictly positive framing; exclusions live in negative block)
+    part_geometry = (
+        "Maintain a compact rectangular bounding geometry, crisp vector alignment, generous uniform "
+        "margins, and balanced whitespace across every panel for effortless double-column readability."
+    )
+
+    positive_prompt = " ".join(
+        [
+            part_purpose,
+            part_composition,
+            part_topology,
+            part_visible_text,
+            part_visual_grammar,
+            part_geometry,
+        ]
+    )
+
+    extra_negatives = data.get("negative_exclusions") or []
+    neg_items = list(DEFAULT_NEGATIVE_ITEMS)
+    if isinstance(extra_negatives, list):
+        for item in extra_negatives:
+            if isinstance(item, str) and item.strip() and item.strip() not in neg_items:
+                neg_items.append(item.strip())
+    negative_block = "Avoid " + "; ".join(neg_items) + "."
+
+    other_presets = [k for k in sorted(PRESETS.keys()) if k != preset_key]
+    switch_summary = ", ".join(other_presets) if other_presets else "none registered yet"
+
+    lines = [
+        f"Aspect Ratio: {aspect_ratio}",
+        f"Visual Grammar Preset: {preset_key} ({preset_info['display_name']})",
+        f"Archetype: {archetype_key} ({archetype_info['display_name']})",
+        f"Color Palette: {palette_key} ({palette_info['display_name']})",
+        f"Reading Order: {reading_order}",
+        f"Switchable Presets: {switch_summary}",
+        "",
+        POSITIVE_START,
+        positive_prompt,
+        POSITIVE_END,
+        "",
+        NEGATIVE_START,
+        negative_block,
+        NEGATIVE_END,
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def parse_prompt_partitions(text: str) -> tuple[str, str | None, list[Diagnostic]]:
+    issues: list[Diagnostic] = []
+    markers = (POSITIVE_START, POSITIVE_END, NEGATIVE_START, NEGATIVE_END)
+    counts = {m: text.count(m) for m in markers}
+    any_marker = any(counts.values())
+
+    if not any_marker:
+        return text.strip(), None, issues
+
+    if counts[POSITIVE_START] != 1 or counts[POSITIVE_END] != 1:
+        issues.append(
+            Diagnostic(
+                code="malformed_positive_partition",
+                message=f"Expected exactly one {POSITIVE_START} and one {POSITIVE_END} marker.",
+                location="partitions",
+            )
+        )
+        return "", None, issues
+
+    pos_start = text.index(POSITIVE_START) + len(POSITIVE_START)
+    pos_end = text.index(POSITIVE_END)
+    if pos_end <= pos_start:
+        issues.append(
+            Diagnostic(
+                code="malformed_positive_partition",
+                message=f"{POSITIVE_END} must appear after {POSITIVE_START}.",
+                location="partitions",
+            )
+        )
+        return "", None, issues
+
+    positive_text = text[pos_start:pos_end].strip()
+    negative_text: str | None = None
+
+    if counts[NEGATIVE_START] or counts[NEGATIVE_END]:
+        if counts[NEGATIVE_START] != 1 or counts[NEGATIVE_END] != 1:
+            issues.append(
+                Diagnostic(
+                    code="malformed_negative_partition",
+                    message=f"Expected exactly one {NEGATIVE_START} and one {NEGATIVE_END} marker.",
+                    location="partitions",
+                )
+            )
+            return positive_text, None, issues
+        neg_start = text.index(NEGATIVE_START) + len(NEGATIVE_START)
+        neg_end = text.index(NEGATIVE_END)
+        if neg_end <= neg_start or neg_start < pos_end:
+            issues.append(
+                Diagnostic(
+                    code="malformed_negative_partition",
+                    message="Negative constraints partition must appear cleanly after the positive prompt partition.",
+                    location="partitions",
+                )
+            )
+            return positive_text, None, issues
+        negative_text = text[neg_start:neg_end].strip()
+
+    return positive_text, negative_text, issues
+
+
+def lint_prompt_text(text: str) -> list[Diagnostic]:
+    positive_text, negative_text, issues = parse_prompt_partitions(text)
+    if issues:
+        return issues
+
+    if not positive_text:
+        return [Diagnostic(code="empty_positive_prompt", message="Positive prompt text is empty.", location="positive")]
+
+    for code, pattern in RAW_LATEX_PATTERNS:
+        m = pattern.search(positive_text)
+        if m:
+            issues.append(
+                Diagnostic(
+                    code=code,
+                    message=f"Raw LaTeX '{m.group(0)}' found in positive prompt; convert to Printable Glyph Form.",
+                    location="positive",
+                )
+            )
+
+    for code, pattern in MARKDOWN_ARTIFACT_PATTERNS:
+        m = pattern.search(positive_text)
+        if m:
+            issues.append(
+                Diagnostic(
+                    code=code,
+                    message=f"Markdown structural artifact '{m.group(0).strip()}' is forbidden inside positive prompt.",
+                    location="positive",
+                )
+            )
+
+    for code, pattern in NEGATION_LEAK_PATTERNS:
+        m = pattern.search(positive_text)
+        if m:
+            issues.append(
+                Diagnostic(
+                    code=code,
+                    message=f"Negated style phrase '{m.group(0)}' leaked into positive prompt; move exclusions to negative block.",
+                    location="positive",
+                )
+            )
+
+    for code, pattern in FORBIDDEN_VISUAL_PATTERNS:
+        m = pattern.search(positive_text)
+        if m:
+            issues.append(
+                Diagnostic(
+                    code=code,
+                    message=f"Forbidden visual token '{m.group(0)}' found in positive prompt.",
+                    location="positive",
+                )
+            )
+
+    scaff = SCAFFOLDING_PATTERN.search(positive_text)
+    if scaff:
+        issues.append(
+            Diagnostic(
+                code="engineering_scaffolding",
+                message=f"Engineering scaffolding '{scaff.group(0)}' found in positive prompt.",
+                location="positive",
+            )
+        )
+
+    cap = IN_IMAGE_CAPTION_PATTERN.search(positive_text)
+    if cap:
+        issues.append(
+            Diagnostic(
+                code="in_image_caption",
+                message=f"In-image caption '{cap.group(0)}' found in positive prompt.",
+                location="positive",
+            )
+        )
+
+    for quoted in re.finditer(r'"([^"\n]+)"', positive_text):
+        wc = count_words(quoted.group(1))
+        if wc > MAX_LABEL_WORDS:
+            issues.append(
+                Diagnostic(
+                    code="verbose_label",
+                    message=f"Quoted canvas label exceeds {MAX_LABEL_WORDS} words ({wc} words).",
+                    location="positive",
+                )
+            )
+
+    total_words = count_words(positive_text)
+    if total_words > MAX_POSITIVE_WORDS:
+        issues.append(
+            Diagnostic(
+                code="prompt_too_long",
+                message=f"Positive prompt exceeds compact budget ({total_words} > {MAX_POSITIVE_WORDS} words).",
+                location="positive",
+            )
+        )
+
+    for sentence in re.split(r"(?<=[.!?])\s+", positive_text):
+        swc = count_words(sentence)
+        if swc > MAX_SENTENCE_WORDS:
+            issues.append(
+                Diagnostic(
+                    code="overlong_sentence",
+                    message=f"Single sentence in positive prompt exceeds {MAX_SENTENCE_WORDS} words ({swc} words).",
+                    location="positive",
+                )
+            )
+
+    if negative_text is not None and not negative_text:
+        issues.append(
+            Diagnostic(
+                code="empty_negative_block",
+                message="Negative constraints partition is present but empty.",
+                location="negative",
+            )
+        )
+
+    return issues
+
+
+def emit_diagnostic_result(command: str, issues: list[Diagnostic], *, as_json: bool) -> int:
+    ok = len(issues) == 0
+    if as_json:
+        print(
+            json.dumps(
+                {
+                    "command": command,
+                    "ok": ok,
+                    "errors": [asdict(item) for item in issues],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+    else:
+        if ok:
+            print(f"[OK] {command} passed.")
+        else:
+            print(f"[FAIL] {command} found {len(issues)} issue(s):")
+            for item in issues:
+                print(f"  - [{item.code}] ({item.location}): {item.message}")
+    return 0 if ok else 1
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = StrictArgumentParser(
+        prog="diagram_prompt_cli.py",
+        description="Deterministic Diagram Blueprint validator, compiler, and prompt linter (stdlib only).",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_val = sub.add_parser("validate", help="Validate a Diagram Blueprint JSON file or '-' stdin.")
+    p_val.add_argument("input", help="Path to Diagram Blueprint JSON or '-' for stdin.")
+    p_val.add_argument("--json", action="store_true", help="Emit machine-readable JSON diagnostics.")
+
+    p_comp = sub.add_parser("compile", help="Validate and compile a Diagram Blueprint into a partitioned English prompt.")
+    p_comp.add_argument("input", help="Path to Diagram Blueprint JSON or '-' for stdin.")
+    p_comp.add_argument("--output", help="Write compiled prompt directly as UTF-8 LF.")
+    p_comp.add_argument("--json", action="store_true", help="Emit machine-readable JSON output.")
+
+    p_lint = sub.add_parser("lint", help="Lint a standalone prompt or partitioned compiled output (file or '-' stdin).")
+    p_lint.add_argument("input", help="Path to prompt text or '-' for stdin.")
+    p_lint.add_argument("--json", action="store_true", help="Emit machine-readable JSON diagnostics.")
+
+    return parser
+
+
+def load_blueprint_json(source: str) -> Any:
+    raw_text = read_utf8_input(source)
+    try:
+        return json.loads(raw_text)
+    except json.JSONDecodeError as exc:
+        raise InputError(f"Malformed JSON input: {exc.msg} (line {exc.lineno}, col {exc.colno})") from exc
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    configure_stdio()
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    try:
+        if args.command == "validate":
+            data = load_blueprint_json(args.input)
+            issues = validate_blueprint(data)
+            return emit_diagnostic_result("validate", issues, as_json=args.json)
+
+        if args.command == "compile":
+            data = load_blueprint_json(args.input)
+            issues = validate_blueprint(data)
+            if issues:
+                return emit_diagnostic_result("compile", issues, as_json=args.json)
+            compiled = compile_blueprint(data)
+            if args.output:
+                write_utf8_lf(args.output, compiled)
+            if args.json:
+                print(
+                    json.dumps(
+                        {
+                            "command": "compile",
+                            "ok": True,
+                            "output_path": args.output,
+                            "compiled": compiled,
+                            "errors": [],
+                        },
+                        ensure_ascii=False,
+                        indent=2,
+                    )
+                )
+            elif not args.output:
+                sys.stdout.write(compiled)
+            else:
+                print(f"[OK] Compiled prompt written as UTF-8 LF to {args.output}")
+            return 0
+
+        if args.command == "lint":
+            text = read_utf8_input(args.input)
+            issues = lint_prompt_text(text)
+            return emit_diagnostic_result("lint", issues, as_json=args.json)
+
+        raise InputError(f"Unknown command: {args.command}")
+    except InputError as exc:
+        if getattr(args, "json", False):
+            print(
+                json.dumps(
+                    {
+                        "command": getattr(args, "command", "unknown"),
+                        "ok": False,
+                        "errors": [{"code": "input_error", "message": str(exc), "location": "input"}],
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
+        else:
+            sys.stderr.write(f"error: {exc}\n")
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
