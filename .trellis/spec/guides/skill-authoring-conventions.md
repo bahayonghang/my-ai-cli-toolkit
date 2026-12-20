@@ -540,6 +540,19 @@ Source: `design-atlas` 0.16.0 (`#144`–`#147`, ADR-0006).
 - **Clean-room attribution & evidence boundary (`missing evidence`)**:
   record the 12 cross-industry B-end showcase mockups strictly as clean-room observation material (zero copied images/copy/code, showcase styling in `Never Copy`), record precedent dispositions (`rating evidence unavailable`; `pbakaus/impeccable@arrange` `missing evidence`), and keep real model comparisons and human blind aesthetic review explicitly labeled `missing evidence`.
 
+### Workbench sidebar architecture, judged DA12 parity, and ADR-0008 boundaries (design-atlas 0.17.0)
+
+Source: `design-atlas` 0.17.0 (`#154`–`#157`, ADR-0008).
+
+- **Single on-demand reference (`references/sidebar-architecture.md`) & 205/206 catalog byte-invariance**:
+  keep four-zone **Workbench Sidebar Anatomy** (`0` or `1` domain primary anchor distinct from active nav rows, `3–6` single-line primary nav items, independent Zone 3 scroll `overflow-y: auto; min-height: 0` with aligned icon/text rail, chevrons, and `1px` tree guides, pinned Zone 4 footer + `0` or `1` real **Ballast Widget**), sparse-sidebar elevation rules (`46a`), **Badge-Count Decoupling** with cross-region closure, three translucent sidebar regimes (native **System Backdrop** `style:native-glass` docked pane coexisting with `232px` / `<= 760px` two-pane Settings; floating-island geometry decoupled from macOS 26+ `NSGlassEffectView` vs. opt-in **HyperGlass**; Web **Synthesized Glass** `style:airy-glass` unblurred `.sheet` & general CSS `backdrop-filter` **Translucent Rail Wash**), five translucent failure fixes (native `3px` left accent pill layered with **Optical Lens**, `0.85–1.0` protective backing plates, unified degradation precedence aligned with `desktop-materials.md` and `ADR-0005`), domain-optional patterns, and Gate `64`/`67`-compliant **Never Copy** rules in one on-demand file, linked by 1–2 line pointers from 8 sibling references (`desktop-shell-settings.md`, `desktop-materials.md`, `information-hierarchy.md`, `spacing-gestalt.md`, `design-system-core.md`, `implementation.md`, `restyle.md`, `review-prompt.md`). All `205` visible / `206` total catalog files (including superseded `style:riso` and first-party overlays) stay byte-for-byte identical with zero new catalog entries.
+- **`DA12` judged-only registration & `da12-waiver` fixture**:
+  register `DA12` as `Reflex` / `J` in `references/anti-slop.md` (gate table and judged checklist) and in `scripts/slop_check.mjs` (`TIERS` / `CLASSES` only, zero mechanical detectors, keeping `IMPLEMENTED` at `33` mechanical gates and exit codes `0` / `1` / `2` unchanged). Lock `DA12` manual Reflex waiver acceptance paired with Floor `40` and `46a` rejection (`<= 3` total waivers, clean HTML page included) in `tests/fixtures/slop/da12-waiver/` and `tests/slop_check.test.mjs`, and update `references/review-prompt.md` question 9.
+- **Backward-compatible release contract tests**:
+  relax `test_release_0160_contract.py` to `skill_version >= (0, 16, 0)`, `set(range(1, 97)).issubset(by_id)`, and forward-compatible `DA1`–`DA>=11` lower-bound assertions across README full text and `## 限制` (preserving `DA10` and `DA11` semantic assertions), while locking exact `(0, 17, 0)`, `DA1`–`DA12`, and full eval ID set `1..104` (ID `37` verbatim) in `test_release_0170_contract.py`.
+- **Clean-room attribution & evidence boundary (`missing evidence`)**:
+  record `@LawrenceW_Zen` / `Selun` and `@dobroslav_dev` 10 vertical-tool concept mockups strictly as clean-room observation material with single-designer generalization downgrade, record `qiaomu-meta` precedent dispositions (`rating evidence unavailable`; `thedaviddias/ux-patterns-for-developers@sidebar` `NOASSERTION` rejected), and keep real model end-to-end comparisons and blind human aesthetic evaluations explicitly labeled `missing evidence`.
+
 ### 6. Tests Required
 
 - Parse every bundled `.ps1` file with the PowerShell AST parser.

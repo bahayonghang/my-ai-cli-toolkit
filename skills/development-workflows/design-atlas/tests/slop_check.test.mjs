@@ -395,6 +395,49 @@ test('DA10 and DA11 manual Reflex waivers reject short, malformed, or ungrounded
   }
 });
 
+test('DA12 is registered as a Reflex judgement gate with no mechanical detector', () => {
+  assert.equal(TIERS['DA12'], 'reflex', 'DA12 tier');
+  assert.equal(CLASSES['DA12'], 'J', 'DA12 class');
+  assert.equal(IMPLEMENTED.includes('DA12'), false, 'DA12 must not have a mechanical detector');
+  assert.equal(IMPLEMENTED.length, 33, 'mechanical detector count must stay at 33');
+});
+
+test('da12-waiver accepts Reflex waiver for DA12 and rejects Floor waivers 40 and 46a', () => {
+  const dir = join(FIX, 'da12-waiver');
+  const design = readDesign(join(dir, 'DESIGN.md'));
+  assert.ok(design.waiverSec, 'da12-waiver DESIGN.md must include Anti-slop Waivers section');
+  const waiverLines = design.waiverSec.lines.filter((l) => /^-\s+waive\b/.test(l.text.trim()));
+  assert.ok(waiverLines.length <= 3, `da12-waiver must keep total waivers <= 3, got ${waiverLines.length}`);
+  assert.ok(
+    waiverLines.some((l) => /^-\s+waive\s+DA12\b/.test(l.text.trim())),
+    'da12-waiver DESIGN.md must include a DA12 waiver line'
+  );
+
+  const r = check(dir);
+  assert.equal(r.code, 0, r.output);
+  const notes = r.findings.filter((f) => f.grade === 'NOTE');
+  assert.equal(
+    notes.filter((n) => n.gate === 'DA12').length,
+    0,
+    `valid DA12 waiver must emit zero rejection NOTEs:\n${r.output}`
+  );
+  assert.equal(notes.length, 2, `expected exactly 2 Floor rejection NOTEs:\n${r.output}`);
+  assert.deepEqual(
+    notes.map((n) => n.gate).sort(),
+    ['40', '46a'],
+    `expected Floor rejection NOTEs for 40 and 46a:\n${r.output}`
+  );
+  for (const note of notes) {
+    assert.equal(note.rule, 'waiver-rejected');
+    assert.match(note.message, /waiver rejected/);
+    assert.match(note.message, /Floor/);
+  }
+});
+
+test('DA12 manual Reflex waiver rejects short, malformed, or ungrounded entries and accepts grounded reasons without changing exit code', () => {
+  assertReflexWaiverValidation('DA12', { checkUngrounded: true });
+});
+
 test('waiver reason must relate to the page', () => {
   const design = PLAIN_DESIGN + '\n## Anti-slop Waivers\n\n- waive 1 · --font-display · quarterly velocity metrics demand neutrality everywhere\n';
   withProject({ 'DESIGN.md': design, 'index.html': page({ tokens: '--font-display: "Inter", sans-serif;' }) }, (dir) => {

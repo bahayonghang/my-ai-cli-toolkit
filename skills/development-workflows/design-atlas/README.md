@@ -196,6 +196,14 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 - **判断门禁 `DA10` 与 `DA11`（`Reflex` / `J`）**：在 `references/anti-slop.md` 门禁表与判断清单注册 `DA10`（**Focal Budget**）与 `DA11`（**Metric Context**），同步登记到 `scripts/slop_check.mjs` 的 `TIERS`/`CLASSES` 且零机械检测函数，支持 `DESIGN.md` 手动 Reflex waiver（`tests/fixtures/slop/da10-da11-waiver/` 锁定 `DA10`/`DA11` 可豁免且 Floor `46a` 拒绝豁免），保持 `DA1`–`DA9`、Gate `2a`/`3`/`4`/`29`/`40`/`46a`/`F4` 归属与 `slop_check.mjs` 退出码 `0`/`1`/`2` 零回归。
 - **诚实证据边界（`missing evidence`）**：确定性契约测试、waiver 夹具与 `evals.json` schema 校验仅证明链接可达、规则不变量与注册表一致；真实大模型端到端对比输出与人工审美盲测尚未执行，继续标为 `missing evidence`。
 
+## 工作台侧边栏架构、毛玻璃侧栏适配与 DA12 判断门禁（0.17.0）
+
+0.17.0 遵守 `ADR-0008` 四条硬边界（离线目录公开可见 `205` 条 / 索引全量 `206` 条含被取代的 `style:riso`、全部条目与一方覆盖文件字节不变且零新增目录条目；`DA12` 仅为 `Reflex` / `J` 判断门禁且零机械扫描，保持 `IMPLEMENTED` 为 `33`、`slop_check.mjs` 退出码 `0`/`1`/`2` 与 `validate` 规则零回归；按单设计师泛化门槛隔离展示癖好并严守 Gate `64`/`67` 非冲突），沉淀单源按需参考 `references/sidebar-architecture.md` 并注册判断门禁 `DA12`：
+
+- **单源按需参考（`references/sidebar-architecture.md`）**：系统化四段式 **Workbench Sidebar Anatomy**（固定顶部身份与可选 `0` 或 `1` 个域定制主锚点、精简 `3–6` 项单层主导航、独立垂直滚动 `overflow-y: auto; min-height: 0` 上下文工作区配统一左侧对齐轨/折叠箭头/`1px` 树线、底部锚定 Footer 与 `0` 或 `1` 张真实状态 **Ballast Widget**）、稀疏侧栏零编造提质法则（联动 `46a`）、**Badge-Count Decoupling**（存量总数无底色右对齐 `tabular-nums` vs 未读/告警填充胶囊及跨区算术闭合）、三类毛玻璃侧栏体制（原生 **System Backdrop** `style:native-glass` 通高贴边栏与双栏设置页 `232px` / `<= 760px` 共存；浮岛几何与 macOS 26+ `NSGlassEffectView` / opt-in **HyperGlass** 能力分离；Web **Synthesized Glass** `style:airy-glass` 不模糊 `.sheet` 与通用 CSS `backdrop-filter` **Translucent Rail Wash** `0.76–0.84` / `0.76–0.86` 底线）、五大透光失效修复（`<= 2` 半透明层、原生 `3px` 左胶囊叠加 **Optical Lens** / Web 无彩色洗色加 `inset 0 1px 0`、最差背景 `>= 4.5:1` / 树线 `>= 0.20–0.28` alpha / `control-edge >= 3.0:1`、微图与品牌标 `0.85–1.0` 保护托板、统一分级降级链对齐 `desktop-materials.md` 与 `ADR-0005`）、领域可选模式与 **Never Copy** 反例（含 `10–11px` 全大写宽字距等宽分组头撞车 Gate `64`/`67`）。8 份既有参考以 1–2 行轻量指针接入，不向根入口复制长正文。
+- **判断门禁 `DA12`（`Reflex` / `J`）**：在 `references/anti-slop.md` 门禁表与判断清单注册 `DA12`（侧边栏结构与透光轨可读性），同步登记到 `scripts/slop_check.mjs` 的 `TIERS`/`CLASSES` 且零机械检测函数，更新 `references/review-prompt.md` 第 9 条近距核查；`tests/fixtures/slop/da12-waiver/` 锁定 `DA12` 手动 Reflex 豁免通过且 Floor `40` 与 `46a` 精确产生 2 条拒绝 `NOTE`，保持 `DA1`–`DA11` 与全部既有门禁归属零回归。
+- **clean-room 归因、先例摘要与诚实证据边界（`missing evidence`）**：观察材料来自 `@LawrenceW_Zen`（含真实桌面客户端 `Selun`）及 `@dobroslav_dev` 10 套垂直工具 Sidebar 概念展示图，仅作洁净室观察材料，零复制图像/文案/代码，原作者保留全部版权，并按单设计师泛化门槛降级展示癖好；`qiaomu-meta` 先例取舍（2026-12-20 只读核验，`rating evidence unavailable`）记录了 `github/awesome-copilot@macos-golden-gate-design`、`dembrandt/dembrandt-skills@app-shell`、`MengTo/Skills@glass-dark-ui`、`fengshao1227/ccg-workflow@liquid-glass` 的取舍及 `thedaviddias/ux-patterns-for-developers@sidebar`（`NOASSERTION`）的直接舍弃。静态契约测试、夹具验证与 `evals.json` schema 校验仅证明链接可达、规则不变量与注册表一致；真实模型端到端生成对比与人工审美盲测尚未执行，继续标为 `missing evidence`。
+
 ## Anti-AI-slop
 
 规则见 `references/anti-slop.md`，沿用 hallmark 的 gate 编号，分四级：
@@ -207,7 +215,7 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 
 `slop_check.mjs` 检查 33 个可机械判断的 gate；其余由 agent 按判断清单检查，并做一次新鲜上下文复核（`references/review-prompt.md`）。
 
-一方判断项 `DA1`–`DA11` 只登记层级，由判断清单回答，不改变 `slop_check` 的退出码。gate 19 同时检查一组高精度中文套话和套路次要行动（与英文 buzzword 同为 House，可在 `DESIGN.md` 豁免）；页面因此被命中时，退出码会从 0 变为 1。这是 0.4.0 的有意变化。
+一方判断项 `DA1`–`DA12` 只登记层级，由判断清单回答，不改变 `slop_check` 的退出码。gate 19 同时检查一组高精度中文套话和套路次要行动（与英文 buzzword 同为 House，可在 `DESIGN.md` 豁免）；页面因此被命中时，退出码会从 0 变为 1。这是 0.4.0 的有意变化。
 
 ## 类别概览
 
@@ -256,10 +264,10 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 - `slop_check.mjs` 只做静态检查，不启动浏览器。
 - `slop_check.mjs` 只读 `.css`、`.html`、`.jsx`、`.tsx`、`.vue`、`.svelte`、`.astro` 和 `tailwind.config.*`。路径下没有这些文件时（例如只有 `.rs` 的原生源码目录），脚本从 0.7.0 起以退出码 2 结束，stderr 写明 `no scannable files`，stdout 为空；此前是输出 `files 0` 并以 0 退出。这表示机械门禁没有运行，不是通过；此时按 `references/anti-slop.md` 第 3 节手动走每个 gate。
 - GPUI 实施规范采用三态证据标注（`run` / `source` / `未验证`），`run` 有两个 MIT 锚点且只对各自的引擎、构建类型与 Windows 版本成立：`devsweep#5`（GPUI `gpui` 0.2.2，`zed-industries/zed` `322cd509`，debug，2026-11-16）实跑了部分 `style:airy-glass` 与窗口材质条目；`stock gpui-pre 0.3.15`（一方 MIT 项目的 GPUI 桌面控制台，未打补丁的 `gpui-pre =0.3.15` + `gpui-kit` `v0.12.0` 线，release，Windows 11 Build 26300 @ 125% DPI，2026-12-06）实跑了系统 Mica / Fluent 中性层、R1 材质表第 1/3/6 行、暗色同步读回、免重启 `Mica -> Opaque`、新增运行时陷阱与双轨验收；该锚点没有公开链接，`Last verified` 行引用机制所在的公开源码。其余 `style:ink-paper` / `semantic-ink` GPUI 表面、`gpui-kit` 指引中未标 `run` 的条目与 Windows API 符号只做到固定源码或 Microsoft Learn 一手核验（`source`）。以下保持「未验证」：未改动宿主系统设置而未测的 9 项 OS 开关（运行中切换系统浅/深色的首帧、关闭系统透明效果、开启高对比度、Windows 11 Bloom 默认壁纸上的对比度、Windows 10 / 11 21H2 的 release 回退、en-US 原生截图、150% 缩放、Snap Layouts 弹出层本身、开启动画效果）；`stock gpui-pre 0.3.15` 结果在 upstream `322cd509` 上的复现；第三方 patched `gpui-pre` 环境的运行期观察；macOS 与 Linux 全部条目。Rust 源码没有机械门禁（`slop_check.mjs` 对纯 Rust 目录以退出码 2 结束并输出 `no scannable files`），其他原生框架没有对应规范。
-- 精修参考、4px 格式塔间距校验、0.16.0 信息层级参考与判断门禁（`DA10`/`DA11`）、确定性包/CLI 测试及 `evals.json` schema 检查仅证明结构与命令契约，不证明生成效果更好；真实模型输出对比与人工审美盲测未运行时仍属 `missing evidence`。
+- 精修参考、4px 格式塔间距校验、0.16.0 信息层级参考与判断门禁（`DA10`/`DA11`）、0.17.0 工作台侧边栏架构参考与判断门禁（`DA12`）、确定性包/CLI 测试及 `evals.json` schema 检查仅证明结构与命令契约，不证明生成效果更好；真实模型输出对比与人工审美盲测未运行时仍属 `missing evidence`。
 - `gpui v0.3.0`（`531fd5df`）与 `gpui-kit v1.0.0` 在 0.15.0 中仅完成了公开源码一级核验（`**source**`），尚无新的本地实机 `**run**` 锚点；`devsweep#5` 与 `stock gpui-pre 0.3.15` 仅作为历史实测基线保留，不得视为新版本已实跑，实机视觉渲染、外挂 DComp 冲突回退验证、`gpui_kit::driver` 实跑及大模型端到端对比均保持 `未验证` / `missing evidence`。
 - 3D 场景建模与灯光、独立 SVG 资产优化、代码动画与视频不在本技能范围内。页面里嵌着画布、视频或插画时，仍可改外围界面，不改嵌入物自身的建模、灯光或绘制。
-- `DA1`–`DA11` 不改变 `slop_check` 退出码。gate 19 的中文套话命中会使退出码从 0 变为 1。
+- `DA1`–`DA12` 不改变 `slop_check` 退出码。gate 19 的中文套话命中会使退出码从 0 变为 1。
 - 目录是离线快照，不自动跟随上游更新。
 
 ## 来源与许可
@@ -286,6 +294,8 @@ Google `design.md`、Vercel `design.md` 与 `@tanglele0318`（木渡川）：0.1
 枯白（`@Kubai087`）与 Michael Filipiuk（`@MichaelFilipiuk`）：0.14.0 格式塔接近律、嵌套容器间距不变量与微调前间距分诊的概念致谢；双目录先例取舍参考了 `wshobson/agents@visual-design-foundations`（取其 4px 间距网格与双层 token 思路，不拆新 Skill）、`pbakaus/impeccable`（取其微调前结构排查与反箱化克制，不引入独立检测器）与 `julianoczkowski/designer-skills@design-tokens`（取其基础层/语义层分离原则，不扩充目录条目）；全程洁净室编写，零复制外部文本或代码。
 
 0.16.0 B 端信息层级与表面分层（clean-room 归因与先例摘要，2026-12-16 源码核验，`rating evidence unavailable`）：观察材料取自公众号「随心系」转载的《【B端】如何让Ui界面赏心悦目？》（署名“优设AIGC”）中的 12 张跨行业展示稿（另有 1 张重复图），仅作为洁净室观察材料，未复制任何图像、文案或代码，作品版权归原作者所有；展示稿包装、特定强调色组合、贴纸与渐变营销按钮均列入 `Never Copy`，不作为默认规则。先例取舍：`wshobson/agents@kpi-dashboard-design`（MIT，借鉴 KPI 分级与 5–7 个上限，舍弃部门 KPI 百科与 SQL 排障）、`wondelai/skills@refactoring-ui`（MIT，借鉴尺寸/字重/颜色三杠杆与灰度优先，舍弃 10 分制评分）、`owl-listener/designer-skills@visual-hierarchy`（MIT，借鉴四级层级与 ≥1.5 倍字号差，舍弃泛化 F/Z 阅读叙述）、`pbakaus/impeccable@arrange`（仓库树中未定位到对应 `SKILL.md`，记为 `missing evidence`）。
+
+0.17.0 工作台侧边栏架构与毛玻璃侧栏适配（clean-room 归因与先例摘要，2026-12-20 只读核验，`rating evidence unavailable`）：观察材料取自 `@LawrenceW_Zen` 原推（2026-12-18/19，含真实桌面客户端 `Selun` 截图与自述）及 `@dobroslav_dev` 10 套垂直工具 Sidebar 概念展示图（2026-12-18：`Quire`、`Voxwell`、`Splice`、`Roster`、`Pulse`、`Criterion`、`Accord`、`Parcel`、`Atrium`、`Tempo`），仅作洁净室观察材料，零复制图像/文案/代码/品牌资产，原作者保留全部版权；同一设计师的个人展示癖好（含撞车 Gate `64`/`67` 的 `10–11px` 全大写宽字距等宽分组头）已按 `qiaomu-meta` 泛化门槛列入 `Never Copy`。先例取舍：`github/awesome-copilot@macos-golden-gate-design`（MIT，借鉴侧栏为 Pane 而非 Card、玻璃集中于壳层而主内容平静与虚假容器剥离，舍弃 macOS 27 专属锁定）、`dembrandt/dembrandt-skills@app-shell`（MIT，借鉴壳层/内容分离、可折叠侧栏与 Footer 归属，舍弃重型企业多应用栏假设）、`MengTo/Skills@glass-dark-ui`（MIT，借鉴暗色玻璃 `inset 0 1px 0` 顶部镜面内高光，舍弃 `24px` 夸张圆角与紫蓝霓虹渐变描边）、`fengshao1227/ccg-workflow@liquid-glass`（MIT，舍弃所有卡片默认模糊、悬浮位移与弹跳弹簧曲线）、`thedaviddias/ux-patterns-for-developers@sidebar`（`NOASSERTION`，许可不明直接舍弃，未采纳任何规则或文本）。
 
 许可证原文在 `assets/catalog/LICENSES/`。维护者更新目录：
 
