@@ -33,10 +33,12 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill academic-diag
 | 路径 | 类型 | 文件数 | 说明 |
 | --- | --- | ---: | --- |
 | `skills/academic-research-tools/academic-diagram-prompt/agents` | 目录 | 1 | 配套 agent |
-| `skills/academic-research-tools/academic-diagram-prompt/evals` | 目录 | 1 | 评测样例 |
+| `skills/academic-research-tools/academic-diagram-prompt/evals` | 目录 | 2 | 评测样例 |
+| `skills/academic-research-tools/academic-diagram-prompt/README.md` | 文件 | 1 | 顶层文件 |
 | `skills/academic-research-tools/academic-diagram-prompt/references` | 目录 | 8 | 引用资料 |
+| `skills/academic-research-tools/academic-diagram-prompt/reports` | 目录 | 4 | 顶层目录 |
 | `skills/academic-research-tools/academic-diagram-prompt/scripts` | 目录 | 1 | 可执行脚本 |
-| `skills/academic-research-tools/academic-diagram-prompt/tests` | 目录 | 13 | 自动化测试 |
+| `skills/academic-research-tools/academic-diagram-prompt/tests` | 目录 | 14 | 自动化测试 |
 
 ## 脚本、引用与测试资源
 
