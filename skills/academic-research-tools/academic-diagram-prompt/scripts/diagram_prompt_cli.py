@@ -1024,10 +1024,73 @@ def emit_diagnostic_result(command: str, issues: list[Diagnostic], *, as_json: b
     return 0 if ok else 1
 
 
+def check_blueprint_delta(previous: dict[str, Any], revised: dict[str, Any]) -> list[Diagnostic]:
+    issues: list[Diagnostic] = []
+    prev_errors = validate_blueprint(previous)
+    for err in prev_errors:
+        issues.append(Diagnostic(code=err.code, message=f"previous blueprint: {err.message}", location=f"previous.{err.location}"))
+    rev_errors = validate_blueprint(revised)
+    for err in rev_errors:
+        issues.append(Diagnostic(code=err.code, message=f"revised blueprint: {err.message}", location=f"revised.{err.location}"))
+    if issues:
+        return issues
+
+    locked_fields = previous.get("locked_fields")
+    if isinstance(locked_fields, list):
+        for field_name in locked_fields:
+            if isinstance(field_name, str) and previous.get(field_name) != revised.get(field_name):
+                issues.append(
+                    Diagnostic(
+                        code="locked_field_changed",
+                        message=(
+                            f"Locked field '{field_name}' changed from {previous.get(field_name)!r} "
+                            f"to {revised.get(field_name)!r}."
+                        ),
+                        location=field_name,
+                    )
+                )
+
+    rev_node_ids = {n["id"] for n in revised["nodes"]}
+    for node in previous["nodes"]:
+        if node.get("locked") is True and node["id"] not in rev_node_ids:
+            issues.append(
+                Diagnostic(
+                    code="locked_node_dropped",
+                    message=f"Locked node '{node['id']}' ('{node['label']}') was dropped in revised blueprint.",
+                    location=f"nodes.{node['id']}",
+                )
+            )
+
+    rev_edges = {(e["source"], e["target"]) for e in revised["edges"]}
+    for edge in previous["edges"]:
+        if edge.get("locked") is True:
+            pair = (edge["source"], edge["target"])
+            reversed_pair = (edge["target"], edge["source"])
+            if pair not in rev_edges:
+                if reversed_pair in rev_edges:
+                    issues.append(
+                        Diagnostic(
+                            code="locked_edge_reversed",
+                            message=f"Locked directed edge '{pair[0]} -> {pair[1]}' was reversed to '{pair[1]} -> {pair[0]}'.",
+                            location=f"edges.{pair[0]}->{pair[1]}",
+                        )
+                    )
+                else:
+                    issues.append(
+                        Diagnostic(
+                            code="locked_edge_dropped",
+                            message=f"Locked directed edge '{pair[0]} -> {pair[1]}' was dropped in revised blueprint.",
+                            location=f"edges.{pair[0]}->{pair[1]}",
+                        )
+                    )
+
+    return issues
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = StrictArgumentParser(
         prog="diagram_prompt_cli.py",
-        description="Deterministic Diagram Blueprint validator, compiler, and prompt linter (stdlib only).",
+        description="Deterministic Diagram Blueprint validator, compiler, delta-checker, and prompt linter (stdlib only).",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -1043,6 +1106,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_lint = sub.add_parser("lint", help="Lint a standalone prompt or partitioned compiled output (file or '-' stdin).")
     p_lint.add_argument("input", help="Path to prompt text or '-' for stdin.")
     p_lint.add_argument("--json", action="store_true", help="Emit machine-readable JSON diagnostics.")
+
+    p_delta = sub.add_parser(
+        "check-delta",
+        help="Verify locked nodes, directed edges, and locked fields between previous and revised Diagram Blueprints.",
+    )
+    p_delta.add_argument("previous", help="Path to previous Diagram Blueprint JSON (or '-' for stdin).")
+    p_delta.add_argument("revised", help="Path to revised Diagram Blueprint JSON (or '-' for stdin).")
+    p_delta.add_argument("--json", action="store_true", help="Emit machine-readable JSON diagnostics.")
 
     return parser
 
@@ -1098,6 +1169,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             text = read_utf8_input(args.input)
             issues = lint_prompt_text(text)
             return emit_diagnostic_result("lint", issues, as_json=args.json)
+
+        if args.command == "check-delta":
+            if args.previous == "-" and args.revised == "-":
+                raise InputError("Cannot pass '-' stdin for both previous and revised blueprints.")
+            prev_data = load_blueprint_json(args.previous)
+            rev_data = load_blueprint_json(args.revised)
+            issues = check_blueprint_delta(prev_data, rev_data)
+            return emit_diagnostic_result("check-delta", issues, as_json=args.json)
 
         raise InputError(f"Unknown command: {args.command}")
     except InputError as exc:

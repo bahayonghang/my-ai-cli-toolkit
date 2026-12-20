@@ -37,12 +37,12 @@ Compile publication-grade conceptual and architecture diagram prompts grounded i
 
 Select one entry mode **before** probing runtime capabilities or generating any draft:
 
-| User intent | Mode | Side-effect boundary |
-| --- | --- | --- |
-| Build a new diagram prompt (and optional AI draft) from paper text, method notes, or outline | **construct** | Compiles prompt; generates AI draft only when native image generation is available and user did not ask for prompt-only |
-| Audit an existing diagram prompt for LaTeX leaks, negation pollution, scaffolding, or AI-slop failures | **diagnose** | **Strictly read-only**: zero file writes, zero image generation, stop immediately after reporting findings |
-| Apply incremental edits to an existing prompt or draft while locking core nodes, edges, and layout invariants | **revise** | Emits delta summary, invariant check, updated prompt; follows dual-mode image rule |
-| Transfer layout, container, color, and line grammar from a user-supplied reference image without copying labels, data, or topology | **from-reference** | Extracts `reference-led` style grammar first, then hands off to `construct` dual-mode delivery |
+| User intent | Mode | Playbook | Side-effect boundary |
+| --- | --- | --- | --- |
+| Build a new diagram prompt (and optional AI draft) from paper text, method notes, or outline | **construct** | `references/modes/construct.md` | Compiles prompt; generates AI draft only when native image generation is available and user did not ask for prompt-only |
+| Audit an existing diagram prompt for LaTeX leaks, negation pollution, scaffolding, or AI-slop failures | **diagnose** | `references/modes/diagnose.md` | **Strictly read-only**: zero file writes, zero image generation, stop immediately after reporting findings |
+| Apply incremental edits to an existing prompt or draft while locking core nodes, edges, and layout invariants | **revise** | `references/modes/revise.md` | Verifies locked invariants via `check-delta`, emits delta summary and updated prompt; follows dual-mode image rule |
+| Transfer layout, container, color, and line grammar from a user-supplied reference image without copying labels, data, or topology | **from-reference** | `references/modes/from-reference.md` | Extracts `reference-led` style grammar first, then hands off to `construct` dual-mode delivery |
 
 **Precedence rule**: Mode selection always runs before capability probing. If the selected mode is `diagnose`, stop after read-only audit even on hosts with native image generation.
 
@@ -69,6 +69,7 @@ For `construct`, `revise`, and post-extraction `from-reference`, probe two axes 
 
 ```bash
 python "<skill-dir>/scripts/diagram_prompt_cli.py" validate blueprint.json --json
+python "<skill-dir>/scripts/diagram_prompt_cli.py" check-delta previous.json revised.json --json
 python "<skill-dir>/scripts/diagram_prompt_cli.py" compile blueprint.json --output compiled-prompt.txt
 python "<skill-dir>/scripts/diagram_prompt_cli.py" lint compiled-prompt.txt --json
 ```
@@ -93,6 +94,8 @@ python "<skill-dir>/scripts/diagram_prompt_cli.py" lint - --json
 
 ## 5. Resources
 
+- **Mode playbooks**: `references/modes/construct.md`, `references/modes/diagnose.md`, `references/modes/revise.md`, `references/modes/from-reference.md`
+- **Dual-mode delivery & Four-Axis Veto Audit**: `references/dual-mode-delivery-and-veto-audit.md`
 - **Visual Grammar Presets & `reference-led` protocol**: `references/visual-grammar-presets.md`
 - **7 Archetypes & Wide Aspect-Ratio Defaults**: `references/archetypes-and-layout.md`
 - **Colorblind-Safe Palettes, Micro-Visuals & Never Copy**: `references/palettes-microvisuals-never-copy.md`
