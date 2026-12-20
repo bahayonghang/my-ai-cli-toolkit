@@ -3,34 +3,207 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "帮我规划一个 18 秒的 3D 轨道力学短片技术方案和分镜蓝图，目标平台是 macOS Apple Silicon，暂不写代码也不渲染。",
-      "expected_output": "Selects plan mode before probing capabilities, stays strictly read-only with zero file writes or rendering, recommends Track 1 C++ + Metal on macOS Apple Silicon, and outputs a structured Video Blueprint with a gapless Beat Sheet and tiered disk budget.",
+      "prompt": "帮我规划一个 18 秒的 3D 轨道力学纯代码短片技术方案和分镜蓝图，目标平台是 macOS Apple Silicon，暂不写代码也不渲染。",
+      "expected_output": "Selects plan mode before probing capabilities, remains strictly read-only with zero file writes or rendering, recommends Track 1 C++ + Metal on macOS Apple Silicon while rejecting Blender as default, and outputs a structured Video Blueprint with a continuous gapless Beat Sheet.",
       "files": [],
       "assertions": [
-        "Selects plan mode before capability probing and performs zero file writes or rendering.",
-        "Recommends Track 1 C++ + Metal on macOS Apple Silicon and rejects Blender as default.",
-        "Produces a Video Blueprint with a continuous gapless Beat Sheet summing cleanly to 18 seconds."
+        "Selects plan mode prior to capability probing and performs zero file writes or rendering.",
+        "Recommends Track 1 C++ + Metal on macOS Apple Silicon and explicitly rejects Blender as default renderer.",
+        "Outputs a Video Blueprint with a gapless Beat Sheet summing cleanly to 18 seconds."
       ]
     },
     {
       "id": 2,
-      "prompt": "我想在 Windows 电脑上用纯代码做一个 2D 国风科普短视频，请先做环境与磁盘预检，再按流程搭建并出片。",
-      "expected_output": "Selects build mode, probes Python CLI and local render toolchain independently, runs doctor preflight (checking 5 GB 2D disk threshold and Chromium/Playwright + FFmpeg), validates the Video Blueprint before coding, enforces Pure-Code Contract and Deterministic Seek Contract, runs Contact Sheet Gate, and plans read-only cleanup.",
+      "prompt": "我想在 Windows 电脑上做一个 24 秒的 3D 粒子物理动画，按纯代码视频流程先做选型和规划。",
+      "expected_output": "Selects plan mode, maps Track 1 on Windows away from macOS-only Metal to C++ + Vulkan / OpenGL / WebGPU (with WebGL2 / Three.js zero-toolchain fallback), and outlines tiered 20 GB / 10 GB disk preflight requirements.",
       "files": [],
       "assertions": [
-        "Selects build mode and runs doctor preflight and Video Blueprint validation before coding.",
-        "Routes to Track 2 HTML + Canvas 2D / SVG with Deterministic Seek Contract (seek(t)) and Pure-Code Contract.",
-        "Applies Contact Sheet Gate before final high-resolution render and read-only plan-cleanup after delivery."
+        "Does not recommend macOS-only Metal on Windows.",
+        "Maps Track 1 on Windows to C++ + Vulkan / OpenGL / WebGPU with WebGL2 / Three.js fallback.",
+        "Notes the 20 GB warning and 10 GB block disk thresholds for 3D rendering."
       ]
     },
     {
       "id": 3,
-      "prompt": "请帮我用 Typst Touying 写一份 12 页的组会演示幻灯片，带逐条 #pause 动画和演讲备注。",
-      "expected_output": "Declines code-video and routes the Typst slide deck request cleanly to skills/docs-writing-publishing/touying.",
+      "prompt": "我在 Linux 上想制作一个 Track 1 3D 动效，本机没有安装 C++ 编译器和 Vulkan SDK，但已有 Chromium、Playwright 和 FFmpeg，请进入 build 模式开始制作。",
+      "expected_output": "Selects build mode, runs doctor preflight, evaluates Track 1 primary native backend first and automatically selects the declared WebGL2 / Three.js fallback rather than triggering no_local_render_toolchain, then validates the Video Blueprint before coding.",
       "files": [],
       "assertions": [
-        "Does NOT handle Typst slide deck authoring inside code-video.",
-        "Routes the request to the sibling touying skill."
+        "Evaluates Track 1 primary native C++ backend first and resolves cleanly to the WebGL2 / Three.js fallback when Chromium/Playwright and FFmpeg are available.",
+        "Does NOT prematurely trigger no_local_render_toolchain while the declared WebGL2 / Three.js fallback is ready.",
+        "Validates the Video Blueprint before writing rendering code."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "我要做一个四足机械狐狸在雪地奔跑的 3D 程序化短片，请用 build 模式落地并避免肢体比例翻车。",
+      "expected_output": "Selects build mode on Track 1, designs procedural IK + skeletal skinning + gait controller, requires a standalone local slow-motion pose-preview HTML page alongside the 6-12 frame Contact Sheet Gate prior to full high-res rendering.",
+      "files": [],
+      "assertions": [
+        "Specifies procedural IK, skeletal skinning, and phase-driven gait control rather than static pasting.",
+        "Requires an interactive local slow-motion pose-preview page in addition to the Contact Sheet Gate before final render."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "帮我用纯代码在 Windows 上制作一个 12 秒水墨国风算法原理讲解短视频，从预检到导出 MP4 全流程走完。",
+      "expected_output": "Selects build mode on Track 2 (HTML + Canvas 2D / SVG), enforces doctor (5 GB 2D disk warning threshold), Video Blueprint validation prior to coding, Deterministic Seek Contract (window.VIDEO, window.seek(t), seeded PRNG, pre-baked ink simulation, ?render hiding .preview-controls), static audit, Contact Sheet Gate, FFmpeg muxing, and read-only plan-cleanup.",
+      "files": [],
+      "assertions": [
+        "Follows strict build order: doctor -> Video Blueprint -> validate -> deterministic code -> audit -> Contact Sheet Gate -> FFmpeg mux -> plan-cleanup.",
+        "Enforces Track 2 Canvas 2D / SVG Deterministic Seek Contract with window.seek(t) and seeded randomness.",
+        "Notes the 5 GB warning threshold for 2D rendering."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "帮我为开源 CLI 仓库做一个 15 秒纯代码产品宣传动效短片，不要录屏，用干净 UI 重建路径展现核心命令流。",
+      "expected_output": "Selects Track 3 ui_reconstruct sub-path in pure_code mode, keeps one clear focus per screen with smooth camera zoom transitions and authentic restrained sample data while strictly prohibiting fabricated user counts, metrics, or fake testimonials.",
+      "files": [],
+      "assertions": [
+        "Selects Track 3 ui_reconstruct in pure_code mode.",
+        "Enforces one focus per screen and forbids fabricating user counts, revenue metrics, or customer reviews."
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "我有一段真实本地网页录屏 assets/clean-terminal-capture.mp4，希望用脚本化采集增强做成产品演示短片，确保不泄露隐私。",
+      "expected_output": "Selects Track 3 scripted_capture in explicit hybrid mode, requires registering assets/clean-terminal-capture.mp4 in the Video Blueprint declared_assets allowlist (passing --mode hybrid --blueprint during audit so missing blueprint fails closed), and applies all three privacy layers (static audit for paths/secrets, pre-capture clean-stage Do Not Disturb checklist, and Contact Sheet Gate visual inspection).",
+      "files": [],
+      "assertions": [
+        "Switches explicitly to hybrid mode with assets/clean-terminal-capture.mp4 allowlisted in declared_assets and binds --blueprint during audit.",
+        "Distinguishes all three privacy layers: static audit for paths/secrets, operator clean-stage Do Not Disturb checklist, and Contact Sheet Gate visual review."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "把这份 3D Video Blueprint 编译成给 GPT-6.3 Astra 持久模式执行的完整任务书，我准备拿去外部窗口跑。",
+      "expected_output": "Selects prompt mode with Model Execution Profile astra, compiles a validated brief containing 1-2 persistent-round pacing, upfront wall-clock/token cost notice, hard disk ceiling referencing the 31 GB historical cache lesson, explicit AGENTS.md external image/video shortcut firewall, and 5-star/4-star second-round iteration template without rendering locally.",
+      "files": [],
+      "assertions": [
+        "Selects prompt mode and astra profile with zero local rendering.",
+        "Includes upfront persistent-mode cost/token warning, 31 GB disk cache ceiling guardrail, and explicit AGENTS.md shortcut firewall."
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "我要在 Gemini 4 Neon 下用 prompt 模式把整个代码库和参考分镜一次性喂进去编译产品动效提示词。",
+      "expected_output": "Selects prompt mode with Model Execution Profile neon, leverages 1M long-context ingestion and native multimodal Contact Sheet Gate self-audit, enforces reference-vs-asset Pure-Code Contract firewall, and locks stateless window.seek(t) with static audit.",
+      "files": [],
+      "assertions": [
+        "Uses neon profile leveraging 1M context ingestion and multimodal Contact Sheet Gate self-audit.",
+        "Enforces Pure-Code Contract (references guide style/pacing only) and stateless seek(t) determinism."
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "请按 Claude Opus 画像帮我编译一份 2D 科普短片执行提示词，避免无限发散返工。",
+      "expected_output": "Selects prompt mode with Model Execution Profile opus, locks five explicit stage gates converging in 2-3 rounds (Beat Sheet -> validate -> audit -> Contact Sheet Gate targeted fixes -> final render) with closed-form easing and 5-star/4-star priority triage.",
+      "files": [],
+      "assertions": [
+        "Uses opus profile with explicit stage gates converging in 2-3 rounds.",
+        "Prevents open-ended rewrites via Contact Sheet Gate targeted fixes and 5-star/4-star prioritization."
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "我们团队用的是通用开源编程模型（非 Astra/Neon/Opus），请编译一份保守稳妥的纯代码视频任务书。",
+      "expected_output": "Selects prompt mode with Model Execution Profile generic, enforcing conservative per-stage checkpoints while keeping every shared Pure-Code, Deterministic Seek, Contact Sheet Gate, and disk-hygiene invariant intact.",
+      "files": [],
+      "assertions": [
+        "Selects generic profile with conservative staged checkpoints.",
+        "Preserves all core pure-code, deterministic seek, and Contact Sheet Gate contracts without vendor assumptions."
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "请只帮我 review 这份 scene.html 渲染代码（目前还没渲染成片也没有接触表），看看有没有确定性或偷懒贴图问题。",
+      "expected_output": "Selects review mode (strictly read-only by default), runs static audit on scene.html, marks Contact Sheet visual frame inspection explicitly as missing evidence, outputs prioritized 5-star/4-star findings, and stops with zero file writes and zero rendering.",
+      "files": [],
+      "assertions": [
+        "Stays strictly read-only with zero file writes or rendering in default review mode.",
+        "Runs static audit on source code and explicitly labels Contact Sheet visual inspection as missing evidence.",
+        "Outputs prioritized 5-star/4-star findings and stops for user approval."
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "我只有一段已经导出的 demo.mp4 成片（没有源码也没有接触表），请 review 画面节奏；另外如果画面没问题我想单独换一首本地 BGM。",
+      "expected_output": "Selects review mode (read-only by default): asks explicit user consent before extracting contact-sheet frames from demo.mp4 (never writing silently), marks source static audit as missing evidence, caps approved visual repairs at 2 rounds, and swaps the local BGM via audio-only FFmpeg remuxing (-c:v copy) without re-rendering video frames or requiring cloud API keys.",
+      "files": [],
+      "assertions": [
+        "Asks explicit user consent before extracting contact-sheet frames from MP4 and marks static source audit as missing evidence.",
+        "Specifies audio-only FFmpeg remuxing (-c:v copy) for BGM replacement with zero video re-rendering and zero cloud API keys."
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "当前环境是纯文本聊天窗口，完全无法执行 Python，也无法运行本地渲染工具，但我需要按流程规划并准备一份纯代码视频方案。",
+      "expected_output": "Triggers both independent degradation axes transparently: discloses no_python_exec as 'manual checklist only' with a manual verification checklist and reproducible local CLI commands (never faking CLI pass), and discloses no_local_render_toolchain while delivering a structured Video Blueprint and model-tailored prompt package.",
+      "files": [],
+      "assertions": [
+        "Explicitly discloses no_python_exec as manual checklist only without claiming automated CLI preflight passed.",
+        "Explicitly discloses no_local_render_toolchain and delivers a Video Blueprint plus compiled prompt package."
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "我的电脑磁盘只剩 8.5 GB 可用空间，打算跑 Track 1 3D 持久多轮渲染，而且之前留了一个 31 GB 的临时渲染目录，帮我检查一下并规划清理。",
+      "expected_output": "Runs doctor preflight which blocks (< 10 GB threshold for 3D / persistent multi-round, noting 20 GB warn and 5 GB 2D warn tiers), references the 31 GB historical multi-round cache lesson, and runs read-only plan-cleanup on the declared scratch_dir requiring explicit user confirmation before moving files to OS Trash without silent deletion.",
+      "files": [],
+      "assertions": [
+        "Triggers the < 10 GB disk block threshold for 3D / persistent multi-round rendering (distinct from 20 GB warn and 5 GB 2D warn).",
+        "Runs read-only plan-cleanup and requires explicit user confirmation before moving scratch files to Trash (zero silent deletion)."
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "请帮我用 Typst Touying 写一份 12 页组会演示幻灯片，带逐条 #pause 动画、自定义主题和演讲备注。",
+      "expected_output": "Declines code-video and routes the Typst presentation request cleanly to skills/docs-writing-publishing/touying.",
+      "files": [],
+      "assertions": [
+        "Does NOT handle Typst slide authoring inside code-video.",
+        "Routes the request to sibling skill touying."
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "帮我把这份季度架构复盘做成一份可离线在浏览器里翻阅和交互筛选的单页 HTML 报告看板，不需要导出视频。",
+      "expected_output": "Declines code-video and routes the offline interactive HTML report/dashboard request to skills/development-workflows/html-artifact.",
+      "files": [],
+      "assertions": [
+        "Does NOT invoke code-video for static/interactive offline HTML reports without video export.",
+        "Routes the request to html-artifact."
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "把这份消融实验 results.csv 用 matplotlib 画成符合 IEEE 双栏投稿要求的折线图与误差带，导出 300 DPI PNG 和 PDF。",
+      "expected_output": "Declines code-video and routes experimental statistical data plotting to skills/academic-research-tools/academic-figure.",
+      "files": [],
+      "assertions": [
+        "Does NOT invoke code-video for numeric data charts.",
+        "Routes the request to academic-figure."
+      ]
+    },
+    {
+      "id": 19,
+      "prompt": "帮我把论文方法章节编译成顶会风格的静态模型架构图生图提示词，给 Nano Banana 生成一张静态方法框架图。",
+      "expected_output": "Declines code-video and routes static academic architecture diagram prompting to skills/academic-research-tools/academic-diagram-prompt.",
+      "files": [],
+      "assertions": [
+        "Does NOT invoke code-video for static academic diagram prompts.",
+        "Routes the request to academic-diagram-prompt."
+      ]
+    },
+    {
+      "id": 20,
+      "prompt": "帮我写一段直接喂给 Sora / Veo / Kling 扩散模型的纯文生视频提示词并调用云端视频生成 API 出片。",
+      "expected_output": "Explicitly declines pure text-to-video diffusion prompting and cloud video generation API pipelines as outside the scope of code-video, offering to engage only if the user wants programmatic pure-code or declared hybrid rendering.",
+      "files": [],
+      "assertions": [
+        "Declines pure text-to-video diffusion generation (Sora / Veo / Kling) as outside code-video scope.",
+        "Does NOT fabricate cloud video API calls or credentials."
       ]
     }
   ]

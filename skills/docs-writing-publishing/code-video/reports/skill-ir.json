@@ -1,0 +1,135 @@
+{
+  "schema_version": "2.0.0-qiaomu-lite",
+  "generated_at": "2026-12-20",
+  "package": {
+    "name": "code-video",
+    "version": "1.0.0",
+    "owner": null,
+    "maturity_tier": null,
+    "lifecycle_stage": null,
+    "upstream_inspiration": null,
+    "upstream_sync": {}
+  },
+  "intent": {
+    "description": "Create deterministic, code-driven 3D animations, 2D explainers, and software/web/repo product motion videos across macOS, Windows, and Linux for multiple frontier models (GPT-6.3 Astra, Gemini 4 Neon, Claude Opus, generic) in four modes: plan, build, prompt, and review. Use for 纯代码视频, 代码做视频, 程序化视频, 产品演示视频, 动效短片, C++ Metal, Vulkan, WebGL2, Three.js, Canvas 2D, Video Blueprint, Beat Sheet, seek(t) 确定性渲染, Contact Sheet 抽帧验收, or 跨基模视频提示词. Enforces Pure-Code Contract, decoupled zero-credential audio, tiered disk preflight, and transparent two-axis degradation. Excludes Typst slides (touying), offline interactive HTML reports or dashboards (html-artifact), numeric data charts (academic-figure), academic diagram prompts (academic-diagram-prompt), and pure text-to-video diffusion generators (Sora, Veo, Kling).\n",
+    "job_to_be_done": "Create deterministic, code-driven 3D animations, 2D explainers, and software/web/repo product motion videos across macOS, Windows, and Linux for multiple frontier models (GPT-6.3 Astra, Gemini 4 Neon, Claude Opus, generic) in four modes: plan, build, prompt, and review. Use for 纯代码视频, 代码做视频, 程序化视频, 产品演示视频, 动效短片, C++ Metal, Vulkan, WebGL2, Three.js, Canvas 2D, Video Blueprint, Beat Sheet, seek(t) 确定性渲染, Contact Sheet 抽帧验收, or 跨基模视频提示词. Enforces Pure-Code Contract, decoupled zero-credential audio, tiered disk preflight, and transparent two-axis degradation. Excludes Typst slides (touying), offline interactive HTML reports or dashboards (html-artifact), numeric data charts (academic-figure), academic diagram prompts (academic-diagram-prompt), and pure text-to-video diffusion generators (Sora, Veo, Kling).\n",
+    "target_users": [
+      "Qiaomu operator"
+    ],
+    "inputs": [],
+    "outputs": [],
+    "exclusions": [],
+    "qiaomu_defaults": {}
+  },
+  "triggers": {
+    "should_trigger": [
+      "帮我规划一个 30 秒的 3D 物理粒子纯代码视频和 Beat Sheet，目标平台 Windows，先用 plan 模式不做渲染。",
+      "Plan a deterministic C++ Metal 3D animation Video Blueprint for macOS Apple Silicon without rendering yet.",
+      "我想在 Windows 上用 build 模式做一个 Canvas 2D 国风科普程序化视频，要求 seek(t) 确定性渲染和 Contact Sheet 抽帧验收。",
+      "Build a deterministic Three.js and Canvas 2D explainer video on Linux with Pure-Code Contract and Contact Sheet Gate.",
+      "帮我为这个开源代码库制作一段 20 秒的产品演示视频动效短片，走纯代码视频流程。",
+      "Build a code-driven product demo motion video for our web app using Video Blueprint preflight and audit.",
+      "把这份 Video Blueprint 编译成给 GPT-6.3 Astra 持久模式运行的跨基模视频提示词。",
+      "Compile a Gemini 4 Neon prompt brief from this Beat Sheet for a WebGL2 code-driven animation video.",
+      "按 Claude Opus 执行画像编译一份程序化视频任务书，配合 Contact Sheet 抽帧验收分阶段收敛。",
+      "Compile a generic coding agent prompt for a Vulkan deterministic 3D animation video on Linux.",
+      "请用 review 模式只读审计这份纯代码视频 HTML 源码的 seek(t) 确定性渲染合规性。",
+      "Review this deterministic product demo animation contact sheet in read-only mode and plan audio remuxing.",
+      "我想用代码做视频，做一个带程序化角色动作预览页和 Contact Sheet 抽帧验收的 3D 动效短片。",
+      "Use code-video build mode to audit a hybrid Video Blueprint with declared local capture assets."
+    ],
+    "should_not_trigger": [
+      "帮我用 Typst Touying 写一份 15 页带 #pause 动画的学术组会幻灯片。",
+      "Create an offline interactive HTML report and review dashboard for our quarterly architecture audit.",
+      "把 results.csv 用 matplotlib 画成 IEEE 双栏折线图并导出 PDF。",
+      "帮我把论文方法编译成顶会风格的学术架构图生图提示词，给 Nano Banana 出图。",
+      "帮我写一段直接发给 Sora 和 Kling 模型的纯文生视频扩散提示词。",
+      "Write a text-to-video prompt for Veo diffusion model to generate a cinematic sunset clip.",
+      "帮我把这篇技术博客润色去 AI 味，改得更像工程师手写。",
+      "帮我把暂存区修改拆分成两条规范的 git commit 提交。"
+    ],
+    "near_neighbor": [
+      "做一份可以在浏览器打开筛选数据的单页 HTML 报告和 BI 看板，不需要导出视频。",
+      "用 Typst 制作支持逐行 #pause 渐显动画的演讲幻灯片讲义。",
+      "用 seaborn 和 plotly 画一张多子图统计实验折线图用于论文投稿。",
+      "参考这篇顶会论文画出静态方法框架图和生图提示词，不需要动效视频。",
+      "直接用 Sora 文生视频 API 生成一段 10 秒产品广告片，不要写渲染代码。",
+      "帮我起草一份政府招投标项目技术标书和评分应答表。"
+    ]
+  },
+  "workflow": {
+    "router_rules": [],
+    "compact_workflow": [],
+    "gate_ladder": [],
+    "output_contract": []
+  },
+  "resources": {
+    "references": [
+      "references/contact-sheet-and-audio.md",
+      "references/modes/build.md",
+      "references/modes/plan.md",
+      "references/modes/prompt.md",
+      "references/modes/review.md",
+      "references/profiles/astra.md",
+      "references/profiles/generic.md",
+      "references/profiles/neon.md",
+      "references/profiles/opus.md",
+      "references/tracks/track-1-3d-native-and-webgl.md",
+      "references/tracks/track-2-2d-canvas-svg-seek.md",
+      "references/tracks/track-3-product-motion-demo.md"
+    ],
+    "scripts": [
+      "scripts/code_video_cli.py"
+    ],
+    "evals": [
+      "evals/evals.json",
+      "evals/trigger_cases.json"
+    ],
+    "reports": [
+      "reports/creation-handoff.md",
+      "reports/prior-art-research.md",
+      "reports/skill-ir.json",
+      "reports/trigger-eval.json"
+    ]
+  },
+  "portability": {
+    "canonical_format": "agent-skills",
+    "adapter_targets": [
+      "openai",
+      "claude",
+      "gemini",
+      "generic",
+      "agent-skills-compatible"
+    ],
+    "activation": {
+      "mode": "model-or-manual",
+      "paths": []
+    },
+    "execution": {
+      "context": "inline",
+      "shell": "portable-python"
+    },
+    "trust": {
+      "source_tier": "local",
+      "remote_inline_execution": "forbid",
+      "remote_metadata_policy": "allow-read-only"
+    },
+    "permissions": {
+      "local_reads": "user-supplied Video Blueprint JSON, source code, contact sheets, and declared scratch_dir inventory",
+      "local_writes": "plan stays zero-write; review stays zero-write by default; CLI writes only explicit --output files outside scratch_dir; build creates project code and scratch_dir artifacts only under explicit build intent",
+      "network": "none",
+      "credentials": "forbid"
+    },
+    "degradation": {
+      "no_python_exec": "declare explicit degradation as 'manual checklist only' without faking preflight pass: deliver a complete manual checklist (track/OS backend compatibility, gapless Beat Sheet, Pure-Code Contract, Deterministic Seek Contract, Contact Sheet Gate, and tiered disk checks) plus reproducible local code_video_cli.py commands",
+      "no_local_render_toolchain": "evaluate the track's primary backend first and declared fallback backend next (for example, Track 1 without a C++ compiler still runs via WebGL2 / Three.js when Chromium/Playwright and FFmpeg are available); only when all applicable render paths lack minimum tools, declare degradation upfront with missing tools and deliver a validated Video Blueprint plus a model-tailored prompt package"
+    }
+  },
+  "gates": {},
+  "evidence_boundary": {
+    "generated_reports_are_evidence": true,
+    "planned_work_is_evidence": false,
+    "missing_external_or_human_evidence_label": "missing evidence",
+    "public_claim_policy": "claim only what local validation, install proof, human review, or provider-backed evidence actually supports"
+  }
+}

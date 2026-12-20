@@ -107,10 +107,12 @@ Load only the track manual and **Model Execution Profile** matching the current 
 
 ## 6. Resources
 
+- **Overview, CLI examples & troubleshooting**: `README.md`
 - **Mode playbooks (load on demand)**: `references/modes/plan.md`, `references/modes/build.md`, `references/modes/prompt.md`, `references/modes/review.md`
 - **Track manuals (load on demand)**: `references/tracks/track-1-3d-native-and-webgl.md`, `references/tracks/track-2-2d-canvas-svg-seek.md`, `references/tracks/track-3-product-motion-demo.md`
 - **Model Execution Profiles**: `references/profiles/astra.md`, `references/profiles/neon.md`, `references/profiles/opus.md`, `references/profiles/generic.md`
 - **Contact Sheet Gate & decoupled zero-credential audio**: `references/contact-sheet-and-audio.md`
 - **Neutral interface & degradation contract**: `agents/interface.yaml`
 - **Deterministic stdlib CLI**: `scripts/code_video_cli.py`
-- **Behavior eval suite**: `evals/evals.json`
+- **Evals**: `evals/evals.json`, `evals/trigger_cases.json`
+- **Library evidence reports**: `reports/prior-art-research.md`, `reports/skill-ir.json`, `reports/trigger-eval.json`, `reports/creation-handoff.md`
