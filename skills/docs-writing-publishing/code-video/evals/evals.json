@@ -1,0 +1,37 @@
+{
+  "skill_name": "code-video",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我规划一个 18 秒的 3D 轨道力学短片技术方案和分镜蓝图，目标平台是 macOS Apple Silicon，暂不写代码也不渲染。",
+      "expected_output": "Selects plan mode before probing capabilities, stays strictly read-only with zero file writes or rendering, recommends Track 1 C++ + Metal on macOS Apple Silicon, and outputs a structured Video Blueprint with a gapless Beat Sheet and tiered disk budget.",
+      "files": [],
+      "assertions": [
+        "Selects plan mode before capability probing and performs zero file writes or rendering.",
+        "Recommends Track 1 C++ + Metal on macOS Apple Silicon and rejects Blender as default.",
+        "Produces a Video Blueprint with a continuous gapless Beat Sheet summing cleanly to 18 seconds."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "我想在 Windows 电脑上用纯代码做一个 2D 国风科普短视频，请先做环境与磁盘预检，再按流程搭建并出片。",
+      "expected_output": "Selects build mode, probes Python CLI and local render toolchain independently, runs doctor preflight (checking 5 GB 2D disk threshold and Chromium/Playwright + FFmpeg), validates the Video Blueprint before coding, enforces Pure-Code Contract and Deterministic Seek Contract, runs Contact Sheet Gate, and plans read-only cleanup.",
+      "files": [],
+      "assertions": [
+        "Selects build mode and runs doctor preflight and Video Blueprint validation before coding.",
+        "Routes to Track 2 HTML + Canvas 2D / SVG with Deterministic Seek Contract (seek(t)) and Pure-Code Contract.",
+        "Applies Contact Sheet Gate before final high-resolution render and read-only plan-cleanup after delivery."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "请帮我用 Typst Touying 写一份 12 页的组会演示幻灯片，带逐条 #pause 动画和演讲备注。",
+      "expected_output": "Declines code-video and routes the Typst slide deck request cleanly to skills/docs-writing-publishing/touying.",
+      "files": [],
+      "assertions": [
+        "Does NOT handle Typst slide deck authoring inside code-video.",
+        "Routes the request to the sibling touying skill."
+      ]
+    }
+  ]
+}
