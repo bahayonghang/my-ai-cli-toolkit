@@ -5,6 +5,8 @@ Subcommands:
   doctor        Read-only OS/toolchain probe and tiered disk preflight.
   validate      Validate Video Blueprint JSON structure, OS/track fit, Beat Sheet,
                 Pure-Code Contract, decoupled audio, and safe scratch_dir.
+  audit         Static audit for Deterministic Seek Contract, Pure-Code Contract
+                (fail-closed hybrid allowlist), and source/script privacy leaks.
   plan-cleanup  Read-only inventory of declared scratch_dir with confirmation guide.
 
 Exit codes:
@@ -21,6 +23,7 @@ import json
 import math
 import os
 import platform
+import re
 import shutil
 import sys
 from pathlib import Path, PurePosixPath
@@ -693,6 +696,365 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+# --- audit implementation ---
+
+_WALL_CLOCK_RE = re.compile(
+    r"\b(?:Date\.now\s*\(|new\s+Date\s*\(\s*\)|performance\.now\s*\(|"
+    r"std::chrono::(?:system_clock|steady_clock|high_resolution_clock)::now\s*\()"
+)
+_UNSEEDED_RANDOM_RE = re.compile(
+    r"\b(?:Math\.random\s*\(|std::rand\s*\(|std::random_device\b)"
+)
+_REMOTE_DEP_RE = re.compile(
+    r"""(?ix)
+    (?:
+        <link\b[^>]*\bhref\s*=\s*["']https?://[^"']+["']
+        | <script\b[^>]*\bsrc\s*=\s*["']https?://[^"']+["']
+        | @import\s+(?:url\(\s*)?["']https?://[^"')]+["']
+        | \bfrom\s+["']https?://[^"']+["']
+        | \burl\(\s*["']?https?://[^"')]+["']?\s*\)
+    )
+    """
+)
+_EXTERNAL_GEN_CALL_RE = re.compile(
+    r"""(?ix)
+    (?:
+        https?://(?:api\.runwayml\.com|api\.openai\.com/v1/(?:images|videos)|api\.x\.ai/v1/(?:images|videos)|
+                   fal\.run/|queue\.fal\.run/|api\.replicate\.com/v1/predictions|
+                   api\.klingai\.com|api\.lumalabs\.ai|api\.pika\.art|
+                   generativelanguage\.googleapis\.com/[^\s"']*predictLongRunning)
+        | \b(?:generate_videos|generate_images|image_to_video|text_to_video)\s*\(
+        | \b(?:openai\.images\.generate|openai\.videos\.create|replicate\.run|fal\.subscribe|fal\.run)\s*\(
+        | \b(?:from|import)\s+(?:runwayml|fal_client|replicate|kling|lumaai)\b
+    )
+    """
+)
+_BASE64_RASTER_RE = re.compile(r"data:image/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]{16,}", re.IGNORECASE)
+_ASSET_EXT_PATTERN = r"[^\s\"'()<>]+?\.(?:png|jpe?g|webp|gif|bmp|mp4|mov|webm|mkv)"
+_ASSET_LOAD_PATTERNS = (
+    re.compile(rf"""(?ix)<(?:img|video|source)\b[^>]*\bsrc\s*=\s*["']({_ASSET_EXT_PATTERN})["']"""),
+    re.compile(rf"""(?ix)\b(?:loadImage|stbi_load|TextureLoader\s*\(\s*\)\.load)\s*\(\s*["']({_ASSET_EXT_PATTERN})["']"""),
+    re.compile(rf"""(?ix)\.\s*src\s*=\s*["']({_ASSET_EXT_PATTERN})["']"""),
+)
+_USER_PATH_PATTERNS = (
+    re.compile(r"(?<![A-Za-z0-9_])[A-Za-z]:[/\\]Users[/\\][^/\\\s\"'<>|]+"),
+    re.compile(r"(?<![A-Za-z0-9_:/])/Users/[A-Za-z0-9._-]+(?:/|[\s\"'<>]|$)"),
+    re.compile(r"(?<![A-Za-z0-9_:/])/home/[A-Za-z0-9._-]+(?:/|[\s\"'<>]|$)"),
+)
+_SECRET_TOKEN_PATTERNS = (
+    re.compile(r"\bsk-(?:proj-|live|test)?[A-Za-z0-9_-]{20,}\b"),
+    re.compile(r"\bghp_[A-Za-z0-9]{20,}\b"),
+    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    re.compile(r"\bAIza[0-9A-Za-z_-]{30,}\b"),
+    re.compile(r"\bxox[baprs]-[0-9A-Za-z-]{15,}\b"),
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    re.compile(
+        r"""(?i)\b(?:api_key|apikey|secret_key|access_token|auth_token)\s*[:=]\s*["'](?!YOUR_|REDACTED|EXAMPLE|PLACEHOLDER|DUMMY)[A-Za-z0-9_\-.]{20,}["']"""
+    ),
+)
+
+_PREVIEW_GUARD_RE = re.compile(
+    r"""if\s*\(\s*!\s*(?:IS_RENDER|isRender|isRenderMode|renderMode|params\.has\(\s*['"]render['"]\s*\)|new\s+URLSearchParams\([^)]*\)\.has\(\s*['"]render['"]\s*\)|location\.search\.includes\(\s*['"]render['"]\s*\)|window\.location\.search\.includes\(\s*['"]render['"]\s*\))\s*\)\s*\{"""
+)
+_STYLE_BLOCK_RE = re.compile(r"<style\b[^>]*>(.*?)</style>", re.IGNORECASE | re.DOTALL)
+_CSS_KEYFRAMES_RE = re.compile(r"@keyframes\s+([A-Za-z0-9_-]+)", re.IGNORECASE)
+_CSS_RULE_RE = re.compile(r"([^{}@][^{}]*?)\{([^{}]*)\}", re.DOTALL)
+_CSS_ANIM_PROP_RE = re.compile(r"\b(?:transition|transition-[a-z-]+|animation|animation-[a-z-]+)\s*:", re.IGNORECASE)
+
+
+def _normalize_asset_ref(raw: str) -> str:
+    cleaned = raw.strip().replace("\\", "/")
+    while cleaned.startswith("./"):
+        cleaned = cleaned[2:]
+    return cleaned
+
+
+def _line_number_at(text: str, offset: int) -> int:
+    return text.count("\n", 0, offset) + 1
+
+
+def _find_matching_brace(text: str, open_brace_idx: int) -> int:
+    depth = 0
+    in_single = False
+    in_double = False
+    in_template = False
+    escaped = False
+    for idx in range(open_brace_idx, len(text)):
+        ch = text[idx]
+        if escaped:
+            escaped = False
+            continue
+        if ch == "\\" and (in_single or in_double or in_template):
+            escaped = True
+            continue
+        if in_single:
+            if ch == "'":
+                in_single = False
+            continue
+        if in_double:
+            if ch == '"':
+                in_double = False
+            continue
+        if in_template:
+            if ch == "`":
+                in_template = False
+            continue
+        if ch == "'":
+            in_single = True
+        elif ch == '"':
+            in_double = True
+        elif ch == "`":
+            in_template = True
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return idx
+    return len(text) - 1
+
+
+def _preview_guard_spans(text: str) -> list[tuple[int, int]]:
+    spans: list[tuple[int, int]] = []
+    for match in _PREVIEW_GUARD_RE.finditer(text):
+        brace_idx = match.end() - 1
+        close_idx = _find_matching_brace(text, brace_idx)
+        spans.append((brace_idx, close_idx))
+    return spans
+
+
+def _in_any_span(pos: int, spans: list[tuple[int, int]]) -> bool:
+    return any(start <= pos <= end for start, end in spans)
+
+
+def _is_preview_controls_selector(selector_group: str) -> bool:
+    parts = [part.strip() for part in selector_group.split(",") if part.strip()]
+    if not parts:
+        return False
+    return all(".preview-controls" in part for part in parts)
+
+
+def _audit_css_blocks(text: str, violations: list[dict[str, Any]]) -> None:
+    blocks: list[tuple[str, int]] = []
+    for match in _STYLE_BLOCK_RE.finditer(text):
+        blocks.append((match.group(1), match.start(1)))
+    if not blocks and ("{" in text and ("@keyframes" in text or _CSS_ANIM_PROP_RE.search(text))):
+        # Standalone CSS file (heuristic: no <script> tag and no obvious JS function syntax dominating)
+        if "<html" not in text.lower() and "<script" not in text.lower():
+            blocks.append((text, 0))
+
+    for css, base_offset in blocks:
+        for kf in _CSS_KEYFRAMES_RE.finditer(css):
+            violations.append(
+                {
+                    "category": "determinism",
+                    "rule": "det_css_animation",
+                    "line": _line_number_at(text, base_offset + kf.start()),
+                    "detail": f"CSS @keyframes '{kf.group(1)}' is forbidden on deterministic video timelines.",
+                }
+            )
+        # Strip @keyframes blocks before inspecting property rules to avoid double-matching inner frames
+        cleaned_css = re.sub(r"@keyframes\s+[A-Za-z0-9_-]+\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}", lambda m: " " * len(m.group(0)), css, flags=re.IGNORECASE | re.DOTALL)
+        for rule in _CSS_RULE_RE.finditer(cleaned_css):
+            selector = rule.group(1).strip()
+            body = rule.group(2)
+            if not _CSS_ANIM_PROP_RE.search(body):
+                continue
+            if _is_preview_controls_selector(selector):
+                continue
+            violations.append(
+                {
+                    "category": "determinism",
+                    "rule": "det_css_animation",
+                    "line": _line_number_at(text, base_offset + rule.start()),
+                    "detail": f"CSS transition/animation on non-.preview-controls selector '{selector}' breaks deterministic frame capture.",
+                }
+            )
+
+
+def audit_source_text(
+    text: str,
+    *,
+    mode: str,
+    declared_assets: set[str],
+) -> list[dict[str, Any]]:
+    violations: list[dict[str, Any]] = []
+
+    # 1. Determinism checks
+    for match in _WALL_CLOCK_RE.finditer(text):
+        violations.append(
+            {
+                "category": "determinism",
+                "rule": "det_wall_clock",
+                "line": _line_number_at(text, match.start()),
+                "detail": f"Wall-clock timing call '{match.group(0).strip()}' violates Deterministic Seek Contract.",
+            }
+        )
+
+    for match in _UNSEEDED_RANDOM_RE.finditer(text):
+        violations.append(
+            {
+                "category": "determinism",
+                "rule": "det_unseeded_random",
+                "line": _line_number_at(text, match.start()),
+                "detail": f"Unseeded randomness '{match.group(0).strip()}' breaks deterministic frame reproducibility.",
+            }
+        )
+
+    preview_spans = _preview_guard_spans(text)
+    for match in re.finditer(r"\brequestAnimationFrame\s*\(", text):
+        if _in_any_span(match.start(), preview_spans):
+            continue
+        violations.append(
+            {
+                "category": "determinism",
+                "rule": "det_raf_in_render",
+                "line": _line_number_at(text, match.start()),
+                "detail": "Unguarded requestAnimationFrame() outside a non-?render preview guard breaks headless frame stepping.",
+            }
+        )
+
+    _audit_css_blocks(text, violations)
+
+    for match in _REMOTE_DEP_RE.finditer(text):
+        violations.append(
+            {
+                "category": "determinism",
+                "rule": "det_remote_dependency",
+                "line": _line_number_at(text, match.start()),
+                "detail": "Remote CDN/font/script URL breaks offline deterministic rendering.",
+            }
+        )
+
+    # 2. Pure-Code Contract checks
+    for match in _EXTERNAL_GEN_CALL_RE.finditer(text):
+        violations.append(
+            {
+                "category": "pure_code",
+                "rule": "pc_external_gen_call",
+                "line": _line_number_at(text, match.start()),
+                "detail": "Unauthorized external image/video generation API or SDK call violates Pure-Code Contract.",
+            }
+        )
+
+    for match in _BASE64_RASTER_RE.finditer(text):
+        violations.append(
+            {
+                "category": "pure_code",
+                "rule": "pc_static_asset",
+                "line": _line_number_at(text, match.start()),
+                "detail": "Inline base64 raster image paste violates Pure-Code Contract.",
+            }
+        )
+
+    seen_asset_hits: set[tuple[int, str]] = set()
+    for pat in _ASSET_LOAD_PATTERNS:
+        for match in pat.finditer(text):
+            raw_ref = match.group(1)
+            norm_ref = _normalize_asset_ref(raw_ref)
+            line_no = _line_number_at(text, match.start())
+            if (line_no, norm_ref) in seen_asset_hits:
+                continue
+            seen_asset_hits.add((line_no, norm_ref))
+            if mode == "hybrid" and norm_ref in declared_assets:
+                continue
+            reason = (
+                f"Static asset '{norm_ref}' is forbidden in pure_code mode."
+                if mode == "pure_code"
+                else f"Local asset '{norm_ref}' is not allowlisted in blueprint declared_assets under hybrid mode."
+            )
+            violations.append(
+                {
+                    "category": "pure_code",
+                    "rule": "pc_static_asset",
+                    "line": line_no,
+                    "detail": reason,
+                }
+            )
+
+    # 3. Source/script privacy & secret checks
+    for pat in _USER_PATH_PATTERNS:
+        for match in pat.finditer(text):
+            violations.append(
+                {
+                    "category": "privacy",
+                    "rule": "priv_user_path",
+                    "line": _line_number_at(text, match.start()),
+                    "detail": "Hardcoded host user-directory absolute path detected; use relative paths or placeholders.",
+                }
+            )
+
+    for pat in _SECRET_TOKEN_PATTERNS:
+        for match in pat.finditer(text):
+            violations.append(
+                {
+                    "category": "privacy",
+                    "rule": "priv_secret_token",
+                    "line": _line_number_at(text, match.start()),
+                    "detail": "Potential secret, API key, or token literal detected in source/script.",
+                }
+            )
+
+    violations.sort(key=lambda item: (item["line"], item["category"], item["rule"]))
+    return violations
+
+
+def cmd_audit(args: argparse.Namespace) -> int:
+    mode = args.mode
+    declared_assets: set[str] = set()
+
+    if mode == "hybrid":
+        if not args.blueprint:
+            print(
+                "Error: --mode hybrid requires --blueprint <path> with declared_assets allowlist (fail-closed).",
+                file=sys.stderr,
+            )
+            return 2
+        bp_data, bp_err = load_json_input(args.blueprint)
+        if bp_err is not None or bp_data is None:
+            print(f"Error loading --blueprint: {bp_err}", file=sys.stderr)
+            return 2
+        raw_assets = bp_data.get("declared_assets")
+        if not isinstance(raw_assets, list) or not all(isinstance(a, str) and a.strip() for a in raw_assets):
+            print("Error: --blueprint must declare a list of string paths in declared_assets.", file=sys.stderr)
+            return 2
+        declared_assets = {_normalize_asset_ref(a) for a in raw_assets}
+    elif args.blueprint:
+        bp_data, bp_err = load_json_input(args.blueprint)
+        if bp_err is not None or bp_data is None:
+            print(f"Error loading --blueprint: {bp_err}", file=sys.stderr)
+            return 2
+
+    text, err = read_input_text(args.source)
+    if err is not None or text is None:
+        print(err, file=sys.stderr)
+        return 2
+
+    violations = audit_source_text(text, mode=mode, declared_assets=declared_assets)
+    ok = len(violations) == 0
+
+    payload = {
+        "ok": ok,
+        "command": "audit",
+        "mode": mode,
+        "source": "stdin" if args.source == "-" else Path(args.source).name,
+        "declared_assets_count": len(declared_assets),
+        "violation_count": len(violations),
+        "violations": violations,
+    }
+
+    if ok:
+        human = f"OK: static audit passed (mode={mode}, violations=0)"
+    else:
+        human = f"FAIL: static audit found {len(violations)} violation(s) (mode={mode}):\n" + "\n".join(
+            f"  - L{v['line']} [{v['category']}/{v['rule']}]: {v['detail']}" for v in violations
+        )
+
+    emit_output(payload, human, as_json=args.json, output_path=args.output)
+    return 0 if ok else 1
+
+
 # --- plan-cleanup implementation ---
 
 
@@ -827,6 +1189,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_val.add_argument("--json", action="store_true", help="Emit JSON output.")
     p_val.add_argument("--output", default=None, help="Write UTF-8 LF output to file path.")
     p_val.set_defaults(func=cmd_validate)
+
+    p_aud = sub.add_parser("audit", help="Static determinism, Pure-Code Contract, and privacy audit.")
+    p_aud.add_argument("source", help="Source file path or '-' for stdin.")
+    p_aud.add_argument("--mode", choices=VALID_ASSET_MODES, default="pure_code", help="Asset mode (default: pure_code).")
+    p_aud.add_argument("--blueprint", default=None, help="Video Blueprint JSON (required for --mode hybrid).")
+    p_aud.add_argument("--json", action="store_true", help="Emit JSON output.")
+    p_aud.add_argument("--output", default=None, help="Write UTF-8 LF output to file path.")
+    p_aud.set_defaults(func=cmd_audit)
 
     p_cln = sub.add_parser("plan-cleanup", help="Read-only inventory of declared scratch_dir.")
     p_cln.add_argument("blueprint", help="Blueprint JSON file path or '-' for stdin.")

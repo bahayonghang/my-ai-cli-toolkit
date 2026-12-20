@@ -72,10 +72,22 @@ Every run upholds six domain invariants (`GLOSSARY.md` & ADR-0009):
 python "<skill-dir>/scripts/code_video_cli.py" doctor --track track1_3d --json
 python "<skill-dir>/scripts/code_video_cli.py" validate blueprint.json --project-root . --json
 python "<skill-dir>/scripts/code_video_cli.py" validate - --project-root . --json
+python "<skill-dir>/scripts/code_video_cli.py" audit scene.html --mode pure_code --json
+python "<skill-dir>/scripts/code_video_cli.py" audit scene.html --mode hybrid --blueprint blueprint.json --json
 python "<skill-dir>/scripts/code_video_cli.py" plan-cleanup blueprint.json --project-root . --json
 ```
 
-## 4. Route Elsewhere
+## 4. Cross-Platform Track Routing
+
+Load only the reference manual matching the selected track:
+
+| Track | Scope | Reference |
+| --- | --- | --- |
+| **Track 1 (`track1_3d`)** | 3D narrative animation, physics/particles, procedural characters (`C++ + Metal` on macOS arm64; `Vulkan/OpenGL/WebGPU` on Windows/Linux; `WebGL2 / Three.js` fallback; IK pose-preview page) | `references/tracks/track-1-3d-native-and-webgl.md` |
+| **Track 2 (`track2_2d`)** | 2D illustration, brushwork, explainers, infographics (`HTML + Canvas 2D / SVG / Three.js` + `window.seek(t)` + Headless Chromium + FFmpeg) | `references/tracks/track-2-2d-canvas-svg-seek.md` |
+| **Track 3 (`track3_product`)** | Software, web, local HTML & codebase product demos (`ui_reconstruct` pure-code UI & `scripted_capture` real-app capture + 3-layer privacy defense) | `references/tracks/track-3-product-motion-demo.md` |
+
+## 5. Route Elsewhere
 
 | Request | Route to |
 | --- | --- |
@@ -85,8 +97,9 @@ python "<skill-dir>/scripts/code_video_cli.py" plan-cleanup blueprint.json --pro
 | Static academic architecture/method figure prompts for image generators | **academic-diagram-prompt** (`skills/academic-research-tools/academic-diagram-prompt`) |
 | Pure text-to-video diffusion prompting or cloud API pipelines (Sora, Veo, Kling, Grok Video) | Outside this skill |
 
-## 5. Resources
+## 6. Resources
 
+- **Track manuals (load on demand)**: `references/tracks/track-1-3d-native-and-webgl.md`, `references/tracks/track-2-2d-canvas-svg-seek.md`, `references/tracks/track-3-product-motion-demo.md`
 - **Neutral interface & degradation contract**: `agents/interface.yaml`
 - **Deterministic stdlib CLI**: `scripts/code_video_cli.py`
 - **Behavior eval suite**: `evals/evals.json`
