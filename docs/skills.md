@@ -1,6 +1,6 @@
 # Skills
 
-`skills/` 是一方 skill catalog。当前自动索引到 **5 个分类、27 个 skill**；每个条目都有独立详情页。
+`skills/` 是一方 skill catalog。当前自动索引到 **5 个分类、29 个 skill**；每个条目都有独立详情页。
 
 ## 快速安装
 
@@ -30,17 +30,18 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill '<skill-name>
 
 ### 开发者工具集成
 
-`developer-tools-integrations` · 5 skills
+`developer-tools-integrations` · 6 skills
 
 - [codex-context-improver](/skills/developer-tools-integrations/codex-context-improver) — Audit or improve Codex instruction context: AGENTS.md, task-relevant skills, prompts, and code_map.md.
 - [file-sorter](/skills/developer-tools-integrations/file-sorter) — Use when the user wants to categorize, sort, organize, or suggest renames for files in a local folder such as Downloads, or for files that share one parent directory.
 - [image-to-ui-skill](/skills/developer-tools-integrations/image-to-ui-skill) — 将 UI 截图或设计稿复刻为可点击前端/App demo，区分代码 UI 与真实位图资产。Use for image-to-UI, screenshot-to-code, clickable app/iOS prototypes, or faithful recreation; exclude image-only generation and reference-free UI polish.
+- [no-prose](/skills/developer-tools-integrations/no-prose) — Audit unstructured agent-facing prose (AGENTS.md, CLAUDE.md, .cursor/rules, .claude/rules, .agents/skills, and architecture/spec docs), replace mechanically enforceable rules with executable code, types, lints, or tests, and prune surviving text via blinded three-arm ablation evals.
 - [storage-analyzer](/skills/developer-tools-integrations/storage-analyzer) — Use when the user wants a read-only disk/storage analysis on macOS or Windows: 磁盘满了, C盘满了, 空间不够, 存储分析, 占空间, 清缓存, storage analysis, disk cleanup, or Chinese 内存满了 when they mean disk space.
 - [windows-dev-process-cleanup](/skills/developer-tools-integrations/windows-dev-process-cleanup) — Audit and safely clean Windows dev-process trees and UWP app background-task pileups, including orphan npm/npx, leaked Playwright MCP workers, workspace dev servers, IDE services, Phone Link, Dolby Access, and backgroundTaskHost.exe.
 
 ### 开发工作流
 
-`development-workflows` · 9 skills
+`development-workflows` · 10 skills
 
 - [cross-review](/skills/development-workflows/cross-review) — Use when the user asks to review code: uncommitted changes, the whole repo, a commit, a branch baseline or a GitHub PR (审查一下我的改动、帮我审查这个 PR).
 - [design-atlas](/skills/development-workflows/design-atlas) — Offline UI catalog of 205 design languages (84 brands, 70 styles, 50 themes, 1 scene).
@@ -51,6 +52,7 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill '<skill-name>
 - [rust-build-optimization](/skills/development-workflows/rust-build-optimization) — Use when a Rust or Cargo build is slow and the user wants it diagnosed or sped up: profiling compile times with cargo --timings or -Zself-profile, finding whether the bottleneck is dependencies, codegen/LLVM, linking, or one oversized crate, and applying targeted fixes such as faster linkers (lld, mold, wild), incremental compilation, dev/release profile tuning, workspace splitting, Cranelift, the nightly parallel frontend, or CI caching with sccache.
 - [tickets-review](/skills/development-workflows/tickets-review) — Review GitHub Issues or local .scratch spec tickets against code, tests, dependencies and acceptance criteria.
 - [trellis-plan-review](/skills/development-workflows/trellis-plan-review) — Independent review of Trellis task planning artifacts. Treats the selected task and its recursive current or archived children as one review scope, verifies repository claims and path:line citations against code, traces every acceptance-criterion clause to a requirement and design mechanism, rechecks arithmetic and units, writes one combined evidence-backed Markdown report under the reviewed project's .trellis/reviews directory, and returns one copyable handoff prompt. Compares the plan with the real diff after the task starts.
+- [verification-skill](/skills/development-workflows/verification-skill) — Generate or maintain project-local verification skills (verify-app or verify-area-formal) tailored to any repository, unifying behavioral user-path driving (UI, CLI/TUI, desktop, API, feature map) and formal invariant verification (TLA+, SMT/bounded verifiers, Lean 4, or property-based fallback for concurrency, retries, state machines, parsers, unsafe code).
 
 ### 文档写作与发布
 
