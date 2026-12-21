@@ -1,0 +1,55 @@
+{
+  "name": "no-prose",
+  "version": "0.1.0",
+  "owner": "bahayonghang",
+  "updated_at": "2026-12-21",
+  "review_cadence": "quarterly-or-on-workflow-drift",
+  "status": "active",
+  "maturity_tier": "production",
+  "lifecycle_stage": "production",
+  "context_budget_tier": "production",
+  "category": "developer-tools-integrations",
+  "license": "MIT",
+  "upstream_inspiration": "cursor/plugins@no-prose (pstack); backnotprop/pstack@no-prose; cursor/plugins@principle-encode-lessons-in-structure (pstack); cursor/plugins@poteto-mode (eval playbook, pstack); richardbray/skills@prune-context-file; bahayonghang/my-claude-code-settings@codex-context-improver",
+  "release_gates": {
+    "local": [
+      "validate_skill",
+      "trigger_eval",
+      "unittest",
+      "just-ci"
+    ],
+    "published": [
+      "missing evidence"
+    ]
+  },
+  "target_platforms": [
+    "openai",
+    "claude",
+    "generic",
+    "agent-skills-compatible"
+  ],
+  "intent": {
+    "job_to_be_done": "Audit unstructured agent-facing prose across AGENTS.md, CLAUDE.md, rules, skills, and spec docs, replace mechanically enforceable claims with verified code, types, lints, or tests, and prune surviving text using blinded three-arm ablation evals.",
+    "target_users": [
+      "Maintainers pruning bloated AGENTS.md, CLAUDE.md, rules, and skill instructions by replacing unenforceable prose with real compiler, lint, or test gates",
+      "Teams running evidence-backed blinded ablation experiments to cut dead context that never gets opened or fails to beat a minimal baseline"
+    ],
+    "inputs": [
+      "Target repository root or caller-named directories and agent-facing documentation files",
+      "Optional execution mode: audit-only (default), enforce, or ablate"
+    ],
+    "outputs": [
+      "Exact byte inventory and per-claim three-way classification (restates-code-or-types, mechanically-enforceable, irreducible-judgment), verified structural replacements when authorized, and blinded A/B/C ablation scorecard (or honest preregistered protocol pack with missing evidence when multi-arm execution is unavailable)"
+    ],
+    "exclusions": [
+      "Codex-specific instruction conflict diagnosis, trigger tuning, or code_map.md authoring (codex-context-improver)",
+      "Polishing or de-AI editing human-facing public articles, threads, or product notes (renhua)",
+      "Generating or maintaining project-local behavioral or formal verification skills (verification-skill)",
+      "Ordinary code diff, branch, or PR reviews (cross-review)"
+    ]
+  },
+  "contracts": {
+    "output_contract": "Structured prose audit with per-file byte counts, per-claim classification, verified structural encodings (tested to fail on a real violation before deleting prose), anti-ceremony early stop when no ablatable prose survives, and blinded A/B/C ablation scorecard or honest preregistered protocol pack.",
+    "authority_boundary": "Defaults to read-only audit unless editing is explicitly authorized; never deletes operational, runtime, or security guardrails before verified enforcing code exists; preserves external managed fences; never fabricates blinded ablation scores."
+  }
+}

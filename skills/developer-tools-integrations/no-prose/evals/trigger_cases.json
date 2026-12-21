@@ -1,0 +1,149 @@
+{
+  "note": "no-prose 0.1.0 trigger boundary. Covers /no-prose and natural Chinese/English requests to audit agent-facing prose (AGENTS.md, CLAUDE.md, rules, skills), replace enforceable rules with code/types/lints/tests, and prune surviving text via blinded ablation, while excluding codex-context-improver, renhua, verification-skill, cross-review, translation, and ordinary coding tasks.",
+  "recommended_threshold": 0.49,
+  "description_required_concepts": [
+    "prune_action",
+    "agent_prose_surface",
+    "structural_or_ablation"
+  ],
+  "positive_concepts": {
+    "slash_name": [
+      "no-prose"
+    ],
+    "prune_action": [
+      "no-prose",
+      "audit",
+      "prune",
+      "ablate",
+      "replace",
+      "审计",
+      "代码化",
+      "精简",
+      "删掉",
+      "瘦身"
+    ],
+    "agent_prose_surface": [
+      "agent-facing prose",
+      "agent prose",
+      "agents.md",
+      "claude.md",
+      ".cursor/rules",
+      ".claude/rules",
+      ".agents/skills",
+      "instructions",
+      "规则散文",
+      "规则文档",
+      "提示词"
+    ],
+    "structural_or_ablation": [
+      "lints",
+      "lint",
+      "types",
+      "tests",
+      "mechanically enforceable",
+      "blinded",
+      "ablation",
+      "类型",
+      "测试",
+      "盲评消融",
+      "消融"
+    ]
+  },
+  "negative_patterns": [
+    "codex-context-improver",
+    "code_map",
+    "codex 上下文",
+    "codex 规则冲突",
+    "renhua",
+    "去 ai 味",
+    "推文",
+    "文章润色",
+    "verification-skill",
+    "create-verification-skill",
+    "特性地图",
+    "tla+",
+    "cross-review",
+    "交叉评审",
+    "pull request",
+    "翻译成",
+    "总结一下"
+  ],
+  "should_trigger": [
+    {
+      "text": "/no-prose",
+      "family": "slash-bare"
+    },
+    {
+      "text": "/no-prose --audit-only 审计 AGENTS.md 和 .claude/rules/ 里的规则散文",
+      "family": "zh-slash-audit"
+    },
+    {
+      "text": "帮我审计仓库里的 agent 提示词和 AGENTS.md，把规则代码化为 lint 或测试并精简文档",
+      "family": "zh-natural-encode"
+    },
+    {
+      "text": "把 CLAUDE.md 里能靠类型或测试拦截的规则代码化，剩余规则文档用盲评消融精简",
+      "family": "zh-natural-ablate"
+    },
+    {
+      "text": "Audit agent prose across AGENTS.md and .cursor/rules and replace rules with lints or tests",
+      "family": "en-natural-encode"
+    },
+    {
+      "text": "Prune AGENTS.md and ablate instructions across .agents/skills using blinded ablation",
+      "family": "en-natural-ablate"
+    },
+    {
+      "text": "/no-prose audit our CLAUDE.md and replace mechanically enforceable rules with types and tests",
+      "family": "en-slash-full"
+    },
+    {
+      "text": "给 .claude/rules 里的规则文档做瘦身，先用 no-prose 审计哪些能改 lint 或测试",
+      "family": "bilingual-mixed"
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "text": "把这篇英文架构文档翻译成流畅的中文",
+      "family": "translation"
+    },
+    {
+      "text": "总结一下这份事故复盘记录的三个根因",
+      "family": "summary"
+    },
+    {
+      "text": "帮我把 src/parser.py 第 80 行的空指针 bug 修掉",
+      "family": "ordinary-bugfix"
+    },
+    {
+      "text": "帮我写一篇发布公告介绍我们的新版本特性",
+      "family": "release-copywriting"
+    }
+  ],
+  "near_neighbor": [
+    {
+      "text": "用 codex-context-improver 排查 Codex 规则冲突并新建 code_map.md",
+      "family": "codex-context-improver"
+    },
+    {
+      "text": "帮我把这篇公开发布的 AI 技术博客做文章润色、去 AI 味、改写推文",
+      "family": "renhua"
+    },
+    {
+      "text": "用 create-verification-skill 给这个应用生成特性地图和验证技能",
+      "family": "verification-skill-behavioral"
+    },
+    {
+      "text": "用 TLA+ 给这个并发锁状态机建立形式化验证技能",
+      "family": "verification-skill-formal"
+    },
+    {
+      "text": "审查一下当前工作区改动和这个 pull request 的代码风险，做交叉评审",
+      "family": "cross-review"
+    },
+    {
+      "text": "帮我审计 Codex 上下文里为什么触发过宽并补全 code_map",
+      "family": "codex-context-zh"
+    }
+  ]
+}

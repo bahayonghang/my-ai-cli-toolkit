@@ -1,0 +1,114 @@
+{
+  "schema_version": "2.0.0-qiaomu-lite",
+  "generated_at": "2026-12-21",
+  "package": {
+    "name": "no-prose",
+    "version": "0.1.0",
+    "owner": "bahayonghang",
+    "maturity_tier": "production",
+    "lifecycle_stage": "production",
+    "upstream_inspiration": "cursor/plugins@no-prose (pstack); backnotprop/pstack@no-prose; cursor/plugins@principle-encode-lessons-in-structure (pstack); cursor/plugins@poteto-mode (eval playbook, pstack); richardbray/skills@prune-context-file; bahayonghang/my-claude-code-settings@codex-context-improver",
+    "upstream_sync": {}
+  },
+  "intent": {
+    "description": "Audit unstructured agent-facing prose (AGENTS.md, CLAUDE.md, .cursor/rules, .claude/rules, .agents/skills, and architecture/spec docs), replace mechanically enforceable rules with executable code, types, lints, or tests, and prune surviving text via blinded three-arm ablation evals. Use for /no-prose, \"audit agent prose\", \"replace rules with lints or tests\", \"prune AGENTS.md\", \"ablate instructions\", 审计 agent 提示词或规则散文, 把 AGENTS.md 或 CLAUDE.md 规则代码化为类型或 lint 或测试, 盲评消融精简规则文档. Defaults to read-only audit unless editing is authorized. Do not use for Codex-specific instruction conflict repair or code_map authoring (codex-context-improver), polishing human-facing essays or posts (renhua), generating project verification skills (verification-skill), or reviewing product code diffs (cross-review).\n",
+    "job_to_be_done": "Audit unstructured agent-facing prose across AGENTS.md, CLAUDE.md, rules, skills, and spec docs, replace mechanically enforceable claims with verified code, types, lints, or tests, and prune surviving text using blinded three-arm ablation evals.",
+    "target_users": [
+      "Maintainers pruning bloated AGENTS.md, CLAUDE.md, rules, and skill instructions by replacing unenforceable prose with real compiler, lint, or test gates",
+      "Teams running evidence-backed blinded ablation experiments to cut dead context that never gets opened or fails to beat a minimal baseline"
+    ],
+    "inputs": [
+      "Target repository root or caller-named directories and agent-facing documentation files",
+      "Optional execution mode: audit-only (default), enforce, or ablate"
+    ],
+    "outputs": [
+      "Exact byte inventory and per-claim three-way classification (restates-code-or-types, mechanically-enforceable, irreducible-judgment), verified structural replacements when authorized, and blinded A/B/C ablation scorecard (or honest preregistered protocol pack with missing evidence when multi-arm execution is unavailable)"
+    ],
+    "exclusions": [
+      "Codex-specific instruction conflict diagnosis, trigger tuning, or code_map.md authoring (codex-context-improver)",
+      "Polishing or de-AI editing human-facing public articles, threads, or product notes (renhua)",
+      "Generating or maintaining project-local behavioral or formal verification skills (verification-skill)",
+      "Ordinary code diff, branch, or PR reviews (cross-review)"
+    ],
+    "qiaomu_defaults": {}
+  },
+  "triggers": {
+    "should_trigger": [
+      "/no-prose",
+      "/no-prose --audit-only 审计 AGENTS.md 和 .claude/rules/ 里的规则散文",
+      "帮我审计仓库里的 agent 提示词和 AGENTS.md，把规则代码化为 lint 或测试并精简文档",
+      "把 CLAUDE.md 里能靠类型或测试拦截的规则代码化，剩余规则文档用盲评消融精简",
+      "Audit agent prose across AGENTS.md and .cursor/rules and replace rules with lints or tests",
+      "Prune AGENTS.md and ablate instructions across .agents/skills using blinded ablation",
+      "/no-prose audit our CLAUDE.md and replace mechanically enforceable rules with types and tests",
+      "给 .claude/rules 里的规则文档做瘦身，先用 no-prose 审计哪些能改 lint 或测试"
+    ],
+    "should_not_trigger": [
+      "把这篇英文架构文档翻译成流畅的中文",
+      "总结一下这份事故复盘记录的三个根因",
+      "帮我把 src/parser.py 第 80 行的空指针 bug 修掉",
+      "帮我写一篇发布公告介绍我们的新版本特性"
+    ],
+    "near_neighbor": [
+      "用 codex-context-improver 排查 Codex 规则冲突并新建 code_map.md",
+      "帮我把这篇公开发布的 AI 技术博客做文章润色、去 AI 味、改写推文",
+      "用 create-verification-skill 给这个应用生成特性地图和验证技能",
+      "用 TLA+ 给这个并发锁状态机建立形式化验证技能",
+      "审查一下当前工作区改动和这个 pull request 的代码风险，做交叉评审",
+      "帮我审计 Codex 上下文里为什么触发过宽并补全 code_map"
+    ]
+  },
+  "workflow": {
+    "router_rules": [],
+    "compact_workflow": [],
+    "gate_ladder": [],
+    "output_contract": []
+  },
+  "resources": {
+    "references": [
+      "references\\audit-contract.md",
+      "references\\blinded-ablation-playbook.md",
+      "references\\structural-encoding-rules.md"
+    ],
+    "scripts": [
+      "scripts\\audit_prose_inventory.py"
+    ],
+    "evals": [
+      "evals\\evals.json",
+      "evals\\trigger_cases.json"
+    ],
+    "reports": [
+      "reports\\creation-handoff.md",
+      "reports\\prior-art-research.md",
+      "reports\\trigger-eval.json"
+    ]
+  },
+  "portability": {
+    "canonical_format": "agent-skills-v1",
+    "adapter_targets": [
+      "openai",
+      "claude",
+      "generic",
+      "agent-skills-compatible"
+    ],
+    "activation": {
+      "explicit_preferred": true,
+      "host_override_hint": "Cursor / Claude Code users preferring strict slash-only invocation may add disable-model-invocation: true in host-specific packaging; Codex users may apply an explicit-only local policy without shipping platform-named agents/openai.yaml inside this repository."
+    },
+    "execution": {},
+    "trust": {},
+    "permissions": {
+      "filesystem": "read-only by default (audit-only); scoped read-write only when user explicitly authorizes enforce or ablate pruning",
+      "network": "none required for inventory, structural encoding, or local tests; optional only when invoking an external cross-vendor judge model during Step 3 ablation",
+      "shell": "optional read-only inventory/blinding checks via scripts/audit_prose_inventory.py; repo build/lint/test commands during authorized enforce verification"
+    },
+    "degradation": "Fully self-contained without external pstack helper skills; when isolated multi-arm execution or a cross-vendor judge is unavailable, outputs a preregistered blinded ablation protocol pack and labels live ablation results as missing evidence rather than fabricating scores."
+  },
+  "gates": {},
+  "evidence_boundary": {
+    "generated_reports_are_evidence": true,
+    "planned_work_is_evidence": false,
+    "missing_external_or_human_evidence_label": "missing evidence",
+    "public_claim_policy": "claim only what local validation, install proof, human review, or provider-backed evidence actually supports"
+  }
+}

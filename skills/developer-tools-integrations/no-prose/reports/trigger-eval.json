@@ -1,0 +1,242 @@
+{
+  "ok": true,
+  "threshold": 0.49,
+  "description_concepts": [
+    "agent_prose_surface",
+    "prune_action",
+    "slash_name",
+    "structural_or_ablation"
+  ],
+  "missing_description_concepts": [],
+  "summary": {
+    "total": 18,
+    "passed": 18,
+    "false_positive": 0,
+    "false_negative": 0,
+    "pass_rate": 1.0
+  },
+  "failures": [],
+  "results": {
+    "should_trigger": [
+      {
+        "prompt": "/no-prose",
+        "family": "slash-bare",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.5,
+        "matched_concepts": [
+          "prune_action",
+          "slash_name"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "/no-prose --audit-only 审计 AGENTS.md 和 .claude/rules/ 里的规则散文",
+        "family": "zh-slash-audit",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.75,
+        "matched_concepts": [
+          "agent_prose_surface",
+          "prune_action",
+          "slash_name"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "帮我审计仓库里的 agent 提示词和 AGENTS.md，把规则代码化为 lint 或测试并精简文档",
+        "family": "zh-natural-encode",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.75,
+        "matched_concepts": [
+          "agent_prose_surface",
+          "prune_action",
+          "structural_or_ablation"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "把 CLAUDE.md 里能靠类型或测试拦截的规则代码化，剩余规则文档用盲评消融精简",
+        "family": "zh-natural-ablate",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.75,
+        "matched_concepts": [
+          "agent_prose_surface",
+          "prune_action",
+          "structural_or_ablation"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Audit agent prose across AGENTS.md and .cursor/rules and replace rules with lints or tests",
+        "family": "en-natural-encode",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.75,
+        "matched_concepts": [
+          "agent_prose_surface",
+          "prune_action",
+          "structural_or_ablation"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Prune AGENTS.md and ablate instructions across .agents/skills using blinded ablation",
+        "family": "en-natural-ablate",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.75,
+        "matched_concepts": [
+          "agent_prose_surface",
+          "prune_action",
+          "structural_or_ablation"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "/no-prose audit our CLAUDE.md and replace mechanically enforceable rules with types and tests",
+        "family": "en-slash-full",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "agent_prose_surface",
+          "prune_action",
+          "slash_name",
+          "structural_or_ablation"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "给 .claude/rules 里的规则文档做瘦身，先用 no-prose 审计哪些能改 lint 或测试",
+        "family": "bilingual-mixed",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "agent_prose_surface",
+          "prune_action",
+          "slash_name",
+          "structural_or_ablation"
+        ],
+        "negative_pattern": null
+      }
+    ],
+    "should_not_trigger": [
+      {
+        "prompt": "把这篇英文架构文档翻译成流畅的中文",
+        "family": "translation",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "翻译成"
+      },
+      {
+        "prompt": "总结一下这份事故复盘记录的三个根因",
+        "family": "summary",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "总结一下"
+      },
+      {
+        "prompt": "帮我把 src/parser.py 第 80 行的空指针 bug 修掉",
+        "family": "ordinary-bugfix",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "帮我写一篇发布公告介绍我们的新版本特性",
+        "family": "release-copywriting",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": null
+      }
+    ],
+    "near_neighbor": [
+      {
+        "prompt": "用 codex-context-improver 排查 Codex 规则冲突并新建 code_map.md",
+        "family": "codex-context-improver",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "codex-context-improver"
+      },
+      {
+        "prompt": "帮我把这篇公开发布的 AI 技术博客做文章润色、去 AI 味、改写推文",
+        "family": "renhua",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "去 ai 味"
+      },
+      {
+        "prompt": "用 create-verification-skill 给这个应用生成特性地图和验证技能",
+        "family": "verification-skill-behavioral",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "verification-skill"
+      },
+      {
+        "prompt": "用 TLA+ 给这个并发锁状态机建立形式化验证技能",
+        "family": "verification-skill-formal",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "tla+"
+      },
+      {
+        "prompt": "审查一下当前工作区改动和这个 pull request 的代码风险，做交叉评审",
+        "family": "cross-review",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "交叉评审"
+      },
+      {
+        "prompt": "帮我审计 Codex 上下文里为什么触发过宽并补全 code_map",
+        "family": "codex-context-zh",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.25,
+        "matched_concepts": [
+          "prune_action"
+        ],
+        "negative_pattern": "code_map"
+      }
+    ]
+  }
+}
