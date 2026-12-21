@@ -1,8 +1,8 @@
 # development-workflows — suite conventions
 
 House standard for the skills in this directory: `cross-review`, `design-atlas`,
-`html-artifact`, `in-your-own-words`, `matt-implement-prompt`, `rust-build-optimization`,
-`tickets-review`, `trellis-plan-review`.
+`html-artifact`, `in-your-own-words`, `matt-implement-prompt`, `reframe`,
+`rust-build-optimization`, `tickets-review`, `trellis-plan-review`.
 These skills cover code review, ticket and Trellis plan review, implementation-prompt
 compilation, design-system UI implementation, explanation, Rust build tuning, and artifact
 generation. They drifted apart on script paths, eval schemas, and interface files; new or
