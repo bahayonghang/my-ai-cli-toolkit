@@ -1,0 +1,21 @@
+interface:
+  display_name: "No Prose"
+  short_description: "Audit agent-facing prose (AGENTS.md, CLAUDE.md, rules, skills), encode enforceable rules into verified types/lints/tests, and prune surviving text via blinded A/B/C ablation."
+  default_prompt: |
+    Use $no-prose to inventory agent-facing prose files with exact byte counts, classify every individual claim into restates-code-or-types, mechanically-enforceable, or irreducible-judgment, default to read-only audit unless edits are authorized, encode enforceable rules into verified types/lints/tests before deleting replaced prose while preserving unverified operational/security guardrails and managed fences, stop cleanly when no ablatable prose survives, and evaluate surviving prose via blinded A/B/C ablation (or emit an honest preregistered protocol pack with missing evidence when multi-arm/cross-vendor judging is unavailable).
+compatibility:
+  canonical_format: "agent-skills-v1"
+  adapter_targets:
+    - openai
+    - claude
+    - generic
+    - agent-skills-compatible
+  activation:
+    explicit_preferred: true
+    host_override_hint: "Cursor / Claude Code users preferring strict slash-only invocation may add disable-model-invocation: true in host-specific packaging; Codex users may apply an explicit-only local policy without shipping platform-named agents/openai.yaml inside this repository."
+  permissions:
+    filesystem: "read-only by default (audit-only); scoped read-write only when user explicitly authorizes enforce or ablate pruning"
+    network: "none required for inventory, structural encoding, or local tests; optional only when invoking an external cross-vendor judge model during Step 3 ablation"
+    shell: "optional read-only inventory/blinding checks via scripts/audit_prose_inventory.py; repo build/lint/test commands during authorized enforce verification"
+  degradation: "Fully self-contained without external pstack helper skills; when isolated multi-arm execution or a cross-vendor judge is unavailable, outputs a preregistered blinded ablation protocol pack and labels live ablation results as missing evidence rather than fabricating scores."
+  evidence: "Portable markdown and stdlib Python inventory/blinding checker verified locally; live cross-client discovery and multi-provider ablation benchmarks remain missing evidence."

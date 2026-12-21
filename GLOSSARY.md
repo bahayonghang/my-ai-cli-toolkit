@@ -1,6 +1,6 @@
 # Domain Glossary
 
-Shared domain vocabulary for catalogued design languages, colourway dials, cross-platform desktop glass materials, academic diagram prompting, and evidence grading in this repository.
+Shared domain vocabulary for catalogued design languages, colourway dials, cross-platform desktop glass materials, academic diagram prompting, programmatic video creation, and evidence grading in this repository.
 
 ## Language
 
@@ -135,3 +135,29 @@ _Avoid_: negative prompt mixing, inline ban list
 **Four-Axis Veto Audit**:
 The pass/fail visual review over an AI-generated diagram draft checking Faithfulness, Conciseness, Readability, and Aesthetics against hard red-line veto rules (such as hallucinated modules, >15-word prose boxes, in-image `"Figure 1:"` captions, black backgrounds, or mixed arrow styles) within a bounded repair budget.
 _Avoid_: subjective polish, aesthetic score, vibe check
+
+### Programmatic Video Creation
+
+**Video Blueprint**:
+A structured intermediate specification for a code-driven video—capturing track selection, target OS backend, **Model Execution Profile**, **Pure-Code Contract**, resolution and frame rate, continuous **Beat Sheet**, decoupled audio plan, and declared render scratch directory—validated before coding or prompt compilation.
+_Avoid_: video script, prompt template, config dump
+
+**Beat Sheet**:
+An ordered, gapless sequence of timed narrative beats inside a **Video Blueprint**, where each beat specifies start and duration, a single visual focus, camera motion, on-screen copy, and sound cue summing cleanly to the total video duration.
+_Avoid_: rough outline, shot notes, timeline hack
+
+**Pure-Code Contract**:
+The asset and rendering invariant distinguishing style or storyboard reference inputs from final programmatic rendering—forbidding silent static-image pasting or unauthorized calls to external image or video generation models unless an explicit `hybrid` asset allowlist is declared.
+_Avoid_: no-AI rule, raw coding mode, anti-cheating prompt
+
+**Deterministic Seek Contract**:
+The stateless rendering interface (`seek(t)` or paused timeline) requiring every video frame to be a pure function of time `t` with seeded randomness, pre-baked stateful simulations, and zero wall-clock or animation-timer drift across random frame seeks.
+_Avoid_: frame loop, realtime animation, screen capture hack
+
+**Model Execution Profile**:
+A base-model-tailored execution and iteration strategy (`astra`, `neon`, `opus`, or `generic`) layered over the shared video contracts to match each model's long-horizon autonomy, multimodal context inspection, and stage-gate convergence strengths without locking the skill to one vendor.
+_Avoid_: model prompt, vendor preset, hardcoded model
+
+**Contact Sheet Gate**:
+A low-cost pre-delivery visual inspection sampling `6–12` key frames into a single grid—paired with an interactive pose-preview page for procedural characters—to catch proportion defects, clipped copy, or privacy leaks before full high-resolution rendering or delivery.
+_Avoid_: quick glance, final watch, full rerender

@@ -1,0 +1,58 @@
+{
+  "name": "verification-skill",
+  "version": "0.1.0",
+  "owner": "bahayonghang",
+  "updated_at": "2026-12-21",
+  "review_cadence": "quarterly-or-on-workflow-drift",
+  "status": "active",
+  "maturity_tier": "production",
+  "lifecycle_stage": "production",
+  "context_budget_tier": "production",
+  "category": "development-workflows",
+  "license": "MIT",
+  "upstream_inspiration": "cursor/plugins@create-verification-skill (pstack); cursor/plugins@maintain-verification-skill (pstack); cursor/plugins@create-formal-verification-skill (pstack); cursor/plugins@maintain-formal-verification-skill (pstack); affaan-m/ecc@verification-loop; yeachan-heo/oh-my-claudecode@create-verification-skill",
+  "release_gates": {
+    "local": [
+      "validate_skill",
+      "trigger_eval",
+      "unittest",
+      "just-ci"
+    ],
+    "published": [
+      "missing evidence"
+    ]
+  },
+  "target_platforms": [
+    "openai",
+    "claude",
+    "generic",
+    "agent-skills-compatible"
+  ],
+  "intent": {
+    "job_to_be_done": "Generate or maintain project-local verification skills tailored to any repository, unifying behavioral user-path driving (with feature maps and post-cleanup evidence proof) and formal invariant verification (with question-driven tool selection, sync_commit tracking, and mutation self-proof).",
+    "target_users": [
+      "Engineers equipping a repository with repeatable, cold-start verification skills so coding agents can prove UI/CLI/API behavior with real evidence",
+      "Teams protecting high-stakes concurrency, retry, state-machine, parser, or unsafe invariants with bounded formal checks and drift-resistant maintenance loops"
+    ],
+    "inputs": [
+      "Target repository codebase, startup scripts, existing test harnesses, and optional user-named surface, risk area, or existing verify-* skill path",
+      "Optional mode or track hint: behavioral, formal, hybrid, or maintain"
+    ],
+    "outputs": [
+      "Focused project-local skill package(s) under the repo skill folder (<skills>/verify-<app>/ with features/ map and/or <skills>/verify-<area>-formal/ with model/harness and sync_commit), verified end-to-end before handoff and audited by scripts/check_verification_skill.py",
+      "Plain-language handoff report stating tool rationale, proof results, real findings without weakening assertions, and explicit scope or stand-in limitations"
+    ],
+    "exclusions": [
+      "Code diff, commit, branch, or PR reviews (cross-review)",
+      "GitHub Issue or local spec/ticket audits (tickets-review)",
+      "Trellis planning artifact audits (trellis-plan-review)",
+      "Compiling fresh-session implementation prompts (matt-implement-prompt)",
+      "Auditing and structurally pruning agent-facing instruction prose (no-prose)",
+      "Writing ordinary one-off unit tests without generating or maintaining a reusable project-local verification skill"
+    ]
+  },
+  "contracts": {
+    "output_contract": "Zero-placeholder, cold-start project-local verification skill(s) verified live before handoff (behavioral E2E run + post-cleanup evidence check, or formal scratch-break mutation catch + baseline restore), audited by scripts/check_verification_skill.py, plus a plain-language handoff report.",
+    "authority_boundary": "Edits only the generated/maintained verification skill directory and designated verification artifacts; never mutates product source code without explicit authorization (any scratch break during formal self-proof must be reverted), never weakens assertions or properties to force a pass, never kills processes by name, and marks unproven drafts as DRAFT / BLOCKED."
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "name": "reframe",
+  "version": "0.1.0",
+  "owner": "bahayonghang",
+  "updated_at": "2026-12-21",
+  "review_cadence": "quarterly-or-on-workflow-drift",
+  "status": "active",
+  "maturity_tier": "production",
+  "lifecycle_stage": "production",
+  "context_budget_tier": "production",
+  "category": "development-workflows",
+  "license": "MIT",
+  "upstream_inspiration": "cursor/plugins@reframe (pstack); backnotprop/pstack@reframe; Yeachan-Heo/oh-my-claudecode@reframe; mattpocock/skills@domain-modeling; deanpeters/product-manager-skills@problem-framing-canvas",
+  "release_gates": {
+    "local": [
+      "validate_skill",
+      "trigger_eval",
+      "unittest",
+      "just-ci"
+    ],
+    "published": [
+      "missing evidence"
+    ]
+  },
+  "target_platforms": [
+    "openai",
+    "claude",
+    "generic",
+    "agent-skills-compatible"
+  ],
+  "intent": {
+    "job_to_be_done": "Teach the expert vocabulary for what the user is building from their raw files and description, borrow isomorphic terms from 2 to 3 neighboring fields with explicit analogy-break boundaries, surface omitted concerns, and rewrite their description with the new terms before hard-stopping read-only.",
+    "target_users": [
+      "Engineers who can describe symptoms or product behavior but lack the canonical domain vocabulary to prompt an AI coding agent accurately",
+      "Teams turning vague or misnamed briefs into literature-grounded technical problem statements before planning or coding"
+    ],
+    "inputs": [
+      "User's own plain-language description of what they are building or fixing, or /reframe invocation",
+      "Optional referenced repository files, source code, configs, or logs inspected read-only"
+    ],
+    "outputs": [
+      "Optional multi-problem disambiguation, 8 to 12 leverage-ranked expert terms (with verified links or honest offline markers), 2 to 3 neighboring-field transfers with analogy-break points, omitted concerns, and a rewritten description adopting the new vocabulary"
+    ],
+    "exclusions": [
+      "Pre-execution goal and problem playback without vocabulary discovery (in-your-own-words)",
+      "Multi-round design-tree interrogation or general cross-domain brainstorming (laoyeye)",
+      "Maintaining persistent repository GLOSSARY.md, CONTEXT.md, or ADR files",
+      "Prose copywriting, public-writing editing, or de-AI polishing (renhua)",
+      "Code diff, ticket, or Trellis planning artifact reviews (cross-review, tickets-review, trellis-plan-review)"
+    ]
+  },
+  "contracts": {
+    "output_contract": "Structured read-only reframing report containing optional disambiguation, 8-12 ranked expert terms with 4 required elements each, 2-3 neighboring fields with explicit analogy-break points, omitted concerns, and a rewritten description adopting the introduced vocabulary, optionally audited by scripts/check_reframe.py.",
+    "authority_boundary": "Reframe-not-Build: strictly read-only on repository files; never modifies code, writes GLOSSARY.md/ADR, runs mutating commands, or fabricates unverified URLs."
+  }
+}

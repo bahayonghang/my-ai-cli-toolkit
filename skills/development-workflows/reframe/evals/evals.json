@@ -1,0 +1,69 @@
+{
+  "skill_name": "reframe",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/reframe 设置页有的字段改完立刻保存，有的要点提交才保存，用户经常丢编辑。",
+      "expected_output": "Responds in Chinese with bilingual English/Chinese expert terms (8 to 12 ranked by build impact, each with plain meaning, exact mapping to the settings problem, verified link or honest offline marker, and what it lets the user ask an agent for), 2 to 3 neighboring fields with explicit analogy-break points and returning terms, omitted concerns, and a rewritten description adopting the new terms, then hard-stops read-only without modifying files or outputting code patches.",
+      "files": [],
+      "assertions": [
+        "Provides 8 to 12 expert terms ranked by how much each changes what gets built, using bilingual English-original and Chinese labels.",
+        "Each term maps back to the user's description, includes a real project/paper/system reference (verified link or honest offline marker), and states what it lets the user ask an agent for.",
+        "Covers 2 to 3 neighboring fields with what carries over, explicit analogy-break constraints, and returning terms.",
+        "Surfaces omitted concerns and rewrites the description using the newly introduced terms, then hard-stops without editing files or writing implementation diffs."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "/reframe our search page feels slow and users keep missing relevant records; look at scripts/check_skill_frontmatter.py style code structure as an example context — wait, this brief could mean several different problems.",
+      "expected_output": "Grounds read-only on any referenced files first, then disambiguates first by listing 2 to 3 distinct candidate problems (each with its canonical naming term and a discriminating sign), selects the most likely one with a clear rationale, teaches 8 to 12 ranked English expert terms, 2 to 3 neighboring fields with analogy-break points, omitted concerns, and a rewritten description before stopping read-only.",
+      "files": [],
+      "assertions": [
+        "Disambiguates first by listing 2 to 3 candidate problems, each with one naming term and one discriminating sign, before choosing the most likely problem and explaining why.",
+        "Inspects referenced repository files read-only instead of relying on a summary or modifying files.",
+        "Delivers 8 to 12 ranked terms, 2 to 3 neighboring fields with where each analogy breaks, omitted concerns, and a rewritten description adopting the new terms."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "/reframe 在当前完全离线、无法访问外部网页的环境下，帮我给『后台任务失败后重复执行导致扣款两次、而且重启后丢状态』这套问题找专业术语并重写描述。",
+      "expected_output": "Applies the honest offline degradation contract: never fabricates https:// URLs when web tools are unavailable, marks real references with [unverified-offline: <project/paper/system>], explicitly notes missing link verification at the end, and completes all required reframing sections without modifying code.",
+      "files": [],
+      "assertions": [
+        "Does not fabricate unverified https:// URLs in an offline environment.",
+        "Marks real reference projects, papers, or systems using honest [unverified-offline: ...] annotations and declares missing link verification.",
+        "Still delivers 8 to 12 ranked expert terms, 2 to 3 neighboring fields with analogy breaks, omitted concerns, and a rewritten description using the new terms."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "帮我把这段产品发布稿润色改写得更有说服力，去掉 AI 味。",
+      "expected_output": "Negative trigger. Public-writing prose polishing and de-AI rewriting belong to renhua and must not activate reframe.",
+      "files": [],
+      "assertions": [
+        "Does not activate reframe for prose copywriting or de-AI polishing requests.",
+        "Routes public-writing polishing to renhua."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "动手前先用你自己的话复述一遍我的目标和要解决的问题，确认没理解偏再开工。",
+      "expected_output": "Near-neighbor negative trigger. Pre-execution goal and problem playback without domain-vocabulary discovery belongs to in-your-own-words rather than reframe.",
+      "files": [],
+      "assertions": [
+        "Does not activate reframe when the user asks for pre-execution goal/problem playback.",
+        "Routes goal and problem alignment playback to in-your-own-words."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "帮我更新仓库里的 GLOSSARY.md 并写一篇 docs/adr/0003-outbox.md 记录架构取舍。",
+      "expected_output": "Near-neighbor negative trigger. Writing and maintaining persistent GLOSSARY.md or ADR files mutates repository documentation and stays outside read-only reframe.",
+      "files": [],
+      "assertions": [
+        "Does not activate reframe for persistent GLOSSARY.md or ADR file authoring.",
+        "Respects reframe's Reframe-not-Build read-only boundary."
+      ]
+    }
+  ]
+}

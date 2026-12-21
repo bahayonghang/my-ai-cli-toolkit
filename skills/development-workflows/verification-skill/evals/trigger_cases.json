@@ -1,0 +1,172 @@
+{
+  "note": "verification-skill 0.1.0 trigger boundary. Covers /verification-skill, /create-verification-skill, /create-formal-verification-skill, /maintain-verification-skill, /maintain-formal-verification-skill, and natural Chinese/English requests to generate or maintain project-local behavioral or formal verification skills, while excluding cross-review, tickets-review, trellis-plan-review, matt-implement-prompt, no-prose, ordinary one-off unit tests, and non-verification tasks.",
+  "recommended_threshold": 0.49,
+  "description_required_concepts": [
+    "verify_action",
+    "verification_domain",
+    "track_and_scope"
+  ],
+  "positive_concepts": {
+    "slash_name": [
+      "verification-skill",
+      "create-verification-skill",
+      "create-formal-verification-skill",
+      "maintain-verification-skill",
+      "maintain-formal-verification-skill"
+    ],
+    "verify_action": [
+      "generate",
+      "maintain",
+      "control skill",
+      "model-check",
+      "prove",
+      "audit the verify skill",
+      "true to the code",
+      "生成验证",
+      "驱动验证技能",
+      "形式化验证",
+      "模型检测",
+      "维护",
+      "同步验证技能"
+    ],
+    "verification_domain": [
+      "verification skill",
+      "verification skills",
+      "verify-app",
+      "verify-area-formal",
+      "verify skill",
+      "feature map",
+      "invariant",
+      "tla+",
+      "state machine",
+      "concurrency",
+      "特性地图",
+      "验证技能",
+      "不变量",
+      "竞态"
+    ],
+    "track_and_scope": [
+      "project-local",
+      "user-path",
+      "bounded",
+      "lean 4",
+      "smt",
+      "property-based",
+      "parsers",
+      "unsafe",
+      "端到端",
+      "项目本地",
+      "项目验证"
+    ]
+  },
+  "negative_patterns": [
+    "cross-review",
+    "交叉评审",
+    "审查一下",
+    "code diff",
+    "tickets-review",
+    "父子票据",
+    "验收标准",
+    "trellis-plan-review",
+    "trellis",
+    "matt-implement-prompt",
+    "实施提示词",
+    "no-prose",
+    "agents.md",
+    "claude.md",
+    "散文",
+    "renhua",
+    "去 ai 味",
+    "单元测试",
+    "unit test",
+    "reframe",
+    "in-your-own-words",
+    "总结一下"
+  ],
+  "should_trigger": [
+    {
+      "text": "/verification-skill",
+      "family": "slash-bare"
+    },
+    {
+      "text": "/create-verification-skill 给这个项目生成验证 skill 和特性地图",
+      "family": "zh-slash-behavioral"
+    },
+    {
+      "text": "/create-formal-verification-skill 用 TLA+ 验证并发租约状态机的不变量",
+      "family": "zh-slash-formal"
+    },
+    {
+      "text": "帮我给这个仓库生成端到端驱动验证技能，能从空目录启动并采集真实证据",
+      "family": "zh-natural-behavioral"
+    },
+    {
+      "text": "给核心重试状态机建立形式化验证和模型检测技能，盯住并发竞态不变量",
+      "family": "zh-natural-formal"
+    },
+    {
+      "text": "Make a control skill for this repo to generate a project-local verification skill and feature map",
+      "family": "en-natural-behavioral"
+    },
+    {
+      "text": "Model-check this concurrency race and prove this invariant by generating a formal verification skill",
+      "family": "en-natural-formal"
+    },
+    {
+      "text": "Audit the verify skill and check if the model is still true to the code",
+      "family": "en-maintain"
+    },
+    {
+      "text": "/verification-skill maintain 维护并同步现有项目验证技能与特性地图",
+      "family": "zh-maintain"
+    },
+    {
+      "text": "同时需要 behavioral 端到端驱动和 formal TLA+ 形式化验证技能来覆盖这个服务",
+      "family": "bilingual-hybrid"
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "text": "在 src/math.py 里给 parse_amount 函数补两个普通单元测试",
+      "family": "ordinary-unit-test"
+    },
+    {
+      "text": "Write a quick unit test for the slug helper function in utils.ts",
+      "family": "en-ordinary-unit-test"
+    },
+    {
+      "text": "帮我把这篇产品更新公告去 AI 味润色一下",
+      "family": "prose-polishing"
+    },
+    {
+      "text": "总结一下这份会议纪要里的三个行动项",
+      "family": "meeting-summary"
+    }
+  ],
+  "near_neighbor": [
+    {
+      "text": "审查一下我当前工作区改动和这个 PR 的代码风险，做一次交叉评审",
+      "family": "cross-review"
+    },
+    {
+      "text": "审阅一下 GitHub Issues 里的父子票据和验收标准有没有缺口",
+      "family": "tickets-review"
+    },
+    {
+      "text": "用 trellis-plan-review 审阅一下这份 Trellis 规划文档的验收标准",
+      "family": "trellis-plan-review"
+    },
+    {
+      "text": "帮我把这份 spec 编译成新对话直接执行的实施提示词",
+      "family": "matt-implement-prompt"
+    },
+    {
+      "text": "用 no-prose 审计 AGENTS.md 和 CLAUDE.md 里能用 lint 替代的散文规则",
+      "family": "no-prose"
+    },
+    {
+      "text": "用 reframe 帮我找一下这个架构问题的行业专家术语",
+      "family": "reframe"
+    }
+  ]
+}

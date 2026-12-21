@@ -1,0 +1,42 @@
+{
+  "title": "Ink-Wash Diffusion Explainer",
+  "track": "track2_2d",
+  "target_os": "windows",
+  "backend": "canvas2d_svg",
+  "profile": "neon",
+  "asset_mode": "pure_code",
+  "declared_assets": [],
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_seconds": 12.0,
+  "audio": {
+    "decoupled": true,
+    "mode": "procedural_webaudio",
+    "external_api_required": false
+  },
+  "scratch_dir": ".code-video-scratch/ink-explainer",
+  "character_rig": false,
+  "beat_sheet": [
+    {
+      "id": "b1",
+      "start": 0.0,
+      "duration": 6.0,
+      "visual_focus": "Single calligraphy brush stroke diffusing across rice paper texture",
+      "camera_motion": "locked 2D orthographic stage",
+      "on_screen_copy": "Forward Diffusion",
+      "sound_cue": "soft_brush_swell"
+    },
+    {
+      "id": "b2",
+      "start": 6.0,
+      "duration": 6.0,
+      "visual_focus": "Deterministic reverse denoising crystallizing mountain silhouette",
+      "camera_motion": "subtle 1.04x push-in to center ridge",
+      "on_screen_copy": null,
+      "sound_cue": "chime_resolve"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" />
+  <style>
+    .stage-card { opacity: 0; transition: transform 0.6s ease; }
+    @keyframes floatCard {
+      from { transform: translateY(0); }
+      to { transform: translateY(-20px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-card">Non-deterministic demo</div>
+  <script>
+    const startTs = Date.now();
+    function tick() {
+      const elapsed = performance.now() - startTs;
+      const jitter = Math.random() * 10;
+      document.querySelector('.stage-card').style.transform = `translateX(${elapsed * 0.01 + jitter}px)`;
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+{
+  "note": "code-video 1.0.0 lexical trigger-boundary smoke suite. Positive cases cover all 4 modes, 3 cross-platform tracks, 4 Model Execution Profiles, Pure-Code/hybrid contracts, Contact Sheet Gate, and bilingual phrasing. Negatives and near-neighbors guard touying, html-artifact, academic-figure, academic-diagram-prompt, pure text-to-video diffusion (Sora/Veo/Kling), and unrelated docs skills. Lexical smoke evidence only; live model routing accuracy remains missing evidence.",
+  "recommended_threshold": 0.34,
+  "description_required_concepts": [
+    "video_medium",
+    "code_rendering",
+    "workflow_mode"
+  ],
+  "positive_concepts": {
+    "video_medium": [
+      "video",
+      "videos",
+      "motion",
+      "animation",
+      "animations",
+      "explainer",
+      "explainers",
+      "product demo",
+      "纯代码视频",
+      "代码做视频",
+      "程序化视频",
+      "产品演示视频",
+      "动效短片",
+      "视频"
+    ],
+    "code_rendering": [
+      "code-driven",
+      "deterministic",
+      "metal",
+      "vulkan",
+      "webgl2",
+      "three.js",
+      "canvas 2d",
+      "seek(t)",
+      "pure-code",
+      "video blueprint",
+      "beat sheet",
+      "contact sheet",
+      "确定性渲染",
+      "抽帧验收",
+      "程序化"
+    ],
+    "workflow_mode": [
+      "plan",
+      "build",
+      "prompt",
+      "review",
+      "preflight",
+      "audit",
+      "compile",
+      "规划",
+      "制作",
+      "编译",
+      "审计",
+      "视频提示词",
+      "跨基模"
+    ],
+    "model_profiles": [
+      "astra",
+      "neon",
+      "opus",
+      "generic",
+      "gpt-6.3",
+      "gemini 4",
+      "claude opus",
+      "macos",
+      "windows",
+      "linux"
+    ]
+  },
+  "negative_patterns": [
+    "touying",
+    "typst",
+    "#pause",
+    "幻灯片",
+    "html 报告",
+    "html report",
+    "bi 看板",
+    "dashboard",
+    "matplotlib",
+    "seaborn",
+    "plotly",
+    "折线图",
+    "results.csv",
+    "学术架构图",
+    "方法框架图",
+    "生图提示词",
+    "nano banana",
+    "sora",
+    "veo",
+    "kling",
+    "文生视频",
+    "text-to-video",
+    "去 ai 味",
+    "标书",
+    "git commit"
+  ],
+  "should_trigger": [
+    {
+      "text": "帮我规划一个 30 秒的 3D 物理粒子纯代码视频和 Beat Sheet，目标平台 Windows，先用 plan 模式不做渲染。",
+      "family": "plan-track1-windows-zh"
+    },
+    {
+      "text": "Plan a deterministic C++ Metal 3D animation Video Blueprint for macOS Apple Silicon without rendering yet.",
+      "family": "plan-track1-macos-en"
+    },
+    {
+      "text": "我想在 Windows 上用 build 模式做一个 Canvas 2D 国风科普程序化视频，要求 seek(t) 确定性渲染和 Contact Sheet 抽帧验收。",
+      "family": "build-track2-canvas-zh"
+    },
+    {
+      "text": "Build a deterministic Three.js and Canvas 2D explainer video on Linux with Pure-Code Contract and Contact Sheet Gate.",
+      "family": "build-track2-en"
+    },
+    {
+      "text": "帮我为这个开源代码库制作一段 20 秒的产品演示视频动效短片，走纯代码视频流程。",
+      "family": "build-track3-repo-zh"
+    },
+    {
+      "text": "Build a code-driven product demo motion video for our web app using Video Blueprint preflight and audit.",
+      "family": "build-track3-en"
+    },
+    {
+      "text": "把这份 Video Blueprint 编译成给 GPT-6.3 Astra 持久模式运行的跨基模视频提示词。",
+      "family": "prompt-astra-zh"
+    },
+    {
+      "text": "Compile a Gemini 4 Neon prompt brief from this Beat Sheet for a WebGL2 code-driven animation video.",
+      "family": "prompt-neon-en"
+    },
+    {
+      "text": "按 Claude Opus 执行画像编译一份程序化视频任务书，配合 Contact Sheet 抽帧验收分阶段收敛。",
+      "family": "prompt-opus-zh"
+    },
+    {
+      "text": "Compile a generic coding agent prompt for a Vulkan deterministic 3D animation video on Linux.",
+      "family": "prompt-generic-en"
+    },
+    {
+      "text": "请用 review 模式只读审计这份纯代码视频 HTML 源码的 seek(t) 确定性渲染合规性。",
+      "family": "review-source-zh"
+    },
+    {
+      "text": "Review this deterministic product demo animation contact sheet in read-only mode and plan audio remuxing.",
+      "family": "review-contact-sheet-en"
+    },
+    {
+      "text": "我想用代码做视频，做一个带程序化角色动作预览页和 Contact Sheet 抽帧验收的 3D 动效短片。",
+      "family": "build-character-3d-zh"
+    },
+    {
+      "text": "Use code-video build mode to audit a hybrid Video Blueprint with declared local capture assets.",
+      "family": "build-hybrid-en"
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "text": "帮我用 Typst Touying 写一份 15 页带 #pause 动画的学术组会幻灯片。",
+      "family": "touying-zh"
+    },
+    {
+      "text": "Create an offline interactive HTML report and review dashboard for our quarterly architecture audit.",
+      "family": "html-artifact-en"
+    },
+    {
+      "text": "把 results.csv 用 matplotlib 画成 IEEE 双栏折线图并导出 PDF。",
+      "family": "academic-figure-zh"
+    },
+    {
+      "text": "帮我把论文方法编译成顶会风格的学术架构图生图提示词，给 Nano Banana 出图。",
+      "family": "academic-diagram-prompt-zh"
+    },
+    {
+      "text": "帮我写一段直接发给 Sora 和 Kling 模型的纯文生视频扩散提示词。",
+      "family": "pure-t2v-zh"
+    },
+    {
+      "text": "Write a text-to-video prompt for Veo diffusion model to generate a cinematic sunset clip.",
+      "family": "pure-t2v-en"
+    },
+    {
+      "text": "帮我把这篇技术博客润色去 AI 味，改得更像工程师手写。",
+      "family": "renhua-zh"
+    },
+    {
+      "text": "帮我把暂存区修改拆分成两条规范的 git commit 提交。",
+      "family": "git-commit-zh"
+    }
+  ],
+  "near_neighbor": [
+    {
+      "text": "做一份可以在浏览器打开筛选数据的单页 HTML 报告和 BI 看板，不需要导出视频。",
+      "family": "near-html-artifact-zh"
+    },
+    {
+      "text": "用 Typst 制作支持逐行 #pause 渐显动画的演讲幻灯片讲义。",
+      "family": "near-touying-anim-zh"
+    },
+    {
+      "text": "用 seaborn 和 plotly 画一张多子图统计实验折线图用于论文投稿。",
+      "family": "near-academic-figure-zh"
+    },
+    {
+      "text": "参考这篇顶会论文画出静态方法框架图和生图提示词，不需要动效视频。",
+      "family": "near-academic-diagram-zh"
+    },
+    {
+      "text": "直接用 Sora 文生视频 API 生成一段 10 秒产品广告片，不要写渲染代码。",
+      "family": "near-t2v-api-zh"
+    },
+    {
+      "text": "帮我起草一份政府招投标项目技术标书和评分应答表。",
+      "family": "near-bidwriter-zh"
+    }
+  ]
+}

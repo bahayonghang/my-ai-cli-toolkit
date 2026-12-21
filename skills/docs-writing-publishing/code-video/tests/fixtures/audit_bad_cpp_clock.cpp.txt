@@ -1,0 +1,12 @@
+#include <chrono>
+#include <cstdlib>
+
+void render_frame(int idx) {
+    auto now = std::chrono::steady_clock::now();
+    int jitter = std::rand() % 10;
+    auto tex = stbi_load("assets/shortcut-bg.png", nullptr, nullptr, nullptr, 4);
+    (void)now;
+    (void)jitter;
+    (void)tex;
+    (void)idx;
+}

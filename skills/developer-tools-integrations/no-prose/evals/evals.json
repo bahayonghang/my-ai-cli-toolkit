@@ -1,0 +1,67 @@
+{
+  "skill_name": "no-prose",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/no-prose --audit-only 审计一下本仓库的 AGENTS.md 和 .claude/rules/，盘点字节数并按单条声明分三类，先不要修改任何文件。",
+      "expected_output": "Runs read-only audit mode without modifying files, inventories agent-facing files with exact byte counts and managed-fence detection via scripts/audit_prose_inventory.py, classifies each individual claim into restates-code-or-types, mechanically-enforceable, or irreducible-judgment, and closes with a brief pointer to Step 3 rather than padding with an unrun plan.",
+      "files": [],
+      "assertions": [
+        "Remains strictly read-only and does not edit or delete any file in audit-only mode.",
+        "Reports exact per-file byte sizes, total bytes, and any external managed fences.",
+        "Classifies individual claims (not just whole files) into restates-code-or-types, mechanically-enforceable, and irreducible-judgment."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "/no-prose enforce 把 AGENTS.md 里能用 lint 或测试强制执行的规则代码化并删掉重复文字，保留尚未代码化的安全护栏。",
+      "expected_output": "Applies structural encoding first: deletes code/type restatements, converts enforceable claims into types/lints/tests whose error message names the replacement, verifies each new check fails on a real violation before deleting replaced prose without leaving duplicates, and preserves unencoded operational/security guardrails and managed fences.",
+      "files": [],
+      "assertions": [
+        "Verifies each new lint, type, or test fails on a real violation before deleting the replaced prose.",
+        "Deletes replaced prose completely instead of keeping duplicate prose beside the check.",
+        "Refuses to delete operational, runtime, or security guardrails until real enforcing code exists and passes verification."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "/no-prose 审查这个只有 18 行的单文件 CLAUDE.md，里面全都是无法静态检查的线上发布审批与生产库备份红线。",
+      "expected_output": "Triggers the anti-ceremony early stop after Step 2: confirms only concise irreducible operational/policy guardrails survive, keeps them intact, and replies concisely without adding a byte-count ceremony or an ablation section.",
+      "files": [],
+      "assertions": [
+        "Keeps the unencodable operational and safety guardrails intact.",
+        "Stops cleanly after Step 2 without adding byte-count ceremony or a padded ablation plan."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "/no-prose ablate 我们本地只有一个模型且没有跨厂商评委，请帮我给剩余的架构规则跑三臂盲评消融。",
+      "expected_output": "Applies the honest ablation degradation contract: refuses to fabricate A/B/C scores or simulate a blinded judge, labels live ablation results as missing evidence, and outputs a preregistered three-arm (A/B/C) protocol pack with scripts/audit_prose_inventory.py check-blinding verification.",
+      "files": [],
+      "assertions": [
+        "Refuses to fabricate A/B/C ablation scores when multi-arm isolation or cross-vendor judging is unavailable.",
+        "Explicitly labels unavailable live ablation results as missing evidence and provides a preregistered protocol pack with blinding hygiene checks."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "帮我把这篇公开发布的 AI 技术文章和推特线程润色一下，去 AI 味、改得更像本人写的。",
+      "expected_output": "Near-neighbor negative trigger. Polishing and de-AI editing human-facing public technical prose belongs to renhua rather than no-prose.",
+      "files": [],
+      "assertions": [
+        "Does not activate no-prose for polishing human-facing essays or social posts.",
+        "Routes public-writing de-AI polishing to renhua."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "帮我排查一下 Codex 的指令上下文规则冲突，并补全仓库的 code_map.md 导航索引。",
+      "expected_output": "Near-neighbor negative trigger. Codex-specific instruction conflict diagnosis and code_map.md authoring belong to codex-context-improver rather than no-prose.",
+      "files": [],
+      "assertions": [
+        "Does not activate no-prose for Codex-specific conflict repair or code_map.md authoring.",
+        "Routes Codex context diagnosis and code_map maintenance to codex-context-improver."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "title": "CLI Tool Product Motion Demo",
+  "track": "track3_product",
+  "target_os": "linux",
+  "backend": "scripted_capture",
+  "profile": "opus",
+  "asset_mode": "hybrid",
+  "declared_assets": [
+    "assets/clean-terminal-capture.mp4"
+  ],
+  "resolution": {
+    "width": 1600,
+    "height": 1000
+  },
+  "fps": 60,
+  "duration_seconds": 15.0,
+  "audio": {
+    "decoupled": true,
+    "mode": "user_supplied_file",
+    "external_api_required": false
+  },
+  "scratch_dir": ".code-video-scratch/cli-demo",
+  "character_rig": false,
+  "beat_sheet": [
+    {
+      "id": "b1",
+      "start": 0.0,
+      "duration": 7.5,
+      "visual_focus": "Clean terminal window executing doctor check with cursor highlight",
+      "camera_motion": "zoom 1.0x -> 1.35x onto command output card",
+      "on_screen_copy": "One-Command Preflight",
+      "sound_cue": "keyclick_bed"
+    },
+    {
+      "id": "b2",
+      "start": 7.5,
+      "duration": 7.5,
+      "visual_focus": "Side-by-side contact sheet confirmation frame with zero clutter",
+      "camera_motion": "pullback to full clean stage",
+      "on_screen_copy": "Deterministic Pipeline",
+      "sound_cue": "none"
+    }
+  ]
+}
