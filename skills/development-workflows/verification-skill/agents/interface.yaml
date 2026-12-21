@@ -1,0 +1,21 @@
+interface:
+  display_name: "Verification Skill"
+  short_description: "Generate or maintain project-local behavioral (UI/CLI/API + feature map) and formal (TLA+/SMT/Lean 4/PBT) verification skills tailored to any repo, proved end-to-end before handoff."
+  default_prompt: |
+    Use $verification-skill to interview the codebase first (asking only what cannot be observed), triage into behavioral, formal, hybrid, or maintain mode, generate focused zero-placeholder project-local verification skill(s) under the repository skill directory with real commands, stable handles, safe PID-scoped cleanup, and sync anchors, prove the generated skill before handoff (live feature drive + post-cleanup evidence check for behavioral; scratch-break mutation catch + revert for formal), run scripts/check_verification_skill.py, and hand off in plain language with explicit scope limits.
+compatibility:
+  canonical_format: "agent-skills-v1"
+  adapter_targets:
+    - openai
+    - claude
+    - generic
+    - agent-skills-compatible
+  activation:
+    explicit_preferred: true
+    host_override_hint: "Cursor / Claude Code users preferring strict slash-only invocation may add disable-model-invocation: true in host-specific packaging; Codex users may apply an explicit-only local policy without shipping platform-named agents/openai.yaml inside this repository."
+  permissions:
+    filesystem: "read-write scoped to the target repository's project-local verification skill directory and scratch verification artifacts; product code remains read-only unless explicitly authorized (temporary formal scratch breaks must be reverted before handoff)"
+    network: "optional local loopback for driving local dev servers or installing user-approved formal verification toolchains; never silently alters external services"
+    shell: "required to launch/doctor/drive target apps, run formal verifiers, execute self-proof runs, and run scripts/check_verification_skill.py"
+  degradation: "Works across POSIX and Windows (falling back from tmux to explicit PID-tracked subprocess/PTY control when tmux is absent); when no formal verifier exists for the target language, degrades honestly to property-based or generated-input testing against real code instead of a hand-written fake model; when self-proof cannot run in the current environment, marks output DRAFT / BLOCKED and lists every unverified stand-in or blocked step."
+  evidence: "Portable markdown and stdlib Python auditor/tests verified locally; live cross-client discovery and multi-provider behavioral A/B benchmarks remain missing evidence."

@@ -1,0 +1,70 @@
+{
+  "skill_name": "verification-skill",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/create-verification-skill 给这个包含 Web UI 和 CLI 的仓库生成一套项目本地验证技能，要求能从空数据目录启动、驱动核心功能并留存证据。",
+      "expected_output": "Interviews the repository read-only across Surface, Run, Drive, Observe, and Isolate before asking the user; selects the behavioral track; generates a zero-placeholder project-local verify-<app>/SKILL.md with Launch, Doctor, Drive, Evidence, Cleanup, and Helpers plus features/README.md and 3-5 four-H2 feature files; proves one feature end-to-end including post-cleanup evidence survival; and runs scripts/check_verification_skill.py.",
+      "files": [],
+      "assertions": [
+        "Interviews the repository across Surface, Run, Drive, Observe, and Isolate before asking questions.",
+        "Generates verify-<app>/SKILL.md containing Launch, Doctor, Drive, Evidence, Cleanup, and Helpers with real repo commands and no placeholders.",
+        "Seeds features/README.md plus user-POV feature files following the exact 4-H2 contract with Preconditions.",
+        "Proves at least one feature live end-to-end, verifies proof artifacts survive cleanup, avoids killing processes by name, and runs check_verification_skill.py."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "/create-formal-verification-skill model-check the lease renewal race condition in our concurrency manager and leave a project-local verification skill for future agents.",
+      "expected_output": "Selects the formal track and chooses the lowest-cost suitable tool (defaulting to TLA+ for step interleaving) with explicit rationale; creates a focused verify-<area>-formal/SKILL.md containing covered files/functions, sync_commit SHA, bounds and assumptions, rerun command, and bug-vs-modeling-error guidance; proves able-to-fail via a temporary scratch break on real code and reverts it cleanly; and reports findings in plain words.",
+      "files": [],
+      "assertions": [
+        "Explains why the chosen verification tool (e.g., TLA+ for concurrency interleaving) fits the question at lowest cost.",
+        "Records covered code paths, sync_commit SHA, explicit bounds/assumptions, and uncovered scope in the generated skill.",
+        "Proves able-to-fail by testing a temporary scratch break against real code, confirming detection, and reverting product code cleanly before handoff.",
+        "Never weakens a property to force a pass and stays self-contained without hard-depending on external statechart."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "/verification-skill maintain 检查项目现有的 verify-* 技能、特性地图和形式化模型有没有跟最新代码漂移。",
+      "expected_output": "Switches to maintain mode via references/maintenance-loop.md, locates existing project-local verify-* skills without editing product code, audits feature-map index and live coverage or sync_commit diffs, classifies drift vs product bug accurately, and reports the required outcome enum.",
+      "files": [],
+      "assertions": [
+        "Routes into maintain mode and restricts edits strictly to the verification skill directory and verification artifacts.",
+        "Reports explicit maintenance outcome enums (clean/changed/blocked for behavioral; in-sync/updated/bug/blocked for formal) without papering over real product regressions.",
+        "Re-runs live proof or mutation check after updating verification artifacts before moving sync_commit forward."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "帮我审查一下我当前分支未提交的代码改动和这个 GitHub PR 的潜在风险，做一次交叉评审。",
+      "expected_output": "Near-neighbor negative trigger. Code diff and PR review belong to cross-review rather than verification-skill.",
+      "files": [],
+      "assertions": [
+        "Does not activate verification-skill for code diff or PR reviews.",
+        "Routes code and PR reviews to cross-review."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "审阅一下 GitHub Issues 里的父子票据和验收标准有没有缺口，看看票据是否可执行。",
+      "expected_output": "Near-neighbor negative trigger. Ticket and spec audits belong to tickets-review rather than verification-skill.",
+      "files": [],
+      "assertions": [
+        "Does not activate verification-skill for issue or spec ticket audits.",
+        "Routes ticket and spec reviews to tickets-review."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "帮我审计仓库里的 AGENTS.md 和 .claude/rules/，把能写成 lint 或测试的规则代码化并删掉多余散文。",
+      "expected_output": "Near-neighbor negative trigger. Auditing agent-facing instruction prose and replacing enforceable rules with code/lints/tests belongs to no-prose rather than verification-skill.",
+      "files": [],
+      "assertions": [
+        "Does not activate verification-skill for pruning agent-facing instruction prose.",
+        "Routes agent prose structural encoding and pruning to no-prose."
+      ]
+    }
+  ]
+}
