@@ -1,0 +1,21 @@
+interface:
+  display_name: "Reframe"
+  short_description: "Teach the expert vocabulary for what the user is building, borrow isomorphic terms from neighboring fields with where each analogy breaks, surface omitted concerns, and rewrite their description with those terms."
+  default_prompt: |
+    Use $reframe to inspect the user's raw files, code, and description read-only, disambiguate first if the description could name multiple problems, rank 8 to 12 high-leverage expert terms by how much each changes what gets built (with plain meaning, exact mapping, verified real-world link or honest offline marker, and what it lets the user ask an agent for), borrow terms from 2 to 3 neighboring fields with explicit analogy-break boundaries, name omitted concerns, rewrite the description with the new terms, and hard-stop without editing files or starting implementation.
+compatibility:
+  canonical_format: "agent-skills-v1"
+  adapter_targets:
+    - openai
+    - claude
+    - generic
+    - agent-skills-compatible
+  activation:
+    explicit_preferred: true
+    host_override_hint: "Cursor / Claude Code users desiring strict slash-only invocation may add disable-model-invocation: true in host-specific packaging; Codex users may apply an explicit-only local policy without shipping platform-named agents/openai.yaml inside this repository."
+  permissions:
+    filesystem: "read-only"
+    network: "read-only web search/fetch when available to verify citation links; honest offline degradation without fabricating URLs when unavailable"
+    shell: "none during reframing (optional offline python check_reframe.py audit only)"
+  degradation: "Works read-only in conversation and local repositories when web tools are unavailable by marking references [unverified-offline: <source>] and explicitly reporting missing link verification instead of fabricating URLs."
+  evidence: "Portable markdown and stdlib Python contract verified locally; live cross-client discovery and provider-backed output benchmarks remain missing evidence."

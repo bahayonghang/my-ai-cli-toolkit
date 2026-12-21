@@ -1,0 +1,252 @@
+{
+  "ok": true,
+  "threshold": 0.49,
+  "description_concepts": [
+    "cross_domain_and_framing",
+    "expert_vocabulary",
+    "reframe_action",
+    "slash_name"
+  ],
+  "missing_description_concepts": [],
+  "summary": {
+    "total": 19,
+    "passed": 19,
+    "false_positive": 0,
+    "false_negative": 0,
+    "pass_rate": 1.0
+  },
+  "failures": [],
+  "results": {
+    "should_trigger": [
+      {
+        "prompt": "/reframe",
+        "family": "slash-bare",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.5,
+        "matched_concepts": [
+          "reframe_action",
+          "slash_name"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "/reframe 设置页有的字段改完立刻保存，有的要点提交才保存，用户经常丢编辑",
+        "family": "zh-slash-settings-example",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.5,
+        "matched_concepts": [
+          "reframe_action",
+          "slash_name"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "我不知道这东西在业内专业叫什么，帮我找专业术语并重写这段需求描述",
+        "family": "zh-unknown-terminology-rewrite",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.75,
+        "matched_concepts": [
+          "cross_domain_and_framing",
+          "expert_vocabulary",
+          "reframe_action"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "这段架构描述一直打不到点子上，帮我换一套专家术语和跨领域同构词重新写一下",
+        "family": "zh-missing-concept-cross-domain",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.75,
+        "matched_concepts": [
+          "cross_domain_and_framing",
+          "expert_vocabulary",
+          "reframe_action"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "先读一下 src/sync/，看看邻近领域怎么解决这类同构问题，教我这套行业标准叫法和术语",
+        "family": "zh-grounded-neighboring-fields",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.75,
+        "matched_concepts": [
+          "cross_domain_and_framing",
+          "expert_vocabulary",
+          "reframe_action"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Name this technical concept behind what we are building and teach me the expert vocabulary",
+        "family": "en-name-this-vocabulary",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.75,
+        "matched_concepts": [
+          "cross_domain_and_framing",
+          "expert_vocabulary",
+          "reframe_action"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Teach me the expert terms and neighboring fields analogy for this brief, then rewrite my description",
+        "family": "en-terms-analogy-rewrite",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.75,
+        "matched_concepts": [
+          "cross_domain_and_framing",
+          "expert_vocabulary",
+          "reframe_action"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "/reframe before planning, read src/cache.ts and give me the domain vocabulary",
+        "family": "en-slash-grounded",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.75,
+        "matched_concepts": [
+          "expert_vocabulary",
+          "reframe_action",
+          "slash_name"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "帮我用 reframe 给这个调度器问题找套专业术语和邻近领域借词",
+        "family": "bilingual-mixed",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "cross_domain_and_framing",
+          "expert_vocabulary",
+          "reframe_action",
+          "slash_name"
+        ],
+        "negative_pattern": null
+      }
+    ],
+    "should_not_trigger": [
+      {
+        "prompt": "帮我把这段产品发布稿润色改写得更有说服力，去掉 AI 味",
+        "family": "prose-polishing",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "润色"
+      },
+      {
+        "prompt": "把这篇英文架构博客翻译成自然流畅的简体中文",
+        "family": "translation",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "翻译成"
+      },
+      {
+        "prompt": "总结一下这份会议纪要的三个核心结论给我看",
+        "family": "meeting-summary",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "总结一下"
+      },
+      {
+        "prompt": "在 src/sync/worker.ts 第 42 行把重试超时改成 5000ms 并跑单元测试",
+        "family": "well-specified-routine-edit",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "跑单元测试"
+      }
+    ],
+    "near_neighbor": [
+      {
+        "prompt": "动手前先用你自己的话复述一遍我的目标和要解决的问题，确认没偏再开工",
+        "family": "in-your-own-words",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "用你自己的话"
+      },
+      {
+        "prompt": "用 grilling 按设计树逐轮拷问我这个系统方案，把所有分支问透",
+        "family": "grilling-design-tree",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "grilling"
+      },
+      {
+        "prompt": "帮我更新仓库里的 GLOSSARY.md 并写一篇 docs/adr/ 记录为什么选 Event Sourcing",
+        "family": "persistent-domain-modeling",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "glossary md"
+      },
+      {
+        "prompt": "审查一下我当前工作区改动和这个 PR 的代码风险，做一次交叉评审",
+        "family": "cross-review",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "审查一下"
+      },
+      {
+        "prompt": "审阅一下 GitHub Issues 里的父子票据和验收标准有没有缺口",
+        "family": "tickets-review",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "审阅一下"
+      },
+      {
+        "prompt": "用 laoyeye 的跨域借鉴给我做一轮通用思考灵感和最小可逆实验",
+        "family": "laoyeye-cross-domain",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "laoyeye"
+      }
+    ]
+  }
+}
