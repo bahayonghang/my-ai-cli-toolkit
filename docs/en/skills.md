@@ -1,6 +1,6 @@
 # Skills
 
-`skills/` is the first-party skill catalog. The generated catalog currently indexes **5 categories and 26 skills**; every entry has its own detail page.
+`skills/` is the first-party skill catalog. The generated catalog currently indexes **5 categories and 27 skills**; every entry has its own detail page.
 
 ## Quick install
 
@@ -40,13 +40,14 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill '<skill-name>
 
 ### Development Workflows
 
-`development-workflows` · 8 skills
+`development-workflows` · 9 skills
 
 - [cross-review](/en/skills/development-workflows/cross-review) — Use when the user asks to review code: uncommitted changes, the whole repo, a commit, a branch baseline or a GitHub PR (审查一下我的改动、帮我审查这个 PR).
 - [design-atlas](/en/skills/development-workflows/design-atlas) — Offline UI catalog of 205 design languages (84 brands, 70 styles, 50 themes, 1 scene).
 - [html-artifact](/en/skills/development-workflows/html-artifact) — Create self-contained HTML artifacts (single-file by default, split bundles when oversized) for complex, reviewable, or shareable work outputs.
 - [in-your-own-words](/en/skills/development-workflows/in-your-own-words) — Restate in your own words what you think the user's goals are, what underlying problem they are trying to solve, what observable success looks like, and any high-leverage assumptions or open forks, then stop for confirmation before editing files or acting.
 - [matt-implement-prompt](/en/skills/development-workflows/matt-implement-prompt) — Compile Matt Pocock workflow specs and tracer-bullet tickets (GitHub Issues or local .scratch issues) into a self-contained, pointer-driven fresh-session execution prompt with branch-or-worktree isolation, TDD, code-review, CI verification gates, split atomic commits, base-branch-aware delivery (dev direct merge vs main/master PR merge & sync), and commit-linked remote issue-closing protocol.
+- [reframe](/en/skills/development-workflows/reframe) — Teach the expert vocabulary for what the user is building, borrow isomorphic terms from neighboring fields (with where each analogy breaks), surface omitted concerns, and rewrite the user's description with those terms so downstream prompts and plans land in the right literature.
 - [rust-build-optimization](/en/skills/development-workflows/rust-build-optimization) — Use when a Rust or Cargo build is slow and the user wants it diagnosed or sped up: profiling compile times with cargo --timings or -Zself-profile, finding whether the bottleneck is dependencies, codegen/LLVM, linking, or one oversized crate, and applying targeted fixes such as faster linkers (lld, mold, wild), incremental compilation, dev/release profile tuning, workspace splitting, Cranelift, the nightly parallel frontend, or CI caching with sccache.
 - [tickets-review](/en/skills/development-workflows/tickets-review) — Review GitHub Issues or local .scratch spec tickets against code, tests, dependencies and acceptance criteria.
 - [trellis-plan-review](/en/skills/development-workflows/trellis-plan-review) — Independent review of Trellis task planning artifacts. Treats the selected task and its recursive current or archived children as one review scope, verifies repository claims and path:line citations against code, traces every acceptance-criterion clause to a requirement and design mechanism, rechecks arithmetic and units, writes one combined evidence-backed Markdown report under the reviewed project's .trellis/reviews directory, and returns one copyable handoff prompt. Compares the plan with the real diff after the task starts.
