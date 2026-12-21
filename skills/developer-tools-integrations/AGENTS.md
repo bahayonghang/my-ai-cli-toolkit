@@ -2,9 +2,9 @@
 
 House standard for the skills in this directory: `agent-skill-review`,
 `codex-context-improver`, `ast-grep`,
-`file-sorter`, `image-to-ui-skill`, `ripgrep`,
+`file-sorter`, `image-to-ui-skill`, `no-prose`, `ripgrep`,
 `skill-session-review`, `storage-analyzer`, `windows-dev-process-cleanup`. These skills package
-agent-tooling capabilities (auditing guidance files, structural search,
+agent-tooling capabilities (auditing guidance files, structurally encoding and ablation-pruning agent prose, structural search,
 local file review plans, named-skill session review, disk hotspot reports). They drifted apart on script paths, evals, and
 interface files; new or edited skills here should match the conventions below so
 the suite does not drift again. This file mirrors
@@ -33,7 +33,7 @@ older reference.
 - Bundled scripts self-locate via `Path(__file__)`, so only the script _path_ must
   resolve. Keep the Windows-friendly interpreter fallback (`python` / `py -3`)
   that `file-sorter` shows; do not assume a single interpreter name.
-- `file-sorter`, `skill-session-review`, and `storage-analyzer` ship scripts. The
+- `file-sorter`, `no-prose`, `skill-session-review`, and `storage-analyzer` ship scripts. The
   remaining read/audit skills may omit scripts. Every first-party skill still has at least one test
   collected by `just node-test` or `just python-test`.
 
@@ -52,6 +52,7 @@ bare `Bash` when the skill only runs a known command family.
 | file-sorter                | `Read, Glob, Grep, Bash(python *), Bash(py *)`                      | scans one folder; apply --execute only after plan approval |
 | storage-analyzer           | `Read, Glob, Grep, Bash(python *), Bash(py *)`                      | hotspot scan and static HTML; server.py trash only after this-turn path approval |
 | image-to-ui-skill          | `Read, Write, Edit, Bash, Glob, Grep`                               | recreates UI from references: generates image2 assets, writes demo code, runs scripts/screenshots |
+| no-prose                   | `Read, Glob, Grep, Edit, Write, Bash`                               | defaults read-only audit with inventory/blinding helper; writes structural lint/test replacements and prose prunes only when authorized |
 | ripgrep                    | `Read, Glob, Grep, Bash, Write`                                      | runs rg, writes pattern/config files         |
 | skill-session-review       | `Read, Glob, Grep, Bash(python *), Bash(py *), Bash(git rev-parse *), Bash(git check-ignore *)` | scans local sessions; after exact confirmation, independent helpers govern the repo-root `.gitignore` and one payload at a time in the fixed report subtree, proof-clean the review JSON, and open HTML only after both reports succeed |
 
