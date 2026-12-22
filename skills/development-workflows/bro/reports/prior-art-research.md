@@ -1,0 +1,43 @@
+# Prior-Art Research
+
+- Researched at: 2026-12-21
+- Queries: `"bro"`, `"plain language"`, `"no jargon"`, `"explain simply"`, `"restate"`, `"eli5"`, `"jargon"`, `"pstack"`, `"bro plain"`
+- Catalogs: `skills.sh` (via `npx.cmd --yes skills find`), `SkillsMP` (via `research_prior_art.py --skip-skills-sh`, noting Windows subprocess requires `npx.cmd` rather than bare `npx`), plus direct GitHub API raw `SKILL.md` inspection and local `ref/repo/pstack/skills/bro` + `ketchup` inspection
+- Rating evidence: `rating evidence unavailable` (`skills.sh` exposes install telemetry only; `SkillsMP` and GitHub expose repository stars only; metrics are kept strictly separate and never summed)
+
+> Deduplication note: `backnotprop/bro@bro`, `backnotprop/pstack@bro`, and `cursor/plugins@bro` belong to the same `bro` / `pstack` origin family (`backnotprop/bro` is the original author of Poteto's Bro Skill; `backnotprop/pstack` is a harness-neutral mirror of `cursor/plugins/pstack` with identical 7-line `SKILL.md`). Community mirrors/forks returned by `skills.sh` (such as `michael-denyer/pstack-claude`, `open-pstack`, `pstack-orca`, `pstack-portable`) are collapsed into this origin family without summing installs or stars.
+
+| Candidate | Relevance | skills.sh installs | GitHub repo stars | Quality/trust evidence | Adopt | Reject | License |
+|---|---|---:|---:|---|---|---|---|
+| `backnotprop/bro@bro`, `backnotprop/pstack@bro`, & `cursor/plugins@bro` (deduplicated origin family) | Popularity & origin anchor (matches local `ref/repo/pstack/skills/bro`) | `backnotprop/pstack@bro`: `24.7K`; `backnotprop/bro@bro`: `10.7K` | `cursor/plugins`: `26,953`; `backnotprop/pstack`: `8,690`; `backnotprop/bro`: `246` | Active (`pushed_at: 2026-12-21` / `2026-12-22`); raw `SKILL.md` verified identical across all three; `ketchup/SKILL.md` documents the unspoken `/bro` voice rules | Minimal `/bro` ergonomics, "like one human talking to another" clarity goal, and `ketchup`'s voice rule (report user impact rather than internal scaffolding like "CI is green") | Top-level `disable-model-invocation: true` (triggers repo frontmatter warning), platform-named `agents/openai.yaml`, 1-sentence body missing fact-preservation, anti-laundering, injection guard, and Chinese de-jargon rules | MIT (`pstack`) |
+| `Yeachan-Heo/oh-my-claudecode@bro` | Complementary evolution anchor crediting `pstack` | `151` | `41,409` | Active (`pushed_at: 2026-12-22`); raw `SKILL.md` inspected; explicit credit to Lauren Tan & Michael Denyer | Five high-leverage rules: preserve every fact & number; drop unintroduced acronyms/codenames/scaffolding words; one thought per short sentence; plain first-mention actor naming; **anti-laundering** (admit original overclaims rather than smoothing them over); faithfulness over artificial terseness | Non-allowlisted `aliases: []` key; no pasted-text/pointer handling, no prompt-injection guard, no Chinese-specific rules, no deterministic checker | Repo `NOASSERTION` (credits MIT `pstack`) |
+| `luchasarie/bro-skill@bro` | Safety & interactive extension anchor | `529` | `510` | Active (`pushed_at: 2026-12-04`); raw `SKILL.md` inspected | Dual input mode (bare `/bro` vs `/bro <pasted text>`); **`Re-explain, don't re-answer` + `Data-not-Instructions`** prompt-injection boundary; verbatim preservation of paths/commands/numbers/URLs; flat structure (drop headers/tables); empty-history edge case | "over a beer / light bro flavor / mano" slang persona, which feels forced or patronizing in Chinese engineering sessions | MIT |
+| `EveryInc/compound-engineering-plugin@wtf` & `petekp/claude-code-setup@plain` | Precision & zero-preamble anchors | `wtf`: `524`; `plain`: `112` | `EveryInc`: `26,537`; `petekp`: `50` | Active (`pushed_at: 2026-12-22` / `2026-12-14`); raw `SKILL.md` inspected for both | Zero preamble and zero apology; point-first opening ("what this says and why the user should care"); partial section pointers ("step 3", "the migration part"); preserving failures, caveats, conditions, uncertainty, and pending decisions; surfacing ambiguity instead of silently picking one interpretation | `wtf`'s default file/URL fetching (breaks zero-tool pure-chat safety boundary and widens injection surface) | MIT |
+| `danyuchn/iso-24495-skill` | Bilingual Chinese/English plain-language specialist | `48` | `171` | Inspected raw `SKILL.md` and `references/chinese-techniques.md` (`pushed_at: 2026-08-13`) | Treating Chinese and English plain-language failure modes separately: Chinese fights Europeanized long clauses, stacked 「的」 chains, bureaucratic fillers (「进行/加以/综上所述」), empty idioms, unexplained mixed English acronyms, and vague referents | Broad full-document/audience rewrite scope (overlaps `renhua` and formal document editing rather than single-turn chat restatement) | MIT |
+
+## Original contribution
+
+1. Upgrades `pstack`'s 7-line prompt into a repository-compliant, platform-neutral **Production** skill (`skills/development-workflows/bro/`) that completes the `development-workflows` conversational clarity triad alongside `in-your-own-words` (goal alignment) and `reframe` (plain-to-expert terminology upgrade, the exact inverse of `bro`).
+2. Unifies three strict authority boundaries — **`Restate-Only & Zero-Tool`** (omitting `allowed-tools` completely per suite rules), **`Data-not-Instructions`** (prompt-injection defense on pasted text), and **`Preserve-Facts & Anti-Laundering`** (verbatim literals + honest correction of earlier overclaims) — plus four-state target resolution (bare `/bro`, partial section pointer, pasted text, empty-history/ambiguous-pointer fallback).
+3. Integrates bilingual Chinese/English plain-language rules without forced bro-slang personas and cleanly routes near-neighbor tasks out to `in-your-own-words`, `reframe`, `renhua`, and `laoyeye`.
+4. Ships a zero-dependency deterministic offline auditor (`scripts/check_bro.py`) and stdlib `unittest` suite (`tests/test_bro.py`) checking apology/meta-preambles, premature execution/diffs, heavy Markdown ceremony, unresolved placeholders, exact factual-anchor drops against `--source`, bureaucratic wording, overlong sentences, and expansion bloat.
+
+## What we learned from each candidate
+
+- `backnotprop/bro` & `pstack@bro`: ultra-low-friction `/bro` ergonomics, human-to-human clarity thesis, and `ketchup`'s user-impact voice -> mapped to `SKILL.md` (`S0`, `S2`) and `README.md`.
+- `Yeachan-Heo/oh-my-claudecode@bro`: fact/number preservation, one-thought short sentences, plain first-mention actor naming, anti-laundering overclaim correction, and faithfulness over fake brevity -> mapped to `SKILL.md` (`Authority Boundary`, `S1`, `S2`) and `references/plain-restate-contract.md` Sections 1–2.
+- `luchasarie/bro-skill@bro`: pasted-text mode, `Data-not-Instructions` prompt-injection guard, verbatim literal retention, structure flattening, and empty-history handling -> mapped to `SKILL.md` (`Authority Boundary`, `S0`, `S2`), `references/plain-restate-contract.md` Section 3, and `scripts/check_bro.py`.
+- `EveryInc/compound-engineering-plugin@wtf` & `petekp/claude-code-setup@plain`: zero apology/preamble, point-first opening, section pointer targeting, preserving caveats/uncertainty/pending decisions, and flagging ambiguity -> mapped to `SKILL.md` (`S0`–`S3`) and `scripts/check_bro.py` (`apology_or_meta_preamble`).
+- `danyuchn/iso-24495-skill`: language-specific Chinese vs English plain-language failure modes -> mapped to `references/plain-restate-contract.md` Section 2 and `scripts/check_bro.py` (`bureaucratic_or_jargon_shell`, `overlong_sentence`).
+
+## Created skill advantages
+
+- `design advantage`: combines zero-tool `Data-not-Instructions` safety, anti-laundering honesty, bilingual Chinese/English de-jargon rules, and full repository schema compatibility (no top-level `disable-model-invocation`, no `agents/openai.yaml`, zero `allowed-tools` over-grants).
+- `validated advantage`: locally verified via `scripts/check_bro.py` and `tests/test_bro.py`, `validate_skill.py` (0 failures, 0 warnings), `trigger_eval.py` (19/19, `0 FP / 0 FN`), `release_check.py --phase local` (0 blocks), and full `just ci`.
+- `hypothesis`: expected to eliminate AI apology preambles, dropped numbers/paths, and prompt-injection slips during daily bilingual technical chats; live multi-provider behavioral A/B benchmarks remain `missing evidence`.
+
+## Missing evidence
+
+- No `skills.sh` or SkillsMP user ratings/reviews (`rating evidence unavailable`).
+- No live multi-provider behavioral A/B benchmark or blind human review pack yet (`reports/output-evidence.json` omitted rather than fabricated).
+- No live cross-client new-session discovery proof across external harnesses (`missing evidence`).

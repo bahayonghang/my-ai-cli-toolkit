@@ -1,0 +1,161 @@
+{
+  "note": "bro 0.1.0 trigger boundary. Covers explicit /bro (bare, section pointer, pasted text) and natural Chinese/English requests to restate a dense technical reply in plain human language, while excluding pre-execution goal alignment (in-your-own-words), expert vocabulary reframing (reframe), public Chinese tech copywriting/de-AI editing (renhua), multi-layer teaching/parables/ELI5 HTML (laoyeye), general translation, article summarization, and code editing.",
+  "recommended_threshold": 0.49,
+  "description_required_concepts": [
+    "restate_action",
+    "jargon_clarity",
+    "target_message"
+  ],
+  "positive_concepts": {
+    "restate_action": [
+      "bro",
+      "restate",
+      "say it plainly",
+      "plain human language",
+      "plain language",
+      "restate that simply",
+      "说人话",
+      "大白话",
+      "重说",
+      "重新说",
+      "再说一遍",
+      "简单点说"
+    ],
+    "jargon_clarity": [
+      "no jargon",
+      "jargon",
+      "plainly",
+      "hard to follow",
+      "too technical",
+      "dense",
+      "黑话",
+      "术语",
+      "没听懂",
+      "看不懂",
+      "太绕",
+      "太专业"
+    ],
+    "target_message": [
+      "last message",
+      "reply",
+      "pasted",
+      "passage",
+      "上一条",
+      "刚才",
+      "这段",
+      "回复",
+      "报错"
+    ],
+    "slash_name": [
+      "bro"
+    ]
+  },
+  "negative_patterns": [
+    "in your own words",
+    "动手前",
+    "开工前",
+    "复述目标",
+    "reframe",
+    "专业叫法",
+    "专业术语",
+    "跨领域",
+    "renhua",
+    "去 ai 味",
+    "推文",
+    "推特",
+    "公众号",
+    "润色",
+    "laoyeye",
+    "双层解释",
+    "自测题",
+    "寓言",
+    "eli5",
+    "html",
+    "翻译成",
+    "总结这篇",
+    "直接改代码",
+    "帮我修"
+  ],
+  "should_trigger": [
+    {
+      "text": "/bro",
+      "family": "slash-bare"
+    },
+    {
+      "text": "/bro 刚才第 3 步迁移那段我没听懂，用大白话重说一遍",
+      "family": "zh-slash-pointer"
+    },
+    {
+      "text": "/bro Reconciliation loop exited with non-idempotent state drift on shard 4 after quorum lease timeout (503).",
+      "family": "en-slash-pasted"
+    },
+    {
+      "text": "说人话，你上一条回复术语太多我完全没听懂",
+      "family": "zh-plain-last-reply"
+    },
+    {
+      "text": "别用黑话了，把刚才那段回复用大白话再说一遍，简单点说",
+      "family": "zh-no-jargon-restate"
+    },
+    {
+      "text": "刚才那条报错分析太绕太专业了，用人话重新说一遍到底怎么回事",
+      "family": "zh-dense-error-restate"
+    },
+    {
+      "text": "Say it plainly — restate your last message in plain human language with no jargon",
+      "family": "en-restate-last-message"
+    },
+    {
+      "text": "That reply was too technical and hard to follow, restate that simply without jargon",
+      "family": "en-too-technical"
+    },
+    {
+      "text": "用 /bro 把刚才回复里这段话重说一遍，no jargon，保留数字和命令就行",
+      "family": "bilingual-mixed"
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "text": "帮我把这篇技术文章润色一下，去 AI 味，发公众号和推特用",
+      "family": "renhua-public-post"
+    },
+    {
+      "text": "把这段英文架构说明翻译成自然流畅的简体中文",
+      "family": "general-translation"
+    },
+    {
+      "text": "帮我总结这篇文章的三个核心观点并列个提纲",
+      "family": "long-doc-summary"
+    },
+    {
+      "text": "直接改代码，把 src/auth.ts 第 42 行的超时从 5s 改成 10s 然后跑单测",
+      "family": "routine-code-edit"
+    },
+    {
+      "text": "帮我修一下登录接口返回 503 的 bug，找到根因后顺手把单测补上",
+      "family": "bug-fix-execution"
+    }
+  ],
+  "near_neighbor": [
+    {
+      "text": "动手前先用你自己的话复述目标和要解决的问题，确认没理解偏再开工",
+      "family": "in-your-own-words-alignment"
+    },
+    {
+      "text": "我不知道这套机制业内专业叫什么，用 reframe 帮我换专业术语和跨领域同构词重写需求",
+      "family": "reframe-expert-vocab"
+    },
+    {
+      "text": "用双层解释给我讲透 Raft 共识协议，最后出三道自测题考考我",
+      "family": "laoyeye-two-layer-quiz"
+    },
+    {
+      "text": "用 eli5 画一个大图少字的 HTML 页面给我讲解事件循环机制",
+      "family": "laoyeye-visual-eli5"
+    },
+    {
+      "text": "用 renhua 把这段模型评测草稿改得像本人写的，发推特推文用，保留技术词",
+      "family": "renhua-twitter-draft"
+    }
+  ]
+}

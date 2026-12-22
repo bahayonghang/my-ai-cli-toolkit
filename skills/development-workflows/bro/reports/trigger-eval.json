@@ -1,0 +1,259 @@
+{
+  "ok": true,
+  "threshold": 0.49,
+  "description_concepts": [
+    "jargon_clarity",
+    "restate_action",
+    "slash_name",
+    "target_message"
+  ],
+  "missing_description_concepts": [],
+  "summary": {
+    "total": 19,
+    "passed": 19,
+    "false_positive": 0,
+    "false_negative": 0,
+    "pass_rate": 1.0
+  },
+  "failures": [],
+  "results": {
+    "should_trigger": [
+      {
+        "prompt": "/bro",
+        "family": "slash-bare",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.5,
+        "matched_concepts": [
+          "restate_action",
+          "slash_name"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "/bro 刚才第 3 步迁移那段我没听懂，用大白话重说一遍",
+        "family": "zh-slash-pointer",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "jargon_clarity",
+          "restate_action",
+          "slash_name",
+          "target_message"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "/bro Reconciliation loop exited with non-idempotent state drift on shard 4 after quorum lease timeout (503).",
+        "family": "en-slash-pasted",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.5,
+        "matched_concepts": [
+          "restate_action",
+          "slash_name"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "说人话，你上一条回复术语太多我完全没听懂",
+        "family": "zh-plain-last-reply",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.75,
+        "matched_concepts": [
+          "jargon_clarity",
+          "restate_action",
+          "target_message"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "别用黑话了，把刚才那段回复用大白话再说一遍，简单点说",
+        "family": "zh-no-jargon-restate",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.75,
+        "matched_concepts": [
+          "jargon_clarity",
+          "restate_action",
+          "target_message"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "刚才那条报错分析太绕太专业了，用人话重新说一遍到底怎么回事",
+        "family": "zh-dense-error-restate",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.75,
+        "matched_concepts": [
+          "jargon_clarity",
+          "restate_action",
+          "target_message"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Say it plainly — restate your last message in plain human language with no jargon",
+        "family": "en-restate-last-message",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.75,
+        "matched_concepts": [
+          "jargon_clarity",
+          "restate_action",
+          "target_message"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "That reply was too technical and hard to follow, restate that simply without jargon",
+        "family": "en-too-technical",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.75,
+        "matched_concepts": [
+          "jargon_clarity",
+          "restate_action",
+          "target_message"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "用 /bro 把刚才回复里这段话重说一遍，no jargon，保留数字和命令就行",
+        "family": "bilingual-mixed",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "jargon_clarity",
+          "restate_action",
+          "slash_name",
+          "target_message"
+        ],
+        "negative_pattern": null
+      }
+    ],
+    "should_not_trigger": [
+      {
+        "prompt": "帮我把这篇技术文章润色一下，去 AI 味，发公众号和推特用",
+        "family": "renhua-public-post",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "去 ai 味"
+      },
+      {
+        "prompt": "把这段英文架构说明翻译成自然流畅的简体中文",
+        "family": "general-translation",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.25,
+        "matched_concepts": [
+          "target_message"
+        ],
+        "negative_pattern": "翻译成"
+      },
+      {
+        "prompt": "帮我总结这篇文章的三个核心观点并列个提纲",
+        "family": "long-doc-summary",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "总结这篇"
+      },
+      {
+        "prompt": "直接改代码，把 src/auth.ts 第 42 行的超时从 5s 改成 10s 然后跑单测",
+        "family": "routine-code-edit",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "直接改代码"
+      },
+      {
+        "prompt": "帮我修一下登录接口返回 503 的 bug，找到根因后顺手把单测补上",
+        "family": "bug-fix-execution",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "帮我修"
+      }
+    ],
+    "near_neighbor": [
+      {
+        "prompt": "动手前先用你自己的话复述目标和要解决的问题，确认没理解偏再开工",
+        "family": "in-your-own-words-alignment",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "动手前"
+      },
+      {
+        "prompt": "我不知道这套机制业内专业叫什么，用 reframe 帮我换专业术语和跨领域同构词重写需求",
+        "family": "reframe-expert-vocab",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.25,
+        "matched_concepts": [
+          "jargon_clarity"
+        ],
+        "negative_pattern": "reframe"
+      },
+      {
+        "prompt": "用双层解释给我讲透 Raft 共识协议，最后出三道自测题考考我",
+        "family": "laoyeye-two-layer-quiz",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "双层解释"
+      },
+      {
+        "prompt": "用 eli5 画一个大图少字的 HTML 页面给我讲解事件循环机制",
+        "family": "laoyeye-visual-eli5",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "eli5"
+      },
+      {
+        "prompt": "用 renhua 把这段模型评测草稿改得像本人写的，发推特推文用，保留技术词",
+        "family": "renhua-twitter-draft",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.25,
+        "matched_concepts": [
+          "target_message"
+        ],
+        "negative_pattern": "renhua"
+      }
+    ]
+  }
+}
