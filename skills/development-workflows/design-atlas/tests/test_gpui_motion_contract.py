@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import os
 import re
 import sys
 import unittest
@@ -16,6 +15,7 @@ if str(TESTS_DIR) not in sys.path:
 from _contract_helpers import (  # noqa: E402
     SKILL_ROOT,
     assert_clean_room_and_anti_doxxing,
+    assert_files_utf8_lf_no_trailing_whitespace,
 )
 
 REFERENCES = SKILL_ROOT / "references"
@@ -504,19 +504,13 @@ class GpuiMotionContractTests(unittest.TestCase):
             self.assertIn("motion", rows[0].lower())
 
     def test_touched_files_hygiene_and_clean_room(self) -> None:
-        for path in (GPUI_SPEC, SELF_TEST):
-            rel = path.relative_to(SKILL_ROOT).as_posix()
-            with self.subTest(file=rel):
-                raw = path.read_bytes()
-                self.assertNotIn(b"\r", raw.replace(b"\r\n", b"\n"), f"{rel} has bare CR bytes")
-                if os.name != "nt":
-                    self.assertNotIn(b"\r\n", raw, f"{rel} must use LF line endings")
-                text = raw.decode("utf-8").replace("\r\n", "\n")
-                self.assertTrue(text.endswith("\n"), f"{rel} must end with a single newline")
-                self.assertFalse(text.endswith("\n\n"), f"{rel} must not end with blank lines")
-                for idx, line in enumerate(text.splitlines(), start=1):
-                    self.assertEqual(line, line.rstrip(" \t"), f"{rel}:{idx} has trailing whitespace")
-
+        assert_files_utf8_lf_no_trailing_whitespace(
+            self,
+            (
+                GPUI_SPEC.relative_to(SKILL_ROOT).as_posix(),
+                SELF_TEST.relative_to(SKILL_ROOT).as_posix(),
+            ),
+        )
         assert_clean_room_and_anti_doxxing(self)
 
 

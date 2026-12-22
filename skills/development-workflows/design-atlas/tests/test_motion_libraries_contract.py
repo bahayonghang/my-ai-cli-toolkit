@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 import subprocess
 import sys
@@ -18,9 +17,17 @@ if str(TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(TESTS_DIR))
 
 from _contract_helpers import (  # noqa: E402
+    BASELINE_ALL_CATALOG_MANIFEST_SHA256,
+    BASELINE_ALL_ENTRIES_MANIFEST_SHA256,
+    BASELINE_FIRST_PARTY_MANIFEST_SHA256,
+    BASELINE_INDEX_SHA256,
+    BASELINE_OVERLAYS_MANIFEST_SHA256,
     SKILL_ROOT,
     assert_adr_0010_and_glossary,
     assert_clean_room_and_anti_doxxing,
+    assert_files_utf8_lf_no_trailing_whitespace,
+    inline_targets,
+    manifest_sha256,
 )
 
 SCRIPTS_DIR = SKILL_ROOT / "scripts"
@@ -66,13 +73,6 @@ EXPECTED_SIGNAL_KEYS = {
     "notes",
 }
 
-# Exact SHA-256 baseline digests matching the 0.16.0 / 0.17.0 release catalog (205 visible / 206 total).
-BASELINE_INDEX_SHA256 = "fbc584fab9406f4246a4888dac8aa8e114fa2f89ed974f8c02829672346cfe71"
-BASELINE_ALL_ENTRIES_MANIFEST_SHA256 = "65548a79666db268ff5876108406671827e62a354092bfa8c60aa4d274872732"
-BASELINE_FIRST_PARTY_MANIFEST_SHA256 = "32f3696d4188cd5c22f38ae8cd717ad013442e590458ff07349a415d20302422"
-BASELINE_OVERLAYS_MANIFEST_SHA256 = "13435e574f4bdd7becc5d3667beaf3b36022aabd29808724fa24763aeb1e884c"
-BASELINE_ALL_CATALOG_MANIFEST_SHA256 = "ca6be31d1e088d748e70cfc28f937a08512c90fa5f54040ddba13e62e3f7c31c"
-
 UNANCHORED_HYPE_PATTERNS = (
     re.compile(r"高级感"),
     re.compile(r"赏心悦目"),
@@ -81,26 +81,13 @@ UNANCHORED_HYPE_PATTERNS = (
 )
 
 
-def inline_targets(text: str) -> list[str]:
-    return re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", text)
-
-
-def manifest_sha256(paths: list[Path], base: Path) -> str:
-    h = hashlib.sha256()
-    relative_paths = (p.relative_to(base).as_posix() for p in paths)
-    for rel in sorted(relative_paths, key=lambda name: (name.casefold(), name)):
-        p = base / rel
-        digest = hashlib.sha256(p.read_bytes()).hexdigest()
-        h.update(f"{rel}\0{digest}\n".encode("utf-8"))
-    return h.hexdigest()
-
-
 def run_cli(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, str(CLI), *args],
         capture_output=True,
         text=True,
         encoding="utf-8",
+        errors="replace",
     )
 
 
@@ -361,20 +348,20 @@ class MotionLibrariesContractTests(unittest.TestCase):
         self.assertEqual(manifest_sha256(overlay_paths, CATALOG), BASELINE_OVERLAYS_MANIFEST_SHA256)
         self.assertEqual(manifest_sha256(all_files, CATALOG), BASELINE_ALL_CATALOG_MANIFEST_SHA256)
 
-    def test_touched_files_are_utf8_lf_without_trailing_whitespace_and_clean_room_holds(self) -> None:
-        for relative in ALL_TOUCHED_FILES:
-            path = SKILL_ROOT / relative
-            with self.subTest(file=relative):
-                raw = path.read_bytes()
-                self.assertNotIn(b"\r", raw.replace(b"\r\n", b"\n"), f"{relative} has bare CR bytes")
-                if os.name != "nt":
-                    self.assertNotIn(b"\r\n", raw, f"{relative} must use LF line endings")
-                text = raw.decode("utf-8").replace("\r\n", "\n")
-                self.assertTrue(text.endswith("\n"), f"{relative} must end with a single newline")
-                self.assertFalse(text.endswith("\n\n"), f"{relative} must not have extra trailing blank lines")
-                for idx, line in enumerate(text.splitlines(), start=1):
-                    self.assertEqual(line, line.rstrip(" \t"), f"{relative}:{idx} has trailing whitespace")
+    def test_motion_doc_external_evidence_anchors_and_reference_links(self) -> None:
+        text = MOTION_DOC.read_text(encoding="utf-8")
+        self.assertIn("Last verified: 2026-12-22 against", text)
+        defs = dict(re.findall(r"(?m)^\[([a-z0-9-]+)\]:\s+(\S+)\s*$", text))
+        self.assertGreaterEqual(len(defs), 11, "Expected >= 11 primary-source and precedent reference links")
+        used = set(re.findall(r"\]\[([a-z0-9-]+)\]", text))
+        self.assertEqual(used - set(defs), set(), "Undefined reference-style link in motion-libraries.md")
+        self.assertEqual(set(defs) - used, set(), "Unused reference-style link in motion-libraries.md")
+        for label, url in defs.items():
+            with self.subTest(ref_link=label):
+                self.assertTrue(url.startswith("https://"), f"{label} must use https://")
 
+    def test_touched_files_are_utf8_lf_without_trailing_whitespace_and_clean_room_holds(self) -> None:
+        assert_files_utf8_lf_no_trailing_whitespace(self, ALL_TOUCHED_FILES)
         assert_clean_room_and_anti_doxxing(self)
 
 

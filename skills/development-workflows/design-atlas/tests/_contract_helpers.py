@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import os
 import re
 import unittest
 from pathlib import Path
@@ -11,6 +13,63 @@ REPO_ROOT = SKILL_ROOT.parents[2]
 ADR_0008_PATH = REPO_ROOT / "docs" / "adr" / "0008-workbench-sidebar-architecture-and-da12-gate.md"
 ADR_0010_PATH = REPO_ROOT / "docs" / "adr" / "0010-web-motion-libraries-gpui-baseline-and-da13-gate.md"
 GLOSSARY_PATH = REPO_ROOT / "GLOSSARY.md"
+
+BASELINE_INDEX_SHA256 = "fbc584fab9406f4246a4888dac8aa8e114fa2f89ed974f8c02829672346cfe71"
+BASELINE_ALL_ENTRIES_MANIFEST_SHA256 = "65548a79666db268ff5876108406671827e62a354092bfa8c60aa4d274872732"
+BASELINE_FIRST_PARTY_MANIFEST_SHA256 = "32f3696d4188cd5c22f38ae8cd717ad013442e590458ff07349a415d20302422"
+BASELINE_OVERLAYS_MANIFEST_SHA256 = "13435e574f4bdd7becc5d3667beaf3b36022aabd29808724fa24763aeb1e884c"
+BASELINE_ALL_CATALOG_MANIFEST_SHA256 = "ca6be31d1e088d748e70cfc28f937a08512c90fa5f54040ddba13e62e3f7c31c"
+
+LOCKED_0120_DESC_TOKENS = (
+    "205",
+    "70 styles",
+    "纸墨",
+    "Flexoki",
+    "GPUI",
+    "Scandinavian",
+    "北欧",
+    "轻盈毛玻璃",
+    "BI",
+    "DESIGN.md",
+    "AI slop",
+    "去 AI 模板味",
+    "native-glass",
+    "Mica",
+    "Acrylic",
+    "HyperGlass",
+    "Tauri",
+    "Swift/AppKit",
+    "设置页",
+)
+
+LOCKED_0130_DESC_TOKENS = (
+    "init/validate DESIGN.md",
+    "校验 DESIGN.md",
+    "脚手架",
+    "漂移检查",
+)
+
+LOCKED_0140_DESC_TOKENS = (
+    "4px Gestalt spacing",
+    "4px 格式塔间距",
+    "微调前先查间距",
+)
+
+LOCKED_0160_DESC_TOKENS = (
+    "information hierarchy",
+    "surface tiers",
+    "focal budget",
+    "信息层级",
+    "KPI 卡",
+    "工作台层次",
+)
+
+LOCKED_0170_DESC_TOKENS = (
+    "workbench sidebar",
+    "translucent rail",
+    "工作台侧边栏",
+    "毛玻璃侧栏",
+)
 
 LOCAL_USER_PATH = re.compile(r"(?:[A-Za-z]:[\\/]+Users[\\/]|/Users/|/home/)[A-Za-z0-9._-]+")
 _FORBIDDEN_NAME = "Ar" + "gus"
@@ -103,6 +162,73 @@ def assert_adr_0010_and_glossary(case: unittest.TestCase) -> None:
     for token in ADR_0010_REQUIRED_TOKENS:
         with case.subTest(adr10_token=token):
             case.assertIn(token, adr10)
+
+
+def inline_targets(text: str) -> list[str]:
+    return re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", text)
+
+
+def section_body(text: str, heading: str) -> str:
+    match = re.search(
+        rf"^{re.escape(heading)}\n(?P<body>.*?)(?=^## |\Z)",
+        text,
+        re.MULTILINE | re.DOTALL,
+    )
+    assert match is not None, f"Missing section {heading}"
+    return match.group("body")
+
+
+def subsection_body(text: str, heading: str) -> str:
+    match = re.search(
+        rf"^{re.escape(heading)}\n(?P<body>.*?)(?=^### |^## |\Z)",
+        text,
+        re.MULTILINE | re.DOTALL,
+    )
+    assert match is not None, f"Missing subsection {heading}"
+    return match.group("body")
+
+
+def skill_version(text: str) -> tuple[int, int, int]:
+    match = re.search(r"^version:\s*(\d+)\.(\d+)\.(\d+)$", text, re.MULTILINE)
+    assert match is not None, "SKILL.md frontmatter version missing"
+    return tuple(int(part) for part in match.groups())  # type: ignore[return-value]
+
+
+def manifest_sha256(paths: list[Path], base: Path) -> str:
+    h = hashlib.sha256()
+    relative_paths = (p.relative_to(base).as_posix() for p in paths)
+    for rel in sorted(relative_paths, key=lambda name: (name.casefold(), name)):
+        p = base / rel
+        digest = hashlib.sha256(p.read_bytes()).hexdigest()
+        h.update(f"{rel}\0{digest}\n".encode("utf-8"))
+    return h.hexdigest()
+
+
+def assert_files_utf8_lf_no_trailing_whitespace(
+    case: unittest.TestCase,
+    relative_paths: tuple[str, ...] | list[str],
+    *,
+    root: Path = SKILL_ROOT,
+    check_bare_catalog_path_in_md: bool = False,
+) -> None:
+    bare_catalog_re = re.compile(r"(?<!<skill-dir>/)scripts/design_catalog\.py")
+    for relative in relative_paths:
+        path = root / relative
+        with case.subTest(file=relative):
+            raw = path.read_bytes()
+            case.assertNotIn(b"\r", raw.replace(b"\r\n", b"\n"), f"{relative} has bare CR bytes")
+            if os.name != "nt":
+                case.assertNotIn(b"\r\n", raw, f"{relative} must use LF line endings")
+            text = raw.decode("utf-8").replace("\r\n", "\n")
+            case.assertTrue(text.endswith("\n"), f"{relative} must end with a single newline")
+            case.assertFalse(text.endswith("\n\n"), f"{relative} must not have extra trailing blank lines")
+            for idx, line in enumerate(text.splitlines(), start=1):
+                case.assertEqual(line, line.rstrip(" \t"), f"{relative}:{idx} has trailing whitespace")
+            if check_bare_catalog_path_in_md and path.suffix == ".md":
+                case.assertIsNone(
+                    bare_catalog_re.search(text),
+                    f"{relative} must use <skill-dir>/scripts/design_catalog.py placeholder",
+                )
 
 
 def assert_clean_room_and_anti_doxxing(case: unittest.TestCase, root: Path = SKILL_ROOT) -> None:

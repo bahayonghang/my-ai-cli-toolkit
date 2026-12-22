@@ -15,10 +15,18 @@ if str(TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(TESTS_DIR))
 
 from _contract_helpers import (  # noqa: E402
+    LOCKED_0120_DESC_TOKENS,
+    LOCKED_0130_DESC_TOKENS,
+    LOCKED_0140_DESC_TOKENS,
+    LOCKED_0160_DESC_TOKENS,
+    LOCKED_0170_DESC_TOKENS,
     REPO_ROOT,
     SKILL_ROOT,
     assert_adr_0010_and_glossary,
     assert_clean_room_and_anti_doxxing,
+    section_body,
+    skill_version,
+    subsection_body,
 )
 
 EVALS_PATH = SKILL_ROOT / "evals" / "evals.json"
@@ -29,89 +37,12 @@ AUTHORING_SPEC_PATH = REPO_ROOT / ".trellis" / "spec" / "guides" / "skill-author
 # (covers prompt, expected_output, files, assertions verbatim).
 BASELINE_EVALS_1_104_SHA256 = "759c20a89c348227160f37f5359bd00ec365dd76ea80eb086e77678e84ca7007"
 
-LOCKED_0120_DESC_TOKENS = (
-    "205",
-    "70 styles",
-    "纸墨",
-    "Flexoki",
-    "GPUI",
-    "Scandinavian",
-    "北欧",
-    "轻盈毛玻璃",
-    "BI",
-    "DESIGN.md",
-    "AI slop",
-    "去 AI 模板味",
-    "native-glass",
-    "Mica",
-    "Acrylic",
-    "HyperGlass",
-    "Tauri",
-    "Swift/AppKit",
-    "设置页",
-)
-
-LOCKED_0130_DESC_TOKENS = (
-    "init/validate DESIGN.md",
-    "校验 DESIGN.md",
-    "脚手架",
-    "漂移检查",
-)
-
-LOCKED_0140_DESC_TOKENS = (
-    "4px Gestalt spacing",
-    "4px 格式塔间距",
-    "微调前先查间距",
-)
-
-LOCKED_0160_DESC_TOKENS = (
-    "information hierarchy",
-    "surface tiers",
-    "focal budget",
-    "信息层级",
-    "KPI 卡",
-    "工作台层次",
-)
-
-LOCKED_0170_DESC_TOKENS = (
-    "workbench sidebar",
-    "translucent rail",
-    "工作台侧边栏",
-    "毛玻璃侧栏",
-)
-
 NEW_0180_DESC_TOKENS = (
     "motion libraries",
     "micro-interactions",
     "动效组件库",
     "微交互",
 )
-
-
-def skill_version(text: str) -> tuple[int, int, int]:
-    m = re.search(r"^version:\s*(\d+)\.(\d+)\.(\d+)$", text, re.MULTILINE)
-    assert m is not None, "SKILL.md frontmatter version missing"
-    return tuple(int(part) for part in m.groups())  # type: ignore[return-value]
-
-
-def section_body(text: str, heading: str) -> str:
-    m = re.search(
-        rf"^{re.escape(heading)}\n(?P<body>.*?)(?=^## |\Z)",
-        text,
-        re.MULTILINE | re.DOTALL,
-    )
-    assert m is not None, f"Missing section {heading}"
-    return m.group("body")
-
-
-def subsection_body(text: str, heading: str) -> str:
-    m = re.search(
-        rf"^{re.escape(heading)}\n(?P<body>.*?)(?=^### |^## |\Z)",
-        text,
-        re.MULTILINE | re.DOTALL,
-    )
-    assert m is not None, f"Missing subsection {heading}"
-    return m.group("body")
 
 
 class Release0180EntrypointContractTests(unittest.TestCase):

@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import os
 import re
 import sys
 import unittest
@@ -16,6 +15,9 @@ if str(TESTS_DIR) not in sys.path:
 from _contract_helpers import (  # noqa: E402
     SKILL_ROOT,
     assert_clean_room_and_anti_doxxing,
+    assert_files_utf8_lf_no_trailing_whitespace,
+    inline_targets,
+    section_body,
 )
 
 REFERENCES = SKILL_ROOT / "references"
@@ -65,20 +67,6 @@ PRESERVED_OWNERSHIP_GATES = (
     "`74`",
     "`DA6`",
 )
-
-
-def inline_targets(text: str) -> list[str]:
-    return re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", text)
-
-
-def section_body(text: str, heading: str) -> str:
-    match = re.search(
-        rf"^{re.escape(heading)}\n(?P<body>.*?)(?=^## |\Z)",
-        text,
-        re.MULTILINE | re.DOTALL,
-    )
-    assert match is not None, f"Missing section {heading}"
-    return match.group("body")
 
 
 class DA13ContractTests(unittest.TestCase):
@@ -315,22 +303,11 @@ class DA13ContractTests(unittest.TestCase):
         self.assertTrue((DA13_WAIVER_DIR / "index.html").is_file())
 
     def test_touched_files_are_utf8_lf_without_trailing_whitespace_and_clean_room_holds(self) -> None:
-        bare_catalog_re = re.compile(r"(?<!<skill-dir>/)scripts/design_catalog\.py")
-        for relative in ALL_TOUCHED_FILES:
-            path = SKILL_ROOT / relative
-            with self.subTest(file=relative):
-                raw = path.read_bytes()
-                self.assertNotIn(b"\r", raw.replace(b"\r\n", b"\n"), f"{relative} has bare CR bytes")
-                if os.name != "nt":
-                    self.assertNotIn(b"\r\n", raw, f"{relative} must use LF line endings")
-                text = raw.decode("utf-8").replace("\r\n", "\n")
-                self.assertTrue(text.endswith("\n"), f"{relative} must end with a single newline")
-                self.assertFalse(text.endswith("\n\n"), f"{relative} must not have extra trailing blank lines")
-                for idx, line in enumerate(text.splitlines(), start=1):
-                    self.assertEqual(line, line.rstrip(" \t"), f"{relative}:{idx} has trailing whitespace")
-                if path.suffix == ".md":
-                    self.assertIsNone(bare_catalog_re.search(text))
-
+        assert_files_utf8_lf_no_trailing_whitespace(
+            self,
+            ALL_TOUCHED_FILES,
+            check_bare_catalog_path_in_md=True,
+        )
         assert_clean_room_and_anti_doxxing(self)
 
 

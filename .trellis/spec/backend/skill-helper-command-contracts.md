@@ -699,7 +699,7 @@ backup_existing(root)         # only after every check passed
 
 ## Scenario: design-atlas Design Contract CLI (init, validate, slop_check NOTE)
 
-Source: `design-atlas` 0.13.0 (`#127`–`#131`), extended in 0.14.0 (`#135`–`#138`), 0.16.0 (`#144`–`#147`, ADR-0006), and 0.17.0 (`#154`–`#157`, ADR-0008). Pure-stdlib contract engine in
+Source: `design-atlas` 0.13.0 (`#127`–`#131`), extended in 0.14.0 (`#135`–`#138`), 0.16.0 (`#144`–`#147`, ADR-0006), 0.17.0 (`#154`–`#157`, ADR-0008), and 0.18.0 (`#166`–`#170`, ADR-0010). Pure-stdlib contract engine in
 `skills/development-workflows/design-atlas/scripts/design_doc.py`, wired through
 `scripts/design_catalog.py`, plus non-blocking contract metadata `NOTE`s in
 `scripts/slop_check.mjs`.
@@ -801,7 +801,7 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
     `upstream-token-ref` (`WARN`) so all 205 catalog entries pass `validate`
     with exit `0`, while user-introduced dangling references remain
     `dangling-token-ref` (`ERROR`).
-- **`slop_check.mjs` non-blocking `NOTE` & `DA9`/`DA10`/`DA11`/`DA12` registration contract**:
+- **`slop_check.mjs` non-blocking `NOTE` & `DA9`/`DA10`/`DA11`/`DA12`/`DA13` registration contract**:
   `readContractNotes(design)` inspects parsed `DESIGN.md` frontmatter and emits
   `NOTE` findings (`gate: "contract"`, `tier: "note"`, `grade: "NOTE"`) with
   `rule: "design-omitted"` for non-empty `omitted` lists and
