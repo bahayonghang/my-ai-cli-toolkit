@@ -12,6 +12,7 @@ Use this prompt after `slop_check` reports no open FAIL and every REFLEX is fixe
 For spacing rhythm and nested containment checks referenced in question 9, see [spacing-gestalt.md](spacing-gestalt.md).
 For surface tiers, focal budget, and metric context checks referenced in question 9, see [information-hierarchy.md](information-hierarchy.md).
 For workbench sidebar anatomy, badge-count decoupling, and translucent rail readability checks referenced in question 9, see [sidebar-architecture.md](sidebar-architecture.md).
+For open-source motion library sanitation, interaction frequency restraint, reduced-motion guards, and Web-to-GPUI motion translation checks referenced in question 9, see [motion-libraries.md](motion-libraries.md).
 
 ## Prompt
 
@@ -55,8 +56,18 @@ Whole page (full-page screenshot and source)
    filled alert pills, and no fabricated sparse-rail widgets per 46a), translucent rail readability (at most
    two translucent layers, native 3px left accent pill or Web achromatic wash + top specular highlight, >= 4.5:1
    worst-case text, 0.85–1.0 backing plates behind micro-charts/thumbnails/brand marks, single window polarity,
-   and solid fallback under reduced transparency/high contrast), one icon style, image crops, focus rings,
-   hover and disabled states visible in the source.
+   and solid fallback under reduced transparency/high contrast), motion hygiene by stack — Web: token
+   rebinding of adopted motion components to DESIGN.md (Post-Install Token Sanitation, preserving Radix/Base UI
+   keyboard focus and ARIA), 100+/day frequency restraint (shortcuts/command palettes/tab flips instantaneous),
+   single-focal (<= 1) animated surface budget, and root-level JS reduced-motion guards (MotionConfig
+   reducedMotion="user" or JS matchMedia alongside CSS prefers-reduced-motion), judging only from provided
+   root config/source or frequency evidence and recording unverified whenever runtime or root-level source
+   evidence is missing (never infer motion from static screenshots); Native / GPUI: skip JS MotionConfig
+   checks and instead verify OS reduce_motion sync, active-state-only with_spring/Presence stopping cleanly
+   at rest (<= 1 idle frame / 60s), ADR-0005 no-fork bounds, and non-portable red lines (no WebGL shaders,
+   SVG feColorMatrix Gooey filters, per-element CSS backdrop-filter ripples, or 3D CSS perspective flips),
+   recording unverified whenever Track B frame-count or runtime evidence is missing — plus one icon style,
+   image crops, focus rings, hover and disabled states visible in the source.
 10. Did a change remove or hide information a visitor needs (a form label, an input limit, an error, a price,
    consent or legal text, a risk or irreversible-action warning, or a credit), including by moving it into a
    hover-only tooltip? Check its prominence and contrast on the surface where it appears. For affected colours,
@@ -84,6 +95,7 @@ Use this variant when the product is a native window, for example a GPUI applica
    - Heading of questions 1–4: `First screen (look at the default-size window)`
    - Heading of questions 5–10: `Whole window (both screenshots and the source)`
    - In questions 1, 4 and 10, read "visitor" as "user". In question 5, read "section" as "pane or panel".
+   - In question 9, apply the Native / GPUI motion branch (skip JS `MotionConfig`; check OS `reduce_motion` sync, active-only `with_spring`/`Presence` stopping cleanly at rest, `ADR-0005` no-fork and non-portable red lines, and record `unverified` whenever Track B frame-count or runtime evidence is absent).
    - Add question 11: `At the minimum width, is anything clipped, overlapped, or pushed out of the window?`
    - In the answer format, `<where>` is a pane, a control, or a source location.
 3. The steps in "How to run it" and the meaning of `ship`, `fix`, and `rebuild` do not change. When `slop_check` exited 2 with `no scannable files`, the review runs after the manual walk of `anti-slop.md` section 3, and "rerun `slop_check`" means repeat that walk.
