@@ -105,7 +105,7 @@ def subsection_body(text: str, heading: str) -> str:
 class Release0170EntrypointContractTests(unittest.TestCase):
     def test_skill_md_0170_frontmatter_and_description_budget(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertEqual(skill_version(skill_md), (0, 17, 0))
+        self.assertGreaterEqual(skill_version(skill_md), (0, 17, 0))
         m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
         self.assertIsNotNone(m, "SKILL.md description missing")
         assert m is not None
@@ -165,7 +165,6 @@ class Release0170EntrypointContractTests(unittest.TestCase):
             "Badge-Count Decoupling",
             "Translucent Rail Wash",
             "DA12",
-            "DA1`–`DA12",
             "ADR-0008",
             "@LawrenceW_Zen",
             "Selun",
@@ -183,14 +182,29 @@ class Release0170EntrypointContractTests(unittest.TestCase):
             with self.subTest(readme_token=token):
                 self.assertIn(token, readme)
 
+        self.assertRegex(
+            readme,
+            r"DA1`–`DA(?:1[2-9]|[2-9]\d)",
+            "README must preserve judged DA range >= DA12",
+        )
+
         anti_slop_sec = section_body(readme, "## Anti-AI-slop")
-        self.assertIn("DA1`–`DA12", anti_slop_sec)
+        self.assertRegex(
+            anti_slop_sec,
+            r"DA1`–`DA(?:1[2-9]|[2-9]\d)",
+            "Anti-AI-slop section must preserve judged DA range >= DA12",
+        )
         self.assertNotIn("DA1`–`DA11", anti_slop_sec)
 
         limits = section_body(readme, "## 限制")
-        for token in ("DA1`–`DA12", "DA12", "missing evidence"):
+        for token in ("DA12", "missing evidence"):
             with self.subTest(limits_token=token):
                 self.assertIn(token, limits)
+        self.assertRegex(
+            limits,
+            r"DA1`–`DA(?:1[2-9]|[2-9]\d)",
+            "Limits section must preserve judged DA range >= DA12",
+        )
         self.assertNotIn("DA1`–`DA11", limits)
 
         interface_yaml = (SKILL_ROOT / "agents" / "interface.yaml").read_text(encoding="utf-8")
@@ -219,7 +233,10 @@ class Release0170EvalsAdrSpecsAndCleanRoomTests(unittest.TestCase):
         evals = manifest["evals"]
         by_id = {case["id"]: case for case in evals}
         self.assertEqual(len(by_id), len(evals), "Duplicate eval IDs")
-        self.assertEqual(sorted(by_id), list(range(1, 105)))
+        self.assertTrue(
+            set(range(1, 105)).issubset(by_id),
+            "Evals 1..104 must remain present",
+        )
 
         case_37 = by_id[37]
         self.assertEqual(

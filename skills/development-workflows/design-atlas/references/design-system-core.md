@@ -12,7 +12,7 @@ When rules conflict, resolve strictly in the unified 5-level conflict priority o
 2. **Accessibility & WCAG 2.2 AA readability (无障碍可读性)** — Accessibility wins over aesthetic preferences; record any trade-off in `Known Gaps`.
 3. **Spatial hierarchy & zero overflow (空间层级与零溢出)** — Hold clear visual grouping, token-bound spacing cadence, and 0px horizontal page overflow.
 4. **Brand visual character (品牌视觉特征)** — Express brand identity through declared palette, typography, radius, and surface tokens without overriding levels 1–3.
-5. **Local micro-motion (局部微动效)** — Constrain micro-interactions to GPU-composited properties (`transform`, `opacity`) with reduced-motion fallbacks.
+5. **Local micro-motion (局部微动效)** — Constrain micro-interactions to GPU-composited properties (`transform`, `opacity`) with reduced-motion fallbacks, calibrated by **Motion Frequency Gate**, **Motion Library Tier**, and **Post-Install Token Sanitation** in [motion-libraries.md](motion-libraries.md).
 
 ## 2. Authoring order
 
@@ -84,7 +84,7 @@ Run this list in code review or after implementation:
 - [ ] Every interactive component shows the states in section 4.
 - [ ] Keyboard-only use reaches and runs every action; focus is always visible.
 - [ ] Layout works at each documented breakpoint and at 320px width.
-- [ ] `prefers-reduced-motion` disables non-essential animation.
+- [ ] `prefers-reduced-motion` (and root JS `<MotionConfig reducedMotion="user">` / `matchMedia` guards when JS motion libraries are used; see [motion-libraries.md](motion-libraries.md)) disables non-essential animation.
 - [ ] Labels are specific ("Save draft", not "OK").
 - [ ] The entry's Do's and Don'ts hold on every new screen.
 - [ ] No brand asset violates `brand-boundary.md`.
