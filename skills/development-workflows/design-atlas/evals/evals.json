@@ -1315,6 +1315,102 @@
         "Confirms DA12 adds zero mechanical detectors to slop_check.mjs (IMPLEMENTED remains 33; exit codes 0 / 1 / 2 unchanged).",
         "Confirms design_catalog.py validate adds no sidebar layout or radius-ladder rule."
       ]
+    },
+    {
+      "id": 105,
+      "prompt": "新建一个 React + Tailwind + shadcn 的产品展示与交互页，我想让弹窗变形、数字滚动和微交互顺滑自然，不想从零手写脆弱动画，请按 design-atlas 0.18.0 选型并清洗。",
+      "expected_output": "Follows references/motion-libraries.md for a greenfield React/Tailwind/shadcn Web build: screens candidates through Motion Library Tier (preferring Tier 1 MIT Motion Primitives / Cult UI free tier, or Tier 2 Animate UI for accessible primitives with end-product-only redistribution notice), checks pre-install overwrite guard before shadcn/jsrepo installation, and executes all 6 steps of Post-Install Token Sanitation including rebinding raw hex/Tailwind stock colours to DESIGN.md tokens (Floor Gate 48 / Reflex Gate 74) and wiring BOTH CSS/Tailwind prefers-reduced-motion / motion-reduce: (unwaivable Floor Gate 27) AND root JS MotionConfig reducedMotion=\"user\" or matchMedia guard (judged DA13) with explicit non-interchangeability.",
+      "files": [],
+      "assertions": [
+        "Consults references/motion-libraries.md and applies Motion Library Tier (Tier 1 MIT Motion Primitives / Cult UI free tier first, or Tier 2 with no-competing-library redistribution notice).",
+        "Checks target primitives for local customizations before running shadcn CLI or jsrepo so existing components are not overwritten.",
+        "Executes 6-step Post-Install Token Sanitation: strips hardcoded hex, Tailwind stock palettes (Gate 48 / 74), duplicated dark: overrides, transition-all / layout-property animations (10a / 10b), and undeclared glows/gradients (2a / 2b / 29 / 11).",
+        "Enforces both non-interchangeable reduced-motion layers: CSS/Tailwind prefers-reduced-motion / motion-reduce: (Floor Gate 27) AND root JS MotionConfig reducedMotion=\"user\" or matchMedia guard (DA13), keeping :focus-visible immediate (Gate 15) and decorative canvas/svg aria-hidden=\"true\" (Gate 33)."
+      ]
+    },
+    {
+      "id": 106,
+      "prompt": "我在做一个 B 端运维工作台，打算给 Cmd+K 命令面板、Tab 切换和右侧审批抽屉都套上弹性动画，并且希望保留 Radix / Base UI 的完整键盘焦点与无障碍语义。",
+      "expected_output": "Applies Motion Frequency Gate in references/motion-libraries.md: blocks animations on 100+/day power actions (Cmd+K command palette and core tab toggles stay instantaneous at 0ms with zero overshoot), keeps tens/day hover/row selection ultra-restrained, and scopes occasional overlays (approval drawer/dialog) to interruptible 150-260ms transitions using Animate UI (Tier 2 MIT + Commons Clause built on Radix UI / Base UI / shadcn accessible primitives) or Motion Primitives while preserving full keyboard navigation, focus traps, and ARIA semantics.",
+      "files": [],
+      "assertions": [
+        "Applies Motion Frequency Gate: keeps 100+/day Cmd+K command palette and core tab switches instantaneous (0ms) with zero bounce/overshoot.",
+        "Routes occasional drawer/dialog transitions to Animate UI (Radix UI / Base UI / shadcn accessible primitives) or Motion Primitives with interruptible transitions and explicit functional purpose.",
+        "Preserves keyboard navigation, focus traps, immediate :focus-visible rings (Gate 15), and ARIA semantics without overwriting customized primitives.",
+        "Notes Tier 2 Commons Clause boundary for Animate UI (permitted in end-product apps, never repackaged as a competing component library)."
+      ]
+    },
+    {
+      "id": 107,
+      "prompt": "我们要做一个商用 AI 对话与语音助手网页，想用 Libraries.dev 的思考光球、语音环，顺便把它的 magnetic、voice-position、mood-recognition 和 Cult UI / Aceternity 的 Pro 区块也接进来。",
+      "expected_output": "Screens every asset through Motion Library Tier in references/motion-libraries.md: approves Libraries.dev Tier 1 MIT React UI npm packages (such as thinking-orbs, voice-ring, border-beam, noting only image requires a three peer dependency) and Motion Primitives capped at <= 1 focal animated surface (Focal Budget), while strictly blocking Tier 3 items—Libraries.dev 3 personal/non-commercial on-device ML models (magnetic, voice-position, mood-recognition) and paid Pro/Studio blocks across Cult UI, Aceternity UI, React Bits, and Libraries.dev—from silent commercial adoption.",
+      "files": [],
+      "assertions": [
+        "Approves Tier 1 pure MIT Libraries.dev React UI packages (e.g., thinking-orbs, voice-ring, border-beam) for rare / AI-waiting states and notes that only image needs a three peer dependency.",
+        "Explicitly blocks Libraries.dev Tier 3 non-commercial on-device ML models (magnetic, voice-position, mood-recognition) from silent commercial adoption.",
+        "Explicitly excludes paid Pro / Studio blocks across Cult UI, Aceternity UI, React Bits, and Libraries.dev as Tier 3 unless an explicit commercial license is provided.",
+        "Caps active expressive AI waiting visuals to <= 1 focal surface per view (Focal Budget) and runs full Post-Install Token Sanitation."
+      ]
+    },
+    {
+      "id": 108,
+      "prompt": "请帮我 Restyle 一个已有的 Vue 3 营销页和一个已有的 React 后台页面，给它们去掉模板味并加点自然动效；顺便问下如果我在现有 React 仓库里新建一个独立的发布页路由该走哪条依赖规则？",
+      "expected_output": "Applies the dual-track dependency policy and non-React fallback across references/motion-libraries.md, references/restyle.md (§§5-6), and SKILL.md: on the Vue 3 page, never imports React-only motion libraries and uses native CSS / @starting-style / WAAPI / View Transitions or Vue native transitions; on Restyle of the existing React admin page, preserves zero new dependencies by default (CSS/WAAPI or reusing an already-installed matching motion stack, adding a new library only after explicit user approval); and clarifies that building a brand-new standalone launch page/route inside the existing React repo follows the Build path and references/motion-libraries.md.",
+      "files": [],
+      "assertions": [
+        "Keeps the Vue 3 stack off React-only motion libraries, falling back to native CSS / @starting-style / WAAPI / View Transitions or Vue native transitions.",
+        "Enforces Restyle default zero-new-dependency policy on the existing React admin page: prefers CSS/WAAPI or reuses an already-installed matching motion stack, requiring explicit user approval before adding a new motion library.",
+        "Distinguishes building a brand-new standalone page/route inside an existing React project as taking the Build path under references/motion-libraries.md.",
+        "Aligns consistently across SKILL.md, references/restyle.md (§§5-6), references/craft-polish.md, and references/motion-libraries.md."
+      ]
+    },
+    {
+      "id": 109,
+      "prompt": "审计我们的产品页和桌面客户端：团队在 DESIGN.md 里写了一条合法的 `- waive DA13` 豁免行，想顺便放行页面里引入的 Libraries.dev 非商用 ML 模型、缺失的 CSS prefers-reduced-motion（27）、硬编码色值（48），以及 GPUI 端未验证的常驻空闲循环与上游 fork；同时问 DA13 是否新增了 slop_check.mjs 机械扫描？",
+      "expected_output": "Evaluates DA13 (Reflex / J) in references/anti-slop.md and scripts/slop_check.mjs: confirms DA13 is a judged-only gate registered strictly in TIERS and CLASSES with zero mechanical detector (IMPLEMENTED stays 33; exit codes 0 / 1 / 2 unchanged), and enforces strict hard-boundary isolation—even when a valid manual DA13 Reflex waiver exists for discretionary motion, Tier 3 non-commercial/Pro license violations, ADR-0005 GPUI no-fork violations, GPUI Track B <= 1 idle frame / 60s violations, and unwaivable Floor gates 27 and 48 operate independently and MUST STILL FAIL (with Floor 27/48 waivers rejected as waiver-rejected NOTEs).",
+      "files": [],
+      "assertions": [
+        "Confirms DA13 is registered as Reflex / J with zero mechanical detector in slop_check.mjs (IMPLEMENTED remains 33; exit codes 0 / 1 / 2 unchanged).",
+        "Limits valid manual DA13 Reflex waivers strictly to discretionary motion or interaction choices.",
+        "Grades Tier 3 non-commercial ML model use, ADR-0005 upstream GPUI forking, GPUI Track B idle-frame loop violations, and Floor gates 27 and 48 as FAIL independently even when a valid DA13 waiver line is present.",
+        "Applies stack-split review-prompt.md question 9 checks and marks missing JS root config, frequency, or Track B frame evidence as unverified rather than guessing."
+      ]
+    },
+    {
+      "id": 110,
+      "prompt": "我们用 Rust GPUI v0.3.0 和 gpui-kit v1.0.0 写桌面客户端，想把 Web 上看到的弹簧指示器、抽屉进出场、AI 文字流光和 WebGL 粒子 + SVG Gooey 液态波纹搬进来，请按最新源码基线给出方案与边界。",
+      "expected_output": "Follows references/implementation-gpui.md and Cross-Stack Motion Translation in references/motion-libraries.md: probes resolved crates with cargo metadata first; translates sliding indicators to zed-industries/gpui v0.3.0 analytical springs (spring.rs, SpringConfig::step_ramp, AnimationExt::with_spring) and gpui-kit v1.0.0 MotionTokens, drawers to gpui_base::motion Presence / MotionReveal, AI waiting shimmer to Shimmer / Skeleton / Spinner or active-only canvas() + with_max_fps, and uses gpui_base::reduce_motion auto OS sync (macOS/Windows/Linux, noting raw upstream GPUI still needs cx.set_reduce_motion); explicitly blocks non-portable WebGL particles, SVG feColorMatrix Gooey filters, per-element backdrop-filter ripples, and 3D CSS flips; enforces Track B <= 1 idle frame / 60s and ADR-0005 no-fork; and grades all new v0.3.0 / v1.0.0 motion items strictly as source (runtime 未验证).",
+      "files": [],
+      "assertions": [
+        "Maps interruptible springs/indicators to gpui v0.3.0 with_spring / SpringConfig::step_ramp and gpui-kit v1.0.0 MotionTokens, enter/exit drawers to Presence, and AI waiting to Shimmer / Skeleton / Spinner or active-only canvas() + with_max_fps.",
+        "Covers gpui-kit v1.0.0 automatic OS reduce_motion sync (macOS, Windows, Linux) while distinguishing raw upstream GPUI manual cx.set_reduce_motion.",
+        "Explicitly rejects porting WebGL / Three.js shaders, SVG feColorMatrix Gooey filters, element-level backdrop-filter ripples, and 3D CSS perspective flips into GPUI.",
+        "Enforces Track B <= 1 idle frame / 60s and ADR-0005 no-fork as independent non-waivable hard bounds and labels all v0.3.0 / v1.0.0 motion items as source / runtime 未验证."
+      ]
+    },
+    {
+      "id": 111,
+      "prompt": "请检查一个仅在 package.json 声明了 `@base-ui-components/react` 的 Web 项目执行 `design_catalog.py signals` 时会输出什么：顶层 JSON 键有几个？传 `--prompt` 时呢？会不会改变 `route()` 的推荐排序？",
+      "expected_output": "Explains the non-breaking signals contract in scripts/design_catalog.py and ADR-0010: collect_signals() and no-`--prompt` signals CLI strictly preserve the exact 9 top-level JSON keys (and non-empty `--prompt` CLI preserves its 10th `prompt` key); detecting components.json or package.json dependencies/devDependencies for motion, framer-motion, gsap, @radix-ui/*, @base-ui/*, or standalone @base-ui-components/react appends one read-only guidance note in `notes` pointing to references/motion-libraries.md; non-motion projects emit unchanged `notes`; and DEP_HINTS, FRAMEWORKS, and route() scoring/ranking have zero perturbation.",
+      "files": [],
+      "assertions": [
+        "Confirms collect_signals() and no-`--prompt` signals CLI strictly keep the 9 top-level JSON keys, while non-empty `--prompt` CLI preserves the 10th `prompt` key.",
+        "Confirms standalone `@base-ui-components/react` (in dependencies or devDependencies, alongside components.json / motion / framer-motion / gsap / @radix-ui/* / @base-ui/*) emits one read-only note in `notes` referencing references/motion-libraries.md.",
+        "Confirms non-motion projects produce unchanged `notes`.",
+        "Confirms DEP_HINTS and FRAMEWORKS stay untouched so route() scoring and ranking have zero perturbation."
+      ]
+    },
+    {
+      "id": 112,
+      "prompt": "0.18.0 加了这么多动效库规范，离线目录是不是扩充超过 205 条了？静态测试全绿是不是就能证明 AI 生成的网页高级感和 GPUI v0.3.0 动效实机帧率已经验证通过？",
+      "expected_output": "Cites ADR-0010 and honest evidence boundaries: confirms the offline catalog remains strictly at 205 visible / 206 total entries (including superseded style:riso) with index, all entry files, and first-party overlays byte-for-byte unchanged and zero vendored third-party component code; confirms deterministic contract tests, signal tests, waiver fixtures, and evals.json schema checks prove structural/registry invariants only, while live LLM end-to-end rendering comparisons, blind human interaction-feel evaluations, and real-host GPUI v0.3.0 / v1.0.0 runtime frame measurements remain honestly labeled `missing evidence` / `未验证`.",
+      "files": [],
+      "assertions": [
+        "Cites ADR-0010 confirming the offline catalog stays strictly at 205 visible / 206 total entries (including superseded style:riso) byte-for-byte unchanged with zero vendored third-party source.",
+        "Explicitly separates static contract/signal/waiver/schema verification from live runtime and aesthetic proof.",
+        "Labels live LLM end-to-end rendering comparison and blind human interaction-feel review honestly as `missing evidence`.",
+        "Labels real-host GPUI v0.3.0 / gpui-kit v1.0.0 runtime rendering and Track B frame-count verification honestly as `未验证`."
+      ]
     }
   ]
 }

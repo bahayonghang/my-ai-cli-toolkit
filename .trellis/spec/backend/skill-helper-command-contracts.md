@@ -824,7 +824,26 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   33 mechanical gates; exit codes `0` / `1` / `2` unchanged; no new `validate`
   sidebar rule), validated by `tests/fixtures/slop/da12-waiver/` (clean HTML +
   `DESIGN.md` with `<= 3` waivers accepting `DA12` and rejecting Floor `40` and
-  `46a` with exactly 2 `waiver-rejected` `NOTE`s).
+  `46a` with exactly 2 `waiver-rejected` `NOTE`s). In `0.18.0` (`ADR-0010`),
+  `DA13` (third-party motion-library integration hygiene, **Motion Frequency
+  Gate**, and JS reduced-motion guard) extends the identical judged-only parity
+  contract: registered strictly in `TIERS` (`"reflex"`) and `CLASSES` (`"J"`)
+  with zero mechanical detectors (`IMPLEMENTED` stays at 33 mechanical gates;
+  exit codes `0` / `1` / `2` unchanged), explicitly scoping manual `DA13`
+  waivers to discretionary motion choices while keeping Tier 3 non-commercial /
+  Pro license limits, `ADR-0005` no-fork GPUI, Track B `<= 1` idle frame / `60s`
+  budgets, and all Floor gates (`10a`, `15`, `27`, `33`, `48`) non-waivable and
+  independently enforced, validated by `tests/fixtures/slop/da13-waiver/` (clean
+  HTML + `DESIGN.md` with `<= 3` waivers accepting `DA13` and rejecting Floor
+  `27` and `48` with exactly 2 `waiver-rejected` `NOTE`s). In `0.18.0`,
+  `design_catalog.py signals` also emits one read-only `notes` hint pointing to
+  `references/motion-libraries.md` (`MOTION_LIBRARIES_SPEC`) when
+  `components.json` or `package.json` (`dependencies`/`devDependencies`)
+  declares `motion`, `framer-motion`, `gsap`, `@radix-ui/*`, `@base-ui/*`, or
+  `@base-ui-components/*`, while strictly preserving the 9 top-level keys of
+  `collect_signals()` and no-`--prompt` CLI (plus the 10th `prompt` key when
+  `--prompt` is non-empty), keeping non-motion `notes` identical, and leaving
+  `DEP_HINTS`, `FRAMEWORKS`, and `route()` scoring untouched.
 
 ### 4. Exit-Code Matrix
 
@@ -848,17 +867,21 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   `validate --check-drift` with 0 `token-drift`).
 - `tests/slop_check.test.mjs`: `design-omitted` and `design-status` non-blocking
   `NOTE` findings in text and `--json` output with exit `0` preserved, plus
-  `DA9`, `DA10`, `DA11`, and `DA12` `TIERS`/`CLASSES` parity, zero new detectors
-  (`IMPLEMENTED` stays 33), `tests/fixtures/slop/da10-da11-waiver/` and
-  `tests/fixtures/slop/da12-waiver/` Reflex waiver acceptance paired with
-  unwaivable Floor `40`/`46a` rejection, and inline waiver edge cases.
+  `DA9`, `DA10`, `DA11`, `DA12`, and `DA13` `TIERS`/`CLASSES` parity, zero new
+  detectors (`IMPLEMENTED` stays 33), `tests/fixtures/slop/da10-da11-waiver/`,
+  `tests/fixtures/slop/da12-waiver/`, and `tests/fixtures/slop/da13-waiver/`
+  Reflex waiver acceptance paired with unwaivable Floor `27`/`40`/`46a`/`48`
+  rejection, and inline waiver edge cases.
 - `tests/test_design_modules_contract.py`, `tests/test_spacing_gestalt_contract.py`,
   `tests/test_information_hierarchy_contract.py`,
   `tests/test_sidebar_architecture_contract.py`,
+  `tests/test_motion_libraries_contract.py`, `tests/test_gpui_motion_contract.py`,
+  `tests/test_da13_contract.py`,
   `tests/test_release_0130_contract.py`, `tests/test_release_0140_contract.py`,
   `tests/test_release_0150_contract.py`, `tests/test_release_0160_contract.py`,
-  & `tests/test_release_0170_contract.py`:
-  1+5, spacing-gestalt, information-hierarchy, and sidebar-architecture
-  reference reachability, `SKILL.md` / `README.md` / `agents/interface.yaml` /
-  `evals.json` (`1..104`, ID `37` verbatim) release locks, 205/206 catalog
-  byte-invariance hashes, and clean-room scan.
+  `tests/test_release_0170_contract.py`, & `tests/test_release_0180_contract.py`:
+  1+5, spacing-gestalt, information-hierarchy, sidebar-architecture,
+  motion-libraries, GPUI `v0.3.0`/`v1.0.0` row-bound motion probe, and `DA13`
+  contracts, `SKILL.md` / `README.md` / `agents/interface.yaml` /
+  `evals.json` (`1..112`, canonical baseline `1..104` digest + ID `37` verbatim)
+  release locks, 205/206 catalog byte-invariance hashes, and clean-room scan.
