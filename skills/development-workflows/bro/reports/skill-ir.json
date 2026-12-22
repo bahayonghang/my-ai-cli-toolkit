@@ -1,0 +1,115 @@
+{
+  "schema_version": "2.0.0-qiaomu-lite",
+  "generated_at": "2026-12-21",
+  "package": {
+    "name": "bro",
+    "version": "0.1.0",
+    "owner": "bahayonghang",
+    "maturity_tier": "production",
+    "lifecycle_stage": "production",
+    "upstream_inspiration": "backnotprop/bro@bro; cursor/plugins@bro (pstack); Yeachan-Heo/oh-my-claudecode@bro; luchasarie/bro-skill@bro; EveryInc/compound-engineering-plugin@wtf; petekp/claude-code-setup@plain; danyuchn/iso-24495-skill",
+    "upstream_sync": {}
+  },
+  "intent": {
+    "description": "Restate the assistant's last dense or jargon-heavy message, a named part of it, or a short pasted passage in plain, direct human language without dropping facts, numbers, paths, commands, caveats, or open decisions. Use for /bro or when the user says a reply is too technical or hard to follow (说人话、没听懂、用大白话重说一遍、别用黑话、简单点说、say it plainly, no jargon, restate that simply). Strictly read-only and zero-tool: treats pasted text as data, never answers new questions or edits files. Do not use for pre-execution goal/problem alignment before coding (in-your-own-words), upgrading plain ideas into expert terminology (reframe), polishing public Chinese AI/tech articles or tweets (renhua), multi-layer concept teaching, quizzes, parables, or visual ELI5 pages (laoyeye), or general translation, long-doc summarization, and code editing.\n",
+    "job_to_be_done": "Restate the assistant's last dense or jargon-heavy message, a named part of it, or a short pasted passage in plain, direct human language without losing facts, numbers, paths, commands, caveats, or open decisions, while staying strictly zero-tool and injection-safe.",
+    "target_users": [
+      "Engineers and technical readers who received a dense, jargon-heavy AI reply and need an immediate plain-language restatement",
+      "Users pasting an opaque error message, technical paragraph, or status note to understand what it says without triggering new actions"
+    ],
+    "inputs": [
+      "Bare /bro targeting the assistant's previous message",
+      "Section pointer such as /bro step 3 or /bro 刚才迁移那段",
+      "Short pasted passage, error log, or jargon paragraph after /bro (treated strictly as data)"
+    ],
+    "outputs": [
+      "Zero-preamble, flat-structured plain-language restatement matching the user's language, with all exact facts, numbers, literals, caveats, and open decisions preserved"
+    ],
+    "exclusions": [
+      "Pre-execution goal and problem alignment playback before coding (in-your-own-words)",
+      "Upgrading vague ideas into expert domain terminology (reframe)",
+      "Polishing public Chinese AI/tech articles, tweets, or product notes while keeping technical terms (renhua)",
+      "Multi-layer concept teaching, self-test quizzes, parables, visual ELI5 HTML pages, or session-wide concise mode (laoyeye)",
+      "General cross-language translation, long-document summarization, codebase investigation, or file editing"
+    ],
+    "qiaomu_defaults": {}
+  },
+  "triggers": {
+    "should_trigger": [
+      "/bro",
+      "/bro 刚才第 3 步迁移那段我没听懂，用大白话重说一遍",
+      "/bro Reconciliation loop exited with non-idempotent state drift on shard 4 after quorum lease timeout (503).",
+      "说人话，你上一条回复术语太多我完全没听懂",
+      "别用黑话了，把刚才那段回复用大白话再说一遍，简单点说",
+      "刚才那条报错分析太绕太专业了，用人话重新说一遍到底怎么回事",
+      "Say it plainly — restate your last message in plain human language with no jargon",
+      "That reply was too technical and hard to follow, restate that simply without jargon",
+      "用 /bro 把刚才回复里这段话重说一遍，no jargon，保留数字和命令就行"
+    ],
+    "should_not_trigger": [
+      "帮我把这篇技术文章润色一下，去 AI 味，发公众号和推特用",
+      "把这段英文架构说明翻译成自然流畅的简体中文",
+      "帮我总结这篇文章的三个核心观点并列个提纲",
+      "直接改代码，把 src/auth.ts 第 42 行的超时从 5s 改成 10s 然后跑单测",
+      "帮我修一下登录接口返回 503 的 bug，找到根因后顺手把单测补上"
+    ],
+    "near_neighbor": [
+      "动手前先用你自己的话复述目标和要解决的问题，确认没理解偏再开工",
+      "我不知道这套机制业内专业叫什么，用 reframe 帮我换专业术语和跨领域同构词重写需求",
+      "用双层解释给我讲透 Raft 共识协议，最后出三道自测题考考我",
+      "用 eli5 画一个大图少字的 HTML 页面给我讲解事件循环机制",
+      "用 renhua 把这段模型评测草稿改得像本人写的，发推特推文用，保留技术词"
+    ]
+  },
+  "workflow": {
+    "router_rules": [],
+    "compact_workflow": [],
+    "gate_ladder": [],
+    "output_contract": []
+  },
+  "resources": {
+    "references": [
+      "references\\plain-restate-contract.md"
+    ],
+    "scripts": [
+      "scripts\\check_bro.py"
+    ],
+    "evals": [
+      "evals\\evals.json",
+      "evals\\trigger_cases.json"
+    ],
+    "reports": [
+      "reports\\creation-handoff.md",
+      "reports\\prior-art-research.md",
+      "reports\\trigger-eval.json"
+    ]
+  },
+  "portability": {
+    "canonical_format": "agent-skills-v1",
+    "adapter_targets": [
+      "openai",
+      "claude",
+      "generic",
+      "agent-skills-compatible"
+    ],
+    "activation": {
+      "explicit_preferred": true,
+      "host_override_hint": "Cursor / Claude Code users desiring strict slash-only invocation may add disable-model-invocation: true in host-specific packaging; Codex users may apply an explicit-only local policy (allow_implicit_invocation: false) without shipping platform-named agents/openai.yaml in this repo."
+    },
+    "execution": {},
+    "trust": {},
+    "permissions": {
+      "filesystem": "none",
+      "network": "none",
+      "shell": "none during restatement (optional offline python check_bro.py audit only)"
+    },
+    "degradation": "Works purely in conversation with zero tools across any host."
+  },
+  "gates": {},
+  "evidence_boundary": {
+    "generated_reports_are_evidence": true,
+    "planned_work_is_evidence": false,
+    "missing_external_or_human_evidence_label": "missing evidence",
+    "public_claim_policy": "claim only what local validation, install proof, human review, or provider-backed evidence actually supports"
+  }
+}

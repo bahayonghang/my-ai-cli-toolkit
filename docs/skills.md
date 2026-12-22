@@ -1,6 +1,6 @@
 # Skills
 
-`skills/` 是一方 skill catalog。当前自动索引到 **5 个分类、29 个 skill**；每个条目都有独立详情页。
+`skills/` 是一方 skill catalog。当前自动索引到 **5 个分类、30 个 skill**；每个条目都有独立详情页。
 
 ## 快速安装
 
@@ -41,8 +41,9 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill '<skill-name>
 
 ### 开发工作流
 
-`development-workflows` · 10 skills
+`development-workflows` · 11 skills
 
+- [bro](/skills/development-workflows/bro) — Restate the assistant's last dense or jargon-heavy message, a named part of it, or a short pasted passage in plain, direct human language without dropping facts, numbers, paths, commands, caveats, or open decisions.
 - [cross-review](/skills/development-workflows/cross-review) — Use when the user asks to review code: uncommitted changes, the whole repo, a commit, a branch baseline or a GitHub PR (审查一下我的改动、帮我审查这个 PR).
 - [design-atlas](/skills/development-workflows/design-atlas) — Offline UI catalog of 205 design languages (84 brands, 70 styles, 50 themes, 1 scene).
 - [html-artifact](/skills/development-workflows/html-artifact) — Create self-contained HTML artifacts (single-file by default, split bundles when oversized) for complex, reviewable, or shareable work outputs.
