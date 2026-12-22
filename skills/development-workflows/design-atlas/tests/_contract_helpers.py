@@ -1,4 +1,4 @@
-"""Shared helpers for design-atlas 0.17.0 contract test suites."""
+"""Shared helpers for design-atlas 0.17.0+ contract test suites."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from pathlib import Path
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = SKILL_ROOT.parents[2]
 ADR_0008_PATH = REPO_ROOT / "docs" / "adr" / "0008-workbench-sidebar-architecture-and-da12-gate.md"
+ADR_0010_PATH = REPO_ROOT / "docs" / "adr" / "0010-web-motion-libraries-gpui-baseline-and-da13-gate.md"
 GLOSSARY_PATH = REPO_ROOT / "GLOSSARY.md"
 
 LOCAL_USER_PATH = re.compile(r"(?:[A-Za-z]:[\\/]+Users[\\/]|/Users/|/home/)[A-Za-z0-9._-]+")
@@ -47,6 +48,34 @@ ADR_0008_REQUIRED_TOKENS = (
     *SIDEBAR_GLOSSARY_TERMS,
 )
 
+MOTION_GLOSSARY_TERMS = (
+    "Motion Frequency Gate",
+    "Post-Install Token Sanitation",
+    "Motion Library Tier",
+    "Cross-Stack Motion Translation",
+)
+
+ADR_0010_REQUIRED_TOKENS = (
+    "status: accepted",
+    "0.18.0",
+    "references/motion-libraries.md",
+    "DA13",
+    "Reflex",
+    "33",
+    "205",
+    "206",
+    "style:riso",
+    "ADR-0005",
+    "v0.3.0",
+    "v1.0.0",
+    "Track B",
+    "signals",
+    "notes",
+    "route()",
+    "Tier 3",
+    *MOTION_GLOSSARY_TERMS,
+)
+
 CLEAN_ROOM_SUFFIXES = {".md", ".json", ".yaml", ".yml", ".py", ".mjs", ".js", ".html", ".css", ".txt"}
 
 
@@ -61,6 +90,19 @@ def assert_adr_0008_and_glossary(case: unittest.TestCase) -> None:
     for token in ADR_0008_REQUIRED_TOKENS:
         with case.subTest(adr8_token=token):
             case.assertIn(token, adr8)
+
+
+def assert_adr_0010_and_glossary(case: unittest.TestCase) -> None:
+    glossary = GLOSSARY_PATH.read_text(encoding="utf-8")
+    for term in MOTION_GLOSSARY_TERMS:
+        with case.subTest(glossary_term=term):
+            case.assertIn(f"**{term}**:", glossary)
+
+    case.assertTrue(ADR_0010_PATH.is_file(), "docs/adr/0010-*.md must exist")
+    adr10 = ADR_0010_PATH.read_text(encoding="utf-8")
+    for token in ADR_0010_REQUIRED_TOKENS:
+        with case.subTest(adr10_token=token):
+            case.assertIn(token, adr10)
 
 
 def assert_clean_room_and_anti_doxxing(case: unittest.TestCase, root: Path = SKILL_ROOT) -> None:

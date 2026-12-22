@@ -57,7 +57,11 @@ single-source component theme mapping without repeating that file path. When
 Cargo.toml (or, for a GPUI workspace member, its nearest enclosing workspace
 Cargo.toml; never .cargo/config.toml) overrides a GPUI crate via any [patch.*]
 table or a local path dependency, a warning note instructs running
-`cargo metadata` to inspect the resolved source.
+`cargo metadata` to inspect the resolved source. When Web motion or accessible-
+primitive ecosystem signals (components.json, motion, framer-motion, gsap,
+@radix-ui/*, @base-ui/*, @base-ui-components/*) are detected, a read-only note
+points to references/motion-libraries.md without changing the 9 top-level keys
+or route() scoring.
 
 route scores every routable entry (non-superseded style, theme, scene; brands
 only with --include-brands) against the prompt and, with --root, the project
@@ -439,6 +443,10 @@ GPUI_SPEC = "references/implementation-gpui.md"
 TAURI_SPEC = "references/implementation-tauri.md"
 # Named in a signals note when the root is a native macOS Swift/AppKit project. Relative to the skill directory.
 MACOS_SPEC = "references/implementation-macos.md"
+# Named in a signals note when Web motion or accessible-primitive ecosystem signals are detected.
+MOTION_LIBRARIES_SPEC = "references/motion-libraries.md"
+WEB_MOTION_EXACT_PACKAGES = ("motion", "framer-motion", "gsap")
+WEB_MOTION_PREFIX_PACKAGES = ("@radix-ui/", "@base-ui/", "@base-ui-components/")
 # Strictly separate from CARGO_FRAMEWORKS / _is_gpui_package so Tauri [patch.*] or path =
 # declarations never trigger vendored GPUI warnings.
 TAURI_CARGO_PACKAGES = frozenset({"tauri"})
@@ -1313,6 +1321,21 @@ def _detect_swift_appkit(root: Path, notes: list[str]) -> bool:
     return False
 
 
+def _detect_web_motion_ecosystem(root: Path, deps: list[str]) -> list[str]:
+    """Return deterministic read-only Web motion / accessible-primitive ecosystem markers."""
+    detected: list[str] = []
+    if root.is_dir() and (root / "components.json").is_file():
+        detected.append("components.json")
+    deps_set = set(deps)
+    for pkg in WEB_MOTION_EXACT_PACKAGES:
+        if pkg in deps_set:
+            detected.append(pkg)
+    for prefix in WEB_MOTION_PREFIX_PACKAGES:
+        if any(dep.startswith(prefix) for dep in deps_set):
+            detected.append(f"{prefix}*")
+    return detected
+
+
 def collect_signals(root: Path) -> dict:
     """Read-only project scan. Missing or unreadable sources are recorded in notes."""
     notes: list[str] = []
@@ -1494,6 +1517,13 @@ def collect_signals(root: Path) -> dict:
         notes.append(
             f"vendored/patched GPUI detected in {vendored_source}: run `cargo metadata` "
             "to inspect the resolved crate source instead of assuming standard upstream GPUI API"
+        )
+    web_motion = _detect_web_motion_ecosystem(root, deps)
+    if web_motion:
+        notes.append(
+            f"Web motion/UI ecosystem detected ({', '.join(web_motion)}): consult "
+            f"{MOTION_LIBRARIES_SPEC} in the skill directory for Motion Library Tier selection, "
+            "Motion Frequency Gate, and Post-Install Token Sanitation"
         )
 
     design = [p for p in root.iterdir() if p.is_file() and p.name.lower() == "design.md"] if root.is_dir() else []

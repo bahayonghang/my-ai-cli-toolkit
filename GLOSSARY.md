@@ -114,6 +114,24 @@ _Avoid_: pill counter, badge everything, bubble count
 The minimum semi-opaque surface veil applied to a general CSS `backdrop-filter` translucent sidebar (`0.76–0.84` alpha in light mode, `0.76–0.86` alpha in dark mode, paired with moderate `blur(20–28px) saturate(130–160%)` and opaque fallbacks under reduced transparency or high contrast) so text, tree guides, and selection cues remain readable over arbitrary backgrounds.
 _Avoid_: raw blur, naked glass, frosted opacity
 
+### Motion Libraries & Cross-Stack Translation
+
+**Motion Library Tier**:
+The three-level license and risk classification governing third-party Web motion libraries—Tier 1 pure OSI MIT sources preferred first, Tier 2 end-product-free non-pure-OSI sources permitted for final sites and apps but never repackaged as competing libraries, and Tier 3 non-commercial ML models or paid Pro blocks explicitly excluded from silent adoption.
+_Avoid_: animation pack list, free component directory, open-source bundle
+
+**Motion Frequency Gate**:
+An interaction-frequency filter evaluated before adding any UI motion (`100+/day` instantaneous zero motion, `tens/day` ultra-restrained micro-feedback, `occasional` standard transitions, and `rare / AI-waiting` expressive purposeful motion) requiring every animated element to name an explicit functional purpose.
+_Avoid_: animation speed preference, motion vibe, flourish rule
+
+**Post-Install Token Sanitation**:
+The mandatory six-step cleanup executed immediately after installing a third-party motion component—stripping raw hex values, framework stock palettes, and duplicated dark-mode overrides back onto the project's **Design Contract** tokens, enforcing paired CSS and JS reduced-motion guards, eliminating layout-property and `transition-all` animations, preserving immediate focus rings and accessible names, and removing undeclared showcase glows or gradients.
+_Avoid_: quick theme tweak, CSS cleanup, restyle pass
+
+**Cross-Stack Motion Translation**:
+The honest mapping of Web interaction motion patterns onto native desktop engine primitives (such as GPUI analytical springs, lifecycle presence wrappers, and bounded canvas animations) paired with explicit non-portable boundaries for WebGL shaders, SVG gooey filters, element-level backdrop blur, and 3D CSS perspective transforms.
+_Avoid_: 1:1 animation port, web effect clone, shader rewrite
+
 ### Academic Diagram Prompting
 
 **Diagram Blueprint**:

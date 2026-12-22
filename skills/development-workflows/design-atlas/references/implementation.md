@@ -63,7 +63,7 @@ Example (plain CSS):
 2. For style entries (no component section), derive buttons, inputs, cards, navigation, and badges from the tokens and `design-system-core.md` section 4.
 3. Implement every state in `design-system-core.md` section 4, even when the entry documents only default and active.
 4. Use only token variables in component styles.
-5. Extend existing components through their variants/tokens; preserve their API/props and semantics. Do not duplicate a component or add a dependency for polish. Select applicable details with the sheet in [craft-polish.md](craft-polish.md), rather than applying a new effect style.
+5. Extend existing components through their variants/tokens; preserve their API/props and semantics. Do not duplicate a component or add a dependency for polish on existing pages; for new React/Tailwind/shadcn Web builds (including new standalone pages/routes on the Build path), see [motion-libraries.md](motion-libraries.md) for curated open-source motion library selection and **Post-Install Token Sanitation**. Select applicable details with the sheet in [craft-polish.md](craft-polish.md), rather than applying a new effect style.
 
 ## 4. Compose pages
 
@@ -78,7 +78,7 @@ Example (plain CSS):
 
 ### Motion spec
 
-Write each motion down before coding it: trigger, object, property or path, entry/exit/reposition role, duration and easing token, end state, repeat, interruption/cancel behavior, keyboard/focus and touch alternatives, and the `prefers-reduced-motion: reduce` result. Keep focus indicators immediate. Use the state-motion recipe in [craft-polish.md](craft-polish.md) for retargeting and cancellation. Scroll-triggered motion plays once after a threshold and then stays in its end state. Scroll-linked motion follows scroll progress from a defined start to a defined end, and it has a resting state when scrolling stops. State the narrow-viewport behavior for both. Use CSS, or motion the project already depends on. Do not add a library in order to style the page, and do not claim the result is faster or smoother without a measurement.
+Write each motion down before coding it: trigger, object, property or path, entry/exit/reposition role, duration and easing token, end state, repeat, interruption/cancel behavior, keyboard/focus and touch alternatives, and the `prefers-reduced-motion: reduce` result. Keep focus indicators immediate. Use the state-motion recipe in [craft-polish.md](craft-polish.md) for retargeting and cancellation. Scroll-triggered motion plays once after a threshold and then stays in its end state. Scroll-linked motion follows scroll progress from a defined start to a defined end, and it has a resting state when scrolling stops. State the narrow-viewport behavior for both. On existing-page Restyle work, keep zero new dependencies by default (use CSS/`@starting-style`/WAAPI or reuse an already-installed motion stack; add a new motion library only after explicit user approval); on new React/Tailwind/shadcn Web builds (including standalone new pages on the Build path), select curated open-source motion libraries through **Motion Library Tier**, **Motion Frequency Gate**, and **Post-Install Token Sanitation** in [motion-libraries.md](motion-libraries.md) (non-React stacks stay on native CSS/WAAPI/View Transitions or their own framework ecosystem). Do not claim the result is faster or smoother without a measurement.
 
 ### Anti-slop build rules
 
