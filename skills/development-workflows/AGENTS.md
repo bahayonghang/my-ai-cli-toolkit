@@ -1,6 +1,6 @@
 # development-workflows — suite conventions
 
-House standard for the skills in this directory: `cross-review`, `design-atlas`,
+House standard for the skills in this directory: `bro`, `cross-review`, `design-atlas`,
 `html-artifact`, `in-your-own-words`, `matt-implement-prompt`, `reframe`,
 `rust-build-optimization`, `tickets-review`, `trellis-plan-review`, `verification-skill`.
 These skills cover code review, ticket and Trellis plan review, implementation-prompt
@@ -35,7 +35,7 @@ where they agree, those files are the older reference.
 - Bundled scripts self-locate via `Path(__file__)`, so only the script _path_ must
   resolve. Keep a Windows-friendly interpreter fallback (`python` / `py -3`); do not
   assume a single interpreter name.
-- Several skills ship scripts (`cross-review`, `html-artifact`, `reframe`, `trellis-plan-review`, `verification-skill`).
+- Several skills ship scripts (`bro`, `cross-review`, `html-artifact`, `reframe`, `trellis-plan-review`, `verification-skill`).
   A chat-only skill may omit scripts. Every first-party skill still has at least one test collected by `just node-test` or `just python-test`.
 
 ## `allowed-tools`
