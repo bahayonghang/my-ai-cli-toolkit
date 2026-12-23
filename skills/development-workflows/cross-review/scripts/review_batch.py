@@ -1,6 +1,7 @@
 """Run one named CLI against a caller's frozen evidence and result schema.
 
 Protocol v1 reads a JSON request on stdin. The caller owns semantic validation.
+On failure, exit 2 and write one JSON diagnostic to stderr, never to stdout.
 This entry point never collects Git evidence or selects a default reviewer.
 """
 from __future__ import annotations
@@ -14,28 +15,41 @@ import tempfile
 from pathlib import Path
 
 import backends
-from backends.base import AdapterError, ReviewContext
-from executor import ExecTimeout, execute
+from backends.base import AdapterError, ReviewContext, failure_type
+from executor import DEFAULT_TIMEOUT, ExecTimeout, execute, positive_timeout
 from external import probe_version
 from pack import PackError, parse_spec
 from validation import InvalidResult, parse
 
 
+class _BatchParser(argparse.ArgumentParser):
+    def error(self, message):
+        raise PackError(message)
+
+
+class _BatchError(Exception):
+    def __init__(self, error_type, reason):
+        self.error_type = error_type
+        super().__init__(reason)
+
+
 def review(spec, packet, timeout):
-    if packet["protocol"] != 1 or timeout <= 0:
-        raise ValueError("unsupported protocol or timeout")
+    if not isinstance(packet, dict) or packet.get("protocol") != 1 or timeout <= 0:
+        raise PackError("unsupported protocol or timeout")
+    if not isinstance(packet.get("prompt"), str) or "schema" not in packet or "evidence" not in packet:
+        raise PackError("expected a prompt, schema and evidence")
     entry = parse_spec(spec, backends.names())
     if entry["backend"] == backends.INTERNAL:
-        raise ValueError("an external reviewer must be named")
+        raise PackError("an external reviewer must be named")
     adapter = backends.load()[entry["backend"]]
     if adapter.record["unsupported"]:
-        raise AdapterError(adapter.record["unsupported"])
+        raise _BatchError("unavailable", adapter.record["unsupported"])
     model = adapter.resolve(entry["model"], "model")
     effort = adapter.resolve(entry["effort"], "effort", model["applied"])
     adapter.check_effort(effort["applied"], model["applied"])
     exe = shutil.which(adapter.record["executable"])
     if not exe:
-        raise AdapterError(adapter.missing_hint())
+        raise _BatchError("unavailable", adapter.missing_hint())
     with tempfile.TemporaryDirectory(prefix="review-batch-") as directory:
         temp = Path(directory)
         schema = json.dumps(packet["schema"], ensure_ascii=True)
@@ -46,32 +60,51 @@ def review(spec, packet, timeout):
         version = probe_version(adapter, exe, temp)
         outcome = execute(adapter.invocation(exe, ctx), temp, timeout, adapter.display)
         if outcome.returncode:
-            raise AdapterError(adapter.failure_hint(outcome))
+            raise _BatchError(failure_type(outcome), adapter.failure_hint(outcome))
         observed = adapter.observe(outcome)
         if adapter.switched_model(ctx.model, observed):
             raise AdapterError("reviewer reported a different model")
         if observed.get("effort") and ctx.effort and observed["effort"] != ctx.effort:
             raise AdapterError("reviewer reported a different effort")
-        answer = adapter.extract(outcome, ctx)
+        try:
+            answer = adapter.extract(outcome, ctx)
+        except AdapterError as exc:
+            raise _BatchError("reviewer_failed", str(exc)) from exc
         return {"protocol": 1, "answer": answer, "backend": entry["backend"],
                 "cli_version": version, "model": model, "effort": effort, "observed": observed,
                 "provider": adapter.final_provider(adapter.provider(ctx, ctx.model), observed),
                 "isolation": adapter.isolation(ctx)}
 
 
+def _fail(error_type, exc, **details):
+    print(json.dumps({"error_type": error_type, "reason": str(exc), **details}), file=sys.stderr)
+    return 2
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = _BatchParser(description=__doc__)
     parser.add_argument("--reviewer", required=True)
-    parser.add_argument("--timeout", type=int, default=240)
-    args = parser.parse_args()
+    parser.add_argument("--timeout", type=positive_timeout, default=DEFAULT_TIMEOUT,
+                        help="Seconds per batch (default: %(default)s)")
     try:
-        result = review(args.reviewer, parse(sys.stdin.buffer.read().decode("utf-8")), args.timeout)
-    except (AdapterError, PackError, ExecTimeout, InvalidResult, OSError, ValueError,
-            KeyError, TypeError) as exc:
-        print(str(exc), file=sys.stderr)
-        return 2
-    sys.stdout.buffer.write(json.dumps(result, ensure_ascii=False).encode("utf-8"))
-    return 0
+        args = parser.parse_args()
+        try:
+            packet = parse(sys.stdin.buffer.read().decode("utf-8"))
+        except (InvalidResult, UnicodeDecodeError) as exc:
+            raise PackError(str(exc)) from exc
+        result = review(args.reviewer, packet, args.timeout)
+        sys.stdout.buffer.write(json.dumps(result, ensure_ascii=False).encode("utf-8"))
+        return 0
+    except ExecTimeout as exc:
+        return _fail("timeout", exc, tree_stopped=exc.tree_stopped)
+    except _BatchError as exc:
+        return _fail(exc.error_type, exc)
+    except (AdapterError, PackError) as exc:
+        return _fail("configuration", exc)
+    except InvalidResult as exc:
+        return _fail("invalid_result", exc)
+    except (OSError, ValueError, KeyError, TypeError, OverflowError, RecursionError) as exc:
+        return _fail("bridge_error", exc)
 
 
 if __name__ == "__main__":

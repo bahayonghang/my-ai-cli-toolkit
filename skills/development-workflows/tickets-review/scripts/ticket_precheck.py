@@ -36,6 +36,14 @@ GITHUB_BLOB_RE = re.compile(
 LOCAL_META_RE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9 _-]{0,30})\s*:\s*(.+?)\s*$")
 TRIAGE_LABEL_RE = re.compile(r"`ready-for-agent`\s*\|\s*`([^`]+)`")
 DEFAULT_EXECUTION_LABELS = {"ready-for-agent", "afk-ready"}
+DEFAULT_TIMEOUT_SECONDS = 900
+
+
+def positive_timeout(value: str) -> int:
+    seconds = int(value)
+    if seconds <= 0:
+        raise argparse.ArgumentTypeError("timeout must be positive")
+    return seconds
 
 
 class PrecheckError(Exception):
@@ -744,7 +752,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--evidence", action="append", default=[], help="Reviewed repo-relative source or test file")
     parser.add_argument("--revise", action="store_true", help="Prepare for explicitly requested ticket revision")
     parser.add_argument("--batch-size", type=int, default=12)
+    parser.add_argument("--timeout", type=positive_timeout, help="External reviewer seconds per attempt (default: 900)")
+    parser.add_argument("--no-fallback", action="store_true", help="Forbid host substitution in this run")
     args = parser.parse_args(argv)
+    if not args.prepare and (args.reviewer or args.revise or args.evidence or args.timeout or args.no_fallback):
+        parser.error("--reviewer/--revise/--evidence/--timeout/--no-fallback require --prepare")
 
     repo_root = Path(args.repo_root).expanduser().resolve()
     if not repo_root.is_dir():
@@ -778,8 +790,6 @@ def main(argv: list[str] | None = None) -> int:
             if args.snapshot and args.revise:
                 raise PrecheckError("revision requires live tracker input")
             report["run"] = prepare(repo_root, raw_scope, report, args)
-        elif not args.prepare and (args.reviewer or args.revise or args.evidence):
-            raise PrecheckError("--reviewer/--revise/--evidence require --prepare", code=2)
     except PrecheckError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return exc.code

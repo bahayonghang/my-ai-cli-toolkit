@@ -34,7 +34,11 @@ just install-projects --skill tickets-review
 
 ## 审查、回退和修订
 
-所有 reviewer 审同一份冻结证据。主 agent 回到源码、测试与票面逐条复核，合并跨票共因。指定的 reviewer 失败时，当前 agent 自动补审缺失的批次。可明确要求禁用回退。报告记录请求/实际 reviewer、model、effort、原因、覆盖和未核实项。
+所有 reviewer 审同一份冻结证据。主 agent 回到源码、测试与票面逐条复核，合并跨票共因。外部 CLI 默认每人每批最多审 900 秒，提前完成就返回。宿主每次调用另留 120 秒，默认等待上限设为 1020 秒。内部审阅和原生子 agent 不受这个时限约束。
+
+- 指定时限：比如「用 agy 审查 #63，每批最多 20 分钟」。预检传 `--prepare --timeout 1200`，宿主为每次调用预留 1320 秒。`run --timeout` 可单独调整某位 reviewer 的某个批次，不影响其他批次。
+- 失败后默认由当前 agent 补审缺失批次，不自动重跑外部 CLI。要求「只接受指定 reviewer」时，预检传 `--no-fallback`。覆盖不全就报告「审查未完成」，不改票。
+- 重试需要单独授权。确认超时进程树已停止后，可给同一批次传 `--retry --timeout` 和更大的秒数。若桥接器明确返回 `network`，可用 `--retry` 按原预算重试。重试沿用证据、模型和 effort，从头审阅。报告按批次保留尝试记录，区分外部重试和宿主补审。
 
 只要求审查时，输出一份 `reports/tickets-review/<scope-slug>.md` 和经 lint 的交接 prompt。要求修订时，主 agent 在同一会话写票，逐张回读，重跑预检和涉及的语义检查。改变需求或验收的互斥选择交给用户。详情见[派发协议](references/reviewers.md)和[写回规则](references/revision-question-gate.md)。
 
@@ -75,6 +79,9 @@ just ci
 | --- | --- | --- |
 | `ticket_precheck.py` 返回退出码 1 并报 `pr_number_in_issue_scope` | 传入编号在 GitHub 上对应 Pull Request 而非 Issue | PR 审查不属于本技能，请改用 `code-review` 或 `gh-pr-release` |
 | `ticket_precheck.py` 报 `dependency_cycle` | 原生 `blocked_by` 或本地 `Blocked by:` 形成环路 | 按 Pass 0 输出的环路节点先理清先后依赖，再重新审阅 |
+| 宿主等待结束，尚无失败回执 | 外层命令可能先于审阅进程超时 | 先确认原任务状态。宿主单次等待时间不足时，改用后台会话等待同一任务，勿重复派发 |
+| `--retry` 被拒绝 | 进程树未确认停止、时限未增加，或失败类型不支持重试 | 查看 `status` 的最近一次尝试，按[执行协议](references/reviewers.md)补审或报告缺口。旧版桥接器可能只返回文本错误 |
+| 同一批次仍被锁定 | 前一次调用尚未退出或宿主中断 | 不要删锁强行重跑。等待原任务结束；若中断后仍有锁，确认整个进程树停止后再重新预检 |
 | `write_ticket_review_report.py` 拒绝写入并报 `leaks a personal absolute path` | 报告中混入了含系统用户名的本机绝对路径 | 全部改为 `owner/repo` 与仓库相对路径（`path:line`）后重试 |
 | `write_ticket_review_report.py` 在 stderr 提示 `neither gitignored nor tracked` | 报告目录尚未配置 git 忽略规则 | 属正常温和提醒；按项目需要决定提交该报告或自行把 `reports/tickets-review/` 加入 `.gitignore` |
 | `lint_ticket_handoff.py` 在 `local` 模式报 `local_mentions_gh_mutation` | 复制模板时保留了 GitHub 远程写回段落 | 删去 `gh issue edit` 相关行，仅保留本地 `.scratch/` 写回条款 |

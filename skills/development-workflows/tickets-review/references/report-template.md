@@ -5,7 +5,7 @@
 ```markdown
 ---
 skill: tickets-review
-version: 0.3.0
+version: 0.4.0
 tracker: TRACKER_MODE
 target: REPO_SLUG_OR_LOCAL_DIR
 scope_mode: SCOPE_MODE
@@ -70,4 +70,4 @@ AI Agent 审阅由 Agent 或团队撰写的 tickets 并非独立的人类评审�
 3. `Evidence` 中的文件路径一律写仓库相对路径加行号（如 `scripts/build_catalog.py:946-960`），不写本机绝对路径。
 4. 英文报告对应一级/二级标题：`# Tickets Review Report`、`## Review Scope`、`## Verdict`、`## Findings`、`## Unverified`、`## Sound Parts`、`## Blind Spots`。
 
-当名单有缺失批次时，结论使用 `审查未完成` / `Incomplete`。主 agent 在「未能核实」填写各批 limits 与资料缺口。写入器通过 `--pack` 和 `--decisions` 生成独立的核验记录，含证据指纹、原始名单、模型、effort、接手者和逐条裁决。
+当名单有缺失批次时，结论使用 `审查未完成` / `Incomplete`。主 agent 在「未能核实」填写各批 limits 与资料缺口。写入器通过 `--pack` 和 `--decisions` 生成核验记录，含证据指纹、原始名单、模型、effort、接手者和逐条裁决。每批按顺序列出尝试，外部调用注明预算、耗时和失败类型。重试成功不抹去先前超时，也不增加独立票数。失败原因只写脱敏说明，不复制原始 stderr。

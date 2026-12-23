@@ -18,6 +18,8 @@ import sys
 import tempfile
 from datetime import date
 
+from executor import DEFAULT_TIMEOUT, positive_timeout
+
 FIXTURE = {
     "id": "double-plus-two-v1",
     "description": "合成回归：double(n) 被改成 n + 2",
@@ -94,7 +96,8 @@ def main(argv=None):
     make.add_argument("dest", type=Path)
     run = sub.add_parser("live")
     run.add_argument("--reviewer", required=True)
-    run.add_argument("--timeout", type=int, default=900)
+    run.add_argument("--timeout", type=positive_timeout, default=DEFAULT_TIMEOUT,
+                     help="Seconds per batch (default: %(default)s)")
     sub.add_parser("describe")
     args = parser.parse_args(argv)
     if args.command == "build":
