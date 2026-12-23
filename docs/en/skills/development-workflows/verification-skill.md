@@ -17,7 +17,7 @@ Generate or maintain project-local verification skills (verify-app or verify-are
 | --- | --- |
 | Name | `verification-skill` |
 | Category | `development-workflows` (Development Workflows) |
-| Version | `0.1.0` |
+| Version | `0.2.0` |
 | Tags | `verification`, `e2e-harness`, `formal-verification`, `tla-plus`, `feature-map`, `self-proof`, `pstack` |
 
 ## Install command
@@ -34,10 +34,10 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill verification-
 | `skills/development-workflows/verification-skill/evals` | directory | 2 | Evaluation samples |
 | `skills/development-workflows/verification-skill/manifest.json` | file | 1 | Top-level file |
 | `skills/development-workflows/verification-skill/README.md` | file | 1 | Top-level file |
-| `skills/development-workflows/verification-skill/references` | directory | 4 | Reference material |
+| `skills/development-workflows/verification-skill/references` | directory | 5 | Reference material |
 | `skills/development-workflows/verification-skill/reports` | directory | 4 | Top-level directory |
-| `skills/development-workflows/verification-skill/scripts` | directory | 1 | Executable scripts |
-| `skills/development-workflows/verification-skill/tests` | directory | 1 | Automated tests |
+| `skills/development-workflows/verification-skill/scripts` | directory | 2 | Executable scripts |
+| `skills/development-workflows/verification-skill/tests` | directory | 2 | Automated tests |
 
 ## Scripts, references, and test resources
 

@@ -17,7 +17,7 @@ Generate or maintain project-local verification skills (verify-app or verify-are
 | --- | --- |
 | 名称 | `verification-skill` |
 | 分类 | `development-workflows` (开发工作流) |
-| 版本 | `0.1.0` |
+| 版本 | `0.2.0` |
 | 标签 | `verification`, `e2e-harness`, `formal-verification`, `tla-plus`, `feature-map`, `self-proof`, `pstack` |
 
 ## 安装命令
@@ -34,10 +34,10 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill verification-
 | `skills/development-workflows/verification-skill/evals` | 目录 | 2 | 评测样例 |
 | `skills/development-workflows/verification-skill/manifest.json` | 文件 | 1 | 顶层文件 |
 | `skills/development-workflows/verification-skill/README.md` | 文件 | 1 | 顶层文件 |
-| `skills/development-workflows/verification-skill/references` | 目录 | 4 | 引用资料 |
+| `skills/development-workflows/verification-skill/references` | 目录 | 5 | 引用资料 |
 | `skills/development-workflows/verification-skill/reports` | 目录 | 4 | 顶层目录 |
-| `skills/development-workflows/verification-skill/scripts` | 目录 | 1 | 可执行脚本 |
-| `skills/development-workflows/verification-skill/tests` | 目录 | 1 | 自动化测试 |
+| `skills/development-workflows/verification-skill/scripts` | 目录 | 2 | 可执行脚本 |
+| `skills/development-workflows/verification-skill/tests` | 目录 | 2 | 自动化测试 |
 
 ## 脚本、引用与测试资源
 
