@@ -2,9 +2,9 @@
 
 ## 1. Result
 
-- Skill: `verification-skill` (`0.1.0`, Production tier)
+- Skill: `verification-skill` (`0.2.0`, Production tier)
 - Job to be done: Generate or maintain zero-placeholder, cold-start project-local verification skills tailored to any repository, unifying behavioral user-path driving (`verify-<app>/` + `features/` map) and formal invariant verification (`verify-<area>-formal/` + `sync_commit` + mutation self-proof) with an on-demand drift maintenance loop.
-- Local path: `skills/development-workflows/verification-skill/` (uncommitted working-tree additions on `dev`; not committed, pushed, or published).
+- Local path: `skills/development-workflows/verification-skill/`. New packages target `.agents/skills/` and `.claude/skills/` by default. Explicit selections and optional project configuration use `scripts/skill_targets.py`; directory discovery is not a create policy. No installer change or publication.
 
 ## 2. Reference skills studied
 
@@ -23,13 +23,14 @@
 ## 4. Advantages and highlights
 
 - `[design advantage]` Eliminates split entrypoints and dangling external dependencies (`/statechart`, `/maintain-*`), enforces root isolation, adds Windows/POSIX cleanup safety, and ships an executable static auditor for generated `verify-*` skills.
-- `[validated advantage]` Verified locally via `tests/test_verification_skill.py` (7/7 unittest methods covering behavioral/formal positive & adversarial audits plus package integrity), `validate_skill.py`, `trigger_eval.py` (`20/20`, `0 FP / 0 FN`), `release_check.py --phase local --run-tests`, and `check_skill_frontmatter.py` / `check_skill_evals.py`.
+- `[validated advantage]` Disposable projects exercise dual-root creation, explicit replacement and additions, hybrid packages, drift detection, scoped maintenance and rollback after a simulated second-target failure. A tracked-directory layout is a fixture, not permission to write into `.github/skills/`.
 - `[hypothesis]` Expected to cut friction when selecting between behavioral E2E harnesses and formal model checks while catching placeholder/cleanup defects before handoff; live multi-provider A/B benchmarks on target repos remain `missing evidence`.
 
 ## 5. Verification and limits
 
-- `tests/test_verification_skill.py`: `7/7` unittest methods pass (`0` failures).
+- `tests/test_verification_skill.py` and `tests/test_skill_targets.py`: 18 local unittest methods pass. The target tests copy the two Python helpers outside the repository and compare actual package contents.
 - `trigger_eval.py`: `20/20` (`pass_rate: 1.0`, 10 should-trigger, 4 should-not-trigger, 6 near-neighbor, `0 FP`, `0 FN`).
-- `validate_skill.py`, `export_skill_ir.py`, `release_check.py --phase local --run-tests`, and `just ci`: run and verified locally.
+- Two independent read-only agent walkthroughs recommended both default roots without a path question for the tracked GitHub / ignored universal layout and for an empty project under Cursor. These cover the recommendation only, not live discovery or generation against the user's repository.
+- Local Qiaomu gate: 6 passed, 3 warnings (working tree, clean install, provider/human evidence), 0 blocked. Schema checks on `evals/evals.json` do not score agent output.
 - `missing evidence`: `skills.sh`/`SkillsMP` user ratings (`rating evidence unavailable`), live cross-client discovery proof, multi-provider A/B output benchmarks, and blind human review (`reports/output-evidence.json` omitted rather than fabricated).
 - Excluded actions: never mutates product code without explicit user request, never weakens assertions/properties, never kills processes by name, and never executes `git commit`, `git push`, or `publish_skill.py` without authorization.

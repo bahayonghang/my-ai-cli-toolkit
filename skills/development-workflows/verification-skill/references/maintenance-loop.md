@@ -8,10 +8,14 @@
 
 ## 0. 定位目标技能
 
-在项目技能目录（`.agents/skills/`、`.claude/skills/`、`.cursor/skills/`、`.pi/skills/`）中搜索已有项目本地验证技能：
+按 [目标解析与分发](skill-targets.md) 从目标项目根运行 `python "<skill-dir>/scripts/skill_targets.py" --maintain`，只发现已有技能，不补建目录。未指定范围时搜索配置目标及原有的 `.agents/skills/`、`.claude/skills/`、`.cursor/skills/`、`.pi/skills/`。用户明确限定 Agent 则用 `--agents`；点名单一路径则用 `--maintain --path .claude/skills/verify-notes`，绝不扩大范围。非支持路径只报告，不写入。
+
+- 同名同摘要的多份副本按一个逻辑技能分诊、复跑一次。不同摘要先列出文件差异，停下确认来源和范围；按用户选定的单一路径分别预览和处理，不直接覆盖另一份。
 - 含 `Launch`/`Drive` 与 `features/` 特性地图 → 走 **A. Behavioral 维护回路**；
 - 含形式化模型/证明/代码验证器及覆盖代码清单/`sync_commit` → 走 **B. Formal 维护回路**；
-- 找到多个候选时先询问用户选定目标；未找到任何项目本地验证技能时立即停止，建议改为运行 `/verification-skill`（`create` 模式）生成，不凭空编造目标。
+- 多个不同技能且用户未指明时才询问。无匹配项即停止，建议用 `create`，不编造目标。
+
+确定目标后带名称重新预览（如 `verify-notes --maintain`，保留原选择参数；`--path` 模式不另加名称）。下文对技能包的修改均在完整草稿中进行；无需修改就不写入。复跑通过后按原预览及 `token` 分发到全部选中副本，逐份审计；失败标记 `blocked` 并列明未恢复路径。
 
 ---
 

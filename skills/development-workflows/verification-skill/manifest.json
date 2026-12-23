@@ -1,8 +1,8 @@
 {
   "name": "verification-skill",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "owner": "bahayonghang",
-  "updated_at": "2026-12-21",
+  "updated_at": "2026-12-22",
   "review_cadence": "quarterly-or-on-workflow-drift",
   "status": "active",
   "maturity_tier": "production",
@@ -36,10 +36,11 @@
     ],
     "inputs": [
       "Target repository codebase, startup scripts, existing test harnesses, and optional user-named surface, risk area, or existing verify-* skill path",
-      "Optional mode or track hint: behavioral, formal, hybrid, or maintain"
+      "Optional mode or track hint: behavioral, formal, hybrid, or maintain",
+      "Optional agent replacement or additions; read-only project .verification-skill.json agents list"
     ],
     "outputs": [
-      "Focused project-local skill package(s) under the repo skill folder (<skills>/verify-<app>/ with features/ map and/or <skills>/verify-<area>-formal/ with model/harness and sync_commit), verified end-to-end before handoff and audited by scripts/check_verification_skill.py",
+      "Focused project-local skill package(s) in each selected project skill root (default .agents/skills/ and .claude/skills/; maintenance only targets existing packages) (<skills>/verify-<app>/ with features/ map and/or <skills>/verify-<area>-formal/ with model/harness and sync_commit), verified end-to-end before handoff and audited by scripts/check_verification_skill.py",
       "Plain-language handoff report stating tool rationale, proof results, real findings without weakening assertions, and explicit scope or stand-in limitations"
     ],
     "exclusions": [
@@ -52,7 +53,7 @@
     ]
   },
   "contracts": {
-    "output_contract": "Zero-placeholder, cold-start project-local verification skill(s) verified live before handoff (behavioral E2E run + post-cleanup evidence check, or formal scratch-break mutation catch + baseline restore), audited by scripts/check_verification_skill.py, plus a plain-language handoff report.",
-    "authority_boundary": "Edits only the generated/maintained verification skill directory and designated verification artifacts; never mutates product source code without explicit authorization (any scratch break during formal self-proof must be reverted), never weakens assertions or properties to force a pass, never kills processes by name, and marks unproven drafts as DRAFT / BLOCKED."
+    "output_contract": "Zero-placeholder, cold-start project-local verification skill(s) verified live before handoff (behavioral E2E run + post-cleanup evidence check, or formal scratch-break mutation catch + baseline restore), distributed by scripts/skill_targets.py with matching content and per-copy audit by scripts/check_verification_skill.py, plus a plain-language handoff report.",
+    "authority_boundary": "Edits only selected project verification skill directories and designated verification artifacts; never mutates product source code without explicit authorization (any scratch break during formal self-proof must be reverted), never weakens assertions or properties to force a pass, never kills processes by name, and marks unproven drafts as DRAFT / BLOCKED."
   }
 }

@@ -1,9 +1,9 @@
 {
   "schema_version": "2.0.0-qiaomu-lite",
-  "generated_at": "2026-12-21",
+  "generated_at": "2026-12-22",
   "package": {
     "name": "verification-skill",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "owner": "bahayonghang",
     "maturity_tier": "production",
     "lifecycle_stage": "production",
@@ -19,10 +19,11 @@
     ],
     "inputs": [
       "Target repository codebase, startup scripts, existing test harnesses, and optional user-named surface, risk area, or existing verify-* skill path",
-      "Optional mode or track hint: behavioral, formal, hybrid, or maintain"
+      "Optional mode or track hint: behavioral, formal, hybrid, or maintain",
+      "Optional agent replacement or additions; read-only project .verification-skill.json agents list"
     ],
     "outputs": [
-      "Focused project-local skill package(s) under the repo skill folder (<skills>/verify-<app>/ with features/ map and/or <skills>/verify-<area>-formal/ with model/harness and sync_commit), verified end-to-end before handoff and audited by scripts/check_verification_skill.py",
+      "Focused project-local skill package(s) in each selected project skill root (default .agents/skills/ and .claude/skills/; maintenance only targets existing packages) (<skills>/verify-<app>/ with features/ map and/or <skills>/verify-<area>-formal/ with model/harness and sync_commit), verified end-to-end before handoff and audited by scripts/check_verification_skill.py",
       "Plain-language handoff report stating tool rationale, proof results, real findings without weakening assertions, and explicit scope or stand-in limitations"
     ],
     "exclusions": [
@@ -74,10 +75,12 @@
       "references\\behavioral-track.md",
       "references\\feature-map-template.md",
       "references\\formal-track.md",
-      "references\\maintenance-loop.md"
+      "references\\maintenance-loop.md",
+      "references\\skill-targets.md"
     ],
     "scripts": [
-      "scripts\\check_verification_skill.py"
+      "scripts\\check_verification_skill.py",
+      "scripts\\skill_targets.py"
     ],
     "evals": [
       "evals\\evals.json",
@@ -86,6 +89,7 @@
     "reports": [
       "reports\\creation-handoff.md",
       "reports\\prior-art-research.md",
+      "reports\\skill-ir.json",
       "reports\\trigger-eval.json"
     ]
   },
@@ -99,16 +103,16 @@
     ],
     "activation": {
       "explicit_preferred": true,
-      "host_override_hint": "Cursor / Claude Code users preferring strict slash-only invocation may add disable-model-invocation: true in host-specific packaging; Codex users may apply an explicit-only local policy without shipping platform-named agents/openai.yaml inside this repository."
+      "host_override_hint": "Cursor or Claude Code users preferring slash-only invocation may add disable-model-invocation: true in host-specific packaging. Codex users may use local policy without shipping agents/openai.yaml here."
     },
     "execution": {},
     "trust": {},
     "permissions": {
-      "filesystem": "read-write scoped to the target repository's project-local verification skill directory and scratch verification artifacts; product code remains read-only unless explicitly authorized (temporary formal scratch breaks must be reverted before handoff)",
-      "network": "optional local loopback for driving local dev servers or installing user-approved formal verification toolchains; never silently alters external services",
-      "shell": "required to launch/doctor/drive target apps, run formal verifiers, execute self-proof runs, and run scripts/check_verification_skill.py"
+      "filesystem": "Write only selected project verification skills and verification artifacts. Product code is read-only unless authorized; revert any temporary formal scratch breaks before handoff.",
+      "network": "Optional loopback for dev servers or user-approved toolchain installs. Never silently alter external services.",
+      "shell": "Required for driving apps, running verifiers, self-proof, distribution and per-copy checks with scripts/check_verification_skill.py."
     },
-    "degradation": "Works across POSIX and Windows (falling back from tmux to explicit PID-tracked subprocess/PTY control when tmux is absent); when no formal verifier exists for the target language, degrades honestly to property-based or generated-input testing against real code instead of a hand-written fake model; when self-proof cannot run in the current environment, marks output DRAFT / BLOCKED and lists every unverified stand-in or blocked step."
+    "degradation": "On Windows use PID-tracked subprocesses or PTYs if tmux is unavailable. If no formal verifier exists, use property tests against real code rather than a hand-written fake model. If proof or distribution is blocked, mark DRAFT / BLOCKED and list unverified steps and stand-ins."
   },
   "gates": {},
   "evidence_boundary": {
