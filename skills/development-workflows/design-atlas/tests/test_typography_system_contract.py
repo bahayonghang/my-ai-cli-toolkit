@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 import subprocess
@@ -17,17 +16,12 @@ if str(TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(TESTS_DIR))
 
 from _contract_helpers import (  # noqa: E402
-    BASELINE_0190_ALL_CATALOG_SHA256,
-    BASELINE_0190_ENTRIES_SHA256,
-    BASELINE_0190_FP_SHA256,
-    BASELINE_0190_INDEX_SHA256,
-    BASELINE_0190_OVERLAYS_SHA256,
     SKILL_ROOT,
     assert_adr_0012_and_glossary,
+    assert_catalog_0190_byte_invariance,
     assert_clean_room_and_anti_doxxing,
     assert_files_utf8_lf_no_trailing_whitespace,
     inline_targets,
-    manifest_sha256,
     section_body,
 )
 
@@ -327,33 +321,7 @@ class TypographySystemContractTests(unittest.TestCase):
                 self.assertTrue(url.startswith("https://"), f"{label} must use https://")
 
     def test_catalog_206_visible_207_total_byte_invariance_against_0190_baseline(self) -> None:
-        index = json.loads((CATALOG / "index.json").read_text(encoding="utf-8"))
-        entries = index["entries"]
-        self.assertEqual(len(entries), 207)
-        visible = [e for e in entries if not e.get("superseded_by")]
-        self.assertEqual(len(visible), 206)
-        self.assertEqual([e["id"] for e in entries if e.get("superseded_by")], ["style:riso"])
-
-        self.assertEqual(
-            hashlib.sha256((CATALOG / "index.json").read_bytes()).hexdigest(),
-            BASELINE_0190_INDEX_SHA256,
-        )
-        self.assertEqual(
-            manifest_sha256([CATALOG / e["path"] for e in entries], CATALOG),
-            BASELINE_0190_ENTRIES_SHA256,
-        )
-        self.assertEqual(
-            manifest_sha256(list((CATALOG / "first-party").glob("*.md")), CATALOG),
-            BASELINE_0190_FP_SHA256,
-        )
-        self.assertEqual(
-            manifest_sha256(list((CATALOG / "overlays").glob("*.json")), CATALOG),
-            BASELINE_0190_OVERLAYS_SHA256,
-        )
-        self.assertEqual(
-            manifest_sha256([p for p in CATALOG.rglob("*") if p.is_file()], CATALOG),
-            BASELINE_0190_ALL_CATALOG_SHA256,
-        )
+        assert_catalog_0190_byte_invariance(self, CATALOG)
 
     def test_touched_files_utf8_lf_placeholder_hygiene_and_clean_room(self) -> None:
         assert_files_utf8_lf_no_trailing_whitespace(
@@ -484,12 +452,16 @@ class WebTypographySignalTests(unittest.TestCase):
                 "// @font-face { font-family: CommentedScss; }\n",
                 encoding="utf-8",
             )
+            (root / "postcss.pcss").write_text(
+                '// @font-face { font-family: CommentedPcss; }\n.badge::before { content: "@font-face demo"; }\n',
+                encoding="utf-8",
+            )
             (root / "index.html").write_text(
                 '<!-- <link href="https://fonts.googleapis.com/css2?family=Inter"> -->\n<p>It\'s clean.</p>\n',
                 encoding="utf-8",
             )
             (root / "layout.tsx").write_text(
-                '// import { Inter } from "next/font/google"\n{/* <link href="https://use.typekit.net/abc.css" /> */}\nexport const X = () => <div />;\n',
+                '// import { Inter } from "next/font/google"\n{/* <link href="https://use.typekit.net/abc.css" /> */}\nexport const X = () => <div/>// https://fonts.googleapis.com/css2?family=Inter\n',
                 encoding="utf-8",
             )
             ignored = root / "node_modules" / "demo" / "index.html"
@@ -501,6 +473,49 @@ class WebTypographySignalTests(unittest.TestCase):
                 any(dc.TYPOGRAPHY_SYSTEM_SPEC in n for n in data["notes"]),
                 f"Commented/ignored pseudo-signals should not trigger typography note: {data['notes']}",
             )
+
+    def test_css_at_import_font_modules_and_string_literal_block_markers(self) -> None:
+        # 1. CSS @import external font host detected without @font-face
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "styles.css").write_text(
+                '@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap");\n',
+                encoding="utf-8",
+            )
+            data = dc.collect_signals(root)
+            typo_notes = [n for n in data["notes"] if dc.TYPOGRAPHY_SYSTEM_SPEC in n]
+            self.assertEqual(len(typo_notes), 1, data["notes"])
+            self.assertIn("Google Fonts", typo_notes[0])
+
+        # 2. Dedicated app/fonts.ts next/font module detected without crowding template budget
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "app").mkdir()
+            (root / "app" / "fonts.ts").write_text(
+                'import { Inter } from "next/font/google";\nexport const inter = Inter({ subsets: ["latin"] });\n',
+                encoding="utf-8",
+            )
+            data = dc.collect_signals(root)
+            typo_notes = [n for n in data["notes"] if dc.TYPOGRAPHY_SYSTEM_SPEC in n]
+            self.assertEqual(len(typo_notes), 1, data["notes"])
+            self.assertIn("next/font", typo_notes[0])
+
+        # 3. String literals containing '/*' and '*/' must NOT swallow real next/font or Google Fonts
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "layout.tsx").write_text(
+                'const openMarker = "/*";\n'
+                'import { Inter } from "next/font/google";\n'
+                'const fontHref = "https://fonts.googleapis.com/css2?family=Inter";\n'
+                'const closeMarker = "*/";\n'
+                'export default function L() { return <link href={fontHref} />; }\n',
+                encoding="utf-8",
+            )
+            data = dc.collect_signals(root)
+            typo_notes = [n for n in data["notes"] if dc.TYPOGRAPHY_SYSTEM_SPEC in n]
+            self.assertEqual(len(typo_notes), 1, data["notes"])
+            self.assertIn("next/font", typo_notes[0])
+            self.assertIn("Google Fonts", typo_notes[0])
 
     def test_isolated_template_scan_does_not_perturb_shared_css_budget_palette_or_routing(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_plain, tempfile.TemporaryDirectory() as tmp_heavy:

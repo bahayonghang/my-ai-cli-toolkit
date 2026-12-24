@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import unittest
@@ -261,6 +262,38 @@ def assert_adr_0012_and_glossary(case: unittest.TestCase) -> None:
     for token in ADR_0012_REQUIRED_TOKENS:
         with case.subTest(adr12_token=token):
             case.assertIn(token, adr12)
+
+
+def assert_catalog_0190_byte_invariance(case: unittest.TestCase, catalog: Path | None = None) -> None:
+    """Assert 206 visible / 207 total offline catalog remains byte-identical to the 0.19.0 baseline."""
+    cat = catalog or (SKILL_ROOT / "assets" / "catalog")
+    index = json.loads((cat / "index.json").read_text(encoding="utf-8"))
+    entries = index["entries"]
+    case.assertEqual(len(entries), 207)
+    visible = [e for e in entries if not e.get("superseded_by")]
+    case.assertEqual(len(visible), 206)
+    case.assertEqual([e["id"] for e in entries if e.get("superseded_by")], ["style:riso"])
+
+    case.assertEqual(
+        hashlib.sha256((cat / "index.json").read_bytes()).hexdigest(),
+        BASELINE_0190_INDEX_SHA256,
+    )
+    case.assertEqual(
+        manifest_sha256([cat / e["path"] for e in entries], cat),
+        BASELINE_0190_ENTRIES_SHA256,
+    )
+    case.assertEqual(
+        manifest_sha256(list((cat / "first-party").glob("*.md")), cat),
+        BASELINE_0190_FP_SHA256,
+    )
+    case.assertEqual(
+        manifest_sha256(list((cat / "overlays").glob("*.json")), cat),
+        BASELINE_0190_OVERLAYS_SHA256,
+    )
+    case.assertEqual(
+        manifest_sha256([p for p in cat.rglob("*") if p.is_file()], cat),
+        BASELINE_0190_ALL_CATALOG_SHA256,
+    )
 
 
 def inline_targets(text: str) -> list[str]:

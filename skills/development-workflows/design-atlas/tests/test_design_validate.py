@@ -1579,7 +1579,15 @@ typography:
         by_pair = {(w["low_role"], w["high_role"]): w for w in inv}
         self.assertEqual(
             set(by_pair.keys()),
-            {("h1", "hero"), ("h2", "h1"), ("h3", "h2"), ("body", "h4")},
+            {
+                ("h1", "hero"),
+                ("h2", "hero"),
+                ("h2", "h1"),
+                ("h3", "hero"),
+                ("h3", "h1"),
+                ("h3", "h2"),
+                ("body", "h4"),
+            },
         )
         self.assertEqual(by_pair[("h1", "hero")]["low_px"], 24)
         self.assertEqual(by_pair[("h1", "hero")]["high_px"], 24)
@@ -1592,7 +1600,7 @@ typography:
         self.assertEqual(by_pair[("body", "h4")]["line"], 17)
         self.assertEqual(
             len([e for e in d1["errors"] if e["rule"] == "typography-scale-inversion"]),
-            4,
+            7,
         )
 
         # 3. Non-adjacent body >= h1 inversion caught even when h2 sits higher in between
@@ -1641,6 +1649,56 @@ typography:
         self.assertEqual(fl_rc0, 0, fl_d0)
         self.assertEqual(fl_rc1, 0, fl_d1)
         self.assertEqual(fl_d0["diagnostics"], [])
+
+    def test_non_adjacent_heading_inversion_and_mixed_alias_fields_cannot_bypass(self) -> None:
+        # 1. Non-adjacent heading inversions (display=24, h1=30, h2=26, h3=24 -> h1>=display, h2>=display, h3>=display)
+        non_adj_headings = (
+            "---\n"
+            "name: Non-Adjacent Headings\n"
+            "typography:\n"
+            "  display:\n"
+            "    fontSize: 24px\n"
+            "  h1:\n"
+            "    fontSize: 30px\n"
+            "  h2:\n"
+            "    fontSize: 26px\n"
+            "  h3:\n"
+            "    fontSize: 24px\n"
+            "---\n"
+        )
+        (nh_rc0, nh_d0), (nh_rc1, nh_d1) = self._run_both(non_adj_headings)
+        self.assertEqual(nh_rc0, 0, nh_d0)
+        self.assertEqual(nh_rc1, 1, nh_d1)
+        nh_pairs = {
+            (w["low_role"], w["high_role"])
+            for w in nh_d0["warnings"]
+            if w["rule"] == "typography-scale-inversion"
+        }
+        self.assertEqual(nh_pairs, {("h1", "display"), ("h2", "display"), ("h3", "display")})
+
+        # 2. Mixed camelCase + kebab-case fields in the same role must not short-circuit bypass
+        mixed_doc = (
+            "---\n"
+            "name: Mixed Alias Bypass Guard\n"
+            "typography:\n"
+            "  body:\n"
+            "    fontSize: clamp(0.875rem, 1vw, 1rem)\n"
+            "    font-size: 10px\n"
+            "    lineHeight: 1.5\n"
+            "    line-height: 20px\n"
+            "---\n"
+        )
+        (mx_rc0, mx_d0), (mx_rc1, mx_d1) = self._run_both(mixed_doc)
+        self.assertEqual(mx_rc0, 0, mx_d0)
+        self.assertEqual(mx_rc1, 1, mx_d1)
+        mx_rules = {(w["rule"], w["token"]) for w in mx_d0["warnings"]}
+        self.assertEqual(
+            mx_rules,
+            {
+                ("typography-body-floor", "typography.body.font-size"),
+                ("typography-fixed-line-height", "typography.body.line-height"),
+            },
+        )
 
 
 class ValidateCliContractTests(unittest.TestCase):

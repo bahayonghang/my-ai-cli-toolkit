@@ -15,11 +15,6 @@ if str(TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(TESTS_DIR))
 
 from _contract_helpers import (  # noqa: E402
-    BASELINE_0190_ALL_CATALOG_SHA256,
-    BASELINE_0190_ENTRIES_SHA256,
-    BASELINE_0190_FP_SHA256,
-    BASELINE_0190_INDEX_SHA256,
-    BASELINE_0190_OVERLAYS_SHA256,
     LOCKED_0120_DESC_TOKENS,
     LOCKED_0130_DESC_TOKENS,
     LOCKED_0140_DESC_TOKENS,
@@ -28,9 +23,9 @@ from _contract_helpers import (  # noqa: E402
     REPO_ROOT,
     SKILL_ROOT,
     assert_adr_0012_and_glossary,
+    assert_catalog_0190_byte_invariance,
     assert_clean_room_and_anti_doxxing,
     assert_files_utf8_lf_no_trailing_whitespace,
-    manifest_sha256,
     section_body,
     skill_version,
     subsection_body,
@@ -233,33 +228,7 @@ class Release0200EntrypointContractTests(unittest.TestCase):
 
 class Release0200CatalogEvalsAdrSpecsAndCleanRoomTests(unittest.TestCase):
     def test_catalog_206_visible_207_total_byte_invariant_against_0190_baseline(self) -> None:
-        index = json.loads((CATALOG / "index.json").read_text(encoding="utf-8"))
-        entries = index["entries"]
-        self.assertEqual(len(entries), 207)
-        visible = [e for e in entries if not e.get("superseded_by")]
-        self.assertEqual(len(visible), 206)
-        self.assertEqual([e["id"] for e in entries if e.get("superseded_by")], ["style:riso"])
-
-        self.assertEqual(
-            hashlib.sha256((CATALOG / "index.json").read_bytes()).hexdigest(),
-            BASELINE_0190_INDEX_SHA256,
-        )
-        self.assertEqual(
-            manifest_sha256([CATALOG / e["path"] for e in entries], CATALOG),
-            BASELINE_0190_ENTRIES_SHA256,
-        )
-        self.assertEqual(
-            manifest_sha256(list((CATALOG / "first-party").glob("*.md")), CATALOG),
-            BASELINE_0190_FP_SHA256,
-        )
-        self.assertEqual(
-            manifest_sha256(list((CATALOG / "overlays").glob("*.json")), CATALOG),
-            BASELINE_0190_OVERLAYS_SHA256,
-        )
-        self.assertEqual(
-            manifest_sha256([p for p in CATALOG.rglob("*") if p.is_file()], CATALOG),
-            BASELINE_0190_ALL_CATALOG_SHA256,
-        )
+        assert_catalog_0190_byte_invariance(self, CATALOG)
 
     def test_evals_preserve_1_to_118_canonical_digest_and_lock_119_to_126(self) -> None:
         manifest = json.loads(EVALS_PATH.read_text(encoding="utf-8"))

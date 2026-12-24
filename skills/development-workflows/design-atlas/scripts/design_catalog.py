@@ -457,10 +457,15 @@ WEB_MOTION_PREFIX_PACKAGES = ("@radix-ui/", "@base-ui/", "@base-ui-components/")
 TYPOGRAPHY_SYSTEM_SPEC = "references/typography-system.md"
 WEB_TYPOGRAPHY_EXACT_PACKAGES = ("@tailwindcss/typography",)
 WEB_TYPOGRAPHY_PREFIX_PACKAGES = ("@fontsource/", "@fontsource-variable/")
-# Isolated bounded template scan for external Web font links / next/font (never shares _walk_css budget).
+# Isolated bounded template & font-module scan for external Web font links / next/font (never shares _walk_css budget).
 MAX_FONT_TEMPLATE_FILES = 24
+MAX_FONT_MODULE_FILES = 8
 MAX_FONT_TEMPLATE_BYTES = 128 * 1024
 FONT_TEMPLATE_EXTENSIONS = (".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".astro")
+FONT_MODULE_NAMES = frozenset({
+    "font.ts", "fonts.ts", "font.js", "fonts.js",
+    "font.mjs", "fonts.mjs", "typography.ts", "typography.js",
+})
 FONT_CSS_AT_RULE_RE = re.compile(r"@font-face\b", re.IGNORECASE)
 WEB_FONT_IMPORT_RE = re.compile(
     r"""(?:from\s+|import\s*\(\s*|require\s*\(\s*)["']next/font(?:/[^"']*)?["']"""
@@ -471,9 +476,6 @@ EXTERNAL_WEB_FONT_PATTERNS = (
     ("Bunny Fonts", re.compile(r"fonts\.bunny\.net", re.IGNORECASE)),
     ("Fontshare", re.compile(r"api\.fontshare\.com", re.IGNORECASE)),
 )
-HTML_COMMENT_RE = re.compile(r"<!--[\s\S]*?-->")
-BLOCK_COMMENT_RE = re.compile(r"/\*[\s\S]*?\*/")
-LINE_COMMENT_RE = re.compile(r"(?m)(^|[ \t;{(])//[^\n]*")
 # Strictly separate from CARGO_FRAMEWORKS / _is_gpui_package so Tauri [patch.*] or path =
 # declarations never trigger vendored GPUI warnings.
 TAURI_CARGO_PACKAGES = frozenset({"tauri"})
@@ -1027,16 +1029,23 @@ def _pick_prop(props: dict[str, str], patterns: tuple[str, ...]) -> tuple[str, t
     return found[0] if found else None
 
 
-def _walk_css(root: Path) -> list[Path]:
+def _walk_bounded(root: Path, predicate, max_files: int) -> list[Path]:
+    """Deterministic bounded walk skipping SKIP_DIRS and dot-directories."""
+    if not root.is_dir():
+        return []
     found: list[Path] = []
     for current, dirs, files in os.walk(root):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith("."))
         for name in sorted(files):
-            if name.endswith((".css", ".scss", ".pcss")):
+            if predicate(name):
                 found.append(Path(current) / name)
-                if len(found) >= MAX_CSS_FILES:
+                if len(found) >= max_files:
                     return found
     return found
+
+
+def _walk_css(root: Path) -> list[Path]:
+    return _walk_bounded(root, lambda n: n.endswith((".css", ".scss", ".pcss")), MAX_CSS_FILES)
 
 
 def _read_toml(path: Path) -> dict:
@@ -1363,27 +1372,141 @@ def _detect_web_motion_ecosystem(root: Path, deps: list[str]) -> list[str]:
     return detected
 
 
-def _strip_template_comments(text: str) -> str:
-    """Strip HTML, block, and standalone line comments without corrupting URLs like https://."""
-    cleaned = HTML_COMMENT_RE.sub("", text)
-    cleaned = BLOCK_COMMENT_RE.sub("", cleaned)
-    cleaned = LINE_COMMENT_RE.sub(r"\1", cleaned)
-    return cleaned
+def _strip_css_comments_and_strings(
+    css: str, *, strip_line_comments: bool = False, blank_strings: bool = False
+) -> str:
+    """Strip CSS comments (/*...*/ and optional //... outside strings) and optionally blank string literals."""
+    out: list[str] = []
+    i = 0
+    n = len(css)
+    quote: str | None = None
+    while i < n:
+        ch = css[i]
+        if quote is not None:
+            if not blank_strings:
+                out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                i += 1
+                if not blank_strings:
+                    out.append(css[i])
+            elif ch == quote:
+                quote = None
+            i += 1
+            continue
+        if ch in ('"', "'"):
+            quote = ch
+            if blank_strings:
+                out.append(" ")
+            else:
+                out.append(ch)
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and css[i + 1] == "*":
+            end = css.find("*/", i + 2)
+            if end == -1:
+                break
+            out.append(" ")
+            i = end + 2
+            continue
+        if strip_line_comments and ch == "/" and i + 1 < n and css[i + 1] == "/":
+            prev = css[i - 1] if i > 0 else ""
+            if prev != ":":
+                nl = css.find("\n", i + 2)
+                if nl == -1:
+                    break
+                out.append("\n")
+                i = nl + 1
+                continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _strip_template_comments(text: str, ext: str = "") -> str:
+    """Single-pass string-aware comment stripper for Web templates and JS/TS font modules.
+
+    Strips HTML comments (<!--...-->), block comments (/*...*/), and line comments
+    (//... outside strings and not preceded by ':') while preserving quoted strings
+    (so '/*' or '*/' inside string literals never swallow real code and https:// stays intact).
+    """
+    is_script = ext in (".jsx", ".tsx", ".js", ".mjs", ".ts")
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    quote: str | None = None
+    while i < n:
+        ch = text[i]
+        if quote is not None:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                i += 1
+                out.append(text[i])
+            elif ch == quote:
+                quote = None
+            elif quote != "`" and ch == "\n":
+                quote = None
+            i += 1
+            continue
+        if ch == '"' or (is_script and ch == "`"):
+            quote = ch
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "'":
+            prev = text[i - 1] if i > 0 else ""
+            # Avoid entering string mode on English prose contractions like It's / don't.
+            if not prev.isalpha():
+                nl = text.find("\n", i + 1)
+                close = text.find("'", i + 1, nl if nl != -1 else n)
+                if close != -1:
+                    quote = "'"
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "<" and text.startswith("<!--", i):
+            end = text.find("-->", i + 4)
+            if end == -1:
+                break
+            out.append(" ")
+            i = end + 3
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            end = text.find("*/", i + 2)
+            if end == -1:
+                break
+            out.append(" ")
+            i = end + 2
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "/":
+            prev = text[i - 1] if i > 0 else ""
+            if prev != ":":
+                nl = text.find("\n", i + 2)
+                if nl == -1:
+                    break
+                out.append("\n")
+                i = nl + 1
+                continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
 
 
 def _walk_font_templates(root: Path) -> list[Path]:
     """Bounded read-only walk over common Web template extensions (isolated from _walk_css)."""
-    if not root.is_dir():
-        return []
-    found: list[Path] = []
-    for current, dirs, files in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith("."))
-        for name in sorted(files):
-            if name.lower().endswith(FONT_TEMPLATE_EXTENSIONS):
-                found.append(Path(current) / name)
-                if len(found) >= MAX_FONT_TEMPLATE_FILES:
-                    return found
-    return found
+    return _walk_bounded(
+        root,
+        lambda n: n.lower().endswith(FONT_TEMPLATE_EXTENSIONS),
+        MAX_FONT_TEMPLATE_FILES,
+    )
+
+
+def _walk_font_modules(root: Path) -> list[Path]:
+    """Bounded read-only walk over dedicated font/typography JS/TS modules (isolated budget)."""
+    return _walk_bounded(
+        root,
+        lambda n: n.lower() in FONT_MODULE_NAMES,
+        MAX_FONT_MODULE_FILES,
+    )
 
 
 def _detect_web_typography_ecosystem(
@@ -1399,29 +1522,40 @@ def _detect_web_typography_ecosystem(
         if any(dep.startswith(prefix) for dep in deps_set):
             detected.append(f"{prefix}*")
 
+    found_at_font_face = False
+    found_hosts: list[str] = []
     for rel in css_files:
         css_path = root / rel
         try:
             css_text = css_path.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
-        cleaned_css = strip_css_comments(css_text)
-        if rel.lower().endswith(".scss"):
-            cleaned_css = LINE_COMMENT_RE.sub(r"\1", cleaned_css)
-        if FONT_CSS_AT_RULE_RE.search(cleaned_css):
-            detected.append("@font-face")
-            break
+        strip_line = rel.lower().endswith((".scss", ".pcss"))
+        if not found_at_font_face:
+            css_no_strings = _strip_css_comments_and_strings(
+                css_text, strip_line_comments=strip_line, blank_strings=True
+            )
+            if FONT_CSS_AT_RULE_RE.search(css_no_strings):
+                found_at_font_face = True
+        css_keep_strings = _strip_css_comments_and_strings(
+            css_text, strip_line_comments=strip_line, blank_strings=False
+        )
+        for label, pattern in EXTERNAL_WEB_FONT_PATTERNS:
+            if label not in found_hosts and pattern.search(css_keep_strings):
+                found_hosts.append(label)
+
+    if found_at_font_face:
+        detected.append("@font-face")
 
     found_next_font = False
-    found_hosts: list[str] = []
-    for tpl_path in _walk_font_templates(root):
+    for tpl_path in (*_walk_font_templates(root), *_walk_font_modules(root)):
         try:
             if tpl_path.stat().st_size > MAX_FONT_TEMPLATE_BYTES:
                 continue
             raw_text = tpl_path.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
-        cleaned = _strip_template_comments(raw_text)
+        cleaned = _strip_template_comments(raw_text, tpl_path.suffix.lower())
         if not found_next_font and WEB_FONT_IMPORT_RE.search(cleaned):
             found_next_font = True
         for label, pattern in EXTERNAL_WEB_FONT_PATTERNS:
