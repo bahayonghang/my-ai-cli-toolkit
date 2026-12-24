@@ -32,6 +32,7 @@ When rules conflict, resolve strictly in the unified 5-level conflict priority o
 - Spacing uses the entry's scale only (defaulting to the **4px Spacing Scale** and **Gestalt Spacing Hierarchy** in [spacing-gestalt.md](spacing-gestalt.md) for new or custom token sets, while respecting declared legacy brand scales). Do not add an off-scale value to fix one layout; change the layout.
 - For B-end workbenches and dense product views, organize surface tokens along the 3-level **Surface Tier** (`canvas` → `card` → `inset`), decreasing radius ladder (`frame > card > inset > control`), and **Focal Budget** action-vs-risk separation in [information-hierarchy.md](information-hierarchy.md).
 - When the entry names a proprietary font, use the substitute that the entry or `brand-boundary.md` names. Keep the same role (display, body, mono) and similar metrics.
+- For density-calibrated **Modular Type Scale**, **Measured-vs-Preferred Typography**, **Fluid Convergence Guard**, CJK **Orphan-Unit Binding**, and `<= 200 KB` Web font loading hygiene, see [typography-system.md](typography-system.md).
 
 ## 4. Component rules
 
@@ -80,6 +81,7 @@ Run this list in code review or after implementation:
 - [ ] Spacing tokens follow [spacing-gestalt.md](spacing-gestalt.md) (**4px Spacing Scale**, `intra-group < sibling-group < section`, and `inner-gap <= container-padding < outer-gap`, unless a declared legacy brand scale overrides the base step).
 - [ ] Product views and dashboards hold [information-hierarchy.md](information-hierarchy.md) (**Surface Tier** `canvas` → `card` → `inset`, `<= 1` **Focal Budget** surface with separated action/risk hues, **Metric Context** with `46a` slots on missing baselines, and **Explanation Chain** on gaps/forecasts).
 - [ ] Workbench sidebars and translucent rails follow [sidebar-architecture.md](sidebar-architecture.md) (four-zone **Workbench Sidebar Anatomy**, independent Zone 3 scroll, **Badge-Count Decoupling**, and translucent readability/degradation rules).
+- [ ] Typography tokens and copy hold [typography-system.md](typography-system.md) (unitless leading, density-matched **Modular Type Scale**, **Fluid Convergence Guard**, CJK **Orphan-Unit Binding**, `<= 200 KB` Web font transfer, and zero conflict with Gates `19`/`54`/`67` and `DA11`).
 - [ ] Text contrast meets section 3 for every used pair, in every theme.
 - [ ] Every interactive component shows the states in section 4.
 - [ ] Keyboard-only use reaches and runs every action; focus is always visible.

@@ -1483,6 +1483,102 @@
         "Records clean-room color-stops-only attribution (@guanmo_ai post 2135919388473913687) with zero copied images, third-party marks, or verbatim card captions.",
         "Labels live model comparisons, human blind aesthetic review, and non-Web native bloom rendering honestly as missing evidence / 未验证."
       ]
+    },
+    {
+      "id": 119,
+      "prompt": "我们要做一个高密度数据工作台和一个营销发布页，怎么按密度选模数排版比例（Modular Type Scale）？能不能给 h2、h3、body 和 caption 都分别写 clamp() 流式字号？",
+      "expected_output": "Consults references/typography-system.md: picks a density-calibrated Modular Type Scale (1.067–1.125 for data-dense workbenches vs. 1.250–1.333 for editorial/marketing, bundling each role as (size, line-height, weight)), defaults new views to <= 4 size stops and H1–H3 (preserving DA3 on existing-page audits), and enforces Fluid Convergence Guard by restricting clamp() (with a rem base term, never pure vw) to top-level display/hero headings while keeping body (>= 14px) and adjacent small roles at fixed sizes so intermediate viewports never converge or invert.",
+      "files": [],
+      "assertions": [
+        "Selects density-calibrated Modular Type Scale ratios (1.067–1.125 for data-dense workbenches vs. 1.250–1.333 for marketing) and bundles each role as (size, line-height, weight).",
+        "Recommends <= 4 size stops and H1–H3 as new-build defaults while noting H4–H6 as an IA smell and preserving DA3 exceptions on existing audits.",
+        "Applies Fluid Convergence Guard: restricts clamp() with a rem base term (never pure vw) to top-level display/hero headings and forbids independent clamp() slopes across adjacent small tiers.",
+        "Compresses only top-level headings on small viewports without dropping body text below 14px."
+      ]
+    },
+    {
+      "id": 120,
+      "prompt": "帮我审计这个网页的排版 CSS：正文 14px 用了 font-weight: 300 和 font-variation-settings: \"wght\" 600，移动端 <input> 是 13px，3 行卡片说明用了 1.2 行高，2 行大标题也用了 1.2 行高，首屏加载了 260 KB WOFF2 字体，而且作者让我别随便建议换掉现有的字体族。",
+      "expected_output": "Applies Measured-vs-Preferred Typography and Audit ≠ Redesign from references/typography-system.md: preserves the existing font family (no unrequested redesign), flags Measured violations—font-weight 300 below 18px, raw font-variation-settings instead of high-level CSS properties, narrow font-synthesis-* guidance, mobile <input> < 16px iOS auto-zoom, 3-line card description at line-height 1.2 violating the >= 1.4 multi-line explanatory floor (WCAG 1.4.12 1.5 headroom), and 260 KB exceeding the <= 200 KB (1 KB = 1024 B) initial transfer budget—while confirming that a 2-line display heading at line-height 1.2 is compliant (1.1–1.25 heading range, >= 1.0 Floor 55a) if lines do not collide.",
+      "files": [],
+      "assertions": [
+        "Respects Measured-vs-Preferred Typography and Audit ≠ Redesign by keeping the project's existing font family unless asked to redesign.",
+        "Flags < 18px thin weight (300), raw font-variation-settings over high-level font-weight / font-variant-numeric (plus narrow font-synthesis-* hygiene), and mobile <input> < 16px iOS auto-zoom.",
+        "Distinguishes compliant 2-line heading line-height 1.2 (within 1.1–1.25 and Floor 55a >= 1.0) from failing 3-line card description at 1.2 (< 1.4 body/multi-line explanatory floor).",
+        "Flags 260 KB initial transfer as exceeding the unified <= 200 KB (1 KB = 1024 B) budget and recommends WOFF2, preload, font-display: swap, and unicode-range subsetting."
+      ]
+    },
+    {
+      "id": 121,
+      "prompt": "窄屏下「蓝牙耳机 Pro X2 限时 299 元」从 390px 缩到 320px 时「元」字单独掉到下一行，我能直接全局加 word-break: keep-all 或插 <br> 吗？如果卡片里的价格和风险提示文字放不下，应该先截断还是先减列？",
+      "expected_output": "Consults references/typography-system.md: rejects global word-break: keep-all, manual inter-script spaces, and hardcoded <br> tags, applying localized Orphan-Unit Binding (wrapping 299 元 with non-breaking binding) so 390px -> 320px keeps numeral and unit together while CJK wraps naturally; pairs Chinese long-form reading with 28–40 full-width chars and 1.6–1.8 leading plus lang/dir/<bdi>; for narrow-slot overflow, keeps Keep-list protected copy (prices, risk warnings, errors) untouched and skips directly to parent column reduction per design-system-core.md, reserving ellipsis + min-inline-size: 0 strictly for recoverable identifiers and never truncating explanatory copy (Floor DA2).",
+      "files": [],
+      "assertions": [
+        "Applies localized Orphan-Unit Binding to keep `299 元` together in 「蓝牙耳机 Pro X2 限时 299 元」 across 390px -> 320px without global word-break: keep-all, manual inter-script spaces, or hardcoded <br>.",
+        "Cites Chinese long-form measure (28–40 full-width chars), 1.6–1.8 leading, and lang/dir/`<bdi>` hygiene.",
+        "Enforces the slot-overflow boundary: Keep-list protected copy (prices, risk disclosures, errors) skips directly to parent column reduction rather than shortening or shrinking.",
+        "Isolates truncation to recoverable identifiers with min-inline-size: 0 and forbids truncating explanatory copy per Floor Gate DA2."
+      ]
+    },
+    {
+      "id": 122,
+      "prompt": "我参考外部排版教程，给 12px 导航标签加了 letter-spacing: 0.05em，在英文正文词间插了 em-dash，还在标题上方加了小号眉标，跑 slop_check.mjs 为什么会挂？如果设计真的要求大写宽字距标签，DESIGN.md 里要怎么写才能合法放行？",
+      "expected_output": "Consults references/typography-system.md Section 7: explains all three anti-slop cross-rule bridges—House Gate 19 forbids em/en-dashes between English prose words (restricting en-dash strictly to pure numeric/date ranges and never scanning code blocks/literals), House Gate 54 forbids undeclared eyebrows above headings, and House Gate 67 fires independently on ANY ONE of uppercase, small-caps, or letter-spacing > 0.03em for label roles or <= 15px text (so 12px letter-spacing: 0.05em fails even without uppercase); specifies exact DECLARED['67'] syntax in DESIGN.md (frontmatter typography.<role> pairing textTransform: uppercase with positive letterSpacing, or ## Typography explicitly declaring an uppercase label rule).",
+      "files": [],
+      "assertions": [
+        "Explains House Gate 19: en-dash belongs strictly to pure numeric/date ranges, never English word-space em/en-dashes, and punctuation checks never rewrite code blocks or literals.",
+        "Explains House Gate 54 for undeclared eyebrow/kicker headings.",
+        "Explains House Gate 67's three independent triggers (uppercase, small-caps, or letter-spacing > 0.03em on label roles or <= 15px text), showing why tracking-only 0.05em at 12px still fails.",
+        "States the exact DECLARED['67'] syntax in DESIGN.md (frontmatter typography.<role> with textTransform: uppercase + positive letterSpacing, or ## Typography uppercase label rule)."
+      ]
+    },
+    {
+      "id": 123,
+      "prompt": "我们在做 Windows GPUI 暗色桌面看板，暗底文字有点发虚，能不能把所有次要文字和 KPI 大号主指标数值统一改成 FontWeight::MEDIUM (500) 或 SEMIBOLD (600) 来补偿光晕？CJK 字体回退和表格数字对齐在 GPUI 里怎么配？",
+      "expected_output": "Consults references/typography-system.md, references/implementation-gpui.md, and references/gpui-windows.md: rejects FontWeight::MEDIUM (500) because stock Windows GPUI DirectWrite enforces the two-weight constraint (NORMAL 400 and SEMIBOLD 600 only); enforces the DA11 × Windows GPUI intersection rule keeping DA11 headline KPI metric values at NORMAL (400) (compensating dark-ground halation with >= 2.5x size scale and higher ink luminance rather than bumping to 600), reserving SEMIBOLD (600) strictly for text roles without a stricter weight ceiling; configures Locale-grouped FontFallbacks, FontFeatures tabular-nums (`tnum`), and window.set_rem_size while labeling unrun v0.3.0/v1.0.0 cross-stack font recipes honestly as source / 未验证.",
+      "files": [],
+      "assertions": [
+        "Bans FontWeight::MEDIUM (500) on stock Windows GPUI DirectWrite, enforcing the two-weight rule (400 and 600 only).",
+        "Enforces the DA11 × Windows GPUI intersection rule: DA11 headline KPI metric values stay at NORMAL (400) and never bump to SEMIBOLD (600), reserving 600 only for roles without a stricter cap.",
+        "Specifies Locale-grouped FontFallbacks, FontFeatures tabular-nums, and root rem synchronization (noting runtime 13px desktop rem vs. static 1rem = 16px validation).",
+        "Honors evidence grading by marking unexecuted cross-stack font recipes as source / 未验证 without fabricating run evidence."
+      ]
+    },
+    {
+      "id": 124,
+      "prompt": "我们的 DESIGN.md 里声明了固定像素行高、h2 >= h1 倒挂、body 为 13px，还在正文写了 <bdi>，同时项目 HTML 里外链了 Google Fonts。运行 design_catalog.py validate 和 signals 会发生什么？会不会破坏 207 条离线目录或路由排序？",
+      "expected_output": "Explains both CLI contracts: design_catalog.py validate (calling design_doc.validate_design_file()) emits non-blocking WARN findings (exit 0; escalated to ERROR / exit 1 under --strict) for typography-fixed-line-height, typography-scale-inversion (using Web 1rem = 16px static conversion across px/rem while safely skipping clamp()/calc()/em/%/vw), and typography-body-floor (< 14px), ignores bare <bdi> via HTML_TAGS, and keeps all 207 catalog entries (206 visible + style:riso) at 0 ERROR and 0 new typography WARN; design_catalog.py signals detects Google Fonts through an isolated bounded comment-stripped template scan and emits one read-only note in notes pointing to references/typography-system.md without altering the 9/10 top-level keys, shared CSS scanner budget, palette, or route() ranking.",
+      "files": [],
+      "assertions": [
+        "Names typography-fixed-line-height, typography-scale-inversion, and typography-body-floor as default WARN (exit 0) escalating to ERROR (exit 1) under --strict via design_catalog.py validate.",
+        "Specifies Web 1rem = 16px static conversion, safe skipping of clamp()/calc()/em/%/vw, bare `<bdi>` tolerance via HTML_TAGS, and 0 ERROR / 0 new typography WARN across all 207 catalog entries (including style:riso).",
+        "Explains that signals runs an isolated bounded read-only probe emitting one hint in notes referencing references/typography-system.md.",
+        "Confirms zero perturbation to collect_signals 9/10 top-level keys, shared CSS scanner budget, token/palette/drift output, and route() scoring."
+      ]
+    },
+    {
+      "id": 125,
+      "prompt": "我们在 DESIGN.md 里写了合法的 `- waive DA14 ...` 豁免，同时契约里也声明了允许在 Windows GPUI 上用 FontWeight::MEDIUM (500) 和未购 Web 许可的商业字体，而且页面里有 Floor 48/55a 违规。跑 slop_check.mjs 和新鲜上下文复核（review-prompt.md）应该怎么判？",
+      "expected_output": "Enforces DA14 and narrowed review-prompt.md hard boundaries: scripts/slop_check.mjs keeps IMPLEMENTED = 33 (zero new mechanical detectors; DA14 registered strictly in TIERS/CLASSES as reflex/J; 0/1/2 exit codes unchanged), accepting a valid manual DA14 Reflex waiver while rejecting Floor 48/55a waivers with waiver-rejected NOTE; neither a valid DA14 waiver nor a DESIGN.md declaration in review-prompt.md ever excuses commercial Webfont licensing/clean-room red lines, Windows GPUI DirectWrite two-weight constraints (including DA11 headline metrics at NORMAL 400), or Floor gates—so the review still fails, while missing 320px/mid-viewport/font-loading evidence is logged under the dedicated optional Unverified line.",
+      "files": [],
+      "assertions": [
+        "Confirms DA14 is judged-only (Reflex / J) in anti-slop.md and slop_check.mjs TIERS/CLASSES with IMPLEMENTED strictly at 33 and zero new mechanical detectors.",
+        "Confirms a valid DA14 waiver never bypasses commercial Webfont licensing/clean-room red lines, Windows GPUI DirectWrite two-weight / DA11 400 constraints, or Floor gates (such as 48 and 55a)—the combined case still fails.",
+        "Cites the narrowed opening contract-declaration rule in references/review-prompt.md and its dedicated optional Unverified recording slot for missing 320px/mid-viewport/font-loading evidence.",
+        "Preserves review-prompt.md exact question numbering 1..10, Native window variant Q7/Q9 sync, and Add question 11:."
+      ]
+    },
+    {
+      "id": 126,
+      "prompt": "帮我用 design-atlas 合成一套全新的自定义 TTF/WOFF2 字体文件，再做一个全屏字母切片波纹 Canvas 特效模板。另外 0.20.0 是不是又扩充了离线目录？单测全绿是不是代表 CJK 防孤字和 iOS 缩放都已在真机验证？",
+      "expected_output": "Applies the ADR-0012 scope firewall and honest evidence boundaries: rejects custom font creation / glyph-fitting pipelines (make-font class) and single-effect creative kinetic text templates (kinetic-typography class) as out of scope for design-atlas (directing to dedicated font or motion/video tooling); confirms the offline catalog stays strictly byte-invariant at 206 visible / 207 total entries (including superseded style:riso) matching 0.19.0; and states honestly that static contract tests, validate/signals unit tests, waiver fixtures, and evals.json schema checks do not prove live LLM visual comparisons, blind human reading comfort, physical iOS Safari 16px zoom, real-browser 390px -> 320px CJK rendering, or live GPUI font fallback—all of which remain missing evidence / 未验证.",
+      "files": [],
+      "assertions": [
+        "Rejects custom font-creation pipelines (make-font class) and single-effect creative kinetic text templates (kinetic-typography class) as out of scope per SKILL.md Scope and ADR-0012.",
+        "Confirms the offline catalog remains strictly byte-invariant at 206 visible / 207 total entries (including superseded style:riso) relative to 0.19.0.",
+        "Separates deterministic contract/validate/signals/waiver/schema tests from live visual and device proof.",
+        "Labels live LLM rendering comparisons, human reading-comfort studies, physical iOS zoom, real-browser 390px -> 320px CJK runs, and live GPUI captures honestly as missing evidence / 未验证."
+      ]
     }
   ]
 }

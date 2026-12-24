@@ -4,14 +4,14 @@
 
 ## Purpose overview
 
-Offline UI catalog of 206 design languages (84 brands, 71 styles, 50 themes, 1 scene).
+Offline catalog of 206 UI designs (84 brands, 71 styles, 50 themes, 1 scene).
 
 ## Trigger scenarios
 
-- Offline UI catalog of 206 design languages (84 brands, 71 styles, 50 themes, 1 scene)
-- Auto-picks if unset, scaffolds/validates DESIGN.md (1+5 modules, drift), builds/restyles UI (Web, GPUI, Tauri, Swift/AppKit), curates motion libraries, and audits anti-AI-slop gates
-- Use for pages, components, desktop 设置页, Linear/Vercel/Stripe/Apple, minimal, Scandinavian/北欧, 纸墨/Flexoki, editorial, riso, newsprint, terminal, glassmorphism/轻盈毛玻璃, native-glass/原生玻璃 (Mica, Acrylic, HyperGlass), air-bloom/柔雾渐变 (soft-mist gradients), brutalism, BI/经营分析/数据看板, init/validate DESIGN.md, 4px Gestalt spacing, information hierarchy / surface tiers / focal budget, workbench sidebar / translucent rail, motion libraries / micro-interactions, audit AI slop, keep look / 自动选主题、校验 DESIGN.md、脚手架、漂移检查、4px 格式塔间距、微调前先查间距、信息层级、KPI 卡、工作台层次、工作台侧边栏、毛玻璃侧栏、动效组件库、微交互、去 AI 模板味、审查 AI 味、改稿保留原风格
-- Not for prose de-AI (write), HTML slides (html-artifact), screenshot cloning (image-to-ui-skill), 3D/SVG, video, or backend
+- Offline catalog of 206 UI designs (84 brands, 71 styles, 50 themes, 1 scene)
+- Auto-picks, scaffolds/validates DESIGN.md (1+5 modules, drift), builds/restyles UI (Web, GPUI, Tauri, Swift/AppKit), curates motion & typography, and audits AI slop
+- Use for pages, desktop 设置页, Linear/Vercel/Stripe/Apple, minimal, Scandinavian/北欧, 纸墨/Flexoki, editorial, riso, newsprint, terminal, glassmorphism/轻盈毛玻璃, native-glass/原生玻璃 (Mica, Acrylic, HyperGlass), air-bloom/柔雾渐变 (soft-mist gradients), brutalism, BI/经营分析/数据看板, init/validate DESIGN.md, 4px Gestalt spacing, information hierarchy/surface tiers/focal budget, workbench sidebar/translucent rail, motion libraries/micro-interactions, typography/modular scale / 自动选主题、校验 DESIGN.md、脚手架、漂移检查、4px 格式塔间距、微调前先查间距、信息层级、KPI 卡、工作台层次、工作台侧边栏、毛玻璃侧栏、动效组件库、微交互、字体排版、模数比例、混排防孤字、去 AI 模板味、审查 AI 味、改稿保留原风格
+- Not for prose (write), slides (html-artifact), screenshot cloning (image-to-ui-skill), font creation, 3D/SVG, video, or backend
 
 ## Metadata
 
@@ -19,7 +19,7 @@ Offline UI catalog of 206 design languages (84 brands, 71 styles, 50 themes, 1 s
 | --- | --- |
 | Name | `design-atlas` |
 | Category | `development-workflows` (Development Workflows) |
-| Version | `0.19.0` |
+| Version | `0.20.0` |
 | Tags | `design-system`, `design-md`, `frontend`, `ui`, `design-tokens`, `accessibility`, `anti-ai-slop` |
 
 ## Install command
@@ -36,9 +36,9 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill design-atlas
 | `skills/development-workflows/design-atlas/assets` | directory | 234 | Assets |
 | `skills/development-workflows/design-atlas/evals` | directory | 2 | Evaluation samples |
 | `skills/development-workflows/design-atlas/README.md` | file | 1 | Top-level file |
-| `skills/development-workflows/design-atlas/references` | directory | 21 | Reference material |
+| `skills/development-workflows/design-atlas/references` | directory | 22 | Reference material |
 | `skills/development-workflows/design-atlas/scripts` | directory | 5 | Executable scripts |
-| `skills/development-workflows/design-atlas/tests` | directory | 92 | Automated tests |
+| `skills/development-workflows/design-atlas/tests` | directory | 98 | Automated tests |
 
 ## Scripts, references, and test resources
 
