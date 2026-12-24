@@ -83,7 +83,7 @@ FORBIDDEN_CARD_FRAGMENTS = (
 class Release0190EntrypointContractTests(unittest.TestCase):
     def test_skill_md_0190_frontmatter_and_description_budget(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertEqual(skill_version(skill_md), (0, 19, 0))
+        self.assertGreaterEqual(skill_version(skill_md), (0, 19, 0))
         m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
         self.assertIsNotNone(m, "SKILL.md description missing")
         assert m is not None
@@ -184,7 +184,7 @@ class Release0190CatalogEvalsAdrAndCleanRoomTests(unittest.TestCase):
         evals = manifest["evals"]
         by_id = {case["id"]: case for case in evals}
         self.assertEqual(len(by_id), len(evals), "Duplicate eval IDs")
-        self.assertEqual(sorted(by_id), list(range(1, 119)))
+        self.assertTrue(set(range(1, 119)).issubset(by_id))
 
         baseline_1_112 = [by_id[i] for i in range(1, 113)]
         canon = json.dumps(baseline_1_112, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")

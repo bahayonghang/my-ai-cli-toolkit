@@ -706,7 +706,7 @@ backup_existing(root)         # only after every check passed
 
 ## Scenario: design-atlas Design Contract CLI (init, validate, slop_check NOTE)
 
-Source: `design-atlas` 0.13.0 (`#127`–`#131`), extended in 0.14.0 (`#135`–`#138`), 0.16.0 (`#144`–`#147`, ADR-0006), 0.17.0 (`#154`–`#157`, ADR-0008), and 0.18.0 (`#166`–`#170`, ADR-0010). Pure-stdlib contract engine in
+Source: `design-atlas` 0.13.0 (`#127`–`#131`), extended in 0.14.0 (`#135`–`#138`), 0.16.0 (`#144`–`#147`, ADR-0006), 0.17.0 (`#154`–`#157`, ADR-0008), 0.18.0 (`#166`–`#170`, ADR-0010), and 0.20.0 (`#171`–`#175`, ADR-0012). Pure-stdlib contract engine in
 `skills/development-workflows/design-atlas/scripts/design_doc.py`, wired through
 `scripts/design_catalog.py`, plus non-blocking contract metadata `NOTE`s in
 `scripts/slop_check.mjs`.
@@ -797,6 +797,23 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
     - `init --mode capture` preserves captured non-4px CSS spacing variables
       verbatim for `validate --check-drift` parity and appends a `spacing-grid:`
       reminder to both `notes` and `omitted`.
+  - **Non-blocking typography structure checks & `<bdi>` tolerance (`0.20.0`, `ADR-0012`)**:
+    - `design_catalog.py validate` (via `design_doc.validate_design_file()`) adds
+      three non-blocking `WARN` rules (escalated to `ERROR` only under `--strict`)
+      over structured `typography` `fontSize`/`font-size` and `lineHeight`/`line-height`
+      tokens (supporting `{group.key}` resolution; skipping plain font-family maps
+      and non-evaluable expressions such as `clamp()`, `calc()`, `em`, `%`, `vw`):
+      `typography-fixed-line-height` (explicit length/`%` line-height; unitless and
+      `normal` pass), `typography-scale-inversion` (inverted static `px`/`rem` scale
+      using Web `1rem = 16px` across `display`/`hero` > `h1`–`h4` > `body`/`body-md`/`base`/`text-base`),
+      and `typography-body-floor` (body aliases `< 14px`; `14px`/`0.875rem` pass).
+    - Per-token baseline exemption against the provenance-matched catalog entry keeps
+      all `207` catalog entries (`206` visible + superseded `style:riso`) at `0 ERROR`
+      and `0 WARN` across the three new typography rules while preserving existing
+      legitimate warnings on `brand:mistral.ai` and `brand:claude`; tampering a single
+      upstream token immediately revokes its exemption.
+    - `HTML_TAGS` in `scripts/design_doc.py` includes `"bdi"` so bare `<bdi>` / `</bdi>`
+      in `DESIGN.md` prose produces zero `unresolved-placeholder` warnings.
   - **Unrounded WCAG 2.x reuse**: `_check_contrast` reuses `palette.over`,
     `palette.contrast`, and `palette.TEXT_MIN` (`4.5`) with unrounded comparison
     over light and `-dark` foreground/background pairs (skipping translucent
@@ -850,7 +867,25 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   `@base-ui-components/*`, while strictly preserving the 9 top-level keys of
   `collect_signals()` and no-`--prompt` CLI (plus the 10th `prompt` key when
   `--prompt` is non-empty), keeping non-motion `notes` identical, and leaving
-  `DEP_HINTS`, `FRAMEWORKS`, and `route()` scoring untouched.
+  `DEP_HINTS`, `FRAMEWORKS`, and `route()` scoring untouched. In `0.20.0`
+  (`ADR-0012`), `DA14` (typography system, mixed-script **Orphan-Unit Binding**,
+  and `<= 200 KB` Web font hygiene) extends the identical judged-only parity
+  contract: registered strictly in `TIERS` (`"reflex"`) and `CLASSES` (`"J"`)
+  with zero mechanical detectors (`IMPLEMENTED` stays at 33 mechanical gates;
+  exit codes `0` / `1` / `2` unchanged), explicitly scoping manual `DA14` waivers
+  and `references/review-prompt.md` contract-declaration allowance rules away
+  from commercial Webfont licensing/clean-room red lines, Windows GPUI
+  DirectWrite two-weight constraints (`400`/`600` only, keeping `DA11` metrics
+  at `400`), Tier 3/`ADR-0005`/Track B, and all Floor gates, validated by
+  `tests/fixtures/slop/da14-waiver/` (accepting valid `DA14` while rejecting
+  Floor `48` and `55a` with 2 `waiver-rejected` `NOTE`s). Also in `0.20.0`,
+  `design_catalog.py signals` runs an isolated bounded read-only Web font /
+  typography probe (`TYPOGRAPHY_SYSTEM_SPEC = "references/typography-system.md"`
+  covering `@fontsource/*`, `@fontsource-variable/*`, `@tailwindcss/typography`,
+  comment-stripped `@font-face` in scanned CSS, and a separate 24-file / 128 KB
+  comment-stripped Web template scan for `next/font` and external font hosts)
+  emitting through `notes` only without altering the shared CSS scanner budget,
+  9/10 top-level keys, or `route()` scoring.
 
 ### 4. Exit-Code Matrix
 
@@ -894,3 +929,5 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   release locks, and clean-room scan.
 - `tests/test_air_bloom_palette.py` and `tests/test_release_0190_contract.py`:
   all 10 `style:air-bloom` presets (`340` gated pairs across Light/Dark), exact original 3-stop hex preservation, anchor circular separation `> match_degrees (12°)`, disjoint non-generic bilingual keywords, curated-only `hue:<0-359>` exit `2` with zero writes, fail-closed `--format css` empty stdout on gate failure, `apply` / `render` round-trip and `validate --strict` 0-error pass across all 10 presets, `slop_check.mjs` `DECLARED['2a']` auto-waiver on `wisteria-air` / `rose-quartz` paired with undeclared purple-blue failure, exact `10 x 2 x 15 = 300` token parity + `slop_check.mjs` exit `0` on `assets/reference/air-bloom/index.html`, and `0.19.0` entrypoint/evals (`1..112` digest + `113..118`)/`ADR-0011`/clean-room release locks.
+- `tests/test_typography_system_contract.py`, `tests/test_typography_cross_stack_contract.py`, `tests/test_da14_contract.py`, `tests/test_design_validate.py` (`0.20.0` CLI typography rules, `<bdi>`, all `207` catalog entries), `tests/slop_check.test.mjs` (`DA14` + `da14-waiver`), and `tests/test_release_0200_contract.py`:
+  `ADR-0012` & 4 glossary terms, single-source `references/typography-system.md` & 5 sibling pointers + Restyle order, isolated `signals` Web font probe (`TYPOGRAPHY_SYSTEM_SPEC`) with zero shared-CSS/route perturbation, real CLI `design_catalog.py validate` 3 typography `WARN`/`--strict` rules + `<bdi>` + `207`-entry baseline exemption + tampered-token revocation, GPUI/Windows GPUI (`400`/`600` & `DA11` `400`)/Tauri/macOS cross-stack alignment, `DA14` judged-only parity (`IMPLEMENTED = 33`), narrowed `review-prompt.md` + `Unverified` slot + Native Q7/Q9 sync, `da14-waiver`, relaxed `0.18.0`/`0.19.0` release locks, and `0.20.0` entrypoint/README `## 命令` (`206`/`207`)/evals (`1..118` digest + `119..126`)/`206`/`207` catalog byte-invariance/clean-room locks.

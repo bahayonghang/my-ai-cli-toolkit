@@ -131,7 +131,6 @@ class Release0180EntrypointContractTests(unittest.TestCase):
             "Presence",
             "MotionTokens",
             "DA13",
-            "DA1`–`DA13",
             "ADR-0010",
             "ADR-0005",
             "Track B",
@@ -149,14 +148,29 @@ class Release0180EntrypointContractTests(unittest.TestCase):
             with self.subTest(readme_token=token):
                 self.assertIn(token, readme)
 
+        self.assertRegex(
+            readme,
+            r"DA1`–`DA(?:1[3-9]|[2-9]\d)",
+            "README must preserve judged DA range >= DA13",
+        )
+
         anti_slop_sec = section_body(readme, "## Anti-AI-slop")
-        self.assertIn("DA1`–`DA13", anti_slop_sec)
+        self.assertRegex(
+            anti_slop_sec,
+            r"DA1`–`DA(?:1[3-9]|[2-9]\d)",
+            "Anti-AI-slop section must preserve judged DA range >= DA13",
+        )
         self.assertNotIn("DA1`–`DA12", anti_slop_sec)
 
         limits = section_body(readme, "## 限制")
-        for token in ("DA1`–`DA13", "DA13", "missing evidence", "未验证"):
+        for token in ("DA13", "missing evidence", "未验证"):
             with self.subTest(limits_token=token):
                 self.assertIn(token, limits)
+        self.assertRegex(
+            limits,
+            r"DA1`–`DA(?:1[3-9]|[2-9]\d)",
+            "Limits section must preserve judged DA range >= DA13",
+        )
         self.assertNotIn("DA1`–`DA12", limits)
 
         interface_yaml = (SKILL_ROOT / "agents" / "interface.yaml").read_text(encoding="utf-8")
