@@ -162,6 +162,24 @@ _Avoid_: fluid everything, raw vw sizing, uniform clamp
 Localized non-breaking binding between numerals and their immediately attached short units, currencies, or status suffixes (such as `299 元` or `10 kg`) in mixed CJK/Latin layouts so narrow viewports (`390px → 320px`) keep numeral and unit together without resorting to global `word-break: keep-all`, hardcoded line breaks, or manual inter-script spaces.
 _Avoid_: global keep-all, manual spacing hack, hard line break
 
+### Cross-Engine UI Governance & Translucent Hygiene
+
+**UI Layer Boundary**:
+The structural separation between an unstyled behavioral primitive base and an application-owned visual wrapper layer that exposes only semantic variants, sizes, states, and slots, preventing feature views from importing unstyled base primitives directly or fabricating clickable containers for standard controls.
+_Avoid_: raw primitive imports, inline component styling, clickable div
+
+**Translucent Contrast Floor**:
+The worst-case WCAG 2.1 contrast check that composites a translucent surface against both pure white and pure black wallpapers so body and secondary copy remain legible over any desktop backdrop, paired with a deterministic safe-suffix minimum opacity when one exists.
+_Avoid_: average wallpaper contrast, assumed dark backdrop, visual opacity guess
+
+**Motion Inventory**:
+An opt-in pre-coding ledger of animated controls and views—recording trigger state, geometric or optical transition, duration or spring token, engine primitive, and reduced-motion fallback—authored before implementation so motion stays bounded by frequency and degradation discipline.
+_Avoid_: ad-hoc animation notes, afterthought transitions, motion wishlist
+
+**Context Economy**:
+Bilingual microcopy discipline that uses nouns for destinations and objects, specific action verbs in place of vague confirmations (`Delete` / `删除` instead of `OK` / `确定`), strips redundant sidebar wrapper words (`Management` / `管理`, `Module` / `模块`) and empty table `Operation` / `操作` column headers, and enforces one shared product lexicon across toolbars, menus, and dialogs.
+_Avoid_: generic OK button, redundant sidebar labels, inconsistent UI terminology
+
 ### Academic Diagram Prompting
 
 **Diagram Blueprint**:

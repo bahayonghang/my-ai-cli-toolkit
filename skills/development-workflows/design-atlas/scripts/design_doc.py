@@ -4,7 +4,9 @@
 Parses stitch, theme, and legacy DESIGN.md files without third-party YAML
 dependencies, masks Markdown code and HTML comments while preserving exact
 1-based line numbers (with `<bdi>` recognized as a valid HTML tag), runs
-structural, contrast, spacing-grid/hierarchy, non-blocking typography
+structural, opaque and translucent worst-case alpha contrast
+(`contrast-below-aa`, `translucent-contrast-below-aa`), 4/8-digit hex alpha
+format (`ambiguous-hex-alpha`), spacing-grid/hierarchy, non-blocking typography
 structure (`typography-fixed-line-height`, `typography-scale-inversion`,
 `typography-body-floor`), and CSS token-drift checks, and renders in-memory
 init contracts (scratch / adapt / capture) with 1+5 companion module stubs.
@@ -14,6 +16,7 @@ Never writes project files directly.
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -126,6 +129,11 @@ PALETTE_MANAGED_BLOCK_RE = re.compile(
     r"<!--\s*palette:begin\b[^>]*-->[\s\S]*?<!--\s*palette:end\b[^>]*-->",
     re.IGNORECASE,
 )
+ANY_PALETTE_COMMENT_RE = re.compile(
+    r"<!--\s*palette:(?!begin\b|end\b)((?:(?!-->).)*?)-->",
+    re.IGNORECASE,
+)
+AMBIGUOUS_HEX_ALPHA_RE = re.compile(r"^#([0-9a-fA-F]{4}|[0-9a-fA-F]{8})$")
 RAW_COLOR_LITERAL_RE = re.compile(
     r"(?<![\w&-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b"
     r"|\b(?:rgba?|hsla?|oklch)\([^)\n]+\)",
@@ -164,10 +172,15 @@ THEME_COLOR_ALIASES: dict[str, tuple[str, ...]] = {
 }
 
 _INDEX_CACHE: dict[Path, dict] = {}
+_PALETTES_CACHE: dict[Path, dict] = {}
 _CATALOG_ENTRY_CACHE: dict[tuple[Path, str], tuple[bool, tuple[dict[str, object], str] | None]] = {}
 _UPSTREAM_DANGLING_CACHE: dict[tuple[Path, str], frozenset[tuple[str, str]]] = {}
 _UPSTREAM_SPACING_CACHE: dict[tuple[Path, str], dict[str, str]] = {}
 _CATALOG_TYPOGRAPHY_CACHE: dict[tuple[Path, str], dict[str, dict[str, set[str]]]] = {}
+_CATALOG_TRANSLUCENT_CACHE: dict[
+    tuple[Path, str, str | None],
+    dict[tuple[str, str], tuple[tuple[str, float] | str, tuple[str, float] | str]],
+] = {}
 
 
 class _TypographyTierEntry(NamedTuple):
@@ -1216,6 +1229,78 @@ def _normalize_color_key(value: str) -> str:
     return re.sub(r"\s+", " ", value.strip().lower())
 
 
+def _exact_color_pair_key(value: str) -> tuple[str, float] | str:
+    parsed = _parse_color_with_alpha(value)
+    if parsed is not None:
+        rgb_hex, alpha = parsed
+        return (rgb_hex.upper(), round(alpha, 6))
+    return re.sub(r"\s+", " ", value.strip().lower())
+
+
+def _format_alpha_decimal(alpha: float) -> str:
+    rounded = round(alpha, 2)
+    if (alpha > 0.0 and rounded == 0.0) or (alpha < 1.0 and rounded == 1.0):
+        rounded = round(alpha, 3)
+        if alpha < 1.0 and rounded >= 1.0:
+            rounded = math.floor(alpha * 1000.0) / 1000.0
+        elif alpha > 0.0 and rounded <= 0.0:
+            rounded = math.ceil(alpha * 1000.0) / 1000.0
+    text = f"{rounded:.3f}".rstrip("0").rstrip(".")
+    return text or "0"
+
+
+def _translucent_worst_contrast(
+    fg_hex: str, fg_alpha: float, bg_hex: str, bg_alpha: float
+) -> tuple[float, str, float, float]:
+    """Composite translucent bg over #FFFFFF and #000000; return worst WCAG 2.1 ratio and backdrop."""
+    white_bg = colourway.over(bg_hex, "#FFFFFF", bg_alpha)
+    black_bg = colourway.over(bg_hex, "#000000", bg_alpha)
+    fg_on_white = colourway.over(fg_hex, white_bg, fg_alpha) if fg_alpha < 1.0 else fg_hex
+    fg_on_black = colourway.over(fg_hex, black_bg, fg_alpha) if fg_alpha < 1.0 else fg_hex
+    ratio_white = colourway.contrast(fg_on_white, white_bg)
+    ratio_black = colourway.contrast(fg_on_black, black_bg)
+    if ratio_white <= ratio_black:
+        return ratio_white, "#FFFFFF", ratio_white, ratio_black
+    return ratio_black, "#000000", ratio_white, ratio_black
+
+
+def _search_safe_alpha_suffix(
+    fg_hex: str, fg_alpha: float, bg_hex: str, bg_alpha: float
+) -> tuple[float | None, list[list[float]]]:
+    """Evaluate deterministic 0.01 grid [ceil(bg_alpha*100)/100, 1.00] without assuming monotonicity."""
+    start_step = max(0, min(100, math.ceil(bg_alpha * 100.0 - 1e-9)))
+    passing: list[tuple[int, bool]] = []
+    for step in range(start_step, 101):
+        worst, _, _, _ = _translucent_worst_contrast(
+            fg_hex, fg_alpha, bg_hex, step / 100.0
+        )
+        passing.append((step, worst >= colourway.TEXT_MIN))
+
+    if passing and passing[-1][1]:
+        suffix_start = passing[-1][0]
+        for step, ok in reversed(passing):
+            if ok:
+                suffix_start = step
+            else:
+                break
+        return round(suffix_start / 100.0, 2), []
+
+    bands: list[list[float]] = []
+    band_start: int | None = None
+    prev_step = start_step - 1
+    for step, ok in passing:
+        if ok:
+            if band_start is None:
+                band_start = step
+        elif band_start is not None:
+            bands.append([round(band_start / 100.0, 2), round(prev_step / 100.0, 2)])
+            band_start = None
+        prev_step = step
+    if band_start is not None:
+        bands.append([round(band_start / 100.0, 2), round(prev_step / 100.0, 2)])
+    return None, bands
+
+
 def _colors_equal(a: str, b: str) -> bool:
     pa = _parse_color_with_alpha(a)
     pb = _parse_color_with_alpha(b)
@@ -1570,6 +1655,145 @@ def _catalog_baseline_typography(
     return baseline
 
 
+def _load_catalog_palettes(catalog_dir: Path) -> dict:
+    resolved = catalog_dir.resolve()
+    if resolved in _PALETTES_CACHE:
+        return _PALETTES_CACHE[resolved]
+    palettes_path = resolved / "overlays" / "palettes.json"
+    if not palettes_path.is_file():
+        _PALETTES_CACHE[resolved] = {}
+        return {}
+    try:
+        data = colourway.load_palettes(palettes_path)
+    except (OSError, ValueError):
+        _PALETTES_CACHE[resolved] = {}
+        return {}
+    result = data if isinstance(data, dict) else {}
+    _PALETTES_CACHE[resolved] = result
+    return result
+
+
+def _extract_translucent_pairs(
+    fm: dict[str, object],
+) -> dict[tuple[str, str], tuple[tuple[str, float] | str, tuple[str, float] | str]]:
+    colors = fm.get("colors")
+    if not isinstance(colors, dict):
+        return {}
+    pairs: dict[tuple[str, str], tuple[tuple[str, float] | str, tuple[str, float] | str]] = {}
+    for fg_key, bg_key in CONTRAST_PAIRS:
+        if fg_key not in colors or bg_key not in colors:
+            continue
+        fg_raw = _resolve_fm_token_ref(colors[fg_key], fm)
+        bg_raw = _resolve_fm_token_ref(colors[bg_key], fm)
+        if not fg_raw or not bg_raw:
+            continue
+        bg_parsed = _parse_color_with_alpha(bg_raw)
+        if bg_parsed is None or bg_parsed[1] >= 1.0:
+            continue
+        pairs[(fg_key, bg_key)] = (
+            _exact_color_pair_key(fg_raw),
+            _exact_color_pair_key(bg_raw),
+        )
+    return pairs
+
+
+def _catalog_baseline_translucent_pairs(
+    raw_text: str, catalog_dir: Path | None
+) -> dict[tuple[str, str], tuple[tuple[str, float] | str, tuple[str, float] | str]]:
+    """Collect paired (fg_key, bg_key) -> (norm_fg, norm_bg) baseline for valid catalog provenance."""
+    try:
+        _fm_text, body_text, _ = split_frontmatter(raw_text)
+    except YamlParseError:
+        return {}
+    scan_text = mask_markdown_code(body_text)
+    m = PROVENANCE_RE.search(scan_text)
+    if not m:
+        return {}
+    entry_id, declared_source = m.group(1), m.group(2)
+    cat = (catalog_dir or DEFAULT_CATALOG).resolve()
+    index = _load_catalog_index(cat)
+    if not index:
+        return {}
+    entry = next(
+        (e for e in index.get("entries", []) if e.get("id") == entry_id),
+        None,
+    )
+    if entry is None:
+        return {}
+
+    entry_source = entry.get("source")
+    if entry_source == "first-party":
+        if declared_source != "first-party":
+            return {}
+    else:
+        src_info = (index.get("sources") or {}).get(entry_source)
+        if not isinstance(src_info, dict) or not src_info.get("repo") or not src_info.get("commit"):
+            return {}
+        expected_source = f"{src_info['repo']}@{str(src_info['commit'])[:7]}"
+        if declared_source != expected_source:
+            return {}
+
+    palettes = _load_catalog_palettes(cat)
+    spec = palettes.get(entry_id)
+
+    palette_matches = list(ANY_PALETTE_COMMENT_RE.finditer(scan_text))
+    pal_name: str | None = None
+    if palette_matches:
+        if len(palette_matches) > 1 or spec is None:
+            return {}
+        inner = palette_matches[0].group(1)
+        if ";" not in inner:
+            return {}
+        candidate = inner.split(";", 1)[0].strip()
+        if not candidate or candidate == "auto":
+            return {}
+        try:
+            colourway.parse_override(candidate, spec)
+        except ValueError:
+            return {}
+        pal_name = candidate
+
+    cache_key = (cat, entry_id, pal_name)
+    if cache_key in _CATALOG_TRANSLUCENT_CACHE:
+        return _CATALOG_TRANSLUCENT_CACHE[cache_key]
+
+    up_fm: dict[str, object] | None = None
+    if pal_name is None:
+        loaded = _load_catalog_entry_for_provenance(raw_text, cat, allow_first_party=True)
+        if loaded is not None and loaded[1] is not None:
+            up_fm = loaded[1][0]
+    else:
+        entry_path = cat / entry["path"]
+        if entry_path.is_file() and spec is not None:
+            try:
+                catalog_text = entry_path.read_text(encoding="utf-8")
+                choice = colourway.choose(spec, override=pal_name)
+                failed = colourway.failed_gates(
+                    choice["colors"],
+                    choice["dark"],
+                    spec.get("fixed"),
+                    model=colourway.model_of(spec),
+                    oled=choice.get("oled"),
+                    opaque=choice.get("opaque"),
+                )
+                if not failed:
+                    rendered = colourway.render(catalog_text, choice, spec)
+                    up_fm_text, _up_body, _ = split_frontmatter(rendered)
+                    if up_fm_text is not None:
+                        parsed_fm, _ = parse_yaml_frontmatter(up_fm_text, start_line=2)
+                        if isinstance(parsed_fm, dict):
+                            up_fm = parsed_fm
+            except (OSError, ValueError, YamlParseError):
+                up_fm = None
+
+    if not isinstance(up_fm, dict):
+        _CATALOG_TRANSLUCENT_CACHE[cache_key] = {}
+        return {}
+    pairs = _extract_translucent_pairs(up_fm)
+    _CATALOG_TRANSLUCENT_CACHE[cache_key] = pairs
+    return pairs
+
+
 # ---------------------------------------------------------------------------
 # Validation rule runners
 # ---------------------------------------------------------------------------
@@ -1844,12 +2068,71 @@ def _check_raw_style_dump(
         )
 
 
-def _check_contrast(
+def _check_ambiguous_hex_alpha(
     fm: dict[str, object], line_map: dict[str, int], diagnostics: list[dict]
 ) -> None:
     colors = fm.get("colors")
     if not isinstance(colors, dict):
         return
+    for raw_key, raw_val in colors.items():
+        if not isinstance(raw_val, str):
+            continue
+        key_str = str(raw_key)
+        candidate = raw_val.strip()
+        ref_match = TOKEN_REF_RE.fullmatch(candidate)
+        if ref_match:
+            if ref_match.group(1) == "colors":
+                continue
+            resolved = _resolve_fm_token_ref(candidate, fm)
+            if not resolved:
+                continue
+            candidate = resolved.strip()
+        m = AMBIGUOUS_HEX_ALPHA_RE.fullmatch(candidate)
+        if not m:
+            continue
+        hex_body = m.group(1)
+        digits = len(hex_body)
+        if digits == 4:
+            r = int(hex_body[0] * 2, 16)
+            g = int(hex_body[1] * 2, 16)
+            b = int(hex_body[2] * 2, 16)
+            alpha = int(hex_body[3] * 2, 16) / 255.0
+        else:
+            r = int(hex_body[0:2], 16)
+            g = int(hex_body[2:4], 16)
+            b = int(hex_body[4:6], 16)
+            alpha = int(hex_body[6:8], 16) / 255.0
+        suggested = f"rgba({r}, {g}, {b}, {_format_alpha_decimal(alpha)})"
+        diagnostics.append(
+            {
+                "severity": "WARN",
+                "rule": "ambiguous-hex-alpha",
+                "line": line_map.get(f"colors.{key_str}") or line_map.get("colors"),
+                "token": f"colors.{key_str}",
+                "value": candidate,
+                "digits": digits,
+                "suggested": suggested,
+                "message": (
+                    f"colors.{key_str} ({candidate}) uses ambiguous {digits}-digit hex alpha; "
+                    f"rewrite as {suggested} to avoid CSS (#RRGGBBAA) vs native (#AARRGGBB) channel-order ambiguity"
+                ),
+            }
+        )
+
+
+def _check_contrast(
+    fm: dict[str, object],
+    line_map: dict[str, int],
+    diagnostics: list[dict],
+    raw_text: str = "",
+    catalog_dir: Path | None = None,
+) -> None:
+    colors = fm.get("colors")
+    if not isinstance(colors, dict):
+        return
+    baseline_translucent: (
+        dict[tuple[str, str], tuple[tuple[str, float] | str, tuple[str, float] | str]] | None
+    ) = None
     for fg_key, bg_key in CONTRAST_PAIRS:
         if fg_key not in colors or bg_key not in colors:
             continue
@@ -1864,6 +2147,78 @@ def _check_contrast(
         fg_hex, fg_alpha = fg_parsed
         bg_hex, bg_alpha = bg_parsed
         if bg_alpha < 1.0:
+            worst_ratio, worst_backdrop, ratio_white, ratio_black = (
+                _translucent_worst_contrast(fg_hex, fg_alpha, bg_hex, bg_alpha)
+            )
+            if worst_ratio < colourway.TEXT_MIN:
+                if baseline_translucent is None:
+                    baseline_translucent = (
+                        _catalog_baseline_translucent_pairs(raw_text, catalog_dir)
+                        if raw_text
+                        else {}
+                    )
+                expected_pair = baseline_translucent.get((fg_key, bg_key))
+                if expected_pair is not None and expected_pair == (
+                    _exact_color_pair_key(fg_raw),
+                    _exact_color_pair_key(bg_raw),
+                ):
+                    continue
+                min_safe_alpha, feasible_bands = _search_safe_alpha_suffix(
+                    fg_hex, fg_alpha, bg_hex, bg_alpha
+                )
+                ratio_text = (
+                    f"{worst_ratio:.3f}"
+                    if round(worst_ratio, 2) >= colourway.TEXT_MIN
+                    else f"{worst_ratio:.2f}"
+                )
+                if min_safe_alpha is not None:
+                    remedy = (
+                        f"raise bg alpha to >= {min_safe_alpha:.2f} "
+                        f"for safe suffix [{min_safe_alpha:.2f}, 1.00]"
+                    )
+                elif feasible_bands:
+                    bands_str = ", ".join(
+                        f"{lo:.2f}..{hi:.2f}" for lo, hi in feasible_bands
+                    )
+                    remedy = (
+                        f"no monotonic safe alpha suffix to 1.00 "
+                        f"(interior feasible band [{bands_str}] drops below "
+                        f"{colourway.TEXT_MIN}:1 again by 1.00); "
+                        "adjust foreground or base fill color"
+                    )
+                else:
+                    remedy = (
+                        "no safe bg alpha up to 1.00; "
+                        "adjust foreground or base fill color"
+                    )
+                diagnostics.append(
+                    {
+                        "severity": "WARN",
+                        "rule": "translucent-contrast-below-aa",
+                        "line": (
+                            line_map.get(f"colors.{bg_key}")
+                            or line_map.get(f"colors.{fg_key}")
+                            or line_map.get("colors")
+                        ),
+                        "fg": fg_key,
+                        "bg": bg_key,
+                        "fg_value": fg_raw,
+                        "bg_value": bg_raw,
+                        "bg_alpha": round(bg_alpha, 4),
+                        "ratio": round(worst_ratio, 4),
+                        "min": colourway.TEXT_MIN,
+                        "worst_backdrop": worst_backdrop,
+                        "ratio_on_white": round(ratio_white, 4),
+                        "ratio_on_black": round(ratio_black, 4),
+                        "min_safe_alpha": min_safe_alpha,
+                        "feasible_alpha_bands": feasible_bands,
+                        "message": (
+                            f"colors.{fg_key} ({fg_raw}) on translucent colors.{bg_key} ({bg_raw}) "
+                            f"worst-case contrast is {ratio_text}:1 over {worst_backdrop} "
+                            f"(< {colourway.TEXT_MIN}:1 WCAG AA; {remedy})"
+                        ),
+                    }
+                )
             continue
         effective_fg = (
             colourway.over(fg_hex, bg_hex, fg_alpha) if fg_alpha < 1.0 else fg_hex
@@ -2505,9 +2860,13 @@ def validate_design_file(
         # WARN: raw-style-dump
         _check_raw_style_dump(len(raw_bytes), fm, line_map, body, diagnostics)
 
-        # WARN: contrast-below-aa
+        # WARN: ambiguous-hex-alpha
         if fm is not None:
-            _check_contrast(fm, line_map, diagnostics)
+            _check_ambiguous_hex_alpha(fm, line_map, diagnostics)
+
+        # WARN: contrast-below-aa & translucent-contrast-below-aa
+        if fm is not None:
+            _check_contrast(fm, line_map, diagnostics, raw_text, catalog_dir)
 
         # WARN: spacing-off-grid & spacing-hierarchy-inversion
         if fm is not None:
@@ -3120,7 +3479,15 @@ def _render_companion_stub(mod: str, project_name: str) -> str:
             "| Dialog | 480px–640px max width, 24px padding | `colors.surface` elevated pane, 1px `colors.border` | Focus trap + Escape dismissal |\n\n"
             "## Required State Matrix\n\n"
             "- Every interactive primitive must implement 6 states: `default`, `hover`, `focus-visible`, `active`, `disabled` (0.5 opacity floor, non-focusable), and `error`.\n"
-            "- Never hardcode raw hex literals inside component stylesheets; consume CSS custom properties mapped from `../DESIGN.md`.\n"
+            "- Never hardcode raw hex literals inside component stylesheets; consume CSS custom properties mapped from `../DESIGN.md`.\n\n"
+            "## UI Layer Boundary\n\n"
+            "| Layer | Directory / Package | Allowed Responsibility | Disallowed in Feature Views |\n"
+            "| :--- | :--- | :--- | :--- |\n"
+            "| Behavioral base | Unstyled primitives (`@radix-ui/*`, `@base-ui-components/*`, `gpui-base`, `nsh/base`) | Focus management, keyboard navigation, ARIA/a11y semantics, overlay positioning | Direct imports from feature directories (`src/features/**`, `src/pages/**`, `src/routes/**`) |\n"
+            "| Visual wrapper | App-owned `src/ui/` (or `src/components/ui/`) | Visual styling bound to `../DESIGN.md` tokens, narrow semantic `variant` / `size` / state props, and content slots | Exposing raw base-primitive styling internals or arbitrary one-off style bags |\n"
+            "| Feature views | Product screens and domain modules | Composing `src/ui/` components with semantic `variant`, `size`, and state props | Bypassing `src/ui/` to import unstyled bases directly or fabricating clickable containers for standard controls |\n\n"
+            "- Narrow semantic props: expose only domain-neutral `variant` (`primary`, `secondary`, `ghost`, `danger`), `size` (`sm`, `md`, `lg`), state flags (`disabled`, `loading`, `error`), and slots; do not leak raw style props into feature code.\n"
+            "- Banned direct base imports in feature directories: keep every installed unstyled primitive package restricted to `src/ui/` (or `src/components/ui/`) and forbid direct imports from feature routes or screens.\n"
         )
     elif mod == "icons":
         body = (
@@ -3147,6 +3514,13 @@ def _render_companion_stub(mod: str, project_name: str) -> str:
             "| Micro | `120ms` | `cubic-bezier(0.2, 0, 0, 1)` | Hover tint, press scale, checkbox toggle |\n"
             "| Standard | `200ms` | `cubic-bezier(0.2, 0, 0, 1)` | Popover, dropdown, tab indicator |\n"
             "| Structural | `320ms` | `cubic-bezier(0.2, 0, 0, 1)` | Drawer, modal enter/exit, layout panel |\n\n"
+            "## Motion Inventory\n\n"
+            "Author this pre-coding ledger before writing animation code so every transition stays bounded by frequency and reduced-motion discipline.\n\n"
+            "| Control / View | Trigger State | Geometric / Optical Transition | Duration / Spring Token | Native Engine API | `prefers-reduced-motion` Fallback |\n"
+            "| :--- | :--- | :--- | :--- | :--- | :--- |\n"
+            "| Button / List row | `hover` / `active` | Background tint and `scale(0.98)` press feedback | `120ms` (`Micro`) | CSS `transition` / native opacity & transform | `0ms` state swap (no scale travel) |\n"
+            "| Popover / Dropdown | Open / close | `opacity` `0 -> 1` and `translateY(4px -> 0)` | `200ms` (`Standard`) | CSS `transition` / Web Animations API / native spring | Instant reveal or `<= 100ms` opacity fade |\n"
+            "| Dialog / Drawer | Mount / dismiss | Backdrop `opacity` fade and panel slide | `320ms` (`Structural`) | CSS `@keyframes` / native modal sheet transition | Instant mount/dismiss (`0ms` travel) |\n\n"
             "## Performance & Reduced Motion\n\n"
             "- Animate only GPU-composited properties (`transform`, `opacity`); never animate `width`, `height`, `top`, or `left`.\n"
             "- Honor `@media (prefers-reduced-motion: reduce)` by reducing motion durations to `0ms` or instant opacity cross-fades under `100ms`.\n"

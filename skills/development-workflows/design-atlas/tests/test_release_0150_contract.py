@@ -106,11 +106,11 @@ class Release0150EntrypointContractTests(unittest.TestCase):
             "`references/gpui-windows.md`",
             "`references/desktop-materials.md`",
             "v0.3.0",
-            "v1.0.0",
             "ADR-0005",
         ):
             with self.subTest(refs_token=token):
                 self.assertIn(token, refs)
+        self.assertRegex(refs, r"gpui-kit v1\.\d+\.\d+")
 
     def test_readme_and_interface_yaml_synced_to_0150(self) -> None:
         readme = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
@@ -153,13 +153,13 @@ class Release0150EntrypointContractTests(unittest.TestCase):
         for token in (
             "206",
             "v0.3.0",
-            "v1.0.0",
             "ADR-0005",
             "CreateTargetForHwnd(hwnd, false)",
             "cargo metadata",
         ):
             with self.subTest(interface_token=token):
                 self.assertIn(token, interface_yaml)
+        self.assertRegex(interface_yaml, r"gpui-kit v1\.\d+\.\d+")
 
 
 class Release0150EvalsAdrSpecsAndCleanRoomTests(unittest.TestCase):

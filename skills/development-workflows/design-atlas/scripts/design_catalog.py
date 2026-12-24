@@ -449,6 +449,8 @@ GPUI_SPEC = "references/implementation-gpui.md"
 TAURI_SPEC = "references/implementation-tauri.md"
 # Named in a signals note when the root is a native macOS Swift/AppKit project. Relative to the skill directory.
 MACOS_SPEC = "references/implementation-macos.md"
+# Named in a signals note when the root is a Native Shell (nsh) project. Relative to the skill directory.
+NSH_SPEC = "references/implementation-nsh.md"
 # Named in a signals note when Web motion or accessible-primitive ecosystem signals are detected.
 MOTION_LIBRARIES_SPEC = "references/motion-libraries.md"
 WEB_MOTION_EXACT_PACKAGES = ("motion", "framer-motion", "gsap")
@@ -479,6 +481,9 @@ EXTERNAL_WEB_FONT_PATTERNS = (
 # Strictly separate from CARGO_FRAMEWORKS / _is_gpui_package so Tauri [patch.*] or path =
 # declarations never trigger vendored GPUI warnings.
 TAURI_CARGO_PACKAGES = frozenset({"tauri"})
+# Strictly separate from CARGO_FRAMEWORKS / GPUI_PATCH_PACKAGES / TAURI_CARGO_PACKAGES so NSH
+# local path = or [patch.*] overrides never trigger vendored GPUI warnings.
+NSH_CARGO_PACKAGES = frozenset({"nsh", "nsh-core", "nsh-base", "nsh-longbridge"})
 MACOS_PACKAGE_PLATFORM = re.compile(r"\.macOS\s*\(")
 MACOS_XCODE_SDKROOT = re.compile(r"\bSDKROOT\s*=\s*macosx\b")
 # Cargo package name (as published on crates.io) -> the frameworks it implies.
@@ -1292,15 +1297,55 @@ def _vendored_gpui_source(root: Path, root_manifest: dict | None, cargo: list[st
     return None
 
 
-def _cargo_has_packages(manifest: dict | None, packages: frozenset[str]) -> bool:
+def _cargo_real_package_name(key: str, spec: object) -> str | None:
+    """Resolve the real Cargo package name; explicit `package = ...` overrides the alias key."""
+    if isinstance(spec, dict) and "package" in spec:
+        pkg = spec.get("package")
+        return pkg if isinstance(pkg, str) else None
+    return key if isinstance(key, str) else None
+
+
+def _cargo_has_packages(
+    manifest: dict | None,
+    packages: frozenset[str],
+    *,
+    strict_package_name: bool = False,
+) -> bool:
     if not isinstance(manifest, dict):
         return False
     for table in _cargo_dep_tables(manifest):
         for key, spec in table.items():
-            package = spec.get("package") if isinstance(spec, dict) else None
-            if any(isinstance(name, str) and name in packages for name in (key, package)):
-                return True
+            if strict_package_name:
+                real_name = _cargo_real_package_name(key, spec)
+                if real_name is not None and real_name in packages:
+                    return True
+            else:
+                package = spec.get("package") if isinstance(spec, dict) else None
+                if any(isinstance(name, str) and name in packages for name in (key, package)):
+                    return True
     return False
+
+
+def _detect_nsh(
+    root: Path,
+    root_cargo_manifest: dict | None,
+    notes: list[str],
+) -> bool:
+    detected = False
+    nsh_json = root / "nsh.json"
+    if nsh_json.is_file():
+        try:
+            parsed = json.loads(nsh_json.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            notes.append(f"nsh.json skipped: {error}")
+        else:
+            if isinstance(parsed, dict):
+                detected = True
+            else:
+                notes.append("nsh.json skipped: expected a JSON object")
+    if _cargo_has_packages(root_cargo_manifest, NSH_CARGO_PACKAGES, strict_package_name=True):
+        detected = True
+    return detected
 
 
 def _detect_tauri(
@@ -1666,6 +1711,9 @@ def collect_signals(root: Path) -> dict:
     has_swift_appkit = _detect_swift_appkit(root, notes)
     if has_swift_appkit and "swift-appkit" not in out["frameworks"]:
         out["frameworks"].append("swift-appkit")
+    has_nsh = _detect_nsh(root, root_cargo_manifest, notes)
+    if has_nsh and "nsh" not in out["frameworks"]:
+        out["frameworks"].append("nsh")
 
     tailwind_files = [p.name for p in sorted(root.glob("tailwind.config.*"))]
     out["tailwind"] = bool(tailwind_files) or "tailwindcss" in deps
@@ -1744,6 +1792,11 @@ def collect_signals(root: Path) -> dict:
     if has_swift_appkit:
         notes.append(
             f"macOS Swift/AppKit project: implement and verify by {MACOS_SPEC} "
+            "in the skill directory"
+        )
+    if has_nsh:
+        notes.append(
+            f"Native Shell (NSH) project: implement and verify by {NSH_SPEC} "
             "in the skill directory"
         )
     vendored_source = _vendored_gpui_source(root, root_cargo_manifest, cargo)

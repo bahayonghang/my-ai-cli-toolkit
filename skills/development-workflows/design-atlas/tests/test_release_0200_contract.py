@@ -76,7 +76,7 @@ TOUCHED_0200_FILES = (
 class Release0200EntrypointContractTests(unittest.TestCase):
     def test_skill_md_0200_frontmatter_budget_scope_and_workflow_wiring(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertEqual(skill_version(skill_md), (0, 20, 0))
+        self.assertGreaterEqual(skill_version(skill_md), (0, 20, 0))
         m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
         self.assertIsNotNone(m, "SKILL.md description missing")
         assert m is not None
@@ -159,13 +159,22 @@ class Release0200EntrypointContractTests(unittest.TestCase):
         # Historical sections keep their historical counts untouched.
         self.assertIn("0.13.0 在保留 205 条离线目录", readme)
 
-        # Active Anti-AI-slop and 限制 sections updated to DA1..DA14.
+        # Active Anti-AI-slop and 限制 sections updated to DA1..DA>=14.
         anti_slop_sec = section_body(readme, "## Anti-AI-slop")
-        self.assertIn("DA1`–`DA14", anti_slop_sec)
+        self.assertRegex(
+            anti_slop_sec,
+            r"DA1`–`DA(?:1[4-9]|[2-9]\d)",
+            "README ## Anti-AI-slop must preserve judged DA range >= DA14",
+        )
         self.assertNotIn("DA1`–`DA13", anti_slop_sec)
 
         limits_sec = section_body(readme, "## 限制")
-        for token in ("DA1`–`DA14", "DA14", "missing evidence", "未验证"):
+        self.assertRegex(
+            limits_sec,
+            r"DA1`–`DA(?:1[4-9]|[2-9]\d)",
+            "README ## 限制 must preserve judged DA range >= DA14",
+        )
+        for token in ("DA14", "missing evidence", "未验证"):
             with self.subTest(limits_token=token):
                 self.assertIn(token, limits_sec)
         self.assertNotIn("DA1`–`DA13", limits_sec)
@@ -235,7 +244,7 @@ class Release0200CatalogEvalsAdrSpecsAndCleanRoomTests(unittest.TestCase):
         evals = manifest["evals"]
         by_id = {case["id"]: case for case in evals}
         self.assertEqual(len(by_id), len(evals), "Duplicate eval IDs")
-        self.assertEqual(sorted(by_id), list(range(1, 127)))
+        self.assertTrue(set(range(1, 127)).issubset(by_id))
 
         baseline_1_118 = [by_id[i] for i in range(1, 119)]
         canon = json.dumps(baseline_1_118, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")

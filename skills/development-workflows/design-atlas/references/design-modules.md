@@ -20,9 +20,9 @@ A small app or single page can keep all rules in the root `DESIGN.md` (1). When 
 | Module | File | When to split out | Core rules owned | Minimal structure | Mount syntax |
 | --- | --- | --- | --- | --- | --- |
 | `routes` | `design/routes.md` | 2+ routes, distinct page shells, or breakpoint collapse differences | Route inventory, shell archetypes, viewport breakpoints, empty/error route fallbacks | `## Route Inventory` table + `## Responsive Breakpoints` (`375px` / `768px` / `1280px`) | `@design/routes.md` |
-| `components` | `design/components.md` | 4+ reusable primitives or shared component state contracts | Core primitive geometry, surface/border token bindings, required 6-state matrix | `## Core Primitives & Token Bindings` table + `## Required State Matrix` | `@design/components.md` |
+| `components` | `design/components.md` | 4+ reusable primitives or shared component state contracts | Core primitive geometry, surface/border token bindings, required 6-state matrix, **UI Layer Boundary** (`src/ui/` narrow semantic interface vs. unstyled base) | `## Core Primitives & Token Bindings` + `## Required State Matrix` + `## UI Layer Boundary` | `@design/components.md` |
 | `icons` | `design/icons.md` | Custom SVG set or strict iconography consistency rules | Shared `viewBox`, stroke weight, caps/joins, sizing scale, `currentColor`, a11y naming | `## Geometry & Scale` + `## Accessibility & Hygiene` | `@design/icons.md` |
-| `motion` | `design/motion.md` | Shared transition tiers, overlays, drawers, or scroll-linked motion | Duration/easing tiers, GPU-composited properties (`transform`, `opacity`), interruption, `prefers-reduced-motion`, and curated Web library/frequency/sanitation rules ([motion-libraries.md](motion-libraries.md)) | `## Duration & Easing Scale` table + `## Performance & Reduced Motion` | `@design/motion.md` |
+| `motion` | `design/motion.md` | Shared transition tiers, overlays, drawers, or scroll-linked motion | Duration/easing tiers, GPU-composited properties (`transform`, `opacity`), interruption, `prefers-reduced-motion`, pre-coding **Motion Inventory**, and curated Web library/frequency/sanitation rules ([motion-libraries.md](motion-libraries.md)) | `## Duration & Easing Scale` + `## Motion Inventory` + `## Performance & Reduced Motion` | `@design/motion.md` |
 | `interaction` | `design/interaction.md` | Multi-step forms, dialogs, async loading, or dense keyboard workflows | Tab order, `:focus-visible` ring, hit targets, async feedback thresholds, inline error recovery | `## Keyboard & Focus Discipline` + `## Async Feedback & Error Recovery` | `@design/interaction.md` |
 
 Scaffold the root contract and any requested stubs together:
@@ -49,6 +49,16 @@ When design rules, layout constraints, and aesthetic preferences collide, resolv
 3. **Spatial hierarchy & zero overflow (空间层级与零溢出)** — Maintain clear visual grouping, token-bound spacing cadence (see [spacing-gestalt.md](spacing-gestalt.md) for **4px Spacing Scale** and **Gestalt Spacing Hierarchy** invariants), and 0px horizontal page overflow across desktop and mobile viewports (1440px / 390px / 320px).
 4. **Brand visual character (品牌视觉特征)** — Express visual identity through declared colour roles, typography, radius, elevation, and material voice without violating levels 1–3.
 5. **Local micro-motion (局部微动效)** — Constrain hover, press, and state transitions to 120ms–320ms GPU-composited `transform` and `opacity` changes with immediate focus indicators and reduced-motion fallbacks.
+
+### Cross-Skill Precedence Order (跨 UI Skill 冲突裁决优先级)
+
+When multiple UI skills are installed in the same workspace, resolve authority across competing skill instructions in this strict order—keeping it distinct from the **Unified 5-Level Conflict Priority Order** above (which resolves competing visual rules within one design system):
+
+1. **User's explicit instruction for the current turn (用户当次显式指令)**
+2. **Project-root `DESIGN.md` and mounted `@design/*.md` contracts (项目 `DESIGN.md`)**
+3. **Active target-stack adapter (活跃栈适配器: `implementation-gpui.md`, `implementation-tauri.md`, `implementation-macos.md`, `implementation-nsh.md`)**
+4. **`design-atlas` core & on-demand references (`design-atlas` 核心与参考)**
+5. **Other co-installed UI skills (其他并存 UI Skill)**
 
 ## 4. Adaptation Boundary (`Keep / Replace / Never Copy` — 保留 / 替换 / 禁止照搬)
 

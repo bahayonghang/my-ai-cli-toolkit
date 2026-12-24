@@ -15,6 +15,7 @@ ADR_0008_PATH = REPO_ROOT / "docs" / "adr" / "0008-workbench-sidebar-architectur
 ADR_0010_PATH = REPO_ROOT / "docs" / "adr" / "0010-web-motion-libraries-gpui-baseline-and-da13-gate.md"
 ADR_0011_PATH = REPO_ROOT / "docs" / "adr" / "0011-air-bloom-soft-mist-gradient-colourways.md"
 ADR_0012_PATH = REPO_ROOT / "docs" / "adr" / "0012-typography-system-cjk-orphan-binding-validate-and-da14-gate.md"
+ADR_0013_PATH = REPO_ROOT / "docs" / "adr" / "0013-nsh-translucent-contrast-desktop-governance-and-da15-gate.md"
 GLOSSARY_PATH = REPO_ROOT / "GLOSSARY.md"
 
 BASELINE_INDEX_SHA256 = "fbc584fab9406f4246a4888dac8aa8e114fa2f89ed974f8c02829672346cfe71"
@@ -264,6 +265,62 @@ def assert_adr_0012_and_glossary(case: unittest.TestCase) -> None:
             case.assertIn(token, adr12)
 
 
+NSH_GOVERNANCE_GLOSSARY_TERMS = (
+    "UI Layer Boundary",
+    "Translucent Contrast Floor",
+    "Motion Inventory",
+    "Context Economy",
+)
+
+ADR_0013_REQUIRED_TOKENS = (
+    "status: accepted",
+    "0.21.0",
+    "206",
+    "207",
+    "style:riso",
+    "@design/components.md",
+    "@design/motion.md",
+    "translucent-contrast-below-aa",
+    "ambiguous-hex-alpha",
+    "0.01",
+    "min_safe_alpha",
+    "NSH_CARGO_PACKAGES",
+    "nsh.json",
+    "references/implementation-nsh.md",
+    "GPUI_PATCH_PACKAGES",
+    "route()",
+    "DA15",
+    "Reflex",
+    "33",
+    "ADR-0005",
+    "Track B",
+    "window-vibrancy",
+    "ext-background-effect-v1",
+    "Opaque",
+    "AppearanceConfig",
+    "joeseesun/qiaomu-macos-dev",
+    "sthbryan/design-atlas",
+    "CC-BY-SA-4.0",
+    "ShintoKosei/nsh-miuix",
+    "missing evidence",
+    "未验证",
+    *NSH_GOVERNANCE_GLOSSARY_TERMS,
+)
+
+
+def assert_adr_0013_and_glossary(case: unittest.TestCase) -> None:
+    glossary = GLOSSARY_PATH.read_text(encoding="utf-8")
+    for term in NSH_GOVERNANCE_GLOSSARY_TERMS:
+        with case.subTest(glossary_term=term):
+            case.assertIn(f"**{term}**:", glossary)
+
+    case.assertTrue(ADR_0013_PATH.is_file(), "docs/adr/0013-*.md must exist")
+    adr13 = ADR_0013_PATH.read_text(encoding="utf-8")
+    for token in ADR_0013_REQUIRED_TOKENS:
+        with case.subTest(adr13_token=token):
+            case.assertIn(token, adr13)
+
+
 def assert_catalog_0190_byte_invariance(case: unittest.TestCase, catalog: Path | None = None) -> None:
     """Assert 206 visible / 207 total offline catalog remains byte-identical to the 0.19.0 baseline."""
     cat = catalog or (SKILL_ROOT / "assets" / "catalog")
@@ -318,6 +375,16 @@ def subsection_body(text: str, heading: str) -> str:
     )
     assert match is not None, f"Missing subsection {heading}"
     return match.group("body")
+
+
+def extract_checklist_item(checklist: str, gate: str) -> str:
+    """Extract a single `- [ ] **<gate>**` item up to the next checklist bullet or section end."""
+    match = re.search(
+        rf"(?ms)^- \[ \] \*\*{re.escape(gate)}\*\*.*?(?=^- \[ \] \*\*|\Z)",
+        checklist,
+    )
+    assert match is not None, f"Missing checklist item - [ ] **{gate}**"
+    return match.group(0)
 
 
 def skill_version(text: str) -> tuple[int, int, int]:

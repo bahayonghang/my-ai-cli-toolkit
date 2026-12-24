@@ -48,15 +48,20 @@ python "<skill-dir>/scripts/design_catalog.py" route --prompt "<the user's reque
   ancestor workspace), `notes` adds a vendored/patched GPUI warning instructing
   the agent to run `cargo metadata` to inspect the resolved crate source
   instead of assuming standard upstream GPUI APIs.
-  `signals` also detects two additional desktop stacks deterministically:
+  `signals` also detects three additional desktop/native stacks deterministically:
   `tauri` (from root `package.json` `@tauri-apps/*`, root `src-tauri/tauri.conf.json`
   or `src-tauri/Cargo.toml` — the sole `src-tauri` exception when `--root` is the
   repo root — or root `Cargo.toml` `tauri` dependency), emitting a note pointing to
   `references/implementation-tauri.md` while keeping the web CSS/Tailwind token layer
-  in `references/implementation.md` and never emitting `gpui`; and `swift-appkit`
+  in `references/implementation.md` and never emitting `gpui`; `swift-appkit`
   (from root `Package.swift` matching `.macOS(` or root `*.xcodeproj/project.pbxproj`
   matching `SDKROOT = macosx`), emitting a note pointing to
-  `references/implementation-macos.md` alongside `references/desktop-materials.md`.
+  `references/implementation-macos.md` alongside `references/desktop-materials.md`;
+  and `nsh` (from a valid JSON-object root `nsh.json` or root `Cargo.toml`
+  dependencies matching the exact four-package whitelist `nsh`, `nsh-core`,
+  `nsh-base`, `nsh-longbridge` with explicit `package` field precedence), emitting
+  a single note pointing to `references/implementation-nsh.md` without perturbing
+  shared CSS scanning or `route()` scoring.
 - `route` prints the top 3 with a score breakdown
   (`kw`, `genre`, `scene`, `palette`, `deps`), the matched keywords, and
   `confidence: high|low`. Options: `--n N`, `--reroll K` (skip the entries
