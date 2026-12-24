@@ -1,6 +1,6 @@
 # Implement UI from DESIGN.md in a Tauri / WebView Project
 
-Read this file when `signals` reports `tauri` in `frameworks`. It bridges the WebView frontend rules in [implementation.md](implementation.md) with the cross-platform desktop shell geometry in [desktop-shell-settings.md](desktop-shell-settings.md) and the OS capability stratification and **HyperGlass** architecture in [desktop-materials.md](desktop-materials.md). Do not duplicate those contracts here; treat them as authoritative for chrome metrics, the `3 px` left-edge joined accent pill, two-pane Settings anatomy, override precedence, shader passes, and frame-rate governance.
+Read this file when `signals` reports `tauri` in `frameworks`. It bridges the WebView frontend rules in [implementation.md](implementation.md) and typography engineering rules in [typography-system.md](typography-system.md) with the cross-platform desktop shell geometry in [desktop-shell-settings.md](desktop-shell-settings.md) and the OS capability stratification and **HyperGlass** architecture in [desktop-materials.md](desktop-materials.md). Do not duplicate those contracts here; treat them as authoritative for chrome metrics, the `3 px` left-edge joined accent pill, two-pane Settings anatomy, override precedence, shader passes, and frame-rate governance.
 
 Evidence grading follows the **Evidence Anchor** policy:
 
@@ -159,6 +159,11 @@ export interface AppearanceState {
      - Slider (`<input type="range">` or ARIA slider): thumb morphs into a clear refractive pill during pointer drag.
      - Dropdown trigger: subtle bevel lift on press/focus; keep opened menus opaque whenever `popups_forced_opaque` is true.
    - **Reduced motion**: under `@media (prefers-reduced-motion: reduce)` or `:root[data-reduce-motion="true"]`, set `transition-duration: 0ms` / `animation: none` on **Optical Lens** glides, `1.3×` **Liquid Control** thumb morphs, and expander chevrons.
+5. **Typography, font weight, and contrast over transparent WebView surfaces** (**未验证**):
+   - Follow [typography-system.md](typography-system.md) for **Modular Type Scale**, unitless `line-height`, the `>= 14px` body floor, `font-variant-numeric: tabular-nums` on dynamic metrics/tables, **Orphan-Unit Binding** on narrow panes (`390px` → `320px` and collapsed settings columns), and the `<= 200 KB` initial Web font transfer budget when bundling custom WOFF2 faces (or use the OS system UI stack to match native desktop chrome).
+   - Over transparent WebView2 (Windows) and `WKWebView` (macOS) surfaces (`[data-surface="glass"]`), keep `< 18px` text at `font-weight >= 400` (never `100–300` thin weights, which erode over wallpaper translucency), pair every readable text zone with **Surface Wash** veils (`0.40–0.70` bar floor; asymmetric light/dark wash on macOS), and verify WCAG `>= 4.5:1` contrast across both composited translucent reference grounds and `opaque` fallbacks (**未验证**).
+   - **Windows ClearType vs. grayscale antialiasing**: over translucent DWM backdrops (`Mica`/`Acrylic`/`HyperGlass`), WebView2 falls back from subpixel ClearType to grayscale antialiasing; keep `solid_cleartype = true` (opaque `DWMSBT_NONE` DWM backing, section 3; **source** for `DwmSetWindowAttribute`) as an explicit user choice when sharp ClearType subpixel text outweighs live translucency (**未验证**).
+   - Declare font-smoothing once at `:root` only if intentional, and keep body, table, and error text selectable (`user-select: none` restricted strictly to drag strips and chrome controls).
 
 ## 6. Verification (WebView + Native Window)
 
@@ -182,7 +187,7 @@ export interface AppearanceState {
 | Tauri v2 window & IPC contracts | `WindowConfig.transparent`, `decorations`, `titleBarStyle`, `invoke` commands, and `listen` events | **source** | Official Tauri v2 documentation (links below) |
 | Host OS backdrop & override APIs | `RtlGetVersion`, `DwmSetWindowAttribute`, `DWMWA_SYSTEMBACKDROP_TYPE`, `DWMWA_WINDOW_CORNER_PREFERENCE`, `DWMWA_USE_IMMERSIVE_DARK_MODE`, `IDCompositionDevice::CreateTargetForHwnd`, `SetWindowDisplayAffinity`, `SPI_GETHIGHCONTRAST`, `SPI_GETCLIENTAREAANIMATION`, `UISettings.AdvancedEffectsEnabled`, `NSVisualEffectView`, `WKWebView`, `NSWorkspace` accessibility properties | **source** | Microsoft Learn & Apple Developer Documentation (links below) |
 | External `DirectComposition` mounting, post-Acrylic `DWMWCP_DEFAULT` restore, light-Acrylic `0.8` veil, `140 ms / 70 ms` scroll stand-in | Runtime composition ordering, corner restoration, popup veil, and scroll sync timing | **未验证** | `observed in a third-party app using patched gpui-pre; not reproduced on upstream GPUI` (`rustyfiles`, MIT) |
-| Tauri/WebView runtime recipes | Transparent WebView2/WKWebView bring-up, Win11/Win10/macOS/Linux host wiring, IPC sync, CSS **Surface Wash** / **Optical Lens** / **Liquid Control**, `NSGlassEffectView` bridging | **未验证** | No local execution anchor yet; verify on target hosts and record untested tiers in `Known Gaps` |
+| Tauri/WebView runtime recipes | Transparent WebView2/WKWebView bring-up, Win11/Win10/macOS/Linux host wiring, IPC sync, CSS **Surface Wash** / **Optical Lens** / **Liquid Control**, `NSGlassEffectView` bridging, transparent-surface typography/ClearType weight & contrast verification | **未验证** | No local execution anchor yet; verify on target hosts and record untested tiers in `Known Gaps` |
 
 Last verified: 2026-12-07 against [Tauri v2 WindowConfig][tauri-window-config], [Tauri v2 Calling Rust][tauri-ipc], [Tauri v2 Events][tauri-events], [RtlGetVersion][ms-rtlgetversion], [DwmSetWindowAttribute][ms-dwm-set], [CreateTargetForHwnd][ms-dcomp-target], [SetWindowDisplayAffinity][ms-display-affinity] and [NSVisualEffectView][apple-vev].
 
