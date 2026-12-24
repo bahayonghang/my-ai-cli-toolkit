@@ -101,13 +101,13 @@ Picks
   phrase about the material.
 - Alternates are #2 and #3 from the same `route` run. They come from
   different clusters, so they are real alternatives.
-- When the chosen entry has a colourway dial (`style:airy-glass`, `style:ink-paper`, or `style:native-glass`), add the
+- When the chosen entry has a colourway dial (`style:airy-glass`, `style:ink-paper`, `style:native-glass`, or `style:air-bloom`), add the
   `palette:` line that `apply` printed, as the name and the reason:
   `- Palette: sky — accent --color-primary #2563EB. Switch with --palette <preset|hue:N>.`
   In Chinese: `- 色板：sky（依据：--color-primary #2563EB），可用 --palette 切换。`
   Say so when the reason is `fallback`. Pass the user's words to `apply` as
   `--prompt`, so content keywords can pick the colourway when the project
-  has no accent token. For `style:ink-paper`, only curated presets are accepted
+  has no accent token. For `style:ink-paper` and `style:air-bloom`, only curated presets are accepted
   (`hue:N` exits 2).
 - When `confidence` is `low`, add one line:
   `- Match: weak (signals: <signals_used or "prompt only">). Confirm or name another entry.`
@@ -140,13 +140,24 @@ Picks
   `graphite`, or `hue:<0-359>`. `palette style:native-glass --root <project-root>`
   previews Light, Dark, OLED Pure Black, and opaque-fallback tables; `--format css`
   exports fail-closed CSS custom properties (empty stdout on any gate failure).
+- "换个柔雾渐变配色" / "switch air-bloom palette" on `style:air-bloom`:
+  `apply style:air-bloom --root <project-root> --force --palette <preset>`.
+  Curated presets only (`hue:<0-359>` exits 2): `glacier-mist` (default),
+  `peach-cloud`, `sakura-silk`, `citrus-sun`, `wisteria-air`, `matcha-dew`,
+  `coral-dawn`, `honey-champagne`, `lagoon-breeze`, `rose-quartz`. Use
+  `palette style:air-bloom --palette <preset> --format css` to export dual-mode
+  CSS custom properties and `--bg-air-bloom` radial gradient tokens (fail-closed
+  empty stdout on any gate failure).
 - Glass & workbench disambiguation:
   - `style:native-glass` (`native-desktop-glass` cluster): native desktop glass
     workbenches and Settings UI using OS System Backdrops (Mica/Mica Alt/Acrylic,
     macOS Liquid Glass/Vibrancy) and opt-in HyperGlass with OLED Pure Black and
     opaque fallbacks.
   - `style:airy-glass` (`glass` cluster): Web/UI synthesized frosted glass built
-    on a two-stop gradient field and three radial blobs.
+    on a low-chroma two-stop gradient field and three radial blobs.
+  - `style:air-bloom` (`air-bloom` cluster): soft-mist three-stop atmospheric
+    radial bloom gradients over white/dark canvas with a translucent-to-opaque
+    protective sheet floor across 10 curated dual-mode presets.
   - `style:glassmorphism` / `theme:refract`: general decorative CSS glassmorphism
     or optical refractive atmospheric web pages rather than OS-native desktop chrome.
   - `scene:bi`: business-intelligence / 经营分析 / 数据看板 workbenches; when

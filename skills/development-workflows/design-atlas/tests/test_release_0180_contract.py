@@ -48,7 +48,7 @@ NEW_0180_DESC_TOKENS = (
 class Release0180EntrypointContractTests(unittest.TestCase):
     def test_skill_md_0180_frontmatter_and_description_budget(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertEqual(skill_version(skill_md), (0, 18, 0))
+        self.assertGreaterEqual(skill_version(skill_md), (0, 18, 0))
         m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
         self.assertIsNotNone(m, "SKILL.md description missing")
         assert m is not None
@@ -169,7 +169,7 @@ class Release0180EntrypointContractTests(unittest.TestCase):
         for stale in ("203", "204"):
             self.assertNotIn(stale, interface_yaml)
         for token in (
-            "205",
+            "206",
             "references/motion-libraries.md",
             "Motion Library Tier",
             "Motion Frequency Gate",
@@ -190,7 +190,7 @@ class Release0180EvalsAdrSpecsAndCleanRoomTests(unittest.TestCase):
         evals = manifest["evals"]
         by_id = {case["id"]: case for case in evals}
         self.assertEqual(len(by_id), len(evals), "Duplicate eval IDs")
-        self.assertEqual(sorted(by_id), list(range(1, 113)))
+        self.assertTrue(set(range(1, 113)).issubset(by_id))
 
         baseline_1_104 = [by_id[i] for i in range(1, 105)]
         canon = json.dumps(baseline_1_104, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")

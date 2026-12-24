@@ -326,7 +326,7 @@ class CatalogCompatibilityTests(unittest.TestCase):
     def test_all_205_visible_catalog_entries_pass_default_validate(self) -> None:
         index = dc.load_index()
         items = dc.visible(dc.enrich(index), False)
-        self.assertEqual(len(items), 205)
+        self.assertEqual(len(items), 206)
         palettes = dc.colourway.load_palettes()
 
         mistral_result = None

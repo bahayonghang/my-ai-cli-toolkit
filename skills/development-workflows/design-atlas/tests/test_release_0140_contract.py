@@ -28,8 +28,8 @@ FORBIDDEN_TOKENS = (
 )
 
 LOCKED_0120_DESC_TOKENS = (
-    "205",
-    "70 styles",
+    "206",
+    "71 styles",
     "纸墨",
     "Flexoki",
     "GPUI",
@@ -164,7 +164,7 @@ class Release0140EntrypointContractTests(unittest.TestCase):
         for stale in ("203", "204"):
             self.assertNotIn(stale, interface_yaml)
         for token in (
-            "205",
+            "206",
             "references/spacing-gestalt.md",
             "Spacing-First Triage",
             "spacing-off-grid",

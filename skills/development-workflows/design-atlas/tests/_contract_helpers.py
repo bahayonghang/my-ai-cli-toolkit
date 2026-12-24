@@ -12,6 +12,7 @@ SKILL_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = SKILL_ROOT.parents[2]
 ADR_0008_PATH = REPO_ROOT / "docs" / "adr" / "0008-workbench-sidebar-architecture-and-da12-gate.md"
 ADR_0010_PATH = REPO_ROOT / "docs" / "adr" / "0010-web-motion-libraries-gpui-baseline-and-da13-gate.md"
+ADR_0011_PATH = REPO_ROOT / "docs" / "adr" / "0011-air-bloom-soft-mist-gradient-colourways.md"
 GLOSSARY_PATH = REPO_ROOT / "GLOSSARY.md"
 
 BASELINE_INDEX_SHA256 = "fbc584fab9406f4246a4888dac8aa8e114fa2f89ed974f8c02829672346cfe71"
@@ -21,8 +22,8 @@ BASELINE_OVERLAYS_MANIFEST_SHA256 = "13435e574f4bdd7becc5d3667beaf3b36022aabd298
 BASELINE_ALL_CATALOG_MANIFEST_SHA256 = "ca6be31d1e088d748e70cfc28f937a08512c90fa5f54040ddba13e62e3f7c31c"
 
 LOCKED_0120_DESC_TOKENS = (
-    "205",
-    "70 styles",
+    "206",
+    "71 styles",
     "纸墨",
     "Flexoki",
     "GPUI",
@@ -162,6 +163,44 @@ def assert_adr_0010_and_glossary(case: unittest.TestCase) -> None:
     for token in ADR_0010_REQUIRED_TOKENS:
         with case.subTest(adr10_token=token):
             case.assertIn(token, adr10)
+
+
+AIR_BLOOM_GLOSSARY_TERMS = (
+    "Air Bloom",
+    "Atmospheric Bloom Layer",
+    "Protective Sheet Floor",
+)
+
+ADR_0011_REQUIRED_TOKENS = (
+    "status: accepted",
+    "0.19.0",
+    "style:air-bloom",
+    "air-bloom",
+    "206",
+    "207",
+    "71",
+    "34",
+    "DECLARED['2a']",
+    "DA10",
+    "color-stops-only",
+    "@guanmo_ai",
+    "2135919388473913687",
+    "missing evidence",
+    *AIR_BLOOM_GLOSSARY_TERMS,
+)
+
+
+def assert_adr_0011_and_glossary(case: unittest.TestCase) -> None:
+    glossary = GLOSSARY_PATH.read_text(encoding="utf-8")
+    for term in AIR_BLOOM_GLOSSARY_TERMS:
+        with case.subTest(glossary_term=term):
+            case.assertIn(f"**{term}**:", glossary)
+
+    case.assertTrue(ADR_0011_PATH.is_file(), "docs/adr/0011-*.md must exist")
+    adr11 = ADR_0011_PATH.read_text(encoding="utf-8")
+    for token in ADR_0011_REQUIRED_TOKENS:
+        with case.subTest(adr11_token=token):
+            case.assertIn(token, adr11)
 
 
 def inline_targets(text: str) -> list[str]:

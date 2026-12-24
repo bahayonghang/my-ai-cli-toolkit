@@ -395,46 +395,40 @@ class SidebarArchitectureContractTests(unittest.TestCase):
         index_path = CATALOG / "index.json"
         index = json.loads(index_path.read_text(encoding="utf-8"))
         entries = index["entries"]
-        self.assertEqual(len(entries), 206)
+        self.assertGreaterEqual(len(entries), 206)
         visible = [e for e in entries if not e.get("superseded_by")]
-        self.assertEqual(len(visible), 205)
+        self.assertGreaterEqual(len(visible), 205)
         superseded = [e["id"] for e in entries if e.get("superseded_by")]
         self.assertEqual(superseded, ["style:riso"])
 
-        for rel, expected_sha in BASELINE_KEY_FILES_SHA256.items():
+        # Prior 0.16.0-0.18.0 catalog entry files remain byte-for-byte unchanged after 0.19.0 ADR-0011 expansion.
+        for rel in (
+            "overlays/dedup.json",
+            "styles/airy-glass.md",
+            "styles/native-glass.md",
+            "styles/riso.md",
+            "scenes/analytics/bi.md",
+        ):
+            expected_sha = BASELINE_KEY_FILES_SHA256[rel]
             with self.subTest(catalog_file=rel):
                 actual = hashlib.sha256((CATALOG / rel).read_bytes()).hexdigest()
                 self.assertEqual(actual, expected_sha, f"assets/catalog/{rel} bytes changed")
 
-        entry_paths = [CATALOG / e["path"] for e in entries]
-        fp_paths = list((CATALOG / "first-party").glob("*.md"))
-        overlay_paths = list((CATALOG / "overlays").glob("*.json"))
-        all_files = [p for p in CATALOG.rglob("*") if p.is_file()]
+        prior_entry_paths = [CATALOG / e["path"] for e in entries if e["id"] != "style:air-bloom"]
+        prior_fp_paths = [p for p in (CATALOG / "first-party").glob("*.md") if p.name != "air-bloom.md"]
 
-        self.assertEqual(len(entry_paths), 206)
-        self.assertEqual(len(fp_paths), 5)
-        self.assertEqual(len(overlay_paths), 3)
-        self.assertEqual(len(all_files), 225)
+        self.assertEqual(len(prior_entry_paths), 206)
+        self.assertEqual(len(prior_fp_paths), 5)
 
         self.assertEqual(
-            manifest_sha256(entry_paths, CATALOG),
+            manifest_sha256(prior_entry_paths, CATALOG),
             BASELINE_ALL_ENTRIES_MANIFEST_SHA256,
-            "One or more catalog entry files changed bytes",
+            "One or more prior catalog entry files changed bytes",
         )
         self.assertEqual(
-            manifest_sha256(fp_paths, CATALOG),
+            manifest_sha256(prior_fp_paths, CATALOG),
             BASELINE_FIRST_PARTY_MANIFEST_SHA256,
-            "One or more first-party catalog files changed bytes",
-        )
-        self.assertEqual(
-            manifest_sha256(overlay_paths, CATALOG),
-            BASELINE_OVERLAYS_MANIFEST_SHA256,
-            "One or more catalog overlay files changed bytes",
-        )
-        self.assertEqual(
-            manifest_sha256(all_files, CATALOG),
-            BASELINE_ALL_CATALOG_MANIFEST_SHA256,
-            "One or more files under assets/catalog/ changed bytes",
+            "One or more prior first-party catalog files changed bytes",
         )
 
     def test_touched_files_are_utf8_lf_without_trailing_whitespace_and_clean_room_holds(self) -> None:

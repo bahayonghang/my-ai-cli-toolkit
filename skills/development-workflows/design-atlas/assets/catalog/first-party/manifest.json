@@ -1,5 +1,17 @@
 [
   {
+    "id": "style:air-bloom",
+    "kind": "style",
+    "slug": "air-bloom",
+    "name": "柔雾渐变 · Air Bloom",
+    "category": "style-tactile-depth",
+    "description": "柔雾渐变（Air Bloom）是双模三停点柔雾氛围渐变设计语言，通过大气柔雾层与保护托板层分离可读性，内置 10 套精选亮/暗柔雾配色拨盘与 34 项 WCAG 2.2 AA 对比度门禁。",
+    "format": "stitch",
+    "path": "styles/air-bloom.md",
+    "source": "first-party",
+    "upstream_path": "assets/catalog/first-party/air-bloom.md"
+  },
+  {
     "id": "style:airy-glass",
     "kind": "style",
     "slug": "airy-glass",

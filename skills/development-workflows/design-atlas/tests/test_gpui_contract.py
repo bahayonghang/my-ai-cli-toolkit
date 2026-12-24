@@ -634,7 +634,7 @@ class DesignAtlasRelease0100ContractTests(unittest.TestCase):
         assert m is not None
         desc = m.group(1)
         self.assertLessEqual(len(desc), 1024, f"SKILL.md description is {len(desc)} chars (> 1024)")
-        for token in ("205", "70 styles", "纸墨", "Flexoki", "GPUI"):
+        for token in ("206", "71 styles", "纸墨", "Flexoki", "GPUI"):
             with self.subTest(token=token):
                 self.assertIn(token, desc)
 
@@ -655,7 +655,7 @@ class DesignAtlasRelease0100ContractTests(unittest.TestCase):
         self.assertNotIn("203", raw)
         self.assertNotIn("204", raw)
         for token in (
-            "205",
+            "206",
             "style:ink-paper",
             "Flexoki",
             "references/implementation-gpui.md",
@@ -759,7 +759,7 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
         desc = m.group(1)
         self.assertLessEqual(len(desc), 1024)
         self.assertNotRegex(desc, r"[<>]")
-        for token in ("205", "70 styles", "纸墨", "Flexoki", "GPUI", "轻盈毛玻璃"):
+        for token in ("206", "71 styles", "纸墨", "Flexoki", "GPUI", "轻盈毛玻璃"):
             with self.subTest(token=token):
                 self.assertIn(token, desc)
         workflow = section_body(skill_md, "## Workflow", "## ")

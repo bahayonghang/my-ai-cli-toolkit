@@ -574,12 +574,19 @@ design_catalog.py palette <id> [--root DIR] [--prompt TEXT] [--palette ...] [--f
     - `palette --format css`: works for both `airy-glass` (no AI-slop replacement comment) and `semantic-ink` (includes preset source + 10-item AI-slop replacement comment) with `:root`, `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ... } }`, and `:root[data-theme="dark"]`. On any gate failure, **stdout is strictly empty**, stderr prints full diagnostics (gate IDs with `dark ` prefix, fg/bg, ratio, min), and exit code is `1` so shell redirection never overwrites a CSS file with broken tokens.
   - Per-preset provenance & license archive: every preset records `source` (`kind`, `repo`, `commit`, `palette_file`, `license`, `license_file`, `adoption`, plus `upstream_roles` / `adapted_roles` when adapted). Upstream MIT licenses are archived verbatim under `assets/catalog/LICENSES/<name>.LICENSE` and verified by tests.
 
+- Fourth dial engine `air-bloom` contract (design-atlas 0.19.0, `ADR-0011`):
+  - Roles: 15 per mode (`canvas`, `bloom-start`, `bloom-mid`, `bloom-core`, `surface`, `surface-solid`, `surface-muted`, `border-subtle`, `control-edge`, `ink`, `muted`, `on-accent`, `accent-fill`, `accent-text`, `accent-wash`), written as 30 YAML keys in `colors:` (`<role>` + `<role>-dark`) and rewritten strictly by `(mode, role)` key name.
+  - Presets & curated-only selection (`model == "air-bloom"`): 10 curated soft-mist presets (`glacier-mist` default, `peach-cloud`, `sakura-silk`, `citrus-sun`, `wisteria-air`, `matcha-dew`, `coral-dawn`, `honey-champagne`, `lagoon-breeze`, `rose-quartz`) with representative hue anchors separated by `>= 15° > match_degrees (12°)`. `--palette hue:<0-359>` exits `2` with zero writes; under `--palette auto`, a chromatic brand accent outside `12°` falls through to bilingual domain keywords, then `glacier-mist`.
+  - Gates: 17 unrounded WCAG 2.2 AA gated pairs + 2 reported pairs per mode (`34` gated + `4` reported across Light and Dark) compositing `surface` over `{canvas, bloom-start, bloom-mid, bloom-core}` and `surface-muted` over those sheets, plus opaque `surface-solid` and `accent-wash` checks; `ink-bloom-worst` and `border-subtle-surface` are reported only.
+  - Managed blocks & fail-closed `--format css`: `_render_air_bloom` regenerates 5 managed blocks (`colourway`, `colourway-dark`, `tokens-css`, `contrast`, `contrast-dark`); `palette style:air-bloom --palette <preset> --format css` emits Light/Dark custom properties, `--bg-air-bloom`, and reduced-transparency/high-contrast opaque fallbacks (strictly empty stdout + stderr diagnostics + exit `1` on any gate failure).
+  - Clean-room provenance & Gate `2a` parity: every preset records `source` (`kind: "first-party"`, `license: "MIT"`, `adoption: "color-stops-only"`). Declaring `gradient` / `柔雾渐变` and all stop hexes in frontmatter `colors:` triggers `slop_check.mjs` `DECLARED['2a']` automatically without altering `slop_check.mjs`.
+
 ### 4. Validation & Error Matrix
 
 | Input | Result |
 | --- | --- |
 | `--palette` not `auto`, a preset name, or `hue:0`–`hue:359` | exit 2, nothing written |
-| `--palette hue:<0-359>` on curated-only `semantic-ink` entry (`style:ink-paper`) | exit 2, nothing written |
+| `--palette hue:<0-359>` on curated-only `semantic-ink` entry (`style:ink-paper`) or `air-bloom` entry (`style:air-bloom`) | exit 2, nothing written |
 | `--palette` or `--prompt` on an entry with no dial | exit 2, nothing written |
 | Chosen colourway fails a gate in either group, or a `palette:` marker is missing | exit 1, nothing written. stderr names each failed gate; a dark one as `dark <id>` |
 | `palette --format text\|json` on a colourway that fails a gate in either group | The report is still printed; exit 1, with the same names on stderr |
@@ -884,4 +891,6 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   motion-libraries, GPUI `v0.3.0`/`v1.0.0` row-bound motion probe, and `DA13`
   contracts, `SKILL.md` / `README.md` / `agents/interface.yaml` /
   `evals.json` (`1..112`, canonical baseline `1..104` digest + ID `37` verbatim)
-  release locks, 205/206 catalog byte-invariance hashes, and clean-room scan.
+  release locks, and clean-room scan.
+- `tests/test_air_bloom_palette.py` and `tests/test_release_0190_contract.py`:
+  all 10 `style:air-bloom` presets (`340` gated pairs across Light/Dark), exact original 3-stop hex preservation, anchor circular separation `> match_degrees (12°)`, disjoint non-generic bilingual keywords, curated-only `hue:<0-359>` exit `2` with zero writes, fail-closed `--format css` empty stdout on gate failure, `apply` / `render` round-trip and `validate --strict` 0-error pass across all 10 presets, `slop_check.mjs` `DECLARED['2a']` auto-waiver on `wisteria-air` / `rose-quartz` paired with undeclared purple-blue failure, exact `10 x 2 x 15 = 300` token parity + `slop_check.mjs` exit `0` on `assets/reference/air-bloom/index.html`, and `0.19.0` entrypoint/evals (`1..112` digest + `113..118`)/`ADR-0011`/clean-room release locks.

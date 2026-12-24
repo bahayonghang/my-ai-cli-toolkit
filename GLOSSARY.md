@@ -14,6 +14,18 @@ _Avoid_: template, preset, boilerplate
 A deterministic palette-switching mechanism attached to a **Design Language Entry** that selects or derives light and dark (and optionally OLED black) colour groups gated by automated WCAG contrast checks.
 _Avoid_: skin, theme pack, swatch list
 
+**Air Bloom**:
+The curated-only soft-mist multi-stop gradient **Colourway Dial** model (`style:air-bloom`) pairing an **Atmospheric Bloom Layer** with a **Protective Sheet Floor** and hue-calibrated WCAG 2.2 AA accents across Light and Dark modes.
+_Avoid_: neon mesh, raw gradient background, pastel theme pack
+
+**Atmospheric Bloom Layer**:
+The background multi-blob radial gradient plane composed strictly from declared `canvas` and three bloom stops (`bloom-start`, `bloom-mid`, `bloom-core`) that carries visual atmosphere as the view's sole chromatic **Focal Budget** surface.
+_Avoid_: decorative backdrop, random gradient fill
+
+**Protective Sheet Floor**:
+The translucent or opaque-fallback content surface (`0.78` alpha upgrading to `1.0` solid under reduced transparency or high contrast) composited over an **Atmospheric Bloom Layer** so body text, secondary copy, and form control edges maintain worst-case WCAG 2.2 AA contrast even over high-chroma bloom cores.
+_Avoid_: glass card, white overlay hack
+
 ### Desktop Surfaces & Materials
 
 **System Backdrop**:

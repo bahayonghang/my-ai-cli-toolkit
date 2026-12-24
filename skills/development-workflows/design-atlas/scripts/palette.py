@@ -8,7 +8,7 @@ design_catalog.py passes in the project signals and does the I/O.
 
 A colourway always pairs light and dark groups (plus OLED Pure Black and opaque
 fallback groups for ``native-glass``); all active groups are chosen, gated, and
-rendered together. Three palette models are supported via the entry's optional
+rendered together. Four palette models are supported via the entry's optional
 ``model`` field:
 - ``airy-glass`` (default when omitted): translucent glass over a graded field
   with three radial blobs and nine roles per mode; supports presets and
@@ -20,6 +20,10 @@ rendered together. Three palette models are supported via the entry's optional
   across six gated groups (Light/Dark translucent-reference, OLED Pure Black at
   ``#000000`` with ``alpha == 1.0``, and three opaque fallback groups at
   ``alpha == 1.0``); supports curated presets and ``hue:<0-359>`` derivation.
+- ``air-bloom`` (curated-only): soft-mist three-stop atmospheric bloom gradient
+  over a protective translucent/opaque sheet floor with 15 canonical roles per
+  mode (34 automated WCAG 2.2 AA gates across Light and Dark); renders strictly
+  by ``(mode, role)`` without hex substitution.
 
 Contrast method: for ``airy-glass``, every layer is mixed over the one below
 per sRGB channel with 8-bit rounding before WCAG 2.x relative luminance (eight
@@ -43,10 +47,29 @@ PALETTES = CATALOG / "overlays" / "palettes.json"
 MODEL_AIRY_GLASS = "airy-glass"
 MODEL_SEMANTIC_INK = "semantic-ink"
 MODEL_NATIVE_GLASS = "native-glass"
-MODELS = (MODEL_AIRY_GLASS, MODEL_SEMANTIC_INK, MODEL_NATIVE_GLASS)
+MODEL_AIR_BLOOM = "air-bloom"
+MODELS = (MODEL_AIRY_GLASS, MODEL_SEMANTIC_INK, MODEL_NATIVE_GLASS, MODEL_AIR_BLOOM)
+CURATED_ONLY_MODELS = (MODEL_SEMANTIC_INK, MODEL_AIR_BLOOM)
 WHITE = "#FFFFFF"
 BLOBS = ("blob-start", "blob-end", "blob-mid")
 ROLES = ("field-start", "field-end", *BLOBS, "input", "input-wash", "output", "output-wash")
+AIR_BLOOM_STOPS = ("bloom-start", "bloom-mid", "bloom-core")
+AIR_BLOOM_PRESET_ROLES = (*AIR_BLOOM_STOPS, "accent-fill", "accent-text", "accent-wash")
+AIR_BLOOM_ROLES = (
+    "canvas",
+    *AIR_BLOOM_STOPS,
+    "surface",
+    "surface-solid",
+    "surface-muted",
+    "border-subtle",
+    "control-edge",
+    "ink",
+    "muted",
+    "on-accent",
+    "accent-fill",
+    "accent-text",
+    "accent-wash",
+)
 NATIVE_GLASS_ROLES = (
     "window-bg",
     "content-bg",
@@ -622,6 +645,111 @@ def _native_glass_gates(
     return out
 
 
+def _air_bloom_gates(colors: dict, theme: str) -> list[dict]:
+    """Contrast matrix for one air-bloom group (17 gated + 2 reported pairs)."""
+    if theme not in ("light", "dark"):
+        raise ValueError(f"theme must be light or dark; got {theme!r}")
+
+    def tick(value: str) -> str:
+        return f"`{value}`"
+
+    canvas = colors["canvas"]
+    solid = colors["surface-solid"]
+    ink = colors["ink"]
+    muted = colors["muted"]
+    on_accent = colors["on-accent"]
+    accent_fill = colors["accent-fill"]
+    accent_text = colors["accent-text"]
+    accent_wash = colors["accent-wash"]
+
+    bloom_bgs: list[tuple[str, str]] = [
+        (canvas, tick(canvas)),
+        *((colors[role], f"{tick(colors[role])} ({role})") for role in AIR_BLOOM_STOPS),
+    ]
+    raw_blooms: list[tuple[str, str]] = [
+        (colors[role], f"{tick(colors[role])} ({role})") for role in AIR_BLOOM_STOPS
+    ]
+    surf_hex, surf_alpha = _parse_color_rgba(colors["surface"])
+    sheets: list[tuple[str, str]] = [
+        (
+            over(surf_hex, bg, surf_alpha) if surf_alpha < 1.0 else surf_hex,
+            f"{_name(surf_hex)} {surf_alpha:.2f} 叠 {label}",
+        )
+        for bg, label in bloom_bgs
+    ]
+    sm_hex, sm_alpha = _parse_color_rgba(colors["surface-muted"])
+    muted_surfs: list[tuple[str, str]] = [
+        (
+            over(sm_hex, sh, sm_alpha) if sm_alpha < 1.0 else sm_hex,
+            f"{tick(sm_hex)} {sm_alpha:.2f} 叠 ({label})",
+        )
+        for sh, label in sheets
+    ]
+    edge_hex, edge_alpha = _parse_color_rgba(colors["control-edge"])
+
+    def weakest_edge(surfaces: list[tuple[str, str]]) -> tuple[str, tuple[str, str]]:
+        return min(
+            (
+                (over(edge_hex, sh, edge_alpha) if edge_alpha < 1.0 else edge_hex, (sh, label))
+                for sh, label in surfaces
+            ),
+            key=lambda pair: contrast(pair[0], pair[1][0]),
+        )
+
+    edge_solid_fg = over(edge_hex, solid, edge_alpha) if edge_alpha < 1.0 else edge_hex
+    edge_worst_fg, edge_worst_bg = weakest_edge(sheets)
+    border_fg = _composite_over(colors["border-subtle"], solid)
+    ink_bloom_worst = _worst(ink, raw_blooms)
+    bloom_verdict = (
+        "本色板可以"
+        if contrast(ink, ink_bloom_worst[0]) >= TEXT_MIN
+        else "本色板不可，正文须经保护托板"
+    )
+
+    fg_labels = {
+        "control-edge-surface-solid": f"{_name(edge_hex)} {edge_alpha:.2f} 叠不透明托板",
+        "control-edge-surface-worst": f"{_name(edge_hex)} {edge_alpha:.2f} 叠保护托板",
+    }
+    rows: list[tuple[str, str, tuple[str, str], float | None, str]] = [
+        ("ink-canvas", ink, (canvas, tick(canvas)), TEXT_MIN, "正文/标题,纯画布底"),
+        ("ink-surface-solid", ink, (solid, tick(solid)), TEXT_MIN, "正文/标题,不透明回退托板"),
+        ("ink-surface-worst", ink, _worst(ink, sheets), TEXT_MIN, "正文/标题,最差保护托板"),
+        ("ink-surface-muted-worst", ink, _worst(ink, muted_surfs), TEXT_MIN, "正文/标题,最差次级凹槽"),
+        ("muted-canvas", muted, (canvas, tick(canvas)), TEXT_MIN, "次要文字,纯画布底"),
+        ("muted-surface-solid", muted, (solid, tick(solid)), TEXT_MIN, "次要文字,不透明回退托板"),
+        ("muted-surface-worst", muted, _worst(muted, sheets), TEXT_MIN, "次要文字,最差保护托板"),
+        ("muted-surface-muted-worst", muted, _worst(muted, muted_surfs), TEXT_MIN, "次要文字,最差次级凹槽"),
+        ("control-edge-surface-solid", edge_solid_fg, (solid, tick(solid)), EDGE_MIN, "表单控件边界,不透明回退托板"),
+        ("control-edge-surface-worst", edge_worst_fg, edge_worst_bg, EDGE_MIN, "表单控件边界,最差保护托板"),
+        ("accent-fill-surface-solid", accent_fill, (solid, tick(solid)), EDGE_MIN, "主强调填充/聚焦环,不透明回退托板"),
+        ("accent-fill-surface-worst", accent_fill, _worst(accent_fill, sheets), EDGE_MIN, "主强调填充/聚焦环,最差保护托板"),
+        ("on-accent-accent-fill", on_accent, (accent_fill, tick(accent_fill)), TEXT_MIN, "主按钮/强调块前景字"),
+        ("accent-text-surface-solid", accent_text, (solid, tick(solid)), TEXT_MIN, "主强调正文/链接,不透明回退托板"),
+        ("accent-text-surface-worst", accent_text, _worst(accent_text, sheets), TEXT_MIN, "主强调正文/链接,最差保护托板"),
+        ("accent-text-wash", accent_text, (accent_wash, tick(accent_wash)), TEXT_MIN, "主强调洗色标签正文"),
+        ("ink-accent-wash", ink, (accent_wash, tick(accent_wash)), TEXT_MIN, "洗色底上的中性正文"),
+        ("ink-bloom-worst", ink, ink_bloom_worst, None, f"正文直压原雾核,只报告,{bloom_verdict}"),
+        ("border-subtle-surface", border_fg, (solid, tick(solid)), None, "装饰发丝线,只报告,不可作控件边界"),
+    ]
+    out: list[dict] = []
+    for gate_id, fg, (bg, bg_label), minimum, use in rows:
+        ratio = contrast(fg, bg)
+        out.append(
+            {
+                "id": gate_id,
+                "fg": fg,
+                "bg": bg,
+                "fg_label": fg_labels.get(gate_id, tick(fg)),
+                "bg_label": bg_label,
+                "ratio": round(ratio, 2),
+                "min": minimum,
+                "pass": None if minimum is None else ratio >= minimum,
+                "use": use,
+            }
+        )
+    return out
+
+
 def gates(
     colors: dict,
     fixed: dict | None = None,
@@ -637,12 +765,16 @@ def gates(
     overlays. For semantic-ink, opaque surfaces (canvas, surface, surface-raised) and
     eight semantic families are measured directly without alpha blending. For native-glass,
     six groups ({light, dark, oled} x {translucent, opaque}) are composited over opaque
-    reference grounds (#F3F3F3 / #202020 / #000000) and gated unrounded.
+    reference grounds (#F3F3F3 / #202020 / #000000) and gated unrounded. For air-bloom,
+    translucent protective sheets over canvas and all three bloom stops plus opaque
+    fallbacks and accent washes are gated unrounded in both light and dark modes.
     """
     if model == MODEL_SEMANTIC_INK:
         return _semantic_ink_gates(colors, theme)
     if model == MODEL_NATIVE_GLASS:
         return _native_glass_gates(colors, theme, surface_mode=surface_mode)
+    if model == MODEL_AIR_BLOOM:
+        return _air_bloom_gates(colors, theme)
     if model != MODEL_AIRY_GLASS:
         raise ValueError(f"unsupported palette model {model!r}; expected {', '.join(MODELS)}")
     if fixed is None:
@@ -1036,7 +1168,7 @@ def parse_override(value: str | None, spec: dict) -> tuple[str, str | int] | Non
     if value in spec["presets"]:
         return "preset", value
     names = ", ".join(spec["presets"])
-    if model_of(spec) == MODEL_SEMANTIC_INK:
+    if model_of(spec) in CURATED_ONLY_MODELS:
         if value.startswith("hue:"):
             raise ValueError(
                 f"--palette does not support hue:<0-359> for this curated-only entry; "
@@ -1093,10 +1225,20 @@ def _native_glass_preset_groups(name: str, spec: dict) -> dict:
     )
 
 
+def _air_bloom_preset_group(name: str, spec: dict, theme: str) -> dict:
+    fixed_mode = spec["fixed"][theme]
+    preset = spec["presets"][name]
+    source = preset["dark"] if theme == "dark" else preset
+    merged = {**fixed_mode, **{role: source[role] for role in AIR_BLOOM_PRESET_ROLES}}
+    return {role: merged[role] for role in AIR_BLOOM_ROLES}
+
+
 def _preset(name: str, spec: dict) -> dict:
     model = model_of(spec)
     if model == MODEL_NATIVE_GLASS:
         return _native_glass_preset_groups(name, spec)["colors"]
+    if model == MODEL_AIR_BLOOM:
+        return _air_bloom_preset_group(name, spec, "light")
     preset = spec["presets"][name]
     if model == MODEL_SEMANTIC_INK:
         light = preset["light"]
@@ -1108,6 +1250,8 @@ def _preset_dark(name: str, spec: dict) -> dict:
     model = model_of(spec)
     if model == MODEL_NATIVE_GLASS:
         return _native_glass_preset_groups(name, spec)["dark"]
+    if model == MODEL_AIR_BLOOM:
+        return _air_bloom_preset_group(name, spec, "dark")
     dark = spec["presets"][name]["dark"]
     roles = SEMANTIC_INK_ROLES if model == MODEL_SEMANTIC_INK else ROLES
     return {role: dark[role] for role in roles}
@@ -1208,7 +1352,7 @@ def choose(
         if distance <= spec["match_degrees"]:
             anchor = spec["presets"][name]["anchor"]
             return preset_result(name, f"{where} is within {distance:g}° of {name} (anchor {anchor})")
-        if model_of(spec) == MODEL_SEMANTIC_INK:
+        if model_of(spec) in CURATED_ONLY_MODELS:
             notes.append(
                 f"{where} is outside {spec['match_degrees']}° of every preset; "
                 "checking keywords and default"
@@ -1541,6 +1685,40 @@ def _native_glass_css_blocks(choice: dict) -> str:
     return "\n".join(lines)
 
 
+def _air_bloom_css_decls(colors: dict) -> list[tuple[str, str]]:
+    decls = [(f"--color-{role}", colors[role]) for role in AIR_BLOOM_ROLES]
+    decls.append(
+        (
+            "--bg-air-bloom",
+            "radial-gradient(62% 56% at 24% 34%, var(--color-bloom-start) 0%, transparent 68%), "
+            "radial-gradient(58% 54% at 52% 54%, var(--color-bloom-mid) 0%, transparent 70%), "
+            "radial-gradient(56% 52% at 76% 62%, var(--color-bloom-core) 0%, transparent 72%), "
+            "var(--color-canvas)",
+        )
+    )
+    return decls
+
+
+def _air_bloom_css_blocks(choice: dict) -> str:
+    base = _css_blocks(
+        _air_bloom_css_decls(choice["colors"]),
+        _air_bloom_css_decls(choice["dark"]),
+    )
+    opaque = "\n".join(
+        [
+            "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {",
+            "  :root {",
+            "    --color-surface: var(--color-surface-solid);",
+            "  }",
+            "}",
+            ':root[data-surface="opaque"] {',
+            "  --color-surface: var(--color-surface-solid);",
+            "}",
+        ]
+    )
+    return f"{base}\n{opaque}"
+
+
 def format_css(entry_id: str, choice: dict, spec: dict) -> str:
     """Multi-mode CSS custom properties with source comment (plus AI replacements for semantic-ink)."""
     model = model_of(spec)
@@ -1555,6 +1733,17 @@ def format_css(entry_id: str, choice: dict, spec: dict) -> str:
             f"palette={choice['palette']}; reason={reason} */"
         )
         return f"{header}\n{_native_glass_css_blocks(choice)}"
+    if model == MODEL_AIR_BLOOM:
+        preset = spec["presets"][choice["palette"]]
+        header_lines = [
+            f"/* design-atlas: entry={entry_id}; model={MODEL_AIR_BLOOM}; "
+            f"palette={choice['palette']}; reason={reason}",
+        ]
+        src = _source_summary(preset.get("source"))
+        if src:
+            header_lines.append(f" * source: {_css_safe(src)}")
+        header_lines.append(" */")
+        return "\n".join(header_lines) + "\n" + _air_bloom_css_blocks(choice)
 
     preset = spec["presets"][choice["palette"]]
     header_lines = [
@@ -1841,6 +2030,88 @@ def _render_native_glass(template: str, choice: dict, spec: dict) -> str:
     return _fill_blocks(text, blocks)
 
 
+def _air_bloom_colourway_block(choice: dict, spec: dict, theme: str = "light") -> str:
+    dark = theme == "dark"
+    colors = choice["dark"] if dark else choice["colors"]
+    preset = spec["presets"][choice["palette"]]
+    label = preset["label"]
+    if dark:
+        head = f"Dark group of `{choice['palette']}` ({label['zh']} / {label['en']})."
+    else:
+        head = f"Colourway: `{choice['palette']}` ({label['zh']} / {label['en']})."
+    lines = [head, ""]
+    if not dark:
+        src = _source_summary(preset.get("source"))
+        if src:
+            lines.append(f"- Source: {src}.")
+        presets = ", ".join(f"`{name}`" for name in spec["presets"])
+        lines.append(f"- Available presets (curated-only): {presets}.")
+        lines.append("")
+    lines.extend(["| Role | Value |", "| --- | --- |"])
+    for role in AIR_BLOOM_ROLES:
+        lines.append(f"| `{role}` | `{colors[role]}` |")
+    return "\n".join(lines)
+
+
+def _air_bloom_contrast_block(choice: dict, theme: str = "light") -> str:
+    dark = theme == "dark"
+    colors = choice["dark"] if dark else choice["colors"]
+    rows = _air_bloom_gates(colors, theme)
+    by_id = {row["id"]: row for row in rows}
+    group = "Dark group" if dark else "Light group"
+    bloom_row = by_id["ink-bloom-worst"]
+    bloom_note = (
+        f"direct ink on worst raw bloom stop is {bloom_row['ratio']:.2f}:1 (>= 4.5:1)"
+        if bloom_row["ratio"] >= TEXT_MIN
+        else f"direct ink on worst raw bloom stop is {bloom_row['ratio']:.2f}:1 (< 4.5:1; place body text on protective surface)"
+    )
+    lead = (
+        f"{group} worst-surface minimums over canvas and all three bloom stops: "
+        f"ink on protective sheet {by_id['ink-surface-worst']['ratio']:.2f}:1, "
+        f"muted on protective sheet {by_id['muted-surface-worst']['ratio']:.2f}:1, "
+        f"control-edge {by_id['control-edge-surface-worst']['ratio']:.2f}:1 (>= 3:1), "
+        f"accent-fill {by_id['accent-fill-surface-worst']['ratio']:.2f}:1 (>= 3:1), "
+        f"on-accent {by_id['on-accent-accent-fill']['ratio']:.2f}:1 (>= 4.5:1), "
+        f"accent-text {by_id['accent-text-surface-worst']['ratio']:.2f}:1 (>= 4.5:1); "
+        f"{bloom_note}."
+    )
+    lines = [
+        lead,
+        "",
+        "| ID | 前景 | 背景 | 比值 | 门槛 | 用途 |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for row in rows:
+        minimum = "只报告" if row["min"] is None else f"{row['min']:g}"
+        lines.append(
+            f"| `{row['id']}` | {row['fg_label']} | {row['bg_label']} | "
+            f"{row['ratio']:.2f} | {minimum} | {row['use']} |"
+        )
+    return "\n".join(lines)
+
+
+def _rewrite_frontmatter_air_bloom_colors(template: str, choice: dict) -> str:
+    """Rewrite YAML frontmatter colors strictly by (mode, role) key name for air-bloom."""
+    expected = {
+        **{role: choice["colors"][role] for role in AIR_BLOOM_ROLES},
+        **{f"{role}-dark": choice["dark"][role] for role in AIR_BLOOM_ROLES},
+    }
+    return _rewrite_frontmatter_color_map(template, expected, MODEL_AIR_BLOOM)
+
+
+def _render_air_bloom(template: str, choice: dict, spec: dict) -> str:
+    """Render an air-bloom template strictly by (mode, role) and all 5 managed blocks."""
+    text = _rewrite_frontmatter_air_bloom_colors(template, choice)
+    blocks = {
+        "colourway": _air_bloom_colourway_block(choice, spec, "light"),
+        "colourway-dark": _air_bloom_colourway_block(choice, spec, "dark"),
+        "tokens-css": f"```css\n{_air_bloom_css_blocks(choice)}\n```",
+        "contrast": _air_bloom_contrast_block(choice, "light"),
+        "contrast-dark": _air_bloom_contrast_block(choice, "dark"),
+    }
+    return _fill_blocks(text, blocks)
+
+
 def render(template: str, choice: dict, spec: dict) -> str:
     """Render a dial-enabled entry template for the chosen colourway."""
     model = model_of(spec)
@@ -1848,6 +2119,8 @@ def render(template: str, choice: dict, spec: dict) -> str:
         return _render_semantic_ink(template, choice, spec)
     if model == MODEL_NATIVE_GLASS:
         return _render_native_glass(template, choice, spec)
+    if model == MODEL_AIR_BLOOM:
+        return _render_air_bloom(template, choice, spec)
     default = spec["default"]
     mapping = {
         **{_preset(default, spec)[role]: choice["colors"][role] for role in ROLES},
@@ -1885,8 +2158,15 @@ def format_text(entry_id: str, choice: dict, spec: dict) -> str:
             ("opaque-oled ", choice["opaque"]["oled"], _native_glass_gates(choice["opaque"]["oled"], "oled", surface_mode="opaque")),
         )
     else:
-        roles = SEMANTIC_INK_ROLES if model == MODEL_SEMANTIC_INK else ROLES
-        role_width = max(len(role) for role in roles) if model == MODEL_SEMANTIC_INK else 12
+        if model == MODEL_SEMANTIC_INK:
+            roles = SEMANTIC_INK_ROLES
+            role_width = max(len(role) for role in roles)
+        elif model == MODEL_AIR_BLOOM:
+            roles = AIR_BLOOM_ROLES
+            role_width = max(len(role) for role in roles)
+        else:
+            roles = ROLES
+            role_width = 12
         sections = (
             ("", choice["colors"], gates(choice["colors"], spec.get("fixed"), "light", model=model)),
             ("dark ", choice["dark"], gates(choice["dark"], spec.get("fixed"), "dark", model=model)),
@@ -1963,6 +2243,20 @@ def as_json(entry_id: str, choice: dict, spec: dict) -> dict:
                     "contrast": table(choice["opaque"]["oled"], "oled", surface_mode="opaque"),
                 },
             },
+        }
+
+    if model == MODEL_AIR_BLOOM:
+        preset = spec["presets"][choice["palette"]]
+        return {
+            "entry": entry_id,
+            "model": MODEL_AIR_BLOOM,
+            "palette": choice["palette"],
+            "reason": choice["reason"],
+            "notes": choice["notes"],
+            "source": preset.get("source"),
+            "colors": choice["colors"],
+            "contrast": table(choice["colors"], "light"),
+            "dark": {"colors": choice["dark"], "contrast": table(choice["dark"], "dark")},
         }
 
     if model == MODEL_SEMANTIC_INK:

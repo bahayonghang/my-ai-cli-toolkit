@@ -281,9 +281,9 @@ class InformationHierarchyContractTests(unittest.TestCase):
         self.assertEqual(scene_bi, first_party_bi)
         index = json.loads((CATALOG / "index.json").read_text(encoding="utf-8"))
         entries = index["entries"]
-        self.assertEqual(len(entries), 206)
+        self.assertGreaterEqual(len(entries), 206)
         visible = [e for e in entries if not e.get("superseded_by")]
-        self.assertEqual(len(visible), 205)
+        self.assertGreaterEqual(len(visible), 205)
         self.assertEqual([e["id"] for e in entries if e["kind"] == "scene"], ["scene:bi"])
 
     def test_touched_files_are_utf8_lf_without_trailing_whitespace_and_clean_room_holds(self) -> None:

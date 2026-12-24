@@ -63,8 +63,8 @@ class Release0120EntrypointContractTests(unittest.TestCase):
         self.assertNotRegex(desc, r"[<>]", "description must not contain angle brackets")
 
         for token in (
-            "205",
-            "70 styles",
+            "206",
+            "71 styles",
             "纸墨",
             "Flexoki",
             "GPUI",
@@ -133,7 +133,7 @@ class Release0120EntrypointContractTests(unittest.TestCase):
             "references/implementation-macos.md",
             "rustyfiles",
             "tomacco/amazing-glass",
-            "| 质感与空间深度 / Tactile & Depth | 8 |",
+            "| 质感与空间深度 / Tactile & Depth | 9 |",
         ):
             with self.subTest(readme_token=token):
                 self.assertIn(token, readme)
@@ -148,7 +148,7 @@ class Release0120EntrypointContractTests(unittest.TestCase):
         self.assertNotIn("204", interface_yaml)
         self.assertNotIn("203", interface_yaml)
         for token in (
-            "205",
+            "206",
             "style:native-glass",
             "references/desktop-shell-settings.md",
             "references/desktop-materials.md",
@@ -159,7 +159,7 @@ class Release0120EntrypointContractTests(unittest.TestCase):
                 self.assertIn(token, interface_yaml)
 
         fmt_doc = (REFERENCES / "design-md-format.md").read_text(encoding="utf-8")
-        self.assertIn("| `stitch` | 145 |", fmt_doc)
+        self.assertIn("| `stitch` | 146 |", fmt_doc)
         self.assertIn("style:native-glass", fmt_doc)
 
         routing_doc = (REFERENCES / "routing.md").read_text(encoding="utf-8")

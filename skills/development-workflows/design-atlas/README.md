@@ -6,7 +6,7 @@
 
 A complete UI design skill: pick a design language from an offline catalog (automatically when the project has none), write it as the project-root `DESIGN.md`, build or restyle UI from it, and check the result against anti-AI-slop gates.
 
-目录共 205 个可见条目：84 个受真实产品启发的品牌、70 个通用风格、50 个材质主题（来自 hallmark）、1 个业务场景。用 `list --all` 可查看含旧 `style:riso` 的全部 206 项，其中有 71 个通用风格。
+目录共 206 个可见条目：84 个受真实产品启发的品牌、71 个通用风格、50 个材质主题（来自 hallmark）、1 个业务场景。用 `list --all` 可查看含旧 `style:riso` 的全部 207 项，其中有 72 个通用风格。
 
 ## 适用场景
 
@@ -72,6 +72,8 @@ python skills/development-workflows/design-atlas/scripts/design_catalog.py apply
 python skills/development-workflows/design-atlas/scripts/design_catalog.py palette style:ink-paper --palette stone-brass --format css
 python skills/development-workflows/design-atlas/scripts/design_catalog.py apply style:native-glass --root . --palette fluent-blue
 python skills/development-workflows/design-atlas/scripts/design_catalog.py palette style:native-glass --palette terracotta --format css
+python skills/development-workflows/design-atlas/scripts/design_catalog.py apply style:air-bloom --root . --palette glacier-mist
+python skills/development-workflows/design-atlas/scripts/design_catalog.py palette style:air-bloom --palette wisteria-air --format css
 python skills/development-workflows/design-atlas/scripts/design_catalog.py init --mode scratch --root . --modules routes,components,motion
 python skills/development-workflows/design-atlas/scripts/design_catalog.py init --mode adapt --root . --source brand:linear.app
 python skills/development-workflows/design-atlas/scripts/design_catalog.py init --mode capture --root .
@@ -83,7 +85,7 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 - `apply` 写入 `<root>/DESIGN.md`（UTF-8、LF），并在 frontmatter 后加一行来源注释。根目录已有任何大小写形式的 `design.md` 时拒绝写入（退出码 3）；加 `--force` 会先把旧文件改名为 `design.md.bak-<时间戳>`。
 - `init` 在内存中完成参数校验与模板渲染后再落盘（UTF-8、LF）：支持 `--mode scratch|adapt|capture` 与可选 1+5 伴生模块 `--modules routes,components,icons,motion,interaction`（写入 `design/<mod>.md` 并在主文档以 `@design/<mod>.md` 挂载）。退出码 0 表示成功；退出码 2 表示非法参数（包括越界的 `--mode reproduce`——忠实复刻统一分流 `image-to-ui-skill`——或 `3d` / `scenes` 等 3D 模块）；退出码 3 表示目标 `DESIGN.md` 或 `design/<mod>.md` 已存在且未传 `--force`（加 `--force` 会先按时间戳备份全部冲突文件）。
 - `validate` 纯标准库只读静态校验 `DESIGN.md`（支持 `stitch` / `theme` / `legacy` 三类格式与全部 205 条离线目录兼容），可附加 `--check-drift`（复用只读 CSS token 扫描器比对亮/暗双模漂移）、`--strict`（将 `WARN` 升级为 `ERROR`）与 `--format json`。退出码 0 表示无 `ERROR`，1 表示存在 `ERROR`（或 `--strict` 升级的 `WARN`），2 表示缺少 `DESIGN.md` 或参数非法。
-- `palette` 只读：打印某个项目会得到的色板、选择理由，以及浅色和深色两组的色值和对比度表（`--format json` 输出 JSON，深色组在 `dark` 字段里；`--format css` 输出可直接落入 token 层的 `:root`、系统暗色与 `[data-theme="dark"]` 变量块，`style:native-glass` 额外输出 OLED Pure Black 与 opaque-fallback 组）。`--format css` 在任一对比度门禁失败时 **stdout 严格留空**、stderr 输出全部失败门禁并以退出码 1 结束，防止重定向写坏样式表。目前 `style:airy-glass`、`style:ink-paper` 与 `style:native-glass` 有色板拨盘；对无拨盘条目使用 `palette` / `--palette` / `apply --prompt`，或对 curated-only 的 `style:ink-paper` 传入 `--palette hue:<0-359>`，均以退出码 2 结束且不写文件。
+- `palette` 只读：打印某个项目会得到的色板、选择理由，以及浅色和深色两组的色值和对比度表（`--format json` 输出 JSON，深色组在 `dark` 字段里；`--format css` 输出可直接落入 token 层的 `:root`、系统暗色与 `[data-theme="dark"]` 变量块，`style:native-glass` 额外输出 OLED Pure Black 与 opaque-fallback 组，`style:air-bloom` 额外输出 `--bg-air-bloom` 柔雾径向网格配方与减透明不透明回退规则）。`--format css` 在任一对比度门禁失败时 **stdout 严格留空**、stderr 输出全部失败门禁并以退出码 1 结束，防止重定向写坏样式表。目前 `style:airy-glass`、`style:ink-paper`、`style:native-glass` 与 `style:air-bloom` 有色板拨盘；对无拨盘条目使用 `palette` / `--palette` / `apply --prompt`，或对 curated-only 的 `style:ink-paper` / `style:air-bloom` 传入 `--palette hue:<0-359>`，均以退出码 2 结束且不写文件。
 - `route` 结果确定可复现：同一需求、同一项目得到同一结果；`--reroll 1` 换下一组。中英文需求都能路由；brand 条目只在点名或 `--include-brands` 时参与。
 - `slop_check.mjs` 退出码 0 表示没有未处理的 FAIL/REFLEX，1 表示有，2 表示参数错误，或路径下没有脚本会读的文件（见「限制」）。豁免写在 `DESIGN.md` 的 `## Anti-slop Waivers` 章节；当 `DESIGN.md` 声明非空 `omitted` 或 `status: seed` / `draft` 时，脚本会输出非阻塞的 `NOTE`（`design-omitted` / `design-status`），不改变退出码 0/1/2。
 
@@ -214,6 +216,29 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 - **判断门禁 `DA13`（`Reflex` / `J`）与分栈复核**：在 `references/anti-slop.md`（门禁表与判断清单）和 `scripts/slop_check.mjs`（`TIERS`/`CLASSES` 零机械检测器）注册 `DA13`，明确手动豁免仅限可裁量动效选择且绝不覆盖 Tier 3 许可红线、`ADR-0005`、Track B 空闲帧预算与 Floor 门禁；`references/review-prompt.md` 保持原题号并在第 9 问按 Web 与 Native/GPUI 分栈复核（缺根级配置/频率/Track B 证据记 `unverified`）；`tests/fixtures/slop/da13-waiver/` 锁定 `DA13` 豁免接受与 Floor `27`/`48` 精确 2 条 `waiver-rejected` `NOTE`。
 - **clean-room 归因、先例摘要与诚实证据边界（`missing evidence`）**：线索源自 `@jackluos3lpo` 原推（2026-12-21），零复制推文原文或第三方组件源码；`qiaomu-meta` 先例核验（2026-12-22 只读，`rating evidence unavailable`）吸收了 `emilkowalski/skills@find-animation-opportunities` & `animation-performance`（MIT）、`TryGhost/Ghost@shade-shadcn-install`（MIT）与 `pbakaus/impeccable`（Apache-2.0），舍弃了 `freshtechbro/claudedesignskills@animated-component-libraries`（MIT，大百科式炫技堆砌）与 `philotheephilix/reactbits.dev-skill@react-bits`（`NOASSERTION`）。确定性契约测试、`signals` 单测、waiver 夹具与 `evals.json` schema 校验不构成真实大模型端到端渲染对比、人工交互体感盲测或 GPUI `v0.3.0`/`v1.0.0` 实机动效帧数实测，相关结论保持 `missing evidence` / `未验证`。
 
+## 柔雾渐变与十组双模配色拨盘（0.19.0）
+
+0.19.0 遵循 `ADR-0011` 正式新增第一方目录条目 `style:air-bloom`（柔雾渐变 · Air Bloom，使可见目录增至 206 条、含旧 `style:riso` 全部 207 条，通用风格 71 条可见 / 72 条全量）以及第四套色板拨盘引擎 `air-bloom`（curated-only，10 套亮/暗双模柔雾渐变预设），完整保留全部既有 205 条离线目录条目、`slop_check.mjs` 33 个机械门禁与退出码 `0` / `1` / `2` 零回归：
+
+- **双层可读性隔离（Atmospheric Bloom Layer × Protective Sheet Floor）**：每套预设在亮色模式原样保留三支柔雾核心停点（`bloom-start` / `bloom-mid` / `bloom-core`）叠于 `#FFFFFF` 画布，并在暗色模式配齐同色相深邃微光停点（`#0D1117` 底场）；针对高彩度雾核（如 `glacier-mist` `#4E8BFF`、`lagoon-breeze` `#3B92E8`）引入 `0.78` 半透保护托板（减透明或高对比度下自动切换不透明 `surface-solid`），亮/暗双模共 34 项有门槛 WCAG 2.2 AA 对比度门禁全量通过，同时透明报告直压原雾核的 `ink-bloom-worst` 比值。离线交互参考样张见 [assets/reference/air-bloom/index.html](assets/reference/air-bloom/index.html)（零外链，内置 10 套预设 × Light/Dark × 半透/不透明切换器）。
+- **零改动兼容 Gate `2a` 与 `DA10` 焦点预算**：`style:air-bloom` 在 frontmatter `colors:` 中精确声明画布与三支雾色停点并在 `Overview` 声明渐变材质，`slop_check.mjs` 既有 `DECLARED['2a']` 谓词自动对含紫粉停点的 `wisteria-air` / `rose-quartz` 放行，同时继续拦截未在 `DESIGN.md` 声明的模板紫蓝渐变；大气柔雾层占据单视图唯一色彩焦点（`DA10`）。
+- **10 套精选柔雾渐变预设（curated-only，`--palette hue:<0-359>` 以退出码 2 拒绝；跨风格换色支持 `palette style:air-bloom --palette <preset> --format css` fail-closed 导出）**：
+
+| 预设 | 名称 | 锚点 | 亮色三停点（`start` / `mid` / `core`） | 主强调（Light / Dark） | 适用关键词示例 |
+| --- | --- | ---: | --- | --- | --- |
+| `glacier-mist`（默认） | 冰川薄雾 · Glacier Mist | 240° | `#A2EFE8` / `#70C4FA` / `#4E8BFF` | `#2D6FBE` / `#73B1FF` | glacier, weather, 冰川, 薄雾 |
+| `peach-cloud` | 朝霞蜜桃 · Peach Cloud | 30° | `#FFABAB` / `#FE9E8E` / `#FB9D6A` | `#B14937` / `#F58D79` | peach, lifestyle, 蜜桃, 朝霞 |
+| `sakura-silk` | 樱雾丝绸 · Sakura Silk | 357° | `#FFD8E2` / `#FAA6C4` / `#E97EA6` | `#AB4670` / `#EF89AF` | sakura, cosmetics, 樱花, 柔粉 |
+| `citrus-sun` | 柑橘暖阳 · Citrus Sun | 67° | `#FFE89B` / `#FFBA70` / `#FA845E` | `#A85514` / `#EE955C` | citrus, summer, 柑橘, 暖阳 |
+| `wisteria-air` | 紫藤轻岚 · Wisteria Air | 300° | `#F7C2E4` / `#C6A8FC` / `#87A8FF` | `#6C5EBA` / `#AAA0FB` | wisteria, meditation, 紫藤, 雾紫 |
+| `matcha-dew` | 抹茶晨露 · Matcha Dew | 152° | `#E3F4A0` / `#96E0AA` / `#4FC098` | `#008359` / `#5DC597` | matcha, tea house, 抹茶, 晨露 |
+| `coral-dawn` | 珊瑚破晓 · Coral Dawn | 12° | `#B2DAFF` / `#FFB0BA` / `#FC9272` | `#B24745` / `#F58B85` | coral, travel, 珊瑚, 破晓 |
+| `honey-champagne` | 蜜糖香槟 · Honey Champagne | 50° | `#F8E6C6` / `#EBC194` / `#D69470` | `#96603E` / `#DA9F7C` | champagne, fragrance, 香槟, 暖金 |
+| `lagoon-breeze` | 泻湖微风 · Lagoon Breeze | 200° | `#C0F4DC` / `#68D4DA` / `#3B92E8` | `#007A9B` / `#33BEEB` | lagoon, coastal, 泻湖, 海沫 |
+| `rose-quartz` | 玫瑰石英 · Rose Quartz | 325° | `#E6CCFA` / `#F8AEBA` / `#EE7F76` | `#A14E78` / `#E78DB9` | quartz, skincare, 玫瑰, 石英 |
+
+- **clean-room 归因、先例摘要与诚实证据边界（`missing evidence`）**：10 组三停点色值灵感观察自 `@guanmo_ai` 公开分享（2026-12-23，推文 `2135919388473913687`，无显式开源许可），仅采用不可版权化的十六进制色标停点（`adoption: color-stops-only`），零复制原卡图像、水印标识或英文宣传文案，所有中文名、中性 slug（`peach-cloud`）、暗色停点、语义强调色、CSS 配方与交互样张均为本仓一方 MIT 原创。`qiaomu-meta` 先例核验（2026-12-24 只读，`rating evidence unavailable`）吸收了 `pbakaus/impeccable@colorize`（Apache-2.0）、`jakubkrehel/skills@better-colors`（MIT）、`mengto/skills@mesh-gradient-dark-blue-clean`（MIT，仅借鉴大气壳层分层，舍弃单暗色与 WebGL 强依赖）与 `dembrandt/dembrandt-skills@algorithmic-color-palette`（MIT），舍弃了 `meodai/skill.color-expert`（CC-BY-4.0 百科膨胀）与 `jezweb/claude-skills@color-palette`（HSL 标尺）。自动化单测与 `slop_check.mjs` 不代表真实大模型生成对比、人工审美盲测或非 Web 原生栈渲染验证，相关结论保持 `missing evidence` / `未验证`。
+
 ## Anti-AI-slop
 
 规则见 `references/anti-slop.md`，沿用 hallmark 的 gate 编号，分四级：
@@ -245,7 +270,7 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 | 编辑与印刷 / Editorial & Print | 9 | editorial, ink-paper, paper, terracotta |
 | 产品与企业系统 / Product & Enterprise Systems | 11 | shadcn, material, ant, bento |
 | 高对比与表现力 / Bold & Expressive | 11 | bold, brutalism, neobrutalism, gradient |
-| 质感与空间深度 / Tactile & Depth | 8 | glassmorphism, claymorphism, neumorphism, airy-glass, native-glass |
+| 质感与空间深度 / Tactile & Depth | 9 | glassmorphism, claymorphism, neumorphism, airy-glass, native-glass, air-bloom |
 | 科技与暗色 / Tech & Dark | 8 | cosmic, neon, matrix, codex |
 | 复古与游戏 / Retro & Game | 7 | retro, pacman, sega, tetris |
 | 亲和与手绘 / Friendly & Hand-drawn | 6 | friendly, doodle, sketch, lingo |
@@ -274,7 +299,7 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 - `slop_check.mjs` 只做静态检查，不启动浏览器。
 - `slop_check.mjs` 只读 `.css`、`.html`、`.jsx`、`.tsx`、`.vue`、`.svelte`、`.astro` 和 `tailwind.config.*`。路径下没有这些文件时（例如只有 `.rs` 的原生源码目录），脚本从 0.7.0 起以退出码 2 结束，stderr 写明 `no scannable files`，stdout 为空；此前是输出 `files 0` 并以 0 退出。这表示机械门禁没有运行，不是通过；此时按 `references/anti-slop.md` 第 3 节手动走每个 gate。
 - GPUI 实施规范采用三态证据标注（`run` / `source` / `未验证`），`run` 有两个 MIT 锚点且只对各自的引擎、构建类型与 Windows 版本成立：`devsweep#5`（GPUI `gpui` 0.2.2，`zed-industries/zed` `322cd509`，debug，2026-11-16）实跑了部分 `style:airy-glass` 与窗口材质条目；`stock gpui-pre 0.3.15`（一方 MIT 项目的 GPUI 桌面控制台，未打补丁的 `gpui-pre =0.3.15` + `gpui-kit` `v0.12.0` 线，release，Windows 11 Build 26300 @ 125% DPI，2026-12-06）实跑了系统 Mica / Fluent 中性层、R1 材质表第 1/3/6 行、暗色同步读回、免重启 `Mica -> Opaque`、新增运行时陷阱与双轨验收；该锚点没有公开链接，`Last verified` 行引用机制所在的公开源码。其余 `style:ink-paper` / `semantic-ink` GPUI 表面、`gpui-kit` 指引中未标 `run` 的条目与 Windows API 符号只做到固定源码或 Microsoft Learn 一手核验（`source`）。以下保持「未验证」：未改动宿主系统设置而未测的 9 项 OS 开关（运行中切换系统浅/深色的首帧、关闭系统透明效果、开启高对比度、Windows 11 Bloom 默认壁纸上的对比度、Windows 10 / 11 21H2 的 release 回退、en-US 原生截图、150% 缩放、Snap Layouts 弹出层本身、开启动画效果）；`stock gpui-pre 0.3.15` 结果在 upstream `322cd509` 上的复现；第三方 patched `gpui-pre` 环境的运行期观察；macOS 与 Linux 全部条目。Rust 源码没有机械门禁（`slop_check.mjs` 对纯 Rust 目录以退出码 2 结束并输出 `no scannable files`），其他原生框架没有对应规范。
-- 精修参考、4px 格式塔间距校验、0.16.0 信息层级参考与判断门禁（`DA10`/`DA11`）、0.17.0 工作台侧边栏架构参考与判断门禁（`DA12`）、0.18.0 Web 动效库选型清洗参考与判断门禁（`DA13`，手动豁免绝不覆盖 Tier 3 许可红线、`ADR-0005`、Track B 空闲帧预算或 Floor 门禁）、确定性包/CLI 测试及 `evals.json` schema 检查仅证明结构与命令契约，不证明生成效果更好；真实模型输出对比、人工交互体感盲测及 GPUI `v0.3.0`/`v1.0.0` 实机动效帧数实测未运行时仍属 `missing evidence` / `未验证`。
+- 精修参考、4px 格式塔间距校验、0.16.0 信息层级参考与判断门禁（`DA10`/`DA11`）、0.17.0 工作台侧边栏架构参考与判断门禁（`DA12`）、0.18.0 Web 动效库选型清洗参考与判断门禁（`DA13`，手动豁免绝不覆盖 Tier 3 许可红线、`ADR-0005`、Track B 空闲帧预算或 Floor 门禁）、0.19.0 柔雾渐变色板引擎（`style:air-bloom`）、确定性包/CLI 测试及 `evals.json` schema 检查仅证明结构与命令契约，不证明生成效果更好；真实模型输出对比、人工审美/交互体感盲测、非 Web 原生柔雾渲染及 GPUI `v0.3.0`/`v1.0.0` 实机动效帧数实测未运行时仍属 `missing evidence` / `未验证`。
 - `gpui v0.3.0`（`531fd5df`）与 `gpui-kit v1.0.0` 在 0.15.0 及 0.18.0 动效扩展中仅完成了公开源码一级核验（`**source**`），尚无新的本地实机 `**run**` 锚点；`devsweep#5` 与 `stock gpui-pre 0.3.15` 仅作为历史实测基线保留，不得视为新版本已实跑，实机视觉渲染、动效停帧测量、外挂 DComp 冲突回退验证、`gpui_kit::driver` 实跑及大模型端到端对比均保持 `未验证` / `missing evidence`。
 - 3D 场景建模与灯光、独立 SVG 资产优化、代码动画与视频不在本技能范围内。页面里嵌着画布、视频或插画时，仍可改外围界面，不改嵌入物自身的建模、灯光或绘制。
 - `DA1`–`DA13` 不改变 `slop_check` 退出码。gate 19 的中文套话命中会使退出码从 0 变为 1。
@@ -308,6 +333,8 @@ Google `design.md`、Vercel `design.md` 与 `@tanglele0318`（木渡川）：0.1
 0.17.0 工作台侧边栏架构与毛玻璃侧栏适配（clean-room 归因与先例摘要，2026-12-20 只读核验，`rating evidence unavailable`）：观察材料取自 `@LawrenceW_Zen` 原推（2026-12-18/19，含真实桌面客户端 `Selun` 截图与自述）及 `@dobroslav_dev` 10 套垂直工具 Sidebar 概念展示图（2026-12-18：`Quire`、`Voxwell`、`Splice`、`Roster`、`Pulse`、`Criterion`、`Accord`、`Parcel`、`Atrium`、`Tempo`），仅作洁净室观察材料，零复制图像/文案/代码/品牌资产，原作者保留全部版权；同一设计师的个人展示癖好（含撞车 Gate `64`/`67` 的 `10–11px` 全大写宽字距等宽分组头）已按 `qiaomu-meta` 泛化门槛列入 `Never Copy`。先例取舍：`github/awesome-copilot@macos-golden-gate-design`（MIT，借鉴侧栏为 Pane 而非 Card、玻璃集中于壳层而主内容平静与虚假容器剥离，舍弃 macOS 27 专属锁定）、`dembrandt/dembrandt-skills@app-shell`（MIT，借鉴壳层/内容分离、可折叠侧栏与 Footer 归属，舍弃重型企业多应用栏假设）、`MengTo/Skills@glass-dark-ui`（MIT，借鉴暗色玻璃 `inset 0 1px 0` 顶部镜面内高光，舍弃 `24px` 夸张圆角与紫蓝霓虹渐变描边）、`fengshao1227/ccg-workflow@liquid-glass`（MIT，舍弃所有卡片默认模糊、悬浮位移与弹跳弹簧曲线）、`thedaviddias/ux-patterns-for-developers@sidebar`（`NOASSERTION`，许可不明直接舍弃，未采纳任何规则或文本）。
 
 0.18.0 Web 开源动效组件库优先选型、安装后清洗与 GPUI 动效基线（clean-room 归因与先例摘要，2026-12-22 只读核验，`rating evidence unavailable`）：线索源自 `@jackluos3lpo` 原推（2026-12-21）整理的 6 个前端 UI/动效生态，仅作发现线索与洁净室分析，所有许可分级（`ibelick/motion-primitives`、`nolly-studio/cult-ui`、`Jakubantalik/Libraries.dev`、`imskyleen/animate-ui`、`DavidHDev/react-bits`、`ui.aceternity.com`）与 GPUI 一手源码（`zed-industries/gpui@v0.3.0`、`longbridge/gpui-kit@v1.0.0`）均独立核验，零复制推文原文或第三方组件源码。先例取舍：`emilkowalski/skills@find-animation-opportunities` & `animation-performance`（MIT，借鉴按交互频率 `100+/day` 零动效 × 动效目的筛选与合成属性帧预算，舍弃纯只读报告限制）、`TryGhost/Ghost@shade-shadcn-install`（MIT，借鉴 `shadcn` CLI 安装防覆盖与安装后剥离原色重绑语义 token 清洗守则，舍弃仓库专属路径与 `pnpm` 硬编码）、`pbakaus/impeccable`（Apache-2.0，借鉴按 `Persuade` vs `Operate` 页面模式调节动效克制度，舍弃独立启动器 CLI）、`freshtechbro/claudedesignskills@animated-component-libraries`（MIT，舍弃大百科式炫技组件堆砌）、`philotheephilix/reactbits.dev-skill@react-bits`（`NOASSERTION`，许可不明直接舍弃，未采纳任何规则或文本）。
+
+0.19.0 柔雾渐变与 10 组双模配色拨盘（clean-room 归因与先例摘要，2026-12-24 只读核验，`rating evidence unavailable`）：10 组亮色三停点十六进制色值观察自 `@guanmo_ai` 推文（2026-12-23，`https://x.com/guanmo_ai/status/2135919388473913687`，无显式开源许可），仅采用不可版权化的色标停点（`adoption: color-stops-only`），零复制原卡图像、水印标识或英文宣传标语，所有中文名、中性 slug（`peach-cloud`）、暗色微光停点、保护托板、WCAG 2.2 AA 强调色、CSS 配方与离线交互样张均为本仓一方 MIT 原创。先例取舍：`pbakaus/impeccable@colorize`（Apache-2.0，借鉴角色先于色卡袋与按页面意图控色）、`jakubkrehel/skills@better-colors`（MIT，借鉴实测对比度与原始/语义角色严格隔离）、`mengto/skills@mesh-gradient-dark-blue-clean`（MIT，借鉴渐变氛围层与内容壳层分离，舍弃纯暗色单主题与 WebGL 重依赖）、`dembrandt/dembrandt-skills@algorithmic-color-palette`（MIT，借鉴由核心色扩展 UI 状态角色并升级为确定性 OKLCH 门禁）、`meodai/skill.color-expert`（CC-BY-4.0，舍弃百科膨胀与非 MIT 文本）、`jezweb/claude-skills@color-palette`（MIT，舍弃 HSL 明度阶梯，坚持 OKLCH）。
 
 许可证原文在 `assets/catalog/LICENSES/`。维护者更新目录：
 

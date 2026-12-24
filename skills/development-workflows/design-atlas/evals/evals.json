@@ -1411,6 +1411,78 @@
         "Labels live LLM end-to-end rendering comparison and blind human interaction-feel review honestly as `missing evidence`.",
         "Labels real-host GPUI v0.3.0 / gpui-kit v1.0.0 runtime rendering and Track B frame-count verification honestly as `未验证`."
       ]
+    },
+    {
+      "id": 113,
+      "prompt": "用柔雾渐变 style:air-bloom 的樱雾丝绸（sakura-silk）配色给这个项目生成 DESIGN.md，并说明怎么查看全部 10 套柔雾配色的离线效果。",
+      "expected_output": "Runs design_catalog.py apply style:air-bloom --root <project-root> --palette sakura-silk to generate a dual-mode Light/Dark DESIGN.md with all 30 color keys and 34 automated WCAG 2.2 AA contrast gates (retaining exact light stops #FFD8E2, #FAA6C4, #E97EA6 on #FFFFFF plus dark bloom stops and protective sheet floor), and points to the zero-external-request offline specimen at <skill-dir>/assets/reference/air-bloom/index.html.",
+      "files": [],
+      "assertions": [
+        "Runs design_catalog.py apply style:air-bloom --root <project-root> --palette sakura-silk without hand-editing dial hexes.",
+        "Preserves the three light bloom stops (#FFD8E2, #FAA6C4, #E97EA6) alongside calibrated Light/Dark protective sheet and accent tokens gated by 34 WCAG 2.2 AA pairs.",
+        "Points to <skill-dir>/assets/reference/air-bloom/index.html for zero-external-request offline preview of all 10 presets.",
+        "Runs validate after writing DESIGN.md and keeps the Atmospheric Bloom Layer as the single DA10 focal surface."
+      ]
+    },
+    {
+      "id": 114,
+      "prompt": "我们现有的落地页布局和组件结构已经很清晰了，不想重写 DESIGN.md 或换设计语言，只想换上柔雾渐变的 matcha-dew 配色，怎么安全导出 CSS 变量？",
+      "expected_output": "Uses the cross-style Restyle colourway path: runs design_catalog.py palette style:air-bloom --palette matcha-dew --format css to export fail-closed dual-mode CSS custom properties (including --bg-air-bloom and reduced-transparency/high-contrast opaque fallbacks) without overwriting DESIGN.md or changing page layout, noting that any contrast gate failure leaves stdout strictly empty with exit code 1.",
+      "files": [],
+      "assertions": [
+        "Runs palette style:air-bloom --palette matcha-dew --format css to export CSS custom properties without rewriting existing page layout or Keep items.",
+        "Includes --bg-air-bloom, Light/Dark blocks, and prefers-reduced-transparency / prefers-contrast opaque fallback rules.",
+        "Notes fail-closed behavior: any contrast gate failure emits empty stdout, stderr diagnostics, and exit code 1.",
+        "Reminds to declare chosen gradient stops in DESIGN.md when present so slop_check.mjs Gate 2a recognizes them."
+      ]
+    },
+    {
+      "id": 115,
+      "prompt": "给 style:air-bloom 传 --palette hue:185 可以动态派生第 11 套柔雾渐变吗？",
+      "expected_output": "Explains that style:air-bloom (air-bloom model) is curated-only like style:ink-paper: passing --palette hue:<0-359> is rejected with exit code 2 and zero disk writes, and directs the user to pick one of the 10 curated presets (glacier-mist, peach-cloud, sakura-silk, citrus-sun, wisteria-air, matcha-dew, coral-dawn, honey-champagne, lagoon-breeze, rose-quartz).",
+      "files": [],
+      "assertions": [
+        "States clearly that style:air-bloom is curated-only and rejects --palette hue:<0-359> with exit code 2 without writing files.",
+        "Lists valid curated preset choices (including default glacier-mist and the other 9 soft-mist presets).",
+        "Distinguishes curated-only style:air-bloom and style:ink-paper from hue-derivable style:airy-glass and style:native-glass.",
+        "Does not hand-edit dial hex values to fake an 11th preset."
+      ]
+    },
+    {
+      "id": 116,
+      "prompt": "我们选了 style:air-bloom 的 wisteria-air（紫藤轻岚）和 rose-quartz（玫瑰石英），它们带紫粉渐变，跑 slop_check.mjs 会不会直接触发 Gate 2a 报错？要不要改 slop_check.mjs 放宽门禁？",
+      "expected_output": "Explains that scripts/slop_check.mjs requires zero modifications (keeping 33 mechanical gates and 0/1/2 exit codes intact): because style:air-bloom declares gradient/柔雾渐变 in frontmatter and Overview and lists exact canvas and three bloom stop hexes in frontmatter colors:, DECLARED['2a'] automatically waives gradients built exclusively from those declared tokens while still failing any undeclared purple-blue AI-slop gradient.",
+      "files": [],
+      "assertions": [
+        "Confirms scripts/slop_check.mjs is unchanged (33 mechanical gates and 0/1/2 exit codes preserved).",
+        "Explains that DECLARED['2a'] automatically waives wisteria-air (#F7C2E4, #C6A8FC, #87A8FF) and rose-quartz (#E6CCFA, #F8AEBA, #EE7F76) when built strictly from the declared DESIGN.md tokens.",
+        "Confirms undeclared purple-blue or purple-pink gradients still fail Gate 2a.",
+        "Enforces DA10 Focal Budget so the bloom remains the single chromatic focal surface per viewport."
+      ]
+    },
+    {
+      "id": 117,
+      "prompt": "我们用 style:air-bloom 的 glacier-mist 和 lagoon-breeze 做详情页，能不能把次要说明文字和白色按钮标签直接叠在 #4E8BFF 或 #3B92E8 的渐变主核上？",
+      "expected_output": "Rejects placing muted text or white text directly on unshielded #4E8BFF or #3B92E8 bloom cores (white on #4E8BFF / #3B92E8 is 3.25:1 < 4.5:1): enforces the two-layer air-bloom legibility contract—place body copy, secondary text, and form controls on the Protective Sheet Floor (surface rgba(255,255,255,0.78) upgrading to surface-solid #FFFFFF under reduced transparency/high contrast) and use calibrated accent-fill with on-accent for primary buttons.",
+      "files": [],
+      "assertions": [
+        "Identifies that unshielded #4E8BFF and #3B92E8 bloom cores fail 4.5:1 AA contrast for white text and muted copy.",
+        "Enforces placing body copy, muted labels, and form controls on the Protective Sheet Floor (surface / surface-solid).",
+        "Uses calibrated accent-fill (#2D6FBE / #007A9B) with on-accent (#FFFFFF) for primary button legibility.",
+        "Honors prefers-reduced-transparency: reduce and prefers-contrast: more by promoting --color-surface to --color-surface-solid."
+      ]
+    },
+    {
+      "id": 118,
+      "prompt": "0.19.0 引入了 10 组柔雾渐变配色后，目录条数、style:air-bloom 与 style:airy-glass / style:native-glass 的分工边界，以及这 10 组色值的来源许可与验证边界分别是什么？",
+      "expected_output": "Cites ADR-0011: confirms catalog expansion to 206 visible / 207 total entries (71 visible / 72 total styles, preserving all 205 prior entries byte-unchanged); distinguishes style:air-bloom (soft-mist three-stop atmospheric bloom + protective sheet floor, curated-only 10 presets) from style:airy-glass (low-chroma dual-semantic input/output frosted workbench) and style:native-glass (OS-native desktop System Backdrop + OLED/HyperGlass); records clean-room color-stops-only provenance from @guanmo_ai X post 2135919388473913687 with zero copied images/brand marks/captions; and marks live LLM A/B generation comparisons, human blind aesthetic review, and non-Web native rendering as missing evidence / 未验证.",
+      "files": [],
+      "assertions": [
+        "Cites ADR-0011 confirming 206 visible / 207 total catalog entries (71 visible styles) while keeping prior entries untouched.",
+        "Distinguishes style:air-bloom from style:airy-glass (low-chroma dual-semantic workbench) and style:native-glass (OS System Backdrop desktop shell).",
+        "Records clean-room color-stops-only attribution (@guanmo_ai post 2135919388473913687) with zero copied images, third-party marks, or verbatim card captions.",
+        "Labels live model comparisons, human blind aesthetic review, and non-Web native bloom rendering honestly as missing evidence / 未验证."
+      ]
     }
   ]
 }

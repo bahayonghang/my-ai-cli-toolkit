@@ -899,5 +899,308 @@
         "keywords_zh": ["调试器", "性能分析", "工程软件", "中性灰", "石墨"]
       }
     }
+  },
+  "style:air-bloom": {
+    "model": "air-bloom",
+    "default": "glacier-mist",
+    "match_degrees": 12,
+    "min_accent_chroma": 0.03,
+    "min_accent_lightness": 0.25,
+    "fixed": {
+      "light": {
+        "canvas": "#FFFFFF",
+        "surface": "rgba(255,255,255,0.78)",
+        "surface-solid": "#FFFFFF",
+        "surface-muted": "rgba(27,36,48,0.05)",
+        "border-subtle": "rgba(27,36,48,0.12)",
+        "control-edge": "rgba(27,36,48,0.56)",
+        "ink": "#1B2430",
+        "muted": "#4A5666",
+        "on-accent": "#FFFFFF"
+      },
+      "dark": {
+        "canvas": "#0D1117",
+        "surface": "rgba(22,28,38,0.78)",
+        "surface-solid": "#161C26",
+        "surface-muted": "rgba(238,242,247,0.06)",
+        "border-subtle": "rgba(238,242,247,0.12)",
+        "control-edge": "rgba(238,242,247,0.44)",
+        "ink": "#EEF2F7",
+        "muted": "#A4B0C0",
+        "on-accent": "#0D1117"
+      }
+    },
+    "presets": {
+      "glacier-mist": {
+        "anchor": 240,
+        "label": {"zh": "冰川薄雾 · Glacier Mist", "en": "Glacier Mist"},
+        "source": {
+          "kind": "first-party",
+          "license": "MIT",
+          "license_file": "LICENSE",
+          "adoption": "color-stops-only",
+          "notes": "Three light soft-mist stops (#A2EFE8, #70C4FA, #4E8BFF) observed from public colourway share (@guanmo_ai X post 2135919388473913687); dark stops, protective sheet, and WCAG 2.2 AA accents are first-party calibrated."
+        },
+        "bloom-start": "#A2EFE8",
+        "bloom-mid": "#70C4FA",
+        "bloom-core": "#4E8BFF",
+        "accent-fill": "#2D6FBE",
+        "accent-text": "#2264B2",
+        "accent-wash": "#E7F1FF",
+        "dark": {
+          "bloom-start": "#00322F",
+          "bloom-mid": "#00283F",
+          "bloom-core": "#081E47",
+          "accent-fill": "#73B1FF",
+          "accent-text": "#85BAFF",
+          "accent-wash": "#18283D"
+        },
+        "keywords_en": ["glacier", "arctic", "vapor", "weather", "air quality", "productivity launch"],
+        "keywords_zh": ["冰川", "薄雾", "冷雾", "清透", "天气", "空气质量"]
+      },
+      "peach-cloud": {
+        "anchor": 30,
+        "label": {"zh": "朝霞蜜桃 · Peach Cloud", "en": "Peach Cloud"},
+        "source": {
+          "kind": "first-party",
+          "license": "MIT",
+          "license_file": "LICENSE",
+          "adoption": "color-stops-only",
+          "notes": "Three light soft-mist stops (#FFABAB, #FE9E8E, #FB9D6A) observed from public colourway share (@guanmo_ai X post 2135919388473913687); dark stops, protective sheet, and WCAG 2.2 AA accents are first-party calibrated."
+        },
+        "bloom-start": "#FFABAB",
+        "bloom-mid": "#FE9E8E",
+        "bloom-core": "#FB9D6A",
+        "accent-fill": "#B14937",
+        "accent-text": "#AA4331",
+        "accent-wash": "#FFEBE7",
+        "dark": {
+          "bloom-start": "#401F20",
+          "bloom-mid": "#401610",
+          "bloom-core": "#381400",
+          "accent-fill": "#F58D79",
+          "accent-text": "#FF9782",
+          "accent-wash": "#3B1F19"
+        },
+        "keywords_en": ["peach", "daylight", "lifestyle", "journal app", "habit tracker", "morning routine"],
+        "keywords_zh": ["蜜桃", "朝霞", "暖杏", "桃雾", "生活方式", "晨间打卡"]
+      },
+      "sakura-silk": {
+        "anchor": 357,
+        "label": {"zh": "樱雾丝绸 · Sakura Silk", "en": "Sakura Silk"},
+        "source": {
+          "kind": "first-party",
+          "license": "MIT",
+          "license_file": "LICENSE",
+          "adoption": "color-stops-only",
+          "notes": "Three light soft-mist stops (#FFD8E2, #FAA6C4, #E97EA6) observed from public colourway share (@guanmo_ai X post 2135919388473913687); dark stops, protective sheet, and WCAG 2.2 AA accents are first-party calibrated."
+        },
+        "bloom-start": "#FFD8E2",
+        "bloom-mid": "#FAA6C4",
+        "bloom-core": "#E97EA6",
+        "accent-fill": "#AB4670",
+        "accent-text": "#A5406A",
+        "accent-wash": "#FFEAF0",
+        "dark": {
+          "bloom-start": "#372429",
+          "bloom-mid": "#3E1526",
+          "bloom-core": "#3C0921",
+          "accent-fill": "#EF89AF",
+          "accent-text": "#F993B8",
+          "accent-wash": "#391E28"
+        },
+        "keywords_en": ["sakura", "blossom", "petal", "beauty", "cosmetics", "florist"],
+        "keywords_zh": ["樱花", "樱雾", "花瓣", "柔粉", "美妆", "花艺"]
+      },
+      "citrus-sun": {
+        "anchor": 67,
+        "label": {"zh": "柑橘暖阳 · Citrus Sun", "en": "Citrus Sun"},
+        "source": {
+          "kind": "first-party",
+          "license": "MIT",
+          "license_file": "LICENSE",
+          "adoption": "color-stops-only",
+          "notes": "Three light soft-mist stops (#FFE89B, #FFBA70, #FA845E) observed from public colourway share (@guanmo_ai X post 2135919388473913687); dark stops, protective sheet, and WCAG 2.2 AA accents are first-party calibrated."
+        },
+        "bloom-start": "#FFE89B",
+        "bloom-mid": "#FFBA70",
+        "bloom-core": "#FA845E",
+        "accent-fill": "#A85514",
+        "accent-text": "#A14F09",
+        "accent-wash": "#FFECE1",
+        "dark": {
+          "bloom-start": "#332906",
+          "bloom-mid": "#381E00",
+          "bloom-core": "#3E0E00",
+          "accent-fill": "#EE955C",
+          "accent-text": "#F99E65",
+          "accent-wash": "#392112"
+        },
+        "keywords_en": ["citrus", "mandarin", "solar", "summer", "beverage", "juice bar"],
+        "keywords_zh": ["柑橘", "暖阳", "柠檬", "日照", "饮品", "夏日"]
+      },
+      "wisteria-air": {
+        "anchor": 300,
+        "label": {"zh": "紫藤轻岚 · Wisteria Air", "en": "Wisteria Air"},
+        "source": {
+          "kind": "first-party",
+          "license": "MIT",
+          "license_file": "LICENSE",
+          "adoption": "color-stops-only",
+          "notes": "Three light soft-mist stops (#F7C2E4, #C6A8FC, #87A8FF) observed from public colourway share (@guanmo_ai X post 2135919388473913687); dark stops, protective sheet, and WCAG 2.2 AA accents are first-party calibrated."
+        },
+        "bloom-start": "#F7C2E4",
+        "bloom-mid": "#C6A8FC",
+        "bloom-core": "#87A8FF",
+        "accent-fill": "#6C5EBA",
+        "accent-text": "#6758B4",
+        "accent-wash": "#EFEEFF",
+        "dark": {
+          "bloom-start": "#3A2032",
+          "bloom-mid": "#2B1C41",
+          "bloom-core": "#0F1C47",
+          "accent-fill": "#AAA0FB",
+          "accent-text": "#B4ABFF",
+          "accent-wash": "#27243C"
+        },
+        "keywords_en": ["wisteria", "lilac", "periwinkle", "meditation", "ambient audio", "dream journal"],
+        "keywords_zh": ["紫藤", "丁香", "轻岚", "雾紫", "冥想", "白噪音"]
+      },
+      "matcha-dew": {
+        "anchor": 152,
+        "label": {"zh": "抹茶晨露 · Matcha Dew", "en": "Matcha Dew"},
+        "source": {
+          "kind": "first-party",
+          "license": "MIT",
+          "license_file": "LICENSE",
+          "adoption": "color-stops-only",
+          "notes": "Three light soft-mist stops (#E3F4A0, #96E0AA, #4FC098) observed from public colourway share (@guanmo_ai X post 2135919388473913687); dark stops, protective sheet, and WCAG 2.2 AA accents are first-party calibrated."
+        },
+        "bloom-start": "#E3F4A0",
+        "bloom-mid": "#96E0AA",
+        "bloom-core": "#4FC098",
+        "accent-fill": "#008359",
+        "accent-text": "#007650",
+        "accent-wash": "#DFF7EA",
+        "dark": {
+          "bloom-start": "#282D0D",
+          "bloom-mid": "#012E14",
+          "bloom-core": "#00281B",
+          "accent-fill": "#5DC597",
+          "accent-text": "#67CFA0",
+          "accent-wash": "#122E21"
+        },
+        "keywords_en": ["matcha", "jade", "kyoto", "tea house", "organic", "plant care"],
+        "keywords_zh": ["抹茶", "晨露", "青玉", "新绿", "茶室", "植护"]
+      },
+      "coral-dawn": {
+        "anchor": 12,
+        "label": {"zh": "珊瑚破晓 · Coral Dawn", "en": "Coral Dawn"},
+        "source": {
+          "kind": "first-party",
+          "license": "MIT",
+          "license_file": "LICENSE",
+          "adoption": "color-stops-only",
+          "notes": "Three light soft-mist stops (#B2DAFF, #FFB0BA, #FC9272) observed from public colourway share (@guanmo_ai X post 2135919388473913687); dark stops, protective sheet, and WCAG 2.2 AA accents are first-party calibrated."
+        },
+        "bloom-start": "#B2DAFF",
+        "bloom-mid": "#FFB0BA",
+        "bloom-core": "#FC9272",
+        "accent-fill": "#B24745",
+        "accent-text": "#AB413F",
+        "accent-wash": "#FFEBE9",
+        "dark": {
+          "bloom-start": "#172C3E",
+          "bloom-mid": "#3D171E",
+          "bloom-core": "#3E0D00",
+          "accent-fill": "#F58B85",
+          "accent-text": "#FF958F",
+          "accent-wash": "#3B1E1D"
+        },
+        "keywords_en": ["coral", "horizon", "sunrise", "travel", "boutique hotel", "itinerary"],
+        "keywords_zh": ["珊瑚", "破晓", "晨曦", "双温", "旅行", "行程规划"]
+      },
+      "honey-champagne": {
+        "anchor": 50,
+        "label": {"zh": "蜜糖香槟 · Honey Champagne", "en": "Honey Champagne"},
+        "source": {
+          "kind": "first-party",
+          "license": "MIT",
+          "license_file": "LICENSE",
+          "adoption": "color-stops-only",
+          "notes": "Three light soft-mist stops (#F8E6C6, #EBC194, #D69470) observed from public colourway share (@guanmo_ai X post 2135919388473913687); dark stops, protective sheet, and WCAG 2.2 AA accents are first-party calibrated."
+        },
+        "bloom-start": "#F8E6C6",
+        "bloom-mid": "#EBC194",
+        "bloom-core": "#D69470",
+        "accent-fill": "#96603E",
+        "accent-text": "#8F5A39",
+        "accent-wash": "#FDEDE3",
+        "dark": {
+          "bloom-start": "#322919",
+          "bloom-mid": "#352007",
+          "bloom-core": "#371602",
+          "accent-fill": "#DA9F7C",
+          "accent-text": "#E4A885",
+          "accent-wash": "#34241A"
+        },
+        "keywords_en": ["champagne", "almond", "silk", "fragrance", "perfume", "jewelry"],
+        "keywords_zh": ["香槟", "蜜糖", "杏仁", "暖金", "香氛", "珠宝"]
+      },
+      "lagoon-breeze": {
+        "anchor": 200,
+        "label": {"zh": "泻湖微风 · Lagoon Breeze", "en": "Lagoon Breeze"},
+        "source": {
+          "kind": "first-party",
+          "license": "MIT",
+          "license_file": "LICENSE",
+          "adoption": "color-stops-only",
+          "notes": "Three light soft-mist stops (#C0F4DC, #68D4DA, #3B92E8) observed from public colourway share (@guanmo_ai X post 2135919388473913687); dark stops, protective sheet, and WCAG 2.2 AA accents are first-party calibrated."
+        },
+        "bloom-start": "#C0F4DC",
+        "bloom-mid": "#68D4DA",
+        "bloom-core": "#3B92E8",
+        "accent-fill": "#007A9B",
+        "accent-text": "#006C8A",
+        "accent-wash": "#DDF5FF",
+        "dark": {
+          "bloom-start": "#143025",
+          "bloom-mid": "#002C2E",
+          "bloom-core": "#002141",
+          "accent-fill": "#33BEEB",
+          "accent-text": "#41C8F6",
+          "accent-wash": "#092C38"
+        },
+        "keywords_en": ["lagoon", "seafoam", "coastal", "marine", "ocean", "swimwear"],
+        "keywords_zh": ["泻湖", "海沫", "微风", "水蓝", "海岸", "海洋"]
+      },
+      "rose-quartz": {
+        "anchor": 325,
+        "label": {"zh": "玫瑰石英 · Rose Quartz", "en": "Rose Quartz"},
+        "source": {
+          "kind": "first-party",
+          "license": "MIT",
+          "license_file": "LICENSE",
+          "adoption": "color-stops-only",
+          "notes": "Three light soft-mist stops (#E6CCFA, #F8AEBA, #EE7F76) observed from public colourway share (@guanmo_ai X post 2135919388473913687); dark stops, protective sheet, and WCAG 2.2 AA accents are first-party calibrated."
+        },
+        "bloom-start": "#E6CCFA",
+        "bloom-mid": "#F8AEBA",
+        "bloom-core": "#EE7F76",
+        "accent-fill": "#A14E78",
+        "accent-text": "#9A4873",
+        "accent-wash": "#FFE9F3",
+        "dark": {
+          "bloom-start": "#31243A",
+          "bloom-mid": "#3C1820",
+          "bloom-core": "#3F0A0A",
+          "accent-fill": "#E78DB9",
+          "accent-text": "#F197C2",
+          "accent-wash": "#371F2B"
+        },
+        "keywords_en": ["quartz", "rosewood", "mineral", "skincare", "spa", "aromatherapy"],
+        "keywords_zh": ["石英", "玫瑰", "晶雾", "暮粉", "护肤", "芳疗"]
+      }
+    }
   }
 }

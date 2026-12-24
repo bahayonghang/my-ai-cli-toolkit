@@ -142,7 +142,7 @@ class DesignModulesContractTests(unittest.TestCase):
     def test_upgraded_references_preserve_locked_contracts_and_add_0130_workflows(self) -> None:
         fmt_doc = (REFERENCES / "design-md-format.md").read_text(encoding="utf-8")
         for token in (
-            "| `stitch` | 145 |",
+            "| `stitch` | 146 |",
             "| `theme` | 50 |",
             "| `legacy` | 11 |",
             "style:native-glass",
