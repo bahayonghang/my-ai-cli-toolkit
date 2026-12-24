@@ -1297,17 +1297,6 @@ def _vendored_gpui_source(root: Path, root_manifest: dict | None, cargo: list[st
     return None
 
 
-def _cargo_has_packages(manifest: dict | None, packages: frozenset[str]) -> bool:
-    if not isinstance(manifest, dict):
-        return False
-    for table in _cargo_dep_tables(manifest):
-        for key, spec in table.items():
-            package = spec.get("package") if isinstance(spec, dict) else None
-            if any(isinstance(name, str) and name in packages for name in (key, package)):
-                return True
-    return False
-
-
 def _cargo_real_package_name(key: str, spec: object) -> str | None:
     """Resolve the real Cargo package name; explicit `package = ...` overrides the alias key."""
     if isinstance(spec, dict) and "package" in spec:
@@ -1316,14 +1305,24 @@ def _cargo_real_package_name(key: str, spec: object) -> str | None:
     return key if isinstance(key, str) else None
 
 
-def _cargo_has_exact_packages(manifest: dict | None, packages: frozenset[str]) -> bool:
+def _cargo_has_packages(
+    manifest: dict | None,
+    packages: frozenset[str],
+    *,
+    strict_package_name: bool = False,
+) -> bool:
     if not isinstance(manifest, dict):
         return False
     for table in _cargo_dep_tables(manifest):
         for key, spec in table.items():
-            real_name = _cargo_real_package_name(key, spec)
-            if real_name is not None and real_name in packages:
-                return True
+            if strict_package_name:
+                real_name = _cargo_real_package_name(key, spec)
+                if real_name is not None and real_name in packages:
+                    return True
+            else:
+                package = spec.get("package") if isinstance(spec, dict) else None
+                if any(isinstance(name, str) and name in packages for name in (key, package)):
+                    return True
     return False
 
 
@@ -1344,7 +1343,7 @@ def _detect_nsh(
                 detected = True
             else:
                 notes.append("nsh.json skipped: expected a JSON object")
-    if _cargo_has_exact_packages(root_cargo_manifest, NSH_CARGO_PACKAGES):
+    if _cargo_has_packages(root_cargo_manifest, NSH_CARGO_PACKAGES, strict_package_name=True):
         detected = True
     return detected
 

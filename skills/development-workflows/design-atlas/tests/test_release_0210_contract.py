@@ -94,6 +94,7 @@ TOUCHED_0210_SKILL_FILES = (
     "references/implementation-nsh.md",
     "references/anti-slop.md",
     "references/review-prompt.md",
+    "references/routing.md",
     "scripts/design_catalog.py",
     "scripts/design_doc.py",
     "scripts/slop_check.mjs",

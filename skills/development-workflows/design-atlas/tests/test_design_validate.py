@@ -2206,5 +2206,90 @@ class ValidateCliContractTests(unittest.TestCase):
             self.assertTrue(css.is_file())
 
 
+    def test_translucent_inline_code_masking_gt_palette_comment_and_high_alpha_hex_suggestion(
+        self,
+    ) -> None:
+        # 1. Inline code quoting provenance must NOT grant a baseline exemption.
+        inline_prov_doc = (
+            "---\n"
+            "name: Inline Provenance Trap\n"
+            "status: verified\n"
+            "colors:\n"
+            "  surface: rgba(255, 255, 255, 0.78)\n"
+            "  ink: '#0F172A'\n"
+            "  muted: '#475569'\n"
+            "---\n"
+            "Example provenance syntax: `<!-- design-atlas: entry=style:air-bloom; source=first-party; -->`\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_utf8(root / "DESIGN.md", inline_prov_doc)
+            proc = run_cli("validate", "--root", str(root), "--format", "json")
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            payload = json.loads(proc.stdout)
+            t_warns = [w for w in payload["warnings"] if w["rule"] == "translucent-contrast-below-aa"]
+            self.assertGreaterEqual(len(t_warns), 1, payload)
+
+        # 2. Inline code quoting a palette comment on a genuine applied style:air-bloom file
+        # must NOT trigger duplicate palette comments or revoke valid exemption.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            applied = run_cli("apply", "style:air-bloom", "--root", str(root), "--palette", "glacier-mist")
+            self.assertEqual(applied.returncode, 0, applied.stderr)
+            design_path = root / "DESIGN.md"
+            original = design_path.read_text(encoding="utf-8")
+            design_path.write_text(
+                original + "\nPalette comment example: `<!-- palette: foo; reason: bar -->`\n",
+                encoding="utf-8",
+            )
+            proc = run_cli("validate", "--root", str(root), "--format", "json")
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(
+                [w for w in payload["warnings"] if w["rule"] == "translucent-contrast-below-aa"],
+                [],
+                payload,
+            )
+
+            # 3. Real invalid palette comment containing `>` (e.g. `a -> b`) must be matched
+            # and immediately revoke the paired baseline exemption.
+            tampered_pal = re.sub(
+                r"<!--\s*palette:[\s\S]*?-->",
+                "<!-- palette: bogus-preset; reason: a -> b -->",
+                original,
+                count=1,
+            )
+            design_path.write_text(tampered_pal, encoding="utf-8")
+            proc_bad_pal = run_cli("validate", "--root", str(root), "--format", "json")
+            self.assertEqual(proc_bad_pal.returncode, 0, proc_bad_pal.stderr)
+            payload_bad_pal = json.loads(proc_bad_pal.stdout)
+            self.assertGreaterEqual(
+                len([w for w in payload_bad_pal["warnings"] if w["rule"] == "translucent-contrast-below-aa"]),
+                1,
+                payload_bad_pal,
+            )
+
+        # 4. Near-opaque 8-digit hex alpha (#FAFAFCFE, 254/255) must NOT round up to opaque `1`.
+        high_alpha_doc = (
+            "---\n"
+            "name: High Alpha Hex\n"
+            "status: verified\n"
+            "colors:\n"
+            "  surface: '#FAFAFCFE'\n"
+            "  ink: '#0F172A'\n"
+            "---\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_utf8(root / "DESIGN.md", high_alpha_doc)
+            proc_hex = run_cli("validate", "--root", str(root), "--format", "json")
+            self.assertEqual(proc_hex.returncode, 0, proc_hex.stderr)
+            payload_hex = json.loads(proc_hex.stdout)
+            hex_warns = [w for w in payload_hex["warnings"] if w["rule"] == "ambiguous-hex-alpha"]
+            self.assertEqual(len(hex_warns), 1, payload_hex)
+            self.assertIn("rgba(250, 250, 252, 0.996)", hex_warns[0]["message"])
+            self.assertNotIn("rgba(250, 250, 252, 1)", hex_warns[0]["message"])
+
+
 if __name__ == "__main__":
     unittest.main()

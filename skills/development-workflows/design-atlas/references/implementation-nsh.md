@@ -89,4 +89,4 @@ In headless or no-display-server environments where GUI launch cannot run, **nev
 Last verified: 2026-12-24 against [longbridge/nsh v0.11.0][src-nsh-v0110] and [longbridge/nsh LICENSE-APACHE][src-nsh-license].
 
 [src-nsh-v0110]: https://github.com/longbridge/nsh/releases/tag/v0.11.0
-[src-nsh-license]: https://github.com/longbridge/nsh/blob/main/LICENSE-APACHE
+[src-nsh-license]: https://github.com/longbridge/nsh/blob/v0.11.0/LICENSE-APACHE

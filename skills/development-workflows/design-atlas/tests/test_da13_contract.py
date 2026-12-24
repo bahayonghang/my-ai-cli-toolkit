@@ -16,6 +16,7 @@ from _contract_helpers import (  # noqa: E402
     SKILL_ROOT,
     assert_clean_room_and_anti_doxxing,
     assert_files_utf8_lf_no_trailing_whitespace,
+    extract_checklist_item,
     inline_targets,
     section_body,
 )
@@ -67,15 +68,6 @@ PRESERVED_OWNERSHIP_GATES = (
     "`74`",
     "`DA6`",
 )
-
-
-def extract_checklist_item(checklist: str, gate: str) -> str:
-    match = re.search(
-        rf"(?ms)^- \[ \] \*\*{re.escape(gate)}\*\*.*?(?=^- \[ \] \*\*|\Z)",
-        checklist,
-    )
-    assert match is not None, f"Missing checklist item - [ ] **{gate}**"
-    return match.group(0)
 
 
 class DA13ContractTests(unittest.TestCase):

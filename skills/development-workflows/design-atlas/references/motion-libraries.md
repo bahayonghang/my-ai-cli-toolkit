@@ -83,17 +83,17 @@ Third-party snippets ship with showcase defaults that directly trip [anti-slop.m
 
 ## 5. Cross-Stack Motion Translation Overview (Web ↔ GPUI)
 
-When translating Web motion ideas into native Rust GPUI (`zed-industries/gpui v0.3.0` + `longbridge/gpui-kit v1.0.0`), map intent honestly to native engine primitives—never fake browser CSS or GPU shaders. Full upstream source probes, dated `source` anchors, and Rust verification steps live in [implementation-gpui.md](implementation-gpui.md).
+When translating Web motion ideas into native Rust GPUI (`zed-industries/gpui v0.3.0` + `longbridge/gpui-kit v1.1.0`), map intent honestly to native engine primitives—never fake browser CSS or GPU shaders. Full upstream source probes, dated `source` anchors, and Rust verification steps live in [implementation-gpui.md](implementation-gpui.md).
 
-| Web motion pattern | Honest GPUI native translation (`v0.3.0` / `v1.0.0`, `source` / runtime `未验证`) | Independent hard constraints |
+| Web motion pattern | Honest GPUI native translation (`v0.3.0` / `v1.1.0`, `source` / runtime `未验证`) | Independent hard constraints |
 | --- | --- | --- |
-| Interruptible springs & sliding active indicators | `zed-industries/gpui v0.3.0` `SpringConfig` / `step_ramp` + `AnimationExt::with_spring`, calibrated with `gpui-kit v1.0.0` `MotionTokens`. | Must stop cleanly at rest; check OS `reduce_motion` (`gpui_base::reduce_motion` auto-sync or upstream `cx.set_reduce_motion`). |
-| Enter / exit dialogs, drawers, popovers, staggered lists | `gpui-kit v1.0.0` `Presence` / `PresencePhase`, `MotionReveal`, `Sequence`, `Stagger`, `Keyframes`. | Keep `100+/day` command triggers instantaneous; never stagger entire tables on reload. |
-| Text shimmer & AI waiting / loading states | `gpui-kit v1.0.0` `Shimmer`, `Skeleton`, `Spinner`, or bounded `canvas()` + `with_max_fps` active only while awaiting response. | **Track B hard budget**: stop immediately when processing ends so release idle presented frames stay `<= 1` over `60s`. |
+| Interruptible springs & sliding active indicators | `zed-industries/gpui v0.3.0` `SpringConfig` / `step_ramp` + `AnimationExt::with_spring`, calibrated with `gpui-kit v1.1.0` `MotionTokens`. | Must stop cleanly at rest; check OS `reduce_motion` (`gpui_base::reduce_motion` auto-sync or upstream `cx.set_reduce_motion`). |
+| Enter / exit dialogs, drawers, popovers, staggered lists | `gpui-kit v1.1.0` `Presence` / `PresencePhase`, `MotionReveal`, `Sequence`, `Stagger`, `Keyframes`. | Keep `100+/day` command triggers instantaneous; never stagger entire tables on reload. |
+| Text shimmer & AI waiting / loading states | `gpui-kit v1.1.0` `Shimmer`, `Skeleton`, `Spinner`, or bounded `canvas()` + `with_max_fps` active only while awaiting response. | **Track B hard budget**: stop immediately when processing ends so release idle presented frames stay `<= 1` over `60s`. |
 | One-shot click ripples or active-only border sweeps | Self-terminating `canvas()` + `with_animation` triggered strictly on real interaction or active processing. | Zero idle ambient loops; zero upstream GPUI forks (**ADR-0005**). |
 | **Non-portable red lines (DO NOT direct-port)** | **WebGL / Three.js shader backgrounds, SVG `feColorMatrix` Gooey filters, per-element CSS `backdrop-filter` liquid refraction ripples, and 3D CSS perspective card flips.** | Keep `Div` free of assumed arbitrary 2D/3D CSS transforms; use clean solid/surface/opacity state changes or [desktop-materials.md](desktop-materials.md) OS **System Backdrop** instead. |
 
-- **Do:** Translate Web springs, overlays, and AI waiting cues to GPUI `with_spring`, `Presence`, `MotionTokens`, `Shimmer`/`Skeleton`/`Spinner`, or bounded `canvas()` + `with_max_fps` per [implementation-gpui.md](implementation-gpui.md), enforcing Track B `<= 1` idle frame / `60s` and `ADR-0005` no-fork bounds while labeling `v0.3.0`/`v1.0.0` runtime behavior `未验证`.
+- **Do:** Translate Web springs, overlays, and AI waiting cues to GPUI `with_spring`, `Presence`, `MotionTokens`, `Shimmer`/`Skeleton`/`Spinner`, or bounded `canvas()` + `with_max_fps` per [implementation-gpui.md](implementation-gpui.md), enforcing Track B `<= 1` idle frame / `60s` and `ADR-0005` no-fork bounds while labeling `v0.3.0`/`v1.1.0` runtime behavior `未验证`.
 - **Don't:** Attempt to port WebGL shaders, SVG `feColorMatrix` gooey filters, element-level `backdrop-filter` ripples, or 3D CSS flips into GPUI, run idle ambient animation loops, fork upstream GPUI, or waive Track B / `ADR-0005` under `DA13`.
 
 ## 6. Never Copy (Showcase Motion Anti-Patterns)
@@ -115,7 +115,7 @@ Curated motion showcases optimize for 5-second social clips, not daily software 
 
 - **[anti-slop.md](anti-slop.md)**: Sole owner of all gate IDs, tiers, waivers, and judged checklist items—keeping `IMPLEMENTED` at `33` mechanical gates (`0` / `1` / `2` exit codes unchanged) and preserving existing gate ownership (`2a`, `2b`, `10a`, `10b`, `11`, `12`, `15`, `27`, `29`, `33`, `48`, `74`, `DA6`) alongside judged gate `DA13` (`Reflex` / `J`, whose waiver never overrides Tier 3 licenses, `ADR-0005`, Track B idle-frame budgets, or Floor gates).
 - **[implementation.md](implementation.md)**, **[restyle.md](restyle.md)**, **[craft-polish.md](craft-polish.md)**, **[design-modules.md](design-modules.md)**, and **[design-system-core.md](design-system-core.md)**: Link here via lightweight pointers instead of duplicating library matrices or sanitation lists.
-- **[implementation-gpui.md](implementation-gpui.md)**: Sole owner of GPUI `v0.3.0` and `gpui-kit v1.0.0` symbol probes, dated `source` links, and Rust verification steps. For Native Shell (`longbridge/nsh v0.11.0`) multi-target motion and verification rules, see [implementation-nsh.md](implementation-nsh.md).
+- **[implementation-gpui.md](implementation-gpui.md)**: Sole owner of GPUI `v0.3.0` and `gpui-kit v1.1.0` symbol probes, dated `source` links, and Rust verification steps. For Native Shell (`longbridge/nsh v0.11.0`) multi-target motion and verification rules, see [implementation-nsh.md](implementation-nsh.md).
 - **Catalog byte-invariance (`ADR-0010`)**: Zero catalog entries are added or edited; all `205` visible / `206` total offline catalog entries (including superseded `style:riso`) and first-party overlays remain byte-for-byte identical to baseline (inspect entries via `python "<skill-dir>/scripts/design_catalog.py" show <id>`; `py -3` on Windows).
 
 ### Clean-room attribution & `qiaomu-meta` precedent ledger
@@ -127,7 +127,7 @@ Curated motion showcases optimize for 5-second social clips, not daily software 
   - [`pbakaus/impeccable`][prec-impeccable] (repo 129.6k stars, Apache-2.0): adopted page-mode restraint calibration (`Persuade` vs `Operate`); omitted standalone launcher CLI architecture.
   - [`freshtechbro/claudedesignskills@animated-component-libraries`][prec-animated-libs] (skills.sh 3.6K installs, repo 1.6k stars, MIT): rejected encyclopedic showcase library dumps that bloat root prompts and encourage gate-breaking flourishes.
   - [`philotheephilix/reactbits.dev-skill@react-bits`][prec-reactbits-skill] (skills.sh 1.3K installs, repo `NOASSERTION`): rejected outright due to unclear license; zero rules or prose adopted.
-- **Honest evidence boundary (`missing evidence`)**: Static contract tests, local link checks, `signals` unit tests, waiver fixtures, and `evals.json` schema validation verify structural invariants, registry parity, and signal detection only. Live LLM end-to-end rendering comparisons, blind human interaction-feel evaluations, and real-host GPUI `v0.3.0`/`v1.0.0` runtime frame measurements remain `missing evidence` / `未验证` until executed and recorded.
+- **Honest evidence boundary (`missing evidence`)**: Static contract tests, local link checks, `signals` unit tests, waiver fixtures, and `evals.json` schema validation verify structural invariants, registry parity, and signal detection only. Live LLM end-to-end rendering comparisons, blind human interaction-feel evaluations, and real-host GPUI `v0.3.0`/`v1.1.0` runtime frame measurements remain `missing evidence` / `未验证` until executed and recorded.
 
 [src-motion-primitives]: https://github.com/ibelick/motion-primitives
 [src-cult-ui]: https://github.com/nolly-studio/cult-ui

@@ -130,7 +130,7 @@ PALETTE_MANAGED_BLOCK_RE = re.compile(
     re.IGNORECASE,
 )
 ANY_PALETTE_COMMENT_RE = re.compile(
-    r"<!--\s*palette:(?!begin\b|end\b)([^>]*?)-->",
+    r"<!--\s*palette:(?!begin\b|end\b)((?:(?!-->).)*?)-->",
     re.IGNORECASE,
 )
 AMBIGUOUS_HEX_ALPHA_RE = re.compile(r"^#([0-9a-fA-F]{4}|[0-9a-fA-F]{8})$")
@@ -1239,8 +1239,12 @@ def _exact_color_pair_key(value: str) -> tuple[str, float] | str:
 
 def _format_alpha_decimal(alpha: float) -> str:
     rounded = round(alpha, 2)
-    if alpha > 0.0 and rounded == 0.0:
+    if (alpha > 0.0 and rounded == 0.0) or (alpha < 1.0 and rounded == 1.0):
         rounded = round(alpha, 3)
+        if alpha < 1.0 and rounded >= 1.0:
+            rounded = math.floor(alpha * 1000.0) / 1000.0
+        elif alpha > 0.0 and rounded <= 0.0:
+            rounded = math.ceil(alpha * 1000.0) / 1000.0
     text = f"{rounded:.3f}".rstrip("0").rstrip(".")
     return text or "0"
 
@@ -1701,7 +1705,7 @@ def _catalog_baseline_translucent_pairs(
         _fm_text, body_text, _ = split_frontmatter(raw_text)
     except YamlParseError:
         return {}
-    scan_text = _mask_fenced_blocks(body_text)
+    scan_text = mask_markdown_code(body_text)
     m = PROVENANCE_RE.search(scan_text)
     if not m:
         return {}
@@ -1753,34 +1757,34 @@ def _catalog_baseline_translucent_pairs(
     if cache_key in _CATALOG_TRANSLUCENT_CACHE:
         return _CATALOG_TRANSLUCENT_CACHE[cache_key]
 
-    entry_path = cat / entry["path"]
-    if not entry_path.is_file():
-        _CATALOG_TRANSLUCENT_CACHE[cache_key] = {}
-        return {}
-    try:
-        catalog_text = entry_path.read_text(encoding="utf-8")
-        if pal_name is not None and spec is not None:
-            choice = colourway.choose(spec, override=pal_name)
-            failed = colourway.failed_gates(
-                choice["colors"],
-                choice["dark"],
-                spec.get("fixed"),
-                model=colourway.model_of(spec),
-                oled=choice.get("oled"),
-                opaque=choice.get("opaque"),
-            )
-            if failed:
-                _CATALOG_TRANSLUCENT_CACHE[cache_key] = {}
-                return {}
-            catalog_text = colourway.render(catalog_text, choice, spec)
-        up_fm_text, _up_body, _ = split_frontmatter(catalog_text)
-        if up_fm_text is None:
-            _CATALOG_TRANSLUCENT_CACHE[cache_key] = {}
-            return {}
-        up_fm, _ = parse_yaml_frontmatter(up_fm_text, start_line=2)
-    except (OSError, ValueError, YamlParseError):
-        _CATALOG_TRANSLUCENT_CACHE[cache_key] = {}
-        return {}
+    up_fm: dict[str, object] | None = None
+    if pal_name is None:
+        loaded = _load_catalog_entry_for_provenance(raw_text, cat, allow_first_party=True)
+        if loaded is not None and loaded[1] is not None:
+            up_fm = loaded[1][0]
+    else:
+        entry_path = cat / entry["path"]
+        if entry_path.is_file() and spec is not None:
+            try:
+                catalog_text = entry_path.read_text(encoding="utf-8")
+                choice = colourway.choose(spec, override=pal_name)
+                failed = colourway.failed_gates(
+                    choice["colors"],
+                    choice["dark"],
+                    spec.get("fixed"),
+                    model=colourway.model_of(spec),
+                    oled=choice.get("oled"),
+                    opaque=choice.get("opaque"),
+                )
+                if not failed:
+                    rendered = colourway.render(catalog_text, choice, spec)
+                    up_fm_text, _up_body, _ = split_frontmatter(rendered)
+                    if up_fm_text is not None:
+                        parsed_fm, _ = parse_yaml_frontmatter(up_fm_text, start_line=2)
+                        if isinstance(parsed_fm, dict):
+                            up_fm = parsed_fm
+            except (OSError, ValueError, YamlParseError):
+                up_fm = None
 
     if not isinstance(up_fm, dict):
         _CATALOG_TRANSLUCENT_CACHE[cache_key] = {}

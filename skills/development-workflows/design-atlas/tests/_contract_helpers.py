@@ -377,6 +377,16 @@ def subsection_body(text: str, heading: str) -> str:
     return match.group("body")
 
 
+def extract_checklist_item(checklist: str, gate: str) -> str:
+    """Extract a single `- [ ] **<gate>**` item up to the next checklist bullet or section end."""
+    match = re.search(
+        rf"(?ms)^- \[ \] \*\*{re.escape(gate)}\*\*.*?(?=^- \[ \] \*\*|\Z)",
+        checklist,
+    )
+    assert match is not None, f"Missing checklist item - [ ] **{gate}**"
+    return match.group(0)
+
+
 def skill_version(text: str) -> tuple[int, int, int]:
     match = re.search(r"^version:\s*(\d+)\.(\d+)\.(\d+)$", text, re.MULTILINE)
     assert match is not None, "SKILL.md frontmatter version missing"

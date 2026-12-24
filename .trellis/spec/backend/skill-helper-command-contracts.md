@@ -706,7 +706,7 @@ backup_existing(root)         # only after every check passed
 
 ## Scenario: design-atlas Design Contract CLI (init, validate, slop_check NOTE)
 
-Source: `design-atlas` 0.13.0 (`#127`–`#131`), extended in 0.14.0 (`#135`–`#138`), 0.16.0 (`#144`–`#147`, ADR-0006), 0.17.0 (`#154`–`#157`, ADR-0008), 0.18.0 (`#166`–`#170`, ADR-0010), and 0.20.0 (`#171`–`#175`, ADR-0012). Pure-stdlib contract engine in
+Source: `design-atlas` 0.13.0 (`#127`–`#131`), extended in 0.14.0 (`#135`–`#138`), 0.16.0 (`#144`–`#147`, ADR-0006), 0.17.0 (`#154`–`#157`, ADR-0008), 0.18.0 (`#166`–`#170`, ADR-0010), 0.20.0 (`#171`–`#175`, ADR-0012), and 0.21.0 (`#176`–`#181`, ADR-0013). Pure-stdlib contract engine in
 `skills/development-workflows/design-atlas/scripts/design_doc.py`, wired through
 `scripts/design_catalog.py`, plus non-blocking contract metadata `NOTE`s in
 `scripts/slop_check.mjs`.
@@ -824,8 +824,9 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
     - `DA15` (`Reflex` / `J`) is registered solely in `references/anti-slop.md` and `scripts/slop_check.mjs` `TIERS` / `CLASSES` (`IMPLEMENTED = 33`, exit codes `0`/`1`/`2` unchanged; `da15-waiver` locks valid `DA15` acceptance paired with Floor `26a`/`40` rejection), while `references/review-prompt.md` splits Native Q7/Q9 across GPUI, Tauri, Swift/AppKit, and NSH, and pure Rust / non-Web native NSH TSX skips Web `slop_check.mjs`.
   - **Unrounded WCAG 2.x reuse**: `_check_contrast` reuses `palette.over`,
     `palette.contrast`, and `palette.TEXT_MIN` (`4.5`) with unrounded comparison
-    over light and `-dark` foreground/background pairs (skipping translucent
-    backgrounds).
+    over light and `-dark` foreground/background pairs (opaque pairs emit
+    `contrast-below-aa`, while translucent backgrounds `0 <= bg_alpha < 1.0`
+    route to `translucent-contrast-below-aa` against `#FFFFFF` and `#000000`).
   - **General upstream prose-typo downgrade**: when a `DESIGN.md` carries a
     `<!-- design-atlas: entry=<id>; source=... -->` provenance comment matching
     an offline catalog entry, any dangling `{group.token}` body reference that
