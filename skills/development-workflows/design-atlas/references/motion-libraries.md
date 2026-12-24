@@ -44,7 +44,7 @@ Last verified: 2026-12-22 against [ibelick/motion-primitives][src-motion-primiti
 
 ## 3. Motion Frequency Gate (Frequency × Purpose Filter)
 
-Evaluate interaction frequency **before** adding any animated component. Every motion MUST declare at least one concrete purpose: **feedback**, **spatial continuity**, **state indication**, **preventing jarring jumps**, **onboarding guidance**, or **rare-path delight**.
+Evaluate interaction frequency **before** adding any animated component, and record planned interactive transitions in the opt-in `@design/motion.md` **Motion Inventory** table ([design-modules.md](design-modules.md)) before coding. Every motion MUST declare at least one concrete purpose: **feedback**, **spatial continuity**, **state indication**, **preventing jarring jumps**, **onboarding guidance**, or **rare-path delight**.
 
 | Frequency tier | Concrete UI examples | Motion budget & timing anchor | Allowed library usage |
 | --- | --- | --- | --- |
@@ -115,7 +115,7 @@ Curated motion showcases optimize for 5-second social clips, not daily software 
 
 - **[anti-slop.md](anti-slop.md)**: Sole owner of all gate IDs, tiers, waivers, and judged checklist items—keeping `IMPLEMENTED` at `33` mechanical gates (`0` / `1` / `2` exit codes unchanged) and preserving existing gate ownership (`2a`, `2b`, `10a`, `10b`, `11`, `12`, `15`, `27`, `29`, `33`, `48`, `74`, `DA6`) alongside judged gate `DA13` (`Reflex` / `J`, whose waiver never overrides Tier 3 licenses, `ADR-0005`, Track B idle-frame budgets, or Floor gates).
 - **[implementation.md](implementation.md)**, **[restyle.md](restyle.md)**, **[craft-polish.md](craft-polish.md)**, **[design-modules.md](design-modules.md)**, and **[design-system-core.md](design-system-core.md)**: Link here via lightweight pointers instead of duplicating library matrices or sanitation lists.
-- **[implementation-gpui.md](implementation-gpui.md)**: Sole owner of GPUI `v0.3.0` and `gpui-kit v1.0.0` symbol probes, dated `source` links, and Rust verification steps.
+- **[implementation-gpui.md](implementation-gpui.md)**: Sole owner of GPUI `v0.3.0` and `gpui-kit v1.0.0` symbol probes, dated `source` links, and Rust verification steps. For Native Shell (`longbridge/nsh v0.11.0`) multi-target motion and verification rules, see [implementation-nsh.md](implementation-nsh.md).
 - **Catalog byte-invariance (`ADR-0010`)**: Zero catalog entries are added or edited; all `205` visible / `206` total offline catalog entries (including superseded `style:riso`) and first-party overlays remain byte-for-byte identical to baseline (inspect entries via `python "<skill-dir>/scripts/design_catalog.py" show <id>`; `py -3` on Windows).
 
 ### Clean-room attribution & `qiaomu-meta` precedent ledger
