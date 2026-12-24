@@ -144,6 +144,24 @@ _Avoid_: quick theme tweak, CSS cleanup, restyle pass
 The honest mapping of Web interaction motion patterns onto native desktop engine primitives (such as GPUI analytical springs, lifecycle presence wrappers, and bounded canvas animations) paired with explicit non-portable boundaries for WebGL shaders, SVG gooey filters, element-level backdrop blur, and 3D CSS perspective transforms.
 _Avoid_: 1:1 animation port, web effect clone, shader rewrite
 
+### Typography Systems & Mixed-Script Readability
+
+**Modular Type Scale**:
+A density-calibrated typographic size ratio ladder (`1.067–1.414`, such as `1.067–1.125` for dense data workbenches, `1.200` for standard product UI, and `1.250–1.333` for editorial or marketing views) that bundles each semantic text role into one coherent `(size, line-height, weight)` decision instead of ad-hoc sizes.
+_Avoid_: arbitrary font sizes, type dump, magic type scale
+
+**Measured-vs-Preferred Typography**:
+The triage separation between objective, verifiable typographic violations (such as fixed-unit line-height, cramped multi-line leading, thin weights below `18px`, mobile `< 16px` input auto-zoom, missing real font faces, or raw low-level CSS font-tag overrides) and subjective aesthetic preferences (such as pairing, ratio choice, or tracking), which are reported only when contradicting the project's **Design Contract** and never used to turn an audit into a redesign.
+_Avoid_: font taste, typography score, blanket redesign
+
+**Fluid Convergence Guard**:
+The responsive sizing invariant restricting fluid `clamp()` expressions (always anchored with a `rem` base term to preserve user text zoom) to top-level display or hero headings while holding body copy and adjacent small tiers at fixed sizes so intermediate viewports never converge or invert adjacent type steps.
+_Avoid_: fluid everything, raw vw sizing, uniform clamp
+
+**Orphan-Unit Binding**:
+Localized non-breaking binding between numerals and their immediately attached short units, currencies, or status suffixes (such as `299 元` or `10 kg`) in mixed CJK/Latin layouts so narrow viewports (`390px → 320px`) keep numeral and unit together without resorting to global `word-break: keep-all`, hardcoded line breaks, or manual inter-script spaces.
+_Avoid_: global keep-all, manual spacing hack, hard line break
+
 ### Academic Diagram Prompting
 
 **Diagram Blueprint**:

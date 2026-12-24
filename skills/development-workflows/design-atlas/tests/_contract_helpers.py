@@ -13,6 +13,7 @@ REPO_ROOT = SKILL_ROOT.parents[2]
 ADR_0008_PATH = REPO_ROOT / "docs" / "adr" / "0008-workbench-sidebar-architecture-and-da12-gate.md"
 ADR_0010_PATH = REPO_ROOT / "docs" / "adr" / "0010-web-motion-libraries-gpui-baseline-and-da13-gate.md"
 ADR_0011_PATH = REPO_ROOT / "docs" / "adr" / "0011-air-bloom-soft-mist-gradient-colourways.md"
+ADR_0012_PATH = REPO_ROOT / "docs" / "adr" / "0012-typography-system-cjk-orphan-binding-validate-and-da14-gate.md"
 GLOSSARY_PATH = REPO_ROOT / "GLOSSARY.md"
 
 BASELINE_INDEX_SHA256 = "fbc584fab9406f4246a4888dac8aa8e114fa2f89ed974f8c02829672346cfe71"
@@ -20,6 +21,12 @@ BASELINE_ALL_ENTRIES_MANIFEST_SHA256 = "65548a79666db268ff5876108406671827e62a35
 BASELINE_FIRST_PARTY_MANIFEST_SHA256 = "32f3696d4188cd5c22f38ae8cd717ad013442e590458ff07349a415d20302422"
 BASELINE_OVERLAYS_MANIFEST_SHA256 = "13435e574f4bdd7becc5d3667beaf3b36022aabd29808724fa24763aeb1e884c"
 BASELINE_ALL_CATALOG_MANIFEST_SHA256 = "ca6be31d1e088d748e70cfc28f937a08512c90fa5f54040ddba13e62e3f7c31c"
+
+BASELINE_0190_INDEX_SHA256 = "3b2d93600a7a297a399eb3340455898e9d3e58dde3640b507c237b388ed90f0a"
+BASELINE_0190_ENTRIES_SHA256 = "390655a70ea93af35b51eaec08a16085e4b6e0cf5fa204c90d56cef1e0259ed4"
+BASELINE_0190_FP_SHA256 = "ef1f8b45c4bd2703c6d648379acf0cb3e46074ca32763c153a44fe9469097b79"
+BASELINE_0190_OVERLAYS_SHA256 = "bfdefab515057c74fa5a91770b63974e3d9ed00d30c1aba3ebd411cc0eb949c4"
+BASELINE_0190_ALL_CATALOG_SHA256 = "d3c81b10d0c0ebc9e57227b2dd0d1cbbcde91818af59c9e0840326920962487e"
 
 LOCKED_0120_DESC_TOKENS = (
     "206",
@@ -201,6 +208,59 @@ def assert_adr_0011_and_glossary(case: unittest.TestCase) -> None:
     for token in ADR_0011_REQUIRED_TOKENS:
         with case.subTest(adr11_token=token):
             case.assertIn(token, adr11)
+
+
+TYPOGRAPHY_GLOSSARY_TERMS = (
+    "Modular Type Scale",
+    "Measured-vs-Preferred Typography",
+    "Fluid Convergence Guard",
+    "Orphan-Unit Binding",
+)
+
+ADR_0012_REQUIRED_TOKENS = (
+    "status: accepted",
+    "0.20.0",
+    "references/typography-system.md",
+    "206",
+    "207",
+    "style:riso",
+    "make-font",
+    "kinetic-typography",
+    "19",
+    "54",
+    "67",
+    "DA11",
+    "400",
+    "600",
+    "500",
+    "signals",
+    "notes",
+    "route()",
+    "design_catalog.py validate",
+    "validate_design_file",
+    "typography-fixed-line-height",
+    "typography-scale-inversion",
+    "typography-body-floor",
+    "bdi",
+    "DA14",
+    "Reflex",
+    "33",
+    "review-prompt.md",
+    *TYPOGRAPHY_GLOSSARY_TERMS,
+)
+
+
+def assert_adr_0012_and_glossary(case: unittest.TestCase) -> None:
+    glossary = GLOSSARY_PATH.read_text(encoding="utf-8")
+    for term in TYPOGRAPHY_GLOSSARY_TERMS:
+        with case.subTest(glossary_term=term):
+            case.assertIn(f"**{term}**:", glossary)
+
+    case.assertTrue(ADR_0012_PATH.is_file(), "docs/adr/0012-*.md must exist")
+    adr12 = ADR_0012_PATH.read_text(encoding="utf-8")
+    for token in ADR_0012_REQUIRED_TOKENS:
+        with case.subTest(adr12_token=token):
+            case.assertIn(token, adr12)
 
 
 def inline_targets(text: str) -> list[str]:

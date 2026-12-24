@@ -61,7 +61,13 @@ table or a local path dependency, a warning note instructs running
 primitive ecosystem signals (components.json, motion, framer-motion, gsap,
 @radix-ui/*, @base-ui/*, @base-ui-components/*) are detected, a read-only note
 points to references/motion-libraries.md without changing the 9 top-level keys
-or route() scoring.
+or route() scoring. Similarly, when isolated read-only Web font/typography
+ecosystem probes detect typography packages (@fontsource/*,
+@fontsource-variable/*, @tailwindcss/typography), comment-stripped @font-face
+rules in scanned CSS, or bounded comment-stripped Web template markers
+(next/font, Google Fonts, Adobe Typekit, Bunny Fonts, Fontshare), a read-only
+note points to references/typography-system.md without altering the shared CSS
+scanner budget, 9/10 top-level keys, or route() scoring.
 
 route scores every routable entry (non-superseded style, theme, scene; brands
 only with --include-brands) against the prompt and, with --root, the project
@@ -447,6 +453,27 @@ MACOS_SPEC = "references/implementation-macos.md"
 MOTION_LIBRARIES_SPEC = "references/motion-libraries.md"
 WEB_MOTION_EXACT_PACKAGES = ("motion", "framer-motion", "gsap")
 WEB_MOTION_PREFIX_PACKAGES = ("@radix-ui/", "@base-ui/", "@base-ui-components/")
+# Named in a signals note when Web font loading or typography ecosystem signals are detected.
+TYPOGRAPHY_SYSTEM_SPEC = "references/typography-system.md"
+WEB_TYPOGRAPHY_EXACT_PACKAGES = ("@tailwindcss/typography",)
+WEB_TYPOGRAPHY_PREFIX_PACKAGES = ("@fontsource/", "@fontsource-variable/")
+# Isolated bounded template scan for external Web font links / next/font (never shares _walk_css budget).
+MAX_FONT_TEMPLATE_FILES = 24
+MAX_FONT_TEMPLATE_BYTES = 128 * 1024
+FONT_TEMPLATE_EXTENSIONS = (".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".astro")
+FONT_CSS_AT_RULE_RE = re.compile(r"@font-face\b", re.IGNORECASE)
+WEB_FONT_IMPORT_RE = re.compile(
+    r"""(?:from\s+|import\s*\(\s*|require\s*\(\s*)["']next/font(?:/[^"']*)?["']"""
+)
+EXTERNAL_WEB_FONT_PATTERNS = (
+    ("Google Fonts", re.compile(r"fonts\.googleapis\.com|fonts\.gstatic\.com", re.IGNORECASE)),
+    ("Adobe Fonts / Typekit", re.compile(r"use\.typekit\.net", re.IGNORECASE)),
+    ("Bunny Fonts", re.compile(r"fonts\.bunny\.net", re.IGNORECASE)),
+    ("Fontshare", re.compile(r"api\.fontshare\.com", re.IGNORECASE)),
+)
+HTML_COMMENT_RE = re.compile(r"<!--[\s\S]*?-->")
+BLOCK_COMMENT_RE = re.compile(r"/\*[\s\S]*?\*/")
+LINE_COMMENT_RE = re.compile(r"(?m)(^|[ \t;{(])//[^\n]*")
 # Strictly separate from CARGO_FRAMEWORKS / _is_gpui_package so Tauri [patch.*] or path =
 # declarations never trigger vendored GPUI warnings.
 TAURI_CARGO_PACKAGES = frozenset({"tauri"})
@@ -1336,6 +1363,79 @@ def _detect_web_motion_ecosystem(root: Path, deps: list[str]) -> list[str]:
     return detected
 
 
+def _strip_template_comments(text: str) -> str:
+    """Strip HTML, block, and standalone line comments without corrupting URLs like https://."""
+    cleaned = HTML_COMMENT_RE.sub("", text)
+    cleaned = BLOCK_COMMENT_RE.sub("", cleaned)
+    cleaned = LINE_COMMENT_RE.sub(r"\1", cleaned)
+    return cleaned
+
+
+def _walk_font_templates(root: Path) -> list[Path]:
+    """Bounded read-only walk over common Web template extensions (isolated from _walk_css)."""
+    if not root.is_dir():
+        return []
+    found: list[Path] = []
+    for current, dirs, files in os.walk(root):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith("."))
+        for name in sorted(files):
+            if name.lower().endswith(FONT_TEMPLATE_EXTENSIONS):
+                found.append(Path(current) / name)
+                if len(found) >= MAX_FONT_TEMPLATE_FILES:
+                    return found
+    return found
+
+
+def _detect_web_typography_ecosystem(
+    root: Path, deps: list[str], css_files: list[str]
+) -> list[str]:
+    """Return deterministic read-only Web font loading / typography ecosystem markers."""
+    detected: list[str] = []
+    deps_set = set(deps)
+    for pkg in WEB_TYPOGRAPHY_EXACT_PACKAGES:
+        if pkg in deps_set:
+            detected.append(pkg)
+    for prefix in WEB_TYPOGRAPHY_PREFIX_PACKAGES:
+        if any(dep.startswith(prefix) for dep in deps_set):
+            detected.append(f"{prefix}*")
+
+    for rel in css_files:
+        css_path = root / rel
+        try:
+            css_text = css_path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        cleaned_css = strip_css_comments(css_text)
+        if rel.lower().endswith(".scss"):
+            cleaned_css = LINE_COMMENT_RE.sub(r"\1", cleaned_css)
+        if FONT_CSS_AT_RULE_RE.search(cleaned_css):
+            detected.append("@font-face")
+            break
+
+    found_next_font = False
+    found_hosts: list[str] = []
+    for tpl_path in _walk_font_templates(root):
+        try:
+            if tpl_path.stat().st_size > MAX_FONT_TEMPLATE_BYTES:
+                continue
+            raw_text = tpl_path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        cleaned = _strip_template_comments(raw_text)
+        if not found_next_font and WEB_FONT_IMPORT_RE.search(cleaned):
+            found_next_font = True
+        for label, pattern in EXTERNAL_WEB_FONT_PATTERNS:
+            if label not in found_hosts and pattern.search(cleaned):
+                found_hosts.append(label)
+
+    if found_next_font:
+        detected.append("next/font")
+    for label, _pattern in EXTERNAL_WEB_FONT_PATTERNS:
+        if label in found_hosts:
+            detected.append(label)
+    return detected
+
+
 def collect_signals(root: Path) -> dict:
     """Read-only project scan. Missing or unreadable sources are recorded in notes."""
     notes: list[str] = []
@@ -1524,6 +1624,13 @@ def collect_signals(root: Path) -> dict:
             f"Web motion/UI ecosystem detected ({', '.join(web_motion)}): consult "
             f"{MOTION_LIBRARIES_SPEC} in the skill directory for Motion Library Tier selection, "
             "Motion Frequency Gate, and Post-Install Token Sanitation"
+        )
+    web_typography = _detect_web_typography_ecosystem(root, deps, css_scan["files"])
+    if web_typography:
+        notes.append(
+            f"Web font/typography ecosystem detected ({', '.join(web_typography)}): consult "
+            f"{TYPOGRAPHY_SYSTEM_SPEC} in the skill directory for Modular Type Scale, "
+            "Orphan-Unit Binding, <= 200 KB font loading hygiene, and cross-gate alignment"
         )
 
     design = [p for p in root.iterdir() if p.is_file() and p.name.lower() == "design.md"] if root.is_dir() else []
