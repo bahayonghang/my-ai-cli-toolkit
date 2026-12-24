@@ -7,6 +7,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -333,10 +334,12 @@ class CatalogCompatibilityTests(unittest.TestCase):
         self.assertEqual(superseded_ids, ["style:riso"])
         palettes = dc.colourway.load_palettes()
 
-        new_typo_rules = {
+        new_warn_rules = {
             "typography-fixed-line-height",
             "typography-scale-inversion",
             "typography-body-floor",
+            "translucent-contrast-below-aa",
+            "ambiguous-hex-alpha",
         }
         results_by_id: dict[str, dict] = {}
         with tempfile.TemporaryDirectory() as tmp:
@@ -361,11 +364,11 @@ class CatalogCompatibilityTests(unittest.TestCase):
                     f"{item['id']} failed default validate: {res['errors']}",
                 )
                 self.assertEqual(res["summary"]["errors"], 0, item["id"])
-                typo_warns = [w for w in res["warnings"] if w["rule"] in new_typo_rules]
+                new_warns = [w for w in res["warnings"] if w["rule"] in new_warn_rules]
                 self.assertEqual(
-                    typo_warns,
+                    new_warns,
                     [],
-                    f"{item['id']} triggered unexpected new typography WARN(s): {typo_warns}",
+                    f"{item['id']} triggered unexpected new WARN(s): {new_warns}",
                 )
                 results_by_id[item["id"]] = res
 
@@ -403,6 +406,166 @@ class CatalogCompatibilityTests(unittest.TestCase):
             [],
             f"brand:apple upstream spacing should be exempt: {apple_off_grid}",
         )
+
+    def test_air_bloom_all_ten_presets_and_auto_pick_exempt_then_tamper_invalidates(self) -> None:
+        spec = dc.colourway.load_palettes()["style:air-bloom"]
+        presets = list(spec["presets"].keys())
+        self.assertEqual(len(presets), 10)
+        new_rules = {"translucent-contrast-below-aa", "ambiguous-hex-alpha"}
+
+        # 1. All 10 presets pass default AND --strict validate with 0 errors and 0 new warnings
+        for preset in presets:
+            with self.subTest(preset=preset), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                ap = run_cli("apply", "style:air-bloom", "--root", str(root), "--palette", preset)
+                self.assertEqual(ap.returncode, 0, ap.stderr)
+                vp = run_cli("validate", "--root", str(root), "--format", "json")
+                self.assertEqual(vp.returncode, 0, vp.stdout + vp.stderr)
+                data = json.loads(vp.stdout)
+                self.assertEqual(data["summary"]["errors"], 0)
+                self.assertEqual(
+                    [w for w in data["warnings"] if w["rule"] in new_rules],
+                    [],
+                )
+                sp = run_cli("validate", "--root", str(root), "--strict", "--format", "json")
+                self.assertEqual(sp.returncode, 0, sp.stdout + sp.stderr)
+
+        # 2. apply auto-pick (CSS signal + prompt keyword) passes with 0 errors and 0 new warnings
+        with tempfile.TemporaryDirectory() as tmp:
+            root_prompt = Path(tmp) / "prompt-auto"
+            root_prompt.mkdir()
+            ap_prompt = run_cli(
+                "apply",
+                "style:air-bloom",
+                "--root",
+                str(root_prompt),
+                "--prompt",
+                "打造一个抹茶茶室官网",
+            )
+            self.assertEqual(ap_prompt.returncode, 0, ap_prompt.stderr)
+            self.assertIn("matcha-dew", ap_prompt.stdout)
+            vp_prompt = run_cli("validate", "--root", str(root_prompt), "--strict", "--format", "json")
+            self.assertEqual(vp_prompt.returncode, 0, vp_prompt.stdout + vp_prompt.stderr)
+            self.assertEqual(json.loads(vp_prompt.stdout)["diagnostics"], [])
+
+            root = Path(tmp) / "signal-auto"
+            root.mkdir()
+            write_utf8(
+                root / "tokens.css",
+                ":root { --color-primary: #3B7CF6; }\n",
+            )
+            ap_auto = run_cli("apply", "style:air-bloom", "--root", str(root))
+            self.assertEqual(ap_auto.returncode, 0, ap_auto.stderr)
+            vp_auto = run_cli("validate", "--root", str(root), "--strict", "--format", "json")
+            self.assertEqual(vp_auto.returncode, 0, vp_auto.stdout + vp_auto.stderr)
+            auto_data = json.loads(vp_auto.stdout)
+            self.assertEqual(auto_data["diagnostics"], [])
+
+            design_path = root / "DESIGN.md"
+            original = design_path.read_text(encoding="utf-8")
+
+            # 3. Tamper ONLY foreground (muted) -> paired exemption fails for (muted, surface) only
+            self.assertIn('  muted: "#4A5666"\n', original)
+            fg_tampered = original.replace('  muted: "#4A5666"\n', '  muted: "#64748B"\n', 1)
+            write_utf8(design_path, fg_tampered)
+            p_fg = run_cli("validate", "--root", str(root), "--format", "json")
+            self.assertEqual(p_fg.returncode, 0, p_fg.stderr)
+            fg_hits = [
+                w
+                for w in json.loads(p_fg.stdout)["warnings"]
+                if w["rule"] == "translucent-contrast-below-aa"
+            ]
+            self.assertEqual({(w["fg"], w["bg"]) for w in fg_hits}, {("muted", "surface")})
+            p_fg_strict = run_cli("validate", "--root", str(root), "--strict", "--format", "json")
+            self.assertEqual(p_fg_strict.returncode, 1)
+
+            # 4. Tamper ONLY background (surface alpha 0.78 -> 0.65, and sub-0.01 tweak 0.78 -> 0.776)
+            self.assertIn('  surface: "rgba(255,255,255,0.78)"\n', original)
+            for tweaked in ("rgba(255,255,255,0.65)", "rgba(255,255,255,0.776)"):
+                with self.subTest(bg_tamper=tweaked):
+                    bg_tampered = original.replace(
+                        '  surface: "rgba(255,255,255,0.78)"\n',
+                        f'  surface: "{tweaked}"\n',
+                        1,
+                    )
+                    write_utf8(design_path, bg_tampered)
+                    p_bg = run_cli("validate", "--root", str(root), "--format", "json")
+                    self.assertEqual(p_bg.returncode, 0, p_bg.stderr)
+                    bg_hits = [
+                        w
+                        for w in json.loads(p_bg.stdout)["warnings"]
+                        if w["rule"] == "translucent-contrast-below-aa"
+                    ]
+                    self.assertEqual({(w["fg"], w["bg"]) for w in bg_hits}, {("muted", "surface")})
+                    self.assertEqual(bg_hits[0]["worst_backdrop"], "#000000")
+
+            # 5. Missing provenance -> exemption fails for both light and dark muted/surface pairs
+            no_prov = re.sub(r"<!--\s*design-atlas:[^>]*-->\n?", "", original)
+            write_utf8(design_path, no_prov)
+            p_no_prov = run_cli("validate", "--root", str(root), "--format", "json")
+            self.assertEqual(p_no_prov.returncode, 0, p_no_prov.stderr)
+            np_hits = [
+                w
+                for w in json.loads(p_no_prov.stdout)["warnings"]
+                if w["rule"] == "translucent-contrast-below-aa"
+            ]
+            self.assertEqual(
+                {(w["fg"], w["bg"]) for w in np_hits},
+                {("muted", "surface"), ("muted-dark", "surface-dark")},
+            )
+
+            # 6. Invalid provenance entry or forged source -> exemption fails
+            for label, bad_text in (
+                (
+                    "unknown-entry",
+                    original.replace("entry=style:air-bloom;", "entry=style:nonexistent;", 1),
+                ),
+                (
+                    "forged-source",
+                    original.replace("source=first-party;", "source=fake-org/repo@1234567;", 1),
+                ),
+                (
+                    "invalid-palette",
+                    re.sub(
+                        r"<!--\s*palette:\s+[^;]+;",
+                        "<!-- palette: bogus-preset;",
+                        original,
+                        count=1,
+                    ),
+                ),
+                (
+                    "disallowed-hue-palette",
+                    re.sub(
+                        r"<!--\s*palette:\s+[^;]+;",
+                        "<!-- palette: hue:185;",
+                        original,
+                        count=1,
+                    ),
+                ),
+                (
+                    "auto-palette-comment",
+                    re.sub(
+                        r"<!--\s*palette:\s+[^;]+;",
+                        "<!-- palette: auto;",
+                        original,
+                        count=1,
+                    ),
+                ),
+            ):
+                with self.subTest(invalid_case=label):
+                    write_utf8(design_path, bad_text)
+                    p_inv = run_cli("validate", "--root", str(root), "--format", "json")
+                    self.assertEqual(p_inv.returncode, 0, p_inv.stderr)
+                    inv_hits = [
+                        w
+                        for w in json.loads(p_inv.stdout)["warnings"]
+                        if w["rule"] == "translucent-contrast-below-aa"
+                    ]
+                    self.assertEqual(
+                        {(w["fg"], w["bg"]) for w in inv_hits},
+                        {("muted", "surface"), ("muted-dark", "surface-dark")},
+                        f"{label} should invalidate baseline exemption",
+                    )
 
     def test_upstream_typography_exemption_invalidated_on_single_token_mutation_and_strict(self) -> None:
         # 1. Upstream fixed lineHeight (brand:vercel) exempt verbatim, flagged when mutated
@@ -967,10 +1130,18 @@ colors:
         self.assertIn(("ink", "canvas"), pairs)
         self.assertLess(pairs[("ink", "canvas")]["ratio"], 4.5)
         self.assertIn(("ink-dark", "canvas-dark"), pairs)
-        # Translucent background 'surface' must be skipped
+        # Translucent background 'surface' routes to translucent-contrast-below-aa, not opaque contrast-below-aa
         self.assertNotIn(("ink", "surface"), pairs)
         self.assertNotIn(("muted", "surface"), pairs)
+        t_pairs = {
+            (w["fg"], w["bg"]): w
+            for w in d0["warnings"]
+            if w["rule"] == "translucent-contrast-below-aa"
+        }
+        self.assertIn(("ink", "surface"), t_pairs)
+        self.assertIn(("muted", "surface"), t_pairs)
         self.assertTrue(any(e["rule"] == "contrast-below-aa" for e in d1["errors"]))
+        self.assertTrue(any(e["rule"] == "translucent-contrast-below-aa" for e in d1["errors"]))
 
     def test_token_drift_light_dark_and_format_equivalence(self) -> None:
         design = """\
@@ -1698,6 +1869,269 @@ typography:
                 ("typography-body-floor", "typography.body.font-size"),
                 ("typography-fixed-line-height", "typography.body.line-height"),
             },
+        )
+
+    def test_translucent_contrast_alpha_sweep_and_safe_suffix_elimination(self) -> None:
+        # Dark frosted surface rgba(18, 18, 22, a) + light frosted surface rgba(250, 250, 252, a)
+        # across alpha = 0.45 / 0.55 / 0.65 / 0.72 / 0.85 for primary and muted text.
+        expected_failures = {
+            0.45: {
+                ("ink-dark", "surface-dark"): "#FFFFFF",
+                ("muted-dark", "surface-dark"): "#FFFFFF",
+                ("ink", "surface"): "#000000",
+                ("muted", "surface"): "#000000",
+            },
+            0.55: {
+                ("ink-dark", "surface-dark"): "#FFFFFF",
+                ("muted-dark", "surface-dark"): "#FFFFFF",
+                ("muted", "surface"): "#000000",
+            },
+            0.65: {
+                ("muted-dark", "surface-dark"): "#FFFFFF",
+                ("muted", "surface"): "#000000",
+            },
+            0.72: {
+                ("muted-dark", "surface-dark"): "#FFFFFF",
+                ("muted", "surface"): "#000000",
+            },
+            0.85: {},
+        }
+        verified_safe_suffixes: dict[tuple[str, str], float] = {}
+        for alpha, exp_map in expected_failures.items():
+            with self.subTest(alpha=alpha):
+                doc = (
+                    "---\n"
+                    f"name: Frosted Sweep {alpha:.2f}\n"
+                    "colors:\n"
+                    f'  surface: "rgba(250, 250, 252, {alpha:.2f})"\n'
+                    '  ink: "#111827"\n'
+                    '  muted: "#52525B"\n'
+                    f'  surface-dark: "rgba(18, 18, 22, {alpha:.2f})"\n'
+                    '  ink-dark: "#F3F4F6"\n'
+                    '  muted-dark: "#A1A1AA"\n'
+                    "---\n"
+                )
+                (rc0, d0), (rc1, d1) = self._run_both(doc)
+                self.assertEqual(rc0, 0, d0)
+                hits = {
+                    (w["fg"], w["bg"]): w
+                    for w in d0["warnings"]
+                    if w["rule"] == "translucent-contrast-below-aa"
+                }
+                self.assertEqual(set(hits.keys()), set(exp_map.keys()), hits)
+                if exp_map:
+                    self.assertEqual(rc1, 1, d1)
+                    self.assertEqual(
+                        {(e["fg"], e["bg"]) for e in d1["errors"] if e["rule"] == "translucent-contrast-below-aa"},
+                        set(exp_map.keys()),
+                    )
+                else:
+                    self.assertEqual(rc1, 0, d1)
+
+                for pair, exp_backdrop in exp_map.items():
+                    diag = hits[pair]
+                    self.assertEqual(diag["worst_backdrop"], exp_backdrop)
+                    self.assertLess(diag["ratio"], 4.5)
+                    self.assertEqual(diag["min"], 4.5)
+                    self.assertIn(exp_backdrop, diag["message"])
+                    self.assertIsInstance(diag["min_safe_alpha"], float)
+                    self.assertGreater(diag["min_safe_alpha"], alpha)
+                    self.assertLessEqual(diag["min_safe_alpha"], 1.0)
+                    verified_safe_suffixes.setdefault(pair, diag["min_safe_alpha"])
+
+        # Raising bg alpha to reported min_safe_alpha eliminates the warning; min_safe_alpha - 0.01 still fails.
+        pair_specs = {
+            ("ink-dark", "surface-dark"): ("#F3F4F6", "18, 18, 22"),
+            ("muted-dark", "surface-dark"): ("#A1A1AA", "18, 18, 22"),
+            ("ink", "surface"): ("#111827", "250, 250, 252"),
+            ("muted", "surface"): ("#52525B", "250, 250, 252"),
+        }
+        for pair, a_star in verified_safe_suffixes.items():
+            fg_key, bg_key = pair
+            fg_hex, bg_rgb = pair_specs[pair]
+            with self.subTest(verify_safe_suffix=pair, a_star=a_star):
+                pass_doc = (
+                    "---\n"
+                    "name: Safe Suffix Pass\n"
+                    "colors:\n"
+                    f'  {fg_key}: "{fg_hex}"\n'
+                    f'  {bg_key}: "rgba({bg_rgb}, {a_star:.2f})"\n'
+                    "---\n"
+                )
+                (p_rc0, p_d0), (p_rc1, _p_d1) = self._run_both(pass_doc)
+                self.assertEqual(p_rc0, 0, p_d0)
+                self.assertEqual(p_rc1, 0, p_d0)
+                self.assertEqual(
+                    [d for d in p_d0["diagnostics"] if d["rule"] == "translucent-contrast-below-aa"],
+                    [],
+                )
+
+                below = round(a_star - 0.01, 2)
+                fail_doc = (
+                    "---\n"
+                    "name: Safe Suffix Minus Step\n"
+                    "colors:\n"
+                    f'  {fg_key}: "{fg_hex}"\n'
+                    f'  {bg_key}: "rgba({bg_rgb}, {below:.2f})"\n'
+                    "---\n"
+                )
+                (f_rc0, f_d0), (f_rc1, _f_d1) = self._run_both(fail_doc)
+                self.assertEqual(f_rc0, 0, f_d0)
+                self.assertEqual(f_rc1, 1, f_d0)
+                self.assertTrue(
+                    any(
+                        w["rule"] == "translucent-contrast-below-aa" and w["min_safe_alpha"] == a_star
+                        for w in f_d0["warnings"]
+                    ),
+                    f_d0,
+                )
+
+    def test_translucent_contrast_non_monotonic_counterexample_and_unreachable_fg(self) -> None:
+        # 1. Exact non-monotonic counterexample: fg = rgba(255, 255, 255, 0.459) on bg = rgba(0, 0, 51, a)
+        # Passes on interior band 0.92..0.97, then drops back below 4.5:1 on 0.98..1.00.
+        non_mono_doc = (
+            "---\n"
+            "name: Non-Monotonic Counterexample\n"
+            "colors:\n"
+            '  ink: "rgba(255, 255, 255, 0.459)"\n'
+            '  surface: "rgba(0, 0, 51, 0.90)"\n'
+            "---\n"
+        )
+        (rc0, d0), (rc1, d1) = self._run_both(non_mono_doc)
+        self.assertEqual(rc0, 0, d0)
+        self.assertEqual(rc1, 1, d1)
+        hits = [w for w in d0["warnings"] if w["rule"] == "translucent-contrast-below-aa"]
+        self.assertEqual(len(hits), 1, hits)
+        diag = hits[0]
+        self.assertIsNone(diag["min_safe_alpha"])
+        self.assertEqual(diag["worst_backdrop"], "#FFFFFF")
+        self.assertTrue(diag["feasible_alpha_bands"], f"expected interior feasible band: {diag}")
+        lo, hi = diag["feasible_alpha_bands"][0]
+        self.assertLessEqual(lo, 0.94)
+        self.assertGreaterEqual(hi, 0.97)
+        self.assertLess(hi, 0.98)
+        self.assertIn(f"{lo:.2f}..{hi:.2f}", diag["message"])
+        self.assertIn("adjust foreground or base fill", diag["message"].lower())
+
+        # Verify interior point 0.95 passes while 0.98 fails again with min_safe_alpha = null
+        mid_doc = non_mono_doc.replace("0.90", "0.95")
+        (m_rc0, m_d0), (m_rc1, _m_d1) = self._run_both(mid_doc)
+        self.assertEqual(m_rc0, 0, m_d0)
+        self.assertEqual(m_rc1, 0, m_d0)
+        self.assertEqual(m_d0["diagnostics"], [])
+
+        late_doc = non_mono_doc.replace("0.90", "0.98")
+        (l_rc0, l_d0), (l_rc1, _l_d1) = self._run_both(late_doc)
+        self.assertEqual(l_rc0, 0, l_d0)
+        self.assertEqual(l_rc1, 1, l_d0)
+        late_hits = [w for w in l_d0["warnings"] if w["rule"] == "translucent-contrast-below-aa"]
+        self.assertEqual(len(late_hits), 1, late_hits)
+        self.assertIsNone(late_hits[0]["min_safe_alpha"])
+        self.assertEqual(late_hits[0]["feasible_alpha_bands"], [])
+
+        # 2. Completely unreachable foreground (mid-gray on mid-gray translucent surface)
+        unreachable_doc = (
+            "---\n"
+            "name: Unreachable Foreground\n"
+            "colors:\n"
+            '  ink: "#888888"\n'
+            '  surface: "rgba(120, 120, 120, 0.50)"\n'
+            "---\n"
+        )
+        (u_rc0, u_d0), (u_rc1, u_d1) = self._run_both(unreachable_doc)
+        self.assertEqual(u_rc0, 0, u_d0)
+        self.assertEqual(u_rc1, 1, u_d1)
+        u_hits = [w for w in u_d0["warnings"] if w["rule"] == "translucent-contrast-below-aa"]
+        self.assertEqual(len(u_hits), 1, u_hits)
+        self.assertIsNone(u_hits[0]["min_safe_alpha"])
+        self.assertEqual(u_hits[0]["feasible_alpha_bands"], [])
+        self.assertIn("adjust foreground or base fill", u_hits[0]["message"].lower())
+        self.assertTrue(any(e["rule"] == "translucent-contrast-below-aa" for e in u_d1["errors"]))
+
+        # 3. Zero-alpha surface (bg_alpha == 0.0) and {colors.ref} token alias + text format CLI output
+        zero_ref_doc = (
+            "---\n"
+            "name: Zero Alpha Ref\n"
+            "colors:\n"
+            '  glass-base: "rgba(18, 18, 22, 0)"\n'
+            '  surface: "{colors.glass-base}"\n'
+            '  ink: "#F3F4F6"\n'
+            "---\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            design = write_utf8(root / "DESIGN.md", zero_ref_doc)
+            p_text = run_cli("validate", "--design", str(design), "--root", str(root), "--format", "text")
+            self.assertEqual(p_text.returncode, 0, p_text.stderr)
+            self.assertIn("translucent-contrast-below-aa", p_text.stdout)
+            self.assertIn("#FFFFFF", p_text.stdout)
+            p_json = run_cli("validate", "--design", str(design), "--root", str(root), "--format", "json")
+            z_hits = [
+                w
+                for w in json.loads(p_json.stdout)["warnings"]
+                if w["rule"] == "translucent-contrast-below-aa"
+            ]
+            self.assertEqual(len(z_hits), 1, z_hits)
+            self.assertEqual(z_hits[0]["bg_alpha"], 0.0)
+            self.assertEqual(z_hits[0]["worst_backdrop"], "#FFFFFF")
+            self.assertIsInstance(z_hits[0]["min_safe_alpha"], float)
+
+    def test_ambiguous_hex_alpha_warn_strict_and_allowed_formats(self) -> None:
+        bad_doc = (
+            "---\n"                     # line 1
+            "name: Hex Alpha\n"         # line 2
+            "colors:\n"                 # line 3
+            '  canvas: "#FFFFFF"\n'     # line 4
+            '  ink: "#111827"\n'        # line 5
+            '  overlay: "#0008"\n'      # line 6
+            '  scrim: "#12121680"\n'    # line 7
+            '  solid8: "#FFFFFFCC"\n'   # line 8
+            "---\n"
+        )
+        (rc0, d0), (rc1, d1) = self._run_both(bad_doc)
+        self.assertEqual(rc0, 0, d0)
+        self.assertEqual(rc1, 1, d1)
+        warns = {w["token"]: w for w in d0["warnings"] if w["rule"] == "ambiguous-hex-alpha"}
+        self.assertEqual(
+            set(warns.keys()),
+            {"colors.overlay", "colors.scrim", "colors.solid8"},
+        )
+        self.assertEqual(warns["colors.overlay"]["line"], 6)
+        self.assertEqual(warns["colors.overlay"]["digits"], 4)
+        self.assertTrue(warns["colors.overlay"]["suggested"].startswith("rgba(0, 0, 0,"))
+        self.assertIn("rgba(", warns["colors.overlay"]["message"])
+        self.assertEqual(warns["colors.scrim"]["line"], 7)
+        self.assertEqual(warns["colors.scrim"]["digits"], 8)
+        self.assertTrue(warns["colors.scrim"]["suggested"].startswith("rgba(18, 18, 22,"))
+        self.assertEqual(warns["colors.solid8"]["line"], 8)
+        self.assertEqual(warns["colors.solid8"]["digits"], 8)
+        self.assertEqual(warns["colors.solid8"]["suggested"], "rgba(255, 255, 255, 0.8)")
+        self.assertEqual(
+            {e["token"] for e in d1["errors"] if e["rule"] == "ambiguous-hex-alpha"},
+            {"colors.overlay", "colors.scrim", "colors.solid8"},
+        )
+
+        # Standard #RGB, #RRGGBB, rgb(), rgba(), hsl(), hsla(), oklch() produce zero ambiguous-hex-alpha warnings
+        ok_doc = (
+            "---\n"
+            "name: Clean Formats\n"
+            "colors:\n"
+            '  short: "#FFF"\n'
+            '  full: "#111827"\n'
+            '  rgb_val: "rgb(17, 24, 39)"\n'
+            '  rgba_val: "rgba(18, 18, 22, 0.85)"\n'
+            '  hsl_val: "hsl(220, 15%, 10%)"\n'
+            '  hsla_val: "hsla(220, 15%, 10%, 0.85)"\n'
+            '  oklch_val: "oklch(0.6 0.15 240)"\n'
+            '  oklch_alpha: "oklch(0.6 0.15 240 / 0.85)"\n'
+            "---\n"
+        )
+        (ok_rc0, ok_d0), (ok_rc1, ok_d1) = self._run_both(ok_doc)
+        self.assertEqual(ok_rc0, 0, ok_d0)
+        self.assertEqual(ok_rc1, 0, ok_d1)
+        self.assertEqual(
+            [d for d in ok_d0["diagnostics"] if d["rule"] == "ambiguous-hex-alpha"],
+            [],
         )
 
 
