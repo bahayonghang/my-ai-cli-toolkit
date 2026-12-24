@@ -69,6 +69,15 @@ PRESERVED_OWNERSHIP_GATES = (
 )
 
 
+def extract_checklist_item(checklist: str, gate: str) -> str:
+    match = re.search(
+        rf"(?ms)^- \[ \] \*\*{re.escape(gate)}\*\*.*?(?=^- \[ \] \*\*|\Z)",
+        checklist,
+    )
+    assert match is not None, f"Missing checklist item - [ ] **{gate}**"
+    return match.group(0)
+
+
 class DA13ContractTests(unittest.TestCase):
     def test_da13_registered_in_anti_slop_gate_table_and_preserves_da1_to_da12(self) -> None:
         anti_slop = ANTI_SLOP_DOC.read_text(encoding="utf-8")
@@ -143,16 +152,10 @@ class DA13ContractTests(unittest.TestCase):
             with self.subTest(ownership_tier=boundary_re):
                 self.assertRegex(da13_row, boundary_re)
 
-    def test_da13_registered_in_anti_slop_judged_checklist_with_hard_boundary_counter_example(self) -> None:
-        anti_slop = ANTI_SLOP_DOC.read_text(encoding="utf-8")
-        checklist = section_body(anti_slop, "## 6. Judged checklist")
-
-        for gate, _tier, _cls in EXPECTED_DA1_TO_DA12:
-            with self.subTest(preserved_checklist=gate):
-                self.assertIn(f"- [ ] **{gate}**", checklist)
-
-        self.assertIn("- [ ] **DA13**", checklist)
-        da13_block = checklist[checklist.index("- [ ] **DA13**"):]
+    def _assert_da13_checklist_item(self, checklist: str, *, use_subtests: bool = True) -> str:
+        da13_block = extract_checklist_item(checklist, "DA13")
+        self.assertNotIn("- [ ] **DA14**", da13_block)
+        self.assertNotIn("- [ ] **DA15**", da13_block)
 
         for token in (
             "[motion-libraries.md](motion-libraries.md)",
@@ -176,7 +179,10 @@ class DA13ContractTests(unittest.TestCase):
             "Presence",
             *PRESERVED_OWNERSHIP_GATES,
         ):
-            with self.subTest(checklist_token=token):
+            if use_subtests:
+                with self.subTest(checklist_token=token):
+                    self.assertIn(token, da13_block)
+            else:
                 self.assertIn(token, da13_block)
 
         # Explicit counter-example: a valid DA13 waiver exists yet an independent hard boundary still grades `fail`.
@@ -185,6 +191,27 @@ class DA13ContractTests(unittest.TestCase):
             r"(?is)counter-example.*(?:waive|waiver).*DA13.*`fail`",
             "DA13 judged checklist must include an explicit counter-example where a valid DA13 waiver still grades `fail` on an independent hard boundary",
         )
+        return da13_block
+
+    def test_da13_registered_in_anti_slop_judged_checklist_with_hard_boundary_counter_example(self) -> None:
+        anti_slop = ANTI_SLOP_DOC.read_text(encoding="utf-8")
+        checklist = section_body(anti_slop, "## 6. Judged checklist")
+
+        for gate, _tier, _cls in EXPECTED_DA1_TO_DA12:
+            with self.subTest(preserved_checklist=gate):
+                self.assertIn(f"- [ ] **{gate}**", checklist)
+
+        self.assertIn("- [ ] **DA13**", checklist)
+        self._assert_da13_checklist_item(checklist)
+
+    def test_da13_checklist_slicing_stops_before_next_item(self) -> None:
+        anti_slop = ANTI_SLOP_DOC.read_text(encoding="utf-8")
+        checklist = section_body(anti_slop, "## 6. Judged checklist")
+        da13_block = extract_checklist_item(checklist, "DA13")
+        mutated = checklist.replace(da13_block, da13_block.replace("Post-Install Token Sanitation", ""), 1)
+        mutated += "\n- [ ] **DA99** Post-Install Token Sanitation trailing decoy.\n"
+        with self.assertRaises(AssertionError):
+            self._assert_da13_checklist_item(mutated, use_subtests=False)
 
     def test_review_prompt_links_motion_libraries_preserves_question_numbers_and_splits_q9_by_stack(self) -> None:
         review_doc = REVIEW_PROMPT_DOC.read_text(encoding="utf-8")

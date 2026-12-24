@@ -78,6 +78,15 @@ PRESERVED_OWNERSHIP_GATES = (
 )
 
 
+def extract_checklist_item(checklist: str, gate: str) -> str:
+    match = re.search(
+        rf"(?ms)^- \[ \] \*\*{re.escape(gate)}\*\*.*?(?=^- \[ \] \*\*|\Z)",
+        checklist,
+    )
+    assert match is not None, f"Missing checklist item - [ ] **{gate}**"
+    return match.group(0)
+
+
 class DA14ContractTests(unittest.TestCase):
     def test_da14_registered_in_anti_slop_gate_table_and_preserves_da1_to_da13(self) -> None:
         anti_slop = ANTI_SLOP_DOC.read_text(encoding="utf-8")
@@ -193,16 +202,9 @@ class DA14ContractTests(unittest.TestCase):
             with self.subTest(ownership_tier=boundary_re):
                 self.assertRegex(da14_row, boundary_re)
 
-    def test_da14_registered_in_anti_slop_judged_checklist_with_contrast_and_counter_examples(self) -> None:
-        anti_slop = ANTI_SLOP_DOC.read_text(encoding="utf-8")
-        checklist = section_body(anti_slop, "## 6. Judged checklist")
-
-        for gate, _tier, _cls in EXPECTED_DA1_TO_DA13:
-            with self.subTest(preserved_checklist=gate):
-                self.assertIn(f"- [ ] **{gate}**", checklist)
-
-        self.assertIn("- [ ] **DA14**", checklist)
-        da14_block = checklist[checklist.index("- [ ] **DA14**"):]
+    def _assert_da14_checklist_item(self, checklist: str, *, use_subtests: bool = True) -> str:
+        da14_block = extract_checklist_item(checklist, "DA14")
+        self.assertNotIn("- [ ] **DA15**", da14_block)
 
         for token in (
             "[typography-system.md](typography-system.md)",
@@ -231,7 +233,10 @@ class DA14ContractTests(unittest.TestCase):
             "500",
             *PRESERVED_OWNERSHIP_GATES,
         ):
-            with self.subTest(checklist_token=token):
+            if use_subtests:
+                with self.subTest(checklist_token=token):
+                    self.assertIn(token, da14_block)
+            else:
                 self.assertIn(token, da14_block)
 
         # TKR-05: 1.2 two-line heading pass vs 1.2 three-line card description fail contrast.
@@ -252,6 +257,49 @@ class DA14ContractTests(unittest.TestCase):
             r"(?is)counter-example.*(?:waive|waiver).*DA14.*(?:commercial|licens|tracing).*(?:DirectWrite|500).*Floor.*`fail`",
             "DA14 judged checklist must include an explicit counter-example where a valid DA14 waiver still grades `fail` on commercial font, GPUI DirectWrite, or Floor breaches",
         )
+        return da14_block
+
+    def test_da14_registered_in_anti_slop_judged_checklist_with_contrast_and_counter_examples(self) -> None:
+        anti_slop = ANTI_SLOP_DOC.read_text(encoding="utf-8")
+        checklist = section_body(anti_slop, "## 6. Judged checklist")
+
+        for gate, _tier, _cls in EXPECTED_DA1_TO_DA13:
+            with self.subTest(preserved_checklist=gate):
+                self.assertIn(f"- [ ] **{gate}**", checklist)
+
+        self.assertIn("- [ ] **DA14**", checklist)
+        self._assert_da14_checklist_item(checklist)
+
+    def test_da14_checklist_slicing_cannot_be_rescued_by_following_da15_item(self) -> None:
+        anti_slop = ANTI_SLOP_DOC.read_text(encoding="utf-8")
+        checklist = section_body(anti_slop, "## 6. Judged checklist")
+        da14_block = extract_checklist_item(checklist, "DA14")
+
+        # Removing a DA14-unique clause must fail even if the following DA15 paragraph contains that exact clause.
+        mutated_unique = checklist.replace(
+            da14_block,
+            da14_block.replace("Orphan-Unit Binding", ""),
+            1,
+        )
+        if "- [ ] **DA15**" in mutated_unique:
+            mutated_unique = mutated_unique.replace(
+                "- [ ] **DA15**",
+                "- [ ] **DA15** Orphan-Unit Binding decoy",
+                1,
+            )
+        else:
+            mutated_unique += "\n- [ ] **DA15** Orphan-Unit Binding decoy.\n"
+        with self.assertRaises(AssertionError):
+            self._assert_da14_checklist_item(mutated_unique, use_subtests=False)
+
+        # Removing a shared ownership token from DA14 must also fail even when DA15 legitimately cites it.
+        mutated_shared = checklist.replace(
+            da14_block,
+            da14_block.replace("`40`", "").replace("40/", ""),
+            1,
+        )
+        with self.assertRaises(AssertionError):
+            self._assert_da14_checklist_item(mutated_shared, use_subtests=False)
 
     def test_review_prompt_narrows_contract_clearance_and_closes_da14_stack_inputs_and_unverified(self) -> None:
         review_doc = REVIEW_PROMPT_DOC.read_text(encoding="utf-8")
