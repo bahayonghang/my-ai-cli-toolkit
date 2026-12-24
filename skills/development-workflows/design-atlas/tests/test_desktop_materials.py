@@ -87,7 +87,11 @@ class DesktopMaterialsContractTests(unittest.TestCase):
         self.assertTrue(DESKTOP_MATERIALS_SPEC.is_file(), "references/desktop-materials.md must exist")
         for path in (DESKTOP_MATERIALS_SPEC, Path(__file__).resolve()):
             with self.subTest(path=path.name):
-                text = path.read_text(encoding="utf-8")
+                raw = path.read_bytes()
+                self.assertNotIn(b"\r", raw.replace(b"\r\n", b"\n"), f"{path.name}: bare CR byte")
+                text = raw.decode("utf-8").replace("\r\n", "\n")
+                self.assertTrue(text.endswith("\n"), f"{path.name}: missing trailing newline")
+                self.assertFalse(text.endswith("\n\n"), f"{path.name}: extra trailing blank line")
                 for lineno, line in enumerate(text.splitlines(), start=1):
                     self.assertEqual(line, line.rstrip(" \t"), f"{path.name}: trailing whitespace on line {lineno}")
 
@@ -247,10 +251,49 @@ class DesktopMaterialsContractTests(unittest.TestCase):
             with self.subTest(macos13_15_token=token):
                 self.assertIn(token, sec2)
 
-        # Linux
+        # Linux cross-stack Opaque baseline stays unchanged (never adds Wayland blur into AppearanceConfig)
         for token in ("Linux", "Opaque", "stepped neutral"):
             with self.subTest(linux_token=token):
                 self.assertIn(token, sec2)
+
+        sec1 = section_body(spec_text(), "## 1. Unified user configuration contract", "## 2. ")
+        self.assertNotIn("wayland_blur", sec1)
+
+        # window-vibrancy v0.9.0 upstream Tauri host sync & Wayland optional extension note
+        for token in (
+            "window-vibrancy",
+            "v0.9.0",
+            "LiquidGlassOptions",
+            "content_view",
+            "opaque",
+            "radius",
+            "clipsToBounds",
+            ".interactive(true)",
+            "effectIsInteractive",
+            "macOS 27.0+",
+            "macOS 26",
+            "macOSPrivateApi",
+            "DwmSetWindowAttribute",
+            "DWMWA_USE_IMMERSIVE_DARK_MODE",
+            "apply_wayland_blur",
+            "clear_wayland_blur",
+            "ext-background-effect-v1",
+            "KDE Plasma 6.8+",
+            "RoundedRect",
+            "AppearanceConfig",
+            "未验证",
+        ):
+            with self.subTest(wv_090_token=token):
+                self.assertIn(token, sec2)
+
+        self.assertRegex(
+            sec2,
+            r"(?is)apply_wayland_blur.*optional extension|optional extension.*apply_wayland_blur",
+        )
+        self.assertRegex(
+            sec2,
+            r"(?is)not.*AppearanceConfig|AppearanceConfig.*not",
+        )
 
     def test_hyperglass_architecture_shaders_and_dual_capture(self) -> None:
         sec3 = section_body(
@@ -361,6 +404,7 @@ class DesktopMaterialsContractTests(unittest.TestCase):
                 self.assertIn(token, sec5)
 
     def test_evidence_provenance_mit_attributions_and_clean_room(self) -> None:
+        """Mechanical clean-room/anti-doxxing scan; upstream zero-copy originality is source-review evidence, not replaced by regex tests."""
         text = spec_text()
 
         # MIT attributions
@@ -381,6 +425,15 @@ class DesktopMaterialsContractTests(unittest.TestCase):
         self.assertIsNone(re.search(r"\|\s*run\s*\|", text, re.IGNORECASE))
         self.assertIn("**未验证**", text)
         self.assertIn("**source**", text)
+
+        # window-vibrancy v0.9.0 primary-source URLs and dated anchor
+        defined = dict(LINK_DEFINITION.findall(text))
+        wv_links = [
+            url for url in defined.values() if "tauri-apps/window-vibrancy/blob/window-vibrancy-v0.9.0/" in url
+        ]
+        self.assertGreaterEqual(len(wv_links), 4)
+        self.assertIn("Last verified: 2026-12-24 against ", text)
+        self.assertIn("gpui-kit v1.1.0", text)
 
         # Clean-room notice & blacklist
         self.assertIn("AGPL-3.0", text)
