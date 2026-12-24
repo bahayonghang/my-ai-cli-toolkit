@@ -49,7 +49,7 @@ MODULE_MOUNT_RE = re.compile(
 
 HTML_TAGS = frozenset(
     {
-        "br", "hr", "img", "a", "p", "div", "span", "details", "summary",
+        "br", "hr", "img", "a", "p", "div", "span", "bdi", "details", "summary",
         "code", "pre", "kbd", "sup", "sub", "strong", "em", "small", "mark",
         "svg", "table", "tr", "td", "th", "ul", "ol", "li",
         "h1", "h2", "h3", "h4", "h5", "h6",
@@ -161,12 +161,34 @@ THEME_COLOR_ALIASES: dict[str, tuple[str, ...]] = {
 
 _INDEX_CACHE: dict[Path, dict] = {}
 _UPSTREAM_ENTRY_CACHE: dict[tuple[Path, str], tuple[dict[str, object], str] | None] = {}
+_CATALOG_ALL_ENTRY_CACHE: dict[tuple[Path, str], tuple[dict[str, object], str] | None] = {}
 _UPSTREAM_DANGLING_CACHE: dict[tuple[Path, str], frozenset[tuple[str, str]]] = {}
 _UPSTREAM_SPACING_CACHE: dict[tuple[Path, str], dict[str, str]] = {}
+_CATALOG_TYPOGRAPHY_CACHE: dict[tuple[Path, str], dict[str, dict[str, str]]] = {}
 
 _SPACING_DIM_RE = re.compile(
     r"^(\+?(?:\d+\.?\d*|\.\d+))\s*(px|rem)?$",
     re.IGNORECASE,
+)
+_TYPO_FONT_SIZE_PX_REM_RE = re.compile(
+    r"^(\+?(?:\d+\.?\d*|\.\d+))\s*(px|rem)$",
+    re.IGNORECASE,
+)
+_TYPO_FIXED_LINE_HEIGHT_RE = re.compile(
+    r"^([+-]?(?:\d+\.?\d*|\.\d+))\s*(px|rem|em|pt|%|ch|ex|cm|mm|in|pc|vw|vh|vmin|vmax)$",
+    re.IGNORECASE,
+)
+TYPOGRAPHY_BODY_MIN_PX = 14.0
+TYPOGRAPHY_BODY_ALIASES: frozenset[str] = frozenset(
+    {"body", "body-md", "base", "text-base"}
+)
+TYPOGRAPHY_SCALE_TIERS: tuple[frozenset[str], ...] = (
+    frozenset({"display", "hero"}),
+    frozenset({"h1"}),
+    frozenset({"h2"}),
+    frozenset({"h3"}),
+    frozenset({"h4"}),
+    TYPOGRAPHY_BODY_ALIASES,
 )
 STRICT_SPACING_LADDERS: tuple[tuple[str, ...], ...] = (
     ("3xs", "2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl"),
@@ -1306,20 +1328,94 @@ def _token_exists(fm: dict[str, object], group: str, token: str) -> bool:
     return False
 
 
-def _load_upstream_catalog_entry(
-    raw_text: str, catalog_dir: Path | None
+def _resolve_typography_scalar(value: object, fm: dict[str, object]) -> object:
+    """Resolve a typography field scalar or {group.key} reference to a string or number."""
+    if value is None or isinstance(value, (bool, dict, list)):
+        return None
+    if isinstance(value, (int, float)):
+        return value
+    if not isinstance(value, str):
+        return None
+    cur: object = value.strip()
+    for _ in range(4):
+        if not isinstance(cur, str):
+            break
+        m = TOKEN_REF_RE.fullmatch(cur)
+        if not m:
+            break
+        group, key = m.group(1), m.group(2)
+        norm_group = "components" if group == "component" else group
+        table = fm.get(norm_group)
+        if not isinstance(table, dict) or key not in table:
+            break
+        target = table[key]
+        if target is None or isinstance(target, (bool, dict, list)):
+            return None
+        if isinstance(target, (int, float)):
+            return target
+        if not isinstance(target, str):
+            return None
+        cur = target.strip()
+    return cur
+
+
+def _parse_typography_font_size_px(
+    value: object, fm: dict[str, object]
+) -> tuple[float, str] | None:
+    """Parse a static px/rem fontSize (Web 1rem = 16px); return (px, resolved_str) or None."""
+    resolved = _resolve_typography_scalar(value, fm)
+    if not isinstance(resolved, str):
+        return None
+    text = resolved.strip()
+    m = _TYPO_FONT_SIZE_PX_REM_RE.fullmatch(text)
+    if not m:
+        return None
+    num = float(m.group(1))
+    unit = m.group(2).lower()
+    if num < 0.0:
+        return None
+    px = num * 16.0 if unit == "rem" else num
+    return px, text
+
+
+def _parse_fixed_line_height(
+    value: object, fm: dict[str, object]
+) -> tuple[str, str] | None:
+    """Return (resolved_str, unit) when lineHeight uses a fixed length/percent unit, else None."""
+    resolved = _resolve_typography_scalar(value, fm)
+    if not isinstance(resolved, str):
+        return None
+    text = resolved.strip()
+    m = _TYPO_FIXED_LINE_HEIGHT_RE.fullmatch(text)
+    if not m:
+        return None
+    return text, m.group(2).lower()
+
+
+def _get_role_field(
+    role_obj: dict[str, object], *names: str
+) -> tuple[str | None, object]:
+    for name in names:
+        if name in role_obj:
+            return name, role_obj[name]
+    return None, None
+
+
+def _load_catalog_entry_for_provenance(
+    raw_text: str, catalog_dir: Path | None, *, allow_first_party: bool
 ) -> tuple[tuple[Path, str], tuple[dict[str, object], str] | None] | None:
-    """Load and cache parsed (frontmatter, body) for a non-first-party catalog provenance."""
+    """Load and cache parsed (frontmatter, body) for a catalog entry provenance comment."""
     m = PROVENANCE_RE.search(raw_text)
     if not m:
         return None
     entry_id, source = m.group(1), m.group(2)
-    if source == "first-party":
+    if not allow_first_party and source == "first-party":
         return None
     cat = (catalog_dir or DEFAULT_CATALOG).resolve()
+    cache = _CATALOG_ALL_ENTRY_CACHE if allow_first_party else _UPSTREAM_ENTRY_CACHE
     cache_key = (cat, entry_id)
-    if cache_key in _UPSTREAM_ENTRY_CACHE:
-        return cache_key, _UPSTREAM_ENTRY_CACHE[cache_key]
+    if cache_key in cache:
+        return cache_key, cache[cache_key]
     index = _load_catalog_index(cat)
     if not index:
         return cache_key, None
@@ -1327,29 +1423,36 @@ def _load_upstream_catalog_entry(
         (e for e in index.get("entries", []) if e.get("id") == entry_id),
         None,
     )
-    if entry is None or entry.get("source") == "first-party":
-        _UPSTREAM_ENTRY_CACHE[cache_key] = None
+    if entry is None or (not allow_first_party and entry.get("source") == "first-party"):
+        cache[cache_key] = None
         return cache_key, None
     entry_path = cat / entry["path"]
     if not entry_path.is_file():
-        _UPSTREAM_ENTRY_CACHE[cache_key] = None
+        cache[cache_key] = None
         return cache_key, None
     try:
         upstream_text = entry_path.read_text(encoding="utf-8")
         up_fm_text, up_body, _ = split_frontmatter(upstream_text)
         if up_fm_text is None:
-            _UPSTREAM_ENTRY_CACHE[cache_key] = None
+            cache[cache_key] = None
             return cache_key, None
         up_fm, _ = parse_yaml_frontmatter(up_fm_text, start_line=2)
     except (OSError, YamlParseError):
-        _UPSTREAM_ENTRY_CACHE[cache_key] = None
+        cache[cache_key] = None
         return cache_key, None
     if not isinstance(up_fm, dict):
-        _UPSTREAM_ENTRY_CACHE[cache_key] = None
+        cache[cache_key] = None
         return cache_key, None
     parsed = (up_fm, up_body)
-    _UPSTREAM_ENTRY_CACHE[cache_key] = parsed
+    cache[cache_key] = parsed
     return cache_key, parsed
+
+
+def _load_upstream_catalog_entry(
+    raw_text: str, catalog_dir: Path | None
+) -> tuple[tuple[Path, str], tuple[dict[str, object], str] | None] | None:
+    """Load and cache parsed (frontmatter, body) for a non-first-party catalog provenance."""
+    return _load_catalog_entry_for_provenance(raw_text, catalog_dir, allow_first_party=False)
 
 
 def _upstream_dangling_body_refs(
@@ -1408,6 +1511,45 @@ def _upstream_catalog_spacing(
         normalized[str(key)] = _normalize_dimension(resolved)
     _UPSTREAM_SPACING_CACHE[cache_key] = normalized
     return normalized
+
+
+def _catalog_baseline_typography(
+    raw_text: str, catalog_dir: Path | None
+) -> dict[str, dict[str, str]]:
+    """Collect normalized baseline typography {role: {fontSize, lineHeight}} for catalog provenance."""
+    loaded = _load_catalog_entry_for_provenance(raw_text, catalog_dir, allow_first_party=True)
+    if loaded is None:
+        return {}
+    cache_key, parsed = loaded
+    if cache_key in _CATALOG_TYPOGRAPHY_CACHE:
+        return _CATALOG_TYPOGRAPHY_CACHE[cache_key]
+    if parsed is None:
+        _CATALOG_TYPOGRAPHY_CACHE[cache_key] = {}
+        return {}
+    up_fm, _up_body = parsed
+    up_typo = up_fm.get("typography")
+    if not isinstance(up_typo, dict):
+        _CATALOG_TYPOGRAPHY_CACHE[cache_key] = {}
+        return {}
+    baseline: dict[str, dict[str, str]] = {}
+    for role_key, role_val in up_typo.items():
+        if not isinstance(role_val, dict):
+            continue
+        role_map: dict[str, str] = {}
+        _fs_field, fs_raw = _get_role_field(role_val, "fontSize", "font-size")
+        if fs_raw is not None:
+            fs_resolved = _resolve_typography_scalar(fs_raw, up_fm)
+            if fs_resolved is not None:
+                role_map["fontSize"] = _normalize_dimension(fs_resolved)
+        _lh_field, lh_raw = _get_role_field(role_val, "lineHeight", "line-height")
+        if lh_raw is not None:
+            lh_resolved = _resolve_typography_scalar(lh_raw, up_fm)
+            if lh_resolved is not None:
+                role_map["lineHeight"] = _normalize_dimension(lh_resolved)
+        if role_map:
+            baseline[str(role_key)] = role_map
+    _CATALOG_TYPOGRAPHY_CACHE[cache_key] = baseline
+    return baseline
 
 
 # ---------------------------------------------------------------------------
@@ -1827,6 +1969,154 @@ def _check_spacing(
                 _emit_inversion(inner_key, outer_key, strict_lt=True)
 
 
+def _check_typography(
+    fm: dict[str, object],
+    line_map: dict[str, int],
+    raw_text: str,
+    catalog_dir: Path | None,
+    diagnostics: list[dict],
+) -> None:
+    typography = fm.get("typography")
+    if not isinstance(typography, dict):
+        return
+    baseline_typo = _catalog_baseline_typography(raw_text, catalog_dir)
+    # tier_idx -> list of (role_key, fs_field, px, resolved_str, line_no)
+    tier_entries: dict[int, list[tuple[str, str, float, str, int | None]]] = {}
+
+    for raw_role, role_val in typography.items():
+        if not isinstance(role_val, dict):
+            continue
+        role_key = str(raw_role)
+        role_lower = role_key.lower()
+        role_baseline = baseline_typo.get(role_key, {})
+
+        # 1. typography-fixed-line-height
+        lh_field, lh_raw = _get_role_field(role_val, "lineHeight", "line-height")
+        if lh_field is not None:
+            fixed_lh = _parse_fixed_line_height(lh_raw, fm)
+            if fixed_lh is not None:
+                lh_str, lh_unit = fixed_lh
+                if role_baseline.get("lineHeight") != _normalize_dimension(lh_str):
+                    lh_line = (
+                        line_map.get(f"typography.{role_key}.{lh_field}")
+                        or line_map.get(f"typography.{role_key}")
+                        or line_map.get("typography")
+                    )
+                    diagnostics.append(
+                        {
+                            "severity": "WARN",
+                            "rule": "typography-fixed-line-height",
+                            "line": lh_line,
+                            "token": f"typography.{role_key}.{lh_field}",
+                            "role": role_key,
+                            "value": lh_str,
+                            "unit": lh_unit,
+                            "message": (
+                                f"typography.{role_key}.{lh_field} ({lh_str}) uses a fixed "
+                                f"'{lh_unit}' unit; switch to a unitless ratio "
+                                "(e.g. 1.4-1.6 for body, 1.1-1.25 for headings) or 'normal'"
+                            ),
+                        }
+                    )
+
+        # 2. fontSize static px/rem parse (Web 1rem = 16px) -> body floor & scale tiers
+        fs_field, fs_raw = _get_role_field(role_val, "fontSize", "font-size")
+        if fs_field is None:
+            continue
+        parsed_fs = _parse_typography_font_size_px(fs_raw, fm)
+        if parsed_fs is None:
+            continue
+        px, fs_str = parsed_fs
+        fs_line = (
+            line_map.get(f"typography.{role_key}.{fs_field}")
+            or line_map.get(f"typography.{role_key}")
+            or line_map.get("typography")
+        )
+
+        if role_lower in TYPOGRAPHY_BODY_ALIASES and px < TYPOGRAPHY_BODY_MIN_PX - 1e-9:
+            if role_baseline.get("fontSize") != _normalize_dimension(fs_str):
+                px_val = _format_px_number(px)
+                diagnostics.append(
+                    {
+                        "severity": "WARN",
+                        "rule": "typography-body-floor",
+                        "line": fs_line,
+                        "token": f"typography.{role_key}.{fs_field}",
+                        "role": role_key,
+                        "value": fs_str,
+                        "px": px_val,
+                        "min_px": int(TYPOGRAPHY_BODY_MIN_PX),
+                        "message": (
+                            f"typography.{role_key}.{fs_field} ({fs_str} = {px_val}px) is below "
+                            "the 14px (0.875rem) body floor (Web 1rem = 16px static check)"
+                        ),
+                    }
+                )
+
+        for tier_idx, aliases in enumerate(TYPOGRAPHY_SCALE_TIERS):
+            if role_lower in aliases:
+                tier_entries.setdefault(tier_idx, []).append(
+                    (role_key, fs_field, px, fs_str, fs_line)
+                )
+                break
+
+    # 3. typography-scale-inversion across present tiers + body vs every heading tier
+    reported_pairs: set[tuple[str, str]] = set()
+
+    def _check_pair(
+        high: tuple[str, str, float, str, int | None],
+        low: tuple[str, str, float, str, int | None],
+    ) -> None:
+        high_key, high_field, high_px, high_str, high_line = high
+        low_key, low_field, low_px, low_str, low_line = low
+        if low_px < high_px - 1e-9:
+            return
+        pair = (low_key, high_key)
+        if pair in reported_pairs:
+            return
+        reported_pairs.add(pair)
+        if (
+            baseline_typo.get(low_key, {}).get("fontSize") == _normalize_dimension(low_str)
+            and baseline_typo.get(high_key, {}).get("fontSize") == _normalize_dimension(high_str)
+        ):
+            return
+        low_px_val = _format_px_number(low_px)
+        high_px_val = _format_px_number(high_px)
+        diagnostics.append(
+            {
+                "severity": "WARN",
+                "rule": "typography-scale-inversion",
+                "line": low_line or high_line or line_map.get("typography"),
+                "low_token": f"typography.{low_key}.{low_field}",
+                "high_token": f"typography.{high_key}.{high_field}",
+                "low_role": low_key,
+                "high_role": high_key,
+                "low_px": low_px_val,
+                "high_px": high_px_val,
+                "message": (
+                    f"typography.{low_key}.{low_field} ({low_px_val}px) must be < "
+                    f"typography.{high_key}.{high_field} ({high_px_val}px) "
+                    "to preserve typography scale hierarchy"
+                ),
+            }
+        )
+
+    present_tiers = sorted(tier_entries.keys())
+    for high_tier, low_tier in zip(present_tiers, present_tiers[1:]):
+        for high_entry in tier_entries[high_tier]:
+            for low_entry in tier_entries[low_tier]:
+                _check_pair(high_entry, low_entry)
+
+    body_tier_idx = len(TYPOGRAPHY_SCALE_TIERS) - 1
+    if body_tier_idx in tier_entries:
+        for heading_tier in present_tiers:
+            if heading_tier >= body_tier_idx:
+                continue
+            for heading_entry in tier_entries[heading_tier]:
+                for body_entry in tier_entries[body_tier_idx]:
+                    _check_pair(heading_entry, body_entry)
+
+
 def _color_css_candidates(key: str) -> list[str]:
     base = key.lower()
     candidates = [f"--color-{base}", f"--{base}"]
@@ -2218,6 +2508,10 @@ def validate_design_file(
         # WARN: spacing-off-grid & spacing-hierarchy-inversion
         if fm is not None:
             _check_spacing(fm, line_map, raw_text, catalog_dir, diagnostics)
+
+        # WARN: typography-fixed-line-height, typography-scale-inversion & typography-body-floor
+        if fm is not None:
+            _check_typography(fm, line_map, raw_text, catalog_dir, diagnostics)
 
         # WARN: token-drift
         if check_drift and fm is not None:

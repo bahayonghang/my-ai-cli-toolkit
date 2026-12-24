@@ -1,10 +1,10 @@
 # Implement UI from DESIGN.md in a macOS Swift / AppKit Project
 
-Read this file when `signals` reports `swift-appkit` in `frameworks`. It replaces the web-specific token and browser steps in [implementation.md](implementation.md) with native AppKit material wiring, accessibility observers, cached colour tokens, **Liquid Control** views, and two-pane Settings construction. Pair it with [desktop-shell-settings.md](desktop-shell-settings.md) (chrome metrics, `3 px` joined left-edge accent pill, Settings anatomy, live search, keyboard contract) and [desktop-materials.md](desktop-materials.md) (cross-platform capability matrix, canonical config schema, override precedence); do not duplicate their prose here.
+Read this file when `signals` reports `swift-appkit` in `frameworks`. It replaces the web-specific token and browser steps in [implementation.md](implementation.md) with native AppKit material wiring, accessibility observers, cached colour tokens, **Liquid Control** views, and two-pane Settings construction. Pair it with [typography-system.md](typography-system.md) (shared **Modular Type Scale**, CJK **Orphan-Unit Binding**, and Measured-vs-Preferred typography rules), [desktop-shell-settings.md](desktop-shell-settings.md) (chrome metrics, `3 px` joined left-edge accent pill, Settings anatomy, live search, keyboard contract), and [desktop-materials.md](desktop-materials.md) (cross-platform capability matrix, canonical config schema, override precedence); do not duplicate their prose here.
 
 Evidence grading follows the **Evidence Anchor** policy:
 
-- **source**: verified directly against official Apple Developer AppKit documentation (`NSVisualEffectView`, `NSWindow`, `NSColor`, `NSAppearance`, `NSWorkspace` accessibility properties, `NSSplitViewController`). Nothing was executed for a **source** claim.
+- **source**: verified directly against official Apple Developer AppKit documentation (`NSVisualEffectView`, `NSWindow`, `NSColor`, `NSAppearance`, `NSWorkspace` accessibility properties, `NSSplitViewController`, `NSFont`, `NSFontDescriptor`). Nothing was executed for a **source** claim.
 - **未验证**: every unexecuted macOS Swift/AppKit runtime recipe in this file, including macOS 26+ `NSGlassEffectView` configuration, asymmetric **Surface Wash** compensation curves, OLED Pure Black rendering, cached `Palette` / WCAG helpers, **Liquid Control** AppKit views, and `SettingsCardView` layout. No recipe in this file has a local execution anchor yet; verify on actual macOS 13–15 and macOS 26+ hosts and report untested macOS versions honestly in `Known Gaps`.
 
 `Last verified: <date> against <link>` marks when an Apple AppKit API contract was checked.
@@ -151,6 +151,16 @@ struct RGBA: Equatable {
 }
 ```
 
+### Native typography, optical sizing & CJK fallback
+
+Align AppKit text styling with [typography-system.md](typography-system.md) without forcing Web CSS patterns onto CoreText:
+
+- **Dynamic text styles, optical sizing & tabular numerals**: map `DESIGN.md` semantic roles onto `NSFont.preferredFont(forTextStyle:)` (macOS 11+ semantic scale), `NSFont.systemFont(ofSize:weight:)`, and `NSFont.monospacedDigitSystemFont(ofSize:weight:)` (**source** for `NSFont` public AppKit APIs; runtime visual tuning **未验证**). Using system `NSFont` constructors lets CoreText switch optical sizes automatically (`SF Pro Text` below `20 pt` vs. `SF Pro Display` at `>= 20 pt`) and aligns dynamic metrics/table columns with tabular figures.
+- **Dark-mode CoreText weight compensation vs. `DA11`**: unlike Windows GPUI DirectWrite (which bans `500`), macOS CoreText natively ships `NSFont.Weight.medium` (`500`) alongside `.regular` (`400`) and `.semibold` (`600`), so dark-mode subdued text or halation compensation may step to `.medium` (`500`) on real faces—while still keeping `< 18 pt` copy at `>= .regular` (`400`) and strictly honouring `DA11`'s `<= 500` weight ceiling on headline KPI values (**未验证**).
+- **CJK fallback cascade & mixed-script binding**: rely on CoreText / `NSFontDescriptor` cascade lists (`PingFang SC`, `PingFang TC`, `Hiragino Sans`) instead of bundling heavy CJK font files (**source** for `NSFontDescriptor`; runtime CJK rendering **未验证**). Preserve **Orphan-Unit Binding** (non-breaking numeral + unit/currency spans) in narrow settings rows (`<= 760 pt` collapsed rail / `< 120 pt` wrapped controls) so mixed Chinese/English labels never drop standalone units onto a new line (**未验证**).
+
+Last verified: 2026-12-24 against [NSFont][apple-nsfont] and [NSFontDescriptor][apple-nsfontdescriptor].
+
 ## 6. Liquid Control AppKit views and Reduce Motion
 
 Implement interactive glass controls (`LiquidSwitchView`, `LiquidSliderView`, `LiquidPopUpButton`) adhering to [desktop-materials.md](desktop-materials.md) and [desktop-shell-settings.md](desktop-shell-settings.md) (**未验证**):
@@ -194,10 +204,10 @@ Last verified: 2026-12-07 against [NSSplitViewController][apple-split-vc].
 | Domain | Claim scope | Grade | Anchor / provenance |
 | --- | --- | --- | --- |
 | Public AppKit backdrop, window & layout APIs | `NSVisualEffectView` (`.sidebar`, `.underWindowBackground`, `.hudWindow`, `.popover`, `.behindWindow`, `.followsWindowActiveState`), `NSWindow.isOpaque`, `NSColor.windowBackgroundColor`, `NSSplitViewController` | **source** | Apple Developer Documentation (links below) |
-| Public AppKit accessibility & appearance APIs | `NSWorkspace.accessibilityDisplayShouldReduceTransparency`, `accessibilityDisplayShouldIncreaseContrast`, `accessibilityDisplayShouldReduceMotion`, `accessibilityDisplayOptionsDidChangeNotification`, `effectiveAppearance` | **source** | Apple Developer Documentation (links below) |
-| macOS 26+ `NSGlassEffectView` & Swift/AppKit recipes | `NSGlassEffectView` (`.regular`, `hasShadow = false`), asymmetric light/dark **Surface Wash** curves (`0.62/0.78`, `0.85/0.92`, `0.18/0.22`, `0.40/0.45`), OLED Pure Black override, cached `Palette` + WCAG helpers, **Liquid Control** views, `SettingsCardView` | **未验证** | No local execution anchor yet; verify on target macOS 13–15 and macOS 26+ hosts |
+| Public AppKit accessibility, appearance & typography APIs | `NSWorkspace.accessibilityDisplayShouldReduceTransparency`, `accessibilityDisplayShouldIncreaseContrast`, `accessibilityDisplayShouldReduceMotion`, `accessibilityDisplayOptionsDidChangeNotification`, `effectiveAppearance`, `NSFont` (`preferredFont(forTextStyle:)`, `systemFont(ofSize:weight:)`, `monospacedDigitSystemFont(ofSize:weight:)`), `NSFontDescriptor` | **source** | Apple Developer Documentation (links below) |
+| macOS 26+ `NSGlassEffectView` & Swift/AppKit recipes | `NSGlassEffectView` (`.regular`, `hasShadow = false`), asymmetric light/dark **Surface Wash** curves (`0.62/0.78`, `0.85/0.92`, `0.18/0.22`, `0.40/0.45`), OLED Pure Black override, cached `Palette` + WCAG helpers, native optical sizing / CJK cascade / **Orphan-Unit Binding** recipes, **Liquid Control** views, `SettingsCardView` | **未验证** | No local execution anchor yet; verify on target macOS 13–15 and macOS 26+ hosts |
 
-Last verified: 2026-12-07 against [NSVisualEffectView][apple-vev], [NSVisualEffectView.Material][apple-vev-material], [NSVisualEffectView.BlendingMode][apple-vev-blending], [NSVisualEffectView.State][apple-vev-state], [NSWindow.isOpaque][apple-win-opaque], [NSColor.windowBackgroundColor][apple-win-bg], [accessibilityDisplayShouldReduceTransparency][apple-a11y-trans], [accessibilityDisplayShouldIncreaseContrast][apple-a11y-contrast], [accessibilityDisplayShouldReduceMotion][apple-a11y-motion], [accessibilityDisplayOptionsDidChangeNotification][apple-a11y-notif], [NSAppearanceCustomization.effectiveAppearance][apple-effective-appearance] and [NSSplitViewController][apple-split-vc].
+Last verified: 2026-12-07 against [NSVisualEffectView][apple-vev], [NSVisualEffectView.Material][apple-vev-material], [NSVisualEffectView.BlendingMode][apple-vev-blending], [NSVisualEffectView.State][apple-vev-state], [NSWindow.isOpaque][apple-win-opaque], [NSColor.windowBackgroundColor][apple-win-bg], [accessibilityDisplayShouldReduceTransparency][apple-a11y-trans], [accessibilityDisplayShouldIncreaseContrast][apple-a11y-contrast], [accessibilityDisplayShouldReduceMotion][apple-a11y-motion], [accessibilityDisplayOptionsDidChangeNotification][apple-a11y-notif], [NSAppearanceCustomization.effectiveAppearance][apple-effective-appearance] and [NSSplitViewController][apple-split-vc]. Last verified: 2026-12-24 against [NSFont][apple-nsfont] and [NSFontDescriptor][apple-nsfontdescriptor].
 
 [apple-vev]: https://developer.apple.com/documentation/appkit/nsvisualeffectview
 [apple-vev-material]: https://developer.apple.com/documentation/appkit/nsvisualeffectview/material
@@ -211,3 +221,5 @@ Last verified: 2026-12-07 against [NSVisualEffectView][apple-vev], [NSVisualEffe
 [apple-a11y-notif]: https://developer.apple.com/documentation/appkit/nsworkspace/accessibilitydisplayoptionsdidchangenotification
 [apple-effective-appearance]: https://developer.apple.com/documentation/appkit/nsappearancecustomization/effectiveappearance
 [apple-split-vc]: https://developer.apple.com/documentation/appkit/nssplitviewcontroller
+[apple-nsfont]: https://developer.apple.com/documentation/appkit/nsfont
+[apple-nsfontdescriptor]: https://developer.apple.com/documentation/appkit/nsfontdescriptor

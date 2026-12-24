@@ -323,18 +323,25 @@ class YamlParserAndMaskingTests(unittest.TestCase):
 
 
 class CatalogCompatibilityTests(unittest.TestCase):
-    def test_all_205_visible_catalog_entries_pass_default_validate(self) -> None:
+    def test_all_207_catalog_entries_pass_default_validate_with_zero_new_typography_warns(self) -> None:
         index = dc.load_index()
-        items = dc.visible(dc.enrich(index), False)
-        self.assertEqual(len(items), 206)
+        all_items = dc.enrich(index)
+        visible_items = dc.visible(all_items, False)
+        superseded_ids = [item["id"] for item in all_items if item.get("superseded_by")]
+        self.assertEqual(len(visible_items), 206)
+        self.assertEqual(len(all_items), 207)
+        self.assertEqual(superseded_ids, ["style:riso"])
         palettes = dc.colourway.load_palettes()
 
-        mistral_result = None
-        claude_result = None
-        apple_result = None
+        new_typo_rules = {
+            "typography-fixed-line-height",
+            "typography-scale-inversion",
+            "typography-body-floor",
+        }
+        results_by_id: dict[str, dict] = {}
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
-            for item in items:
+            for item in all_items:
                 entry_dir = base / item["id"].replace(":", "_")
                 entry_dir.mkdir()
                 with contextlib.redirect_stdout(io.StringIO()):
@@ -354,14 +361,20 @@ class CatalogCompatibilityTests(unittest.TestCase):
                     f"{item['id']} failed default validate: {res['errors']}",
                 )
                 self.assertEqual(res["summary"]["errors"], 0, item["id"])
-                if item["id"] == "brand:mistral.ai":
-                    mistral_result = res
-                elif item["id"] == "brand:claude":
-                    claude_result = res
-                elif item["id"] == "brand:apple":
-                    apple_result = res
+                typo_warns = [w for w in res["warnings"] if w["rule"] in new_typo_rules]
+                self.assertEqual(
+                    typo_warns,
+                    [],
+                    f"{item['id']} triggered unexpected new typography WARN(s): {typo_warns}",
+                )
+                results_by_id[item["id"]] = res
 
-        assert mistral_result is not None
+        self.assertIn("style:riso", results_by_id)
+        self.assertIn("style:native-glass", results_by_id)
+        self.assertIn("brand:nintendo-2001", results_by_id)
+        self.assertIn("brand:vercel", results_by_id)
+
+        mistral_result = results_by_id["brand:mistral.ai"]
         upstream_warns = [
             w for w in mistral_result["warnings"] if w["rule"] == "upstream-token-ref"
         ]
@@ -370,7 +383,7 @@ class CatalogCompatibilityTests(unittest.TestCase):
             all(w["ref"] == "{colors.cream-soft}" for w in upstream_warns)
         )
 
-        assert claude_result is not None
+        claude_result = results_by_id["brand:claude"]
         claude_contrast = [
             w
             for w in claude_result["warnings"]
@@ -381,7 +394,7 @@ class CatalogCompatibilityTests(unittest.TestCase):
         self.assertEqual(len(claude_contrast), 1)
         self.assertAlmostEqual(claude_contrast[0]["ratio"], 3.28, places=2)
 
-        assert apple_result is not None
+        apple_result = results_by_id["brand:apple"]
         apple_off_grid = [
             w for w in apple_result["warnings"] if w["rule"] == "spacing-off-grid"
         ]
@@ -390,6 +403,129 @@ class CatalogCompatibilityTests(unittest.TestCase):
             [],
             f"brand:apple upstream spacing should be exempt: {apple_off_grid}",
         )
+
+    def test_upstream_typography_exemption_invalidated_on_single_token_mutation_and_strict(self) -> None:
+        # 1. Upstream fixed lineHeight (brand:vercel) exempt verbatim, flagged when mutated
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            apply_proc = run_cli("apply", "brand:vercel", "--root", str(root))
+            self.assertEqual(apply_proc.returncode, 0, apply_proc.stderr)
+
+            default_proc = run_cli("validate", "--root", str(root), "--format", "json")
+            self.assertEqual(default_proc.returncode, 0, default_proc.stderr)
+            default_data = json.loads(default_proc.stdout)
+            self.assertEqual(default_data["summary"]["errors"], 0)
+            self.assertEqual(
+                [w for w in default_data["warnings"] if w["rule"] == "typography-fixed-line-height"],
+                [],
+            )
+
+            design_path = root / "DESIGN.md"
+            original = design_path.read_text(encoding="utf-8")
+            target_block = (
+                "  body-md:\n"
+                "    fontFamily: Geist, Inter, system-ui, -apple-system, sans-serif\n"
+                "    fontSize: 16px\n"
+                "    fontWeight: 400\n"
+                "    lineHeight: 24px\n"
+            )
+            mutated_block = (
+                "  body-md:\n"
+                "    fontFamily: Geist, Inter, system-ui, -apple-system, sans-serif\n"
+                "    fontSize: 16px\n"
+                "    fontWeight: 400\n"
+                "    lineHeight: 26px\n"
+            )
+            self.assertIn(target_block, original)
+            mutated = original.replace(target_block, mutated_block, 1)
+            write_utf8(design_path, mutated)
+
+            warn_proc = run_cli("validate", "--root", str(root), "--format", "json")
+            self.assertEqual(warn_proc.returncode, 0, warn_proc.stderr)
+            warn_data = json.loads(warn_proc.stdout)
+            fixed_hits = [
+                w for w in warn_data["warnings"] if w["rule"] == "typography-fixed-line-height"
+            ]
+            self.assertEqual(len(fixed_hits), 1, fixed_hits)
+            self.assertEqual(fixed_hits[0]["token"], "typography.body-md.lineHeight")
+            self.assertEqual(fixed_hits[0]["value"], "26px")
+
+            strict_proc = run_cli("validate", "--root", str(root), "--strict", "--format", "json")
+            self.assertEqual(strict_proc.returncode, 1)
+            strict_data = json.loads(strict_proc.stdout)
+            self.assertEqual(
+                [e["token"] for e in strict_data["errors"] if e["rule"] == "typography-fixed-line-height"],
+                ["typography.body-md.lineHeight"],
+            )
+
+        # 2. Upstream < 14px body (brand:nintendo-2001) exempt verbatim, flagged when mutated
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            apply_proc = run_cli("apply", "brand:nintendo-2001", "--root", str(root))
+            self.assertEqual(apply_proc.returncode, 0, apply_proc.stderr)
+
+            default_proc = run_cli("validate", "--root", str(root), "--format", "json")
+            self.assertEqual(default_proc.returncode, 0, default_proc.stderr)
+            default_data = json.loads(default_proc.stdout)
+            self.assertEqual(
+                [w for w in default_data["warnings"] if w["rule"] == "typography-body-floor"],
+                [],
+            )
+
+            design_path = root / "DESIGN.md"
+            original = design_path.read_text(encoding="utf-8")
+            target_block = "  body:\n    fontFamily: Arial\n    fontSize: 12px\n"
+            mutated_block = "  body:\n    fontFamily: Arial\n    fontSize: 11px\n"
+            self.assertIn(target_block, original)
+            write_utf8(design_path, original.replace(target_block, mutated_block, 1))
+
+            warn_proc = run_cli("validate", "--root", str(root), "--format", "json")
+            self.assertEqual(warn_proc.returncode, 0, warn_proc.stderr)
+            warn_data = json.loads(warn_proc.stdout)
+            floor_hits = [w for w in warn_data["warnings"] if w["rule"] == "typography-body-floor"]
+            self.assertEqual(len(floor_hits), 1, floor_hits)
+            self.assertEqual(floor_hits[0]["token"], "typography.body.fontSize")
+            self.assertEqual(floor_hits[0]["value"], "11px")
+            self.assertEqual(floor_hits[0]["px"], 11)
+
+            strict_proc = run_cli("validate", "--root", str(root), "--strict", "--format", "json")
+            self.assertEqual(strict_proc.returncode, 1)
+            strict_data = json.loads(strict_proc.stdout)
+            self.assertTrue(
+                any(
+                    e["rule"] == "typography-body-floor" and e["token"] == "typography.body.fontSize"
+                    for e in strict_data["errors"]
+                )
+            )
+
+        # 3. First-party desktop entry (style:native-glass 13px body) exempt verbatim, flagged when mutated
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            apply_proc = run_cli("apply", "style:native-glass", "--root", str(root))
+            self.assertEqual(apply_proc.returncode, 0, apply_proc.stderr)
+
+            clean_strict = run_cli("validate", "--root", str(root), "--strict", "--format", "json")
+            self.assertEqual(clean_strict.returncode, 0, clean_strict.stdout + clean_strict.stderr)
+
+            design_path = root / "DESIGN.md"
+            original = design_path.read_text(encoding="utf-8")
+            self.assertIn("  body:\n", original)
+            mutated = original.replace("    fontSize: 13px\n", "    fontSize: 11px\n", 1)
+            self.assertNotEqual(mutated, original)
+            write_utf8(design_path, mutated)
+
+            warn_proc = run_cli("validate", "--root", str(root), "--format", "json")
+            self.assertEqual(warn_proc.returncode, 0, warn_proc.stderr)
+            warn_data = json.loads(warn_proc.stdout)
+            self.assertEqual(
+                [w["token"] for w in warn_data["warnings"] if w["rule"] == "typography-body-floor"],
+                ["typography.body.fontSize"],
+            )
+
+            strict_proc = run_cli("validate", "--root", str(root), "--strict", "--format", "json")
+            self.assertEqual(strict_proc.returncode, 1)
+            strict_data = json.loads(strict_proc.stdout)
+            self.assertTrue(any(e["rule"] == "typography-body-floor" for e in strict_data["errors"]))
 
     def test_apple_upstream_spacing_exempt_then_flags_user_edits_and_strict(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -733,10 +869,12 @@ class ValidateWarnAndStrictTests(unittest.TestCase):
         self.assertIn("motion", omitted_msg)
         self.assertEqual({e["rule"] for e in d1["errors"]}, {"lifecycle-status", "omitted-items"})
 
-    def test_unresolved_placeholder_ignores_html_and_autolinks(self) -> None:
+    def test_unresolved_placeholder_ignores_html_bdi_and_autolinks(self) -> None:
+        self.assertIn("bdi", dd.HTML_TAGS)
         doc = (
             "---\nname: <project-name>\n---\n\n"
-            "Keep <br> and <strong>bold</strong> and <https://example.com> and <mailto:a@b.com>.\n"
+            "Keep <br> and <strong>bold</strong> and <bdi>Pro X2</bdi> and <bdi dir=\"auto\">299 元</bdi> "
+            "and <https://example.com> and <mailto:a@b.com>.\n"
             "Replace <primary-hex> here.\n"
         )
         (rc0, d0), (rc1, d1) = self._run_both(doc)
@@ -745,6 +883,16 @@ class ValidateWarnAndStrictTests(unittest.TestCase):
         found = [w["placeholder"] for w in d0["warnings"] if w["rule"] == "unresolved-placeholder"]
         self.assertEqual(found, ["<project-name>", "<primary-hex>"])
         self.assertEqual(len(d1["errors"]), 2)
+
+        # Bare <bdi> / </bdi> alone in prose passes even under --strict with zero warnings
+        clean_bdi_doc = (
+            "---\nname: Clean Bidi\n---\n\n"
+            "Wrap mixed inserts like <bdi>Pro X2</bdi> and bare <bdi> / </bdi> cleanly.\n"
+        )
+        (bdi_rc0, bdi_d0), (bdi_rc1, bdi_d1) = self._run_both(clean_bdi_doc)
+        self.assertEqual(bdi_rc0, 0, bdi_d0)
+        self.assertEqual(bdi_rc1, 0, bdi_d1)
+        self.assertEqual(bdi_d0["diagnostics"], [])
 
     def test_unanchored_subjective_adjectives(self) -> None:
         doc = (
@@ -1179,6 +1327,320 @@ typography:
                 ("spacing.inner-gap", "spacing.outer-gap"): 6,
             },
         )
+
+    def test_typography_fixed_line_height_warn_strict_refs_and_exemptions(self) -> None:
+        bad_doc = (
+            "---\n"                            # line 1
+            "name: Fixed Leading\n"            # line 2
+            "leading:\n"                       # line 3
+            "  fixed: 22px\n"                  # line 4
+            "  unitless: 1.5\n"                # line 5
+            "typography:\n"                    # line 6
+            "  display:\n"                     # line 7
+            "    fontSize: 40px\n"             # line 8
+            "    lineHeight: 44px\n"           # line 9
+            "  subtitle:\n"                    # line 10
+            "    font-size: 20px\n"            # line 11
+            "    line-height: 1.5rem\n"        # line 12
+            "  h3:\n"                          # line 13
+            "    fontSize: 18px\n"             # line 14
+            "    lineHeight: 1.4em\n"          # line 15
+            "  body:\n"                        # line 16
+            "    fontSize: 16px\n"             # line 17
+            "    lineHeight: 18pt\n"           # line 18
+            "  caption:\n"                     # line 19
+            "    fontSize: 12px\n"             # line 20
+            "    lineHeight: 150%\n"           # line 21
+            "  lead:\n"                        # line 22
+            "    fontSize: 17px\n"             # line 23
+            '    lineHeight: "{leading.fixed}"\n'  # line 24
+            "  ok_ref:\n"                      # line 25
+            "    fontSize: 16px\n"             # line 26
+            '    lineHeight: "{leading.unitless}"\n'  # line 27
+            "  plain_family: Inter, sans-serif\n"     # line 28
+            "---\n"                            # line 29
+        )
+        (rc0, d0), (rc1, d1) = self._run_both(bad_doc)
+        self.assertEqual(rc0, 0, d0)
+        self.assertEqual(rc1, 1, d1)
+
+        warns = {w["token"]: w for w in d0["warnings"] if w["rule"] == "typography-fixed-line-height"}
+        self.assertEqual(
+            set(warns.keys()),
+            {
+                "typography.display.lineHeight",
+                "typography.subtitle.line-height",
+                "typography.h3.lineHeight",
+                "typography.body.lineHeight",
+                "typography.caption.lineHeight",
+                "typography.lead.lineHeight",
+            },
+        )
+        expected = {
+            "typography.display.lineHeight": (9, "44px"),
+            "typography.subtitle.line-height": (12, "1.5rem"),
+            "typography.h3.lineHeight": (15, "1.4em"),
+            "typography.body.lineHeight": (18, "18pt"),
+            "typography.caption.lineHeight": (21, "150%"),
+            "typography.lead.lineHeight": (24, "22px"),
+        }
+        for tok, (exp_line, exp_val) in expected.items():
+            diag = warns[tok]
+            self.assertEqual(diag["line"], exp_line)
+            self.assertEqual(diag["value"], exp_val)
+            self.assertIn("unitless", diag["message"].lower())
+
+        strict_tokens = {
+            e["token"] for e in d1["errors"] if e["rule"] == "typography-fixed-line-height"
+        }
+        self.assertEqual(strict_tokens, set(expected.keys()))
+
+        # Pure unitless numbers/strings, normal, clamp/calc, and string family mappings pass --strict
+        ok_doc = (
+            "---\n"
+            "name: Clean Leading\n"
+            "leading:\n"
+            "  normal_ref: normal\n"
+            "  ratio_ref: 1.5\n"
+            "typography:\n"
+            "  display: Inter, sans-serif\n"
+            "  h1:\n"
+            "    fontSize: 32px\n"
+            "    lineHeight: 1.2\n"
+            "  h2:\n"
+            "    fontSize: 24px\n"
+            '    lineHeight: "1.3"\n'
+            "  h3:\n"
+            "    fontSize: 20px\n"
+            "    lineHeight: normal\n"
+            "  h4:\n"
+            "    fontSize: 18px\n"
+            '    lineHeight: "{leading.normal_ref}"\n'
+            "  body:\n"
+            "    fontSize: 16px\n"
+            '    lineHeight: "{leading.ratio_ref}"\n'
+            "  fluid_note:\n"
+            "    fontSize: 14px\n"
+            "    lineHeight: calc(1 + 0.5)\n"
+            "---\n"
+        )
+        (ok_rc0, ok_d0), (ok_rc1, ok_d1) = self._run_both(ok_doc)
+        self.assertEqual(ok_rc0, 0, ok_d0)
+        self.assertEqual(ok_rc1, 0, ok_d1)
+        self.assertEqual(ok_d0["diagnostics"], [])
+
+    def test_typography_body_floor_boundaries_rem_refs_and_unparseable_skips(self) -> None:
+        # Exact 14px / 0.875rem boundary, unparseable expressions, non-body small roles, and family strings pass
+        ok_doc = (
+            "---\n"
+            "name: Body Floor Pass\n"
+            "sizes:\n"
+            "  exact14: 14px\n"
+            "  exact_rem: 0.875rem\n"
+            "typography:\n"
+            "  body:\n"
+            '    fontSize: "{sizes.exact14}"\n'
+            "    lineHeight: 1.5\n"
+            "  body-md:\n"
+            '    font-size: "{sizes.exact_rem}"\n'
+            "    lineHeight: 1.5\n"
+            "  base:\n"
+            "    fontSize: 1rem\n"
+            "  text-base:\n"
+            "    fontSize: clamp(0.75rem, 1vw, 1rem)\n"
+            "  caption:\n"
+            "    fontSize: 12px\n"
+            "  meta:\n"
+            "    fontSize: 11px\n"
+            "  sans: Inter, sans-serif\n"
+            "---\n"
+        )
+        (ok_rc0, ok_d0), (ok_rc1, ok_d1) = self._run_both(ok_doc)
+        self.assertEqual(ok_rc0, 0, ok_d0)
+        self.assertEqual(ok_rc1, 0, ok_d1)
+        self.assertEqual(ok_d0["diagnostics"], [])
+
+        # Unparseable body expressions (calc / em / % / vw / keyword) safely skipped with zero warnings
+        for label, expr in (
+            ("clamp", "clamp(12px, 1vw, 16px)"),
+            ("calc", "calc(1rem - 2px)"),
+            ("em", "0.8em"),
+            ("percent", "80%"),
+            ("vw", "2vw"),
+            ("keyword", "small"),
+        ):
+            with self.subTest(unparseable_body=label):
+                skip_doc = f"---\nname: Skip {label}\ntypography:\n  body:\n    fontSize: {expr}\n---\n"
+                (s_rc0, s_d0), (s_rc1, s_d1) = self._run_both(skip_doc)
+                self.assertEqual(s_rc0, 0, s_d0)
+                self.assertEqual(s_rc1, 0, s_d1)
+                self.assertEqual(
+                    [d for d in s_d0["diagnostics"] if d["rule"] == "typography-body-floor"],
+                    [],
+                )
+
+        # Below 14px across all 4 body aliases (px, rem, kebab-case, {group.key} ref)
+        bad_doc = (
+            "---\n"                         # line 1
+            "name: Body Floor Fail\n"       # line 2
+            "sizes:\n"                      # line 3
+            "  tiny: 13.5px\n"              # line 4
+            "typography:\n"                 # line 5
+            "  body:\n"                     # line 6
+            "    fontSize: 13.99px\n"       # line 7
+            "  body-md:\n"                  # line 8
+            "    fontSize: 0.8125rem\n"     # line 9
+            "  base:\n"                     # line 10
+            "    font-size: 12px\n"         # line 11
+            "  text-base:\n"                # line 12
+            '    fontSize: "{sizes.tiny}"\n'  # line 13
+            "---\n"                         # line 14
+        )
+        (rc0, d0), (rc1, d1) = self._run_both(bad_doc)
+        self.assertEqual(rc0, 0, d0)
+        self.assertEqual(rc1, 1, d1)
+
+        warns = {w["token"]: w for w in d0["warnings"] if w["rule"] == "typography-body-floor"}
+        self.assertEqual(
+            set(warns.keys()),
+            {
+                "typography.body.fontSize",
+                "typography.body-md.fontSize",
+                "typography.base.font-size",
+                "typography.text-base.fontSize",
+            },
+        )
+        self.assertEqual(warns["typography.body.fontSize"]["line"], 7)
+        self.assertEqual(warns["typography.body.fontSize"]["px"], 13.99)
+        self.assertEqual(warns["typography.body-md.fontSize"]["line"], 9)
+        self.assertEqual(warns["typography.body-md.fontSize"]["px"], 13)
+        self.assertEqual(warns["typography.base.font-size"]["line"], 11)
+        self.assertEqual(warns["typography.base.font-size"]["px"], 12)
+        self.assertEqual(warns["typography.text-base.fontSize"]["line"], 13)
+        self.assertEqual(warns["typography.text-base.fontSize"]["px"], 13.5)
+
+        strict_tokens = {e["token"] for e in d1["errors"] if e["rule"] == "typography-body-floor"}
+        self.assertEqual(strict_tokens, set(warns.keys()))
+
+    def test_typography_scale_inversion_mixed_px_rem_aliases_refs_and_skips(self) -> None:
+        # 1. Mixed px/rem valid descending hierarchy passes --strict
+        valid_doc = (
+            "---\n"
+            "name: Valid Scale\n"
+            "typography:\n"
+            "  display:\n"
+            "    fontSize: 2.5rem\n"   # 40px
+            "  h1:\n"
+            "    fontSize: 32px\n"
+            "  h2:\n"
+            "    fontSize: 1.5rem\n"   # 24px
+            "  h3:\n"
+            "    fontSize: 20px\n"
+            "  h4:\n"
+            "    fontSize: 1.125rem\n" # 18px
+            "  body:\n"
+            "    fontSize: 1rem\n"     # 16px
+            "  body-md:\n"
+            "    fontSize: 16px\n"
+            "  mono: ui-monospace, monospace\n"
+            "---\n"
+        )
+        (v_rc0, v_d0), (v_rc1, v_d1) = self._run_both(valid_doc)
+        self.assertEqual(v_rc0, 0, v_d0)
+        self.assertEqual(v_rc1, 0, v_d1)
+        self.assertEqual(v_d0["diagnostics"], [])
+
+        # 2. Mixed px/rem inversions across hero, h1..h4, and body (with {group.key} ref)
+        inverted_doc = (
+            "---\n"                          # line 1
+            "name: Scale Inverted\n"         # line 2
+            "sizes:\n"                       # line 3
+            "  ref_h3: 1.75rem\n"            # line 4 -> 28px
+            "typography:\n"                  # line 5
+            "  hero:\n"                      # line 6
+            "    fontSize: 24px\n"           # line 7
+            "  h1:\n"                        # line 8
+            "    fontSize: 1.5rem\n"         # line 9 -> 24px (h1 >= hero)
+            "  h2:\n"                        # line 10
+            "    fontSize: 24px\n"           # line 11 (h2 >= h1)
+            "  h3:\n"                        # line 12
+            '    fontSize: "{sizes.ref_h3}"\n'  # line 13 -> 28px (h3 >= h2)
+            "  h4:\n"                        # line 14
+            "    fontSize: 16px\n"           # line 15
+            "  body:\n"                      # line 16
+            "    font-size: 1.125rem\n"      # line 17 -> 18px (body >= h4)
+            "---\n"                          # line 18
+        )
+        (rc0, d0), (rc1, d1) = self._run_both(inverted_doc)
+        self.assertEqual(rc0, 0, d0)
+        self.assertEqual(rc1, 1, d1)
+
+        inv = [w for w in d0["warnings"] if w["rule"] == "typography-scale-inversion"]
+        by_pair = {(w["low_role"], w["high_role"]): w for w in inv}
+        self.assertEqual(
+            set(by_pair.keys()),
+            {("h1", "hero"), ("h2", "h1"), ("h3", "h2"), ("body", "h4")},
+        )
+        self.assertEqual(by_pair[("h1", "hero")]["low_px"], 24)
+        self.assertEqual(by_pair[("h1", "hero")]["high_px"], 24)
+        self.assertEqual(by_pair[("h1", "hero")]["line"], 9)
+        self.assertEqual(by_pair[("h3", "h2")]["low_px"], 28)
+        self.assertEqual(by_pair[("h3", "h2")]["high_px"], 24)
+        self.assertEqual(by_pair[("h3", "h2")]["line"], 13)
+        self.assertEqual(by_pair[("body", "h4")]["low_px"], 18)
+        self.assertEqual(by_pair[("body", "h4")]["high_px"], 16)
+        self.assertEqual(by_pair[("body", "h4")]["line"], 17)
+        self.assertEqual(
+            len([e for e in d1["errors"] if e["rule"] == "typography-scale-inversion"]),
+            4,
+        )
+
+        # 3. Non-adjacent body >= h1 inversion caught even when h2 sits higher in between
+        non_adj_doc = (
+            "---\n"
+            "name: Non-Adjacent Body Inversion\n"
+            "typography:\n"
+            "  h1:\n"
+            "    fontSize: 20px\n"
+            "  h2:\n"
+            "    fontSize: 28px\n"
+            "  body:\n"
+            "    fontSize: 24px\n"
+            "---\n"
+        )
+        (na_rc0, na_d0), (na_rc1, na_d1) = self._run_both(non_adj_doc)
+        self.assertEqual(na_rc0, 0, na_d0)
+        self.assertEqual(na_rc1, 1, na_d1)
+        na_pairs = {
+            (w["low_role"], w["high_role"])
+            for w in na_d0["warnings"]
+            if w["rule"] == "typography-scale-inversion"
+        }
+        self.assertEqual(na_pairs, {("h2", "h1"), ("body", "h1")})
+
+        # 4. Unparseable expressions (clamp / calc / em / % / vw) safely skipped without false positives
+        fluid_doc = (
+            "---\n"
+            "name: Fluid Skip\n"
+            "typography:\n"
+            "  display:\n"
+            "    fontSize: clamp(2rem, 4vw, 3.5rem)\n"
+            "  h1:\n"
+            "    fontSize: calc(1.5rem + 1vw)\n"
+            "  h2:\n"
+            "    fontSize: 1.5em\n"
+            "  h3:\n"
+            "    fontSize: 120%\n"
+            "  h4:\n"
+            "    fontSize: 3vw\n"
+            "  body:\n"
+            "    fontSize: 1rem\n"
+            "---\n"
+        )
+        (fl_rc0, fl_d0), (fl_rc1, fl_d1) = self._run_both(fluid_doc)
+        self.assertEqual(fl_rc0, 0, fl_d0)
+        self.assertEqual(fl_rc1, 0, fl_d1)
+        self.assertEqual(fl_d0["diagnostics"], [])
 
 
 class ValidateCliContractTests(unittest.TestCase):
