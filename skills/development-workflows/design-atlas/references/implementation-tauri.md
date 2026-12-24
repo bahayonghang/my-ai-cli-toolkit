@@ -1,33 +1,53 @@
 # Implement UI from DESIGN.md in a Tauri / WebView Project
 
-Read this file when `signals` reports `tauri` in `frameworks`. It bridges the WebView frontend rules in [implementation.md](implementation.md) and typography engineering rules in [typography-system.md](typography-system.md) with the cross-platform desktop shell geometry in [desktop-shell-settings.md](desktop-shell-settings.md) and the OS capability stratification and **HyperGlass** architecture in [desktop-materials.md](desktop-materials.md). Do not duplicate those contracts here; treat them as authoritative for chrome metrics, the `3 px` left-edge joined accent pill, two-pane Settings anatomy, override precedence, shader passes, and frame-rate governance.
+Read this file whenever `signals` reports `tauri` in `frameworks`. Load section 1 (including the universal `WKWebView` / `WebView2` host pitfalls) **before implementing any Tauri application**, even for fully opaque Tauri apps that do not request glass or translucent backdrops. Load sections 2–5 on demand when implementing transparent windows, native OS backdrops (`tauri-apps/window-vibrancy v0.9.0`, DWM, or AppKit), or opt-in **HyperGlass**. Keep the Web CSS/Tailwind token layer in [implementation.md](implementation.md) and typography engineering rules in [typography-system.md](typography-system.md), continue skipping [implementation-gpui.md](implementation-gpui.md), and treat [desktop-shell-settings.md](desktop-shell-settings.md) and [desktop-materials.md](desktop-materials.md) as authoritative for chrome metrics, the `3 px` left-edge joined accent pill, two-pane Settings anatomy, override precedence, shader passes, and frame-rate governance.
 
 Evidence grading follows the **Evidence Anchor** policy:
 
-- **source**: verified directly against public documentation (Tauri v2 window configuration and IPC docs, Microsoft Learn Win32/DWM/DirectComposition/WebView2 docs, and Apple Developer AppKit/WKWebView docs). Nothing was executed for a **source** claim.
-- **未验证**: every unexecuted Tauri/WebView runtime recipe in this file, including transparent window bring-up, Rust backdrop switching, Windows 10 layered fallback, external `DirectComposition` mounting behind WebView2, macOS `WKWebView` glass bridging, IPC synchronization, and in-WebView **Optical Lens** / **Liquid Control** styling. No recipe in this file has a local execution anchor yet; verify on target hosts and record untested platforms honestly in `Known Gaps`.
+- **source**: verified directly against public documentation or pinned upstream source (Tauri v2 window configuration and IPC docs, pinned `tauri-apps/window-vibrancy` `v0.9.0` / tag `window-vibrancy-v0.9.0` Apache-2.0 OR MIT, Microsoft Learn Win32/DWM/DirectComposition/WebView2 docs, and Apple Developer AppKit/WKWebView docs). Nothing was executed for a **source** claim.
+- **未验证**: every unexecuted Tauri/WebView runtime recipe in this file, including universal `WKWebView` / `WebView2` host pitfall workarounds, transparent window bring-up, `window-vibrancy v0.9.0` backdrop calls (macOS `LiquidGlassOptions`, Windows DWM error fallback & theme refresh, optional Wayland blur), Windows 10 layered fallback, external `DirectComposition` mounting behind WebView2, macOS `WKWebView` glass bridging, IPC synchronization, and in-WebView **Optical Lens** / **Liquid Control** styling. No recipe in this file has a local execution anchor yet; verify on target hosts and record untested platforms honestly in `Known Gaps`.
 - Whenever this guide references `rustyfiles` (MIT) external `DirectComposition` mounting, post-Acrylic corner restoration, or scroll stand-in timing, it carries the exact provenance `observed in a third-party app using patched gpui-pre; not reproduced on upstream GPUI`.
 
-`Last verified: <date> against <link>` marks when an OS or Tauri API contract was checked.
+`Last verified: <date> against <link>` marks when an OS, `window-vibrancy`, or Tauri API contract was checked.
 
-Clean-room notice: no text, code, shaders, or configuration in this file comes from AGPL-3.0 repositories or `NOASSERTION` third-party skill packages. Cross-platform desktop shell and **HyperGlass** architecture patterns are documented clean-room from MIT-licensed `rustyfiles` and `design-atlas` first-party contracts (`ADR-0001`, `ADR-0002`).
+Clean-room notice: no text, code, shaders, or configuration in this file comes from AGPL-3.0 repositories, `CC-BY-SA-4.0` repositories, or `NOASSERTION` third-party skill packages. Cross-platform desktop shell and **HyperGlass** architecture patterns are documented clean-room from MIT-licensed `rustyfiles` and `design-atlas` first-party contracts (`ADR-0001`, `ADR-0002`, `ADR-0013`); universal `WKWebView` / `WebView2` desktop host pitfalls in section 1 are clean-room rewritten with MIT attribution to `joeseesun/qiaomu-macos-dev` (MIT); upstream Rust backdrop APIs cite `tauri-apps/window-vibrancy` `v0.9.0` (Apache-2.0 OR MIT).
 
 ## 1. Scope and project layout
 
-- Applies whenever `signals` reports `tauri` in `frameworks` (detected from root `@tauri-apps/*` npm dependencies, root `Cargo.toml`, root `tauri.conf.json`, or the explicit `src-tauri/Cargo.toml` / `src-tauri/tauri.conf.json` layout).
+- **Universal Tauri loading rule (including opaque apps)**: whenever `signals` reports `tauri` in `frameworks` (detected from root `@tauri-apps/*` npm dependencies, root `Cargo.toml`, root `tauri.conf.json`, or the explicit `src-tauri/Cargo.toml` / `src-tauri/tauri.conf.json` layout), read the universal `WKWebView` / `WebView2` host pitfalls subsection below **before implementation**, whether or not the app requests translucent glass. Keep the Web CSS/Tailwind token layer in [implementation.md](implementation.md) and continue skipping [implementation-gpui.md](implementation-gpui.md).
+- **On-demand material sections**: load sections 2–5 only when the app requests transparent windows, native OS backdrops, or opt-in **HyperGlass**; fully opaque Tauri apps apply section 1 alongside [implementation.md](implementation.md) and section 6 verification.
 - Keep responsibilities cleanly split across the process boundary:
-  - **Rust host (`src-tauri/`)**: real OS build detection, unconditional accessibility/override observers, native window backdrop application, optional Windows external `DirectComposition` **HyperGlass** lifecycle, and authoritative config persistence.
-  - **WebView frontend (`src/`)**: CSS custom-property token layer generated by `design_catalog.py palette`, neutral **Surface Wash** layers, two-pane Settings layout ([desktop-shell-settings.md](desktop-shell-settings.md)), scoped overlay `backdrop-filter`, **Optical Lens**, and **Liquid Control** interactions.
+  - **Rust host (`src-tauri/`)**: real OS build detection, unconditional accessibility/override observers, native window backdrop application (for example via `window-vibrancy v0.9.0` or direct OS APIs), optional Windows external `DirectComposition` **HyperGlass** lifecycle, and authoritative config persistence.
+  - **WebView frontend (`src/`)**: CSS custom-property token layer generated by `design_catalog.py palette`, desktop WebView host hygiene below, neutral **Surface Wash** layers, two-pane Settings layout ([desktop-shell-settings.md](desktop-shell-settings.md)), scoped overlay `backdrop-filter`, **Optical Lens**, and **Liquid Control** interactions.
 - Keep `DESIGN.md` at the project root so both `slop_check.mjs` and the Rust/WebView build read one design contract.
+
+### Universal `WKWebView` / `WebView2` host pitfalls (all Tauri apps)
+
+Clean-room rewritten with MIT attribution to `joeseesun/qiaomu-macos-dev` (MIT); apply to **every** Tauri app (opaque or translucent; runtime behaviour **未验证** on target hosts):
+
+1. **Ban `window.confirm`, `window.alert`, and `window.prompt` -> app-level single-root Promise confirm dialog**:
+   - In macOS `WKWebView`, synchronous browser dialog calls (`window.confirm()`, `window.alert()`, `window.prompt()`) do not display a modal dialog and silently return `false` / `undefined` / `null`, breaking destructive confirmations and user prompts with no runtime exception.
+   - Replace every call site with a single-root, app-level Promise-based confirmation dialog component mounted once at the application root (returning `Promise<boolean>`, using explicit action verbs, supporting `Escape` dismissal, and restoring keyboard focus to the triggering control).
+2. **Prevent click loss under high-frequency state updates**:
+   - Never subscribe sidebars, navigation rails, or persistent toolbars to a whole-store snapshot that re-renders chrome on every streaming token, progress tick, or telemetry frame; use narrow atomic selectors so unrelated updates do not thrash clickable controls.
+   - Never define child components inside a parent component's render function body: every parent re-render allocates a new component identity, forcing React/UI reconcilers to unmount and remount the child DOM node mid-press and silently swallow `click` events.
+3. **Desktop WebView CSS compositing and window-chrome traps**:
+   - Set `overscroll-behavior: none;` on the root scroll container (`html, body`) so macOS `WKWebView` / desktop WebViews do not rubber-band bounce the whole application frame.
+   - Keep macOS custom title-bar `trafficLightPosition` (Rust / `tauri.conf.json` window configuration) and frontend `--toolbar-height` synchronized from one shared single source of truth so window traffic lights stay vertically centered and never collide with toolbar actions.
+   - When an active OS-native backdrop (`Mica`, `Acrylic`, `NSVisualEffectView`, `NSGlassEffectView`, or **HyperGlass**) is enabled, never stack CSS `backdrop-filter` onto main layout containers (double-blurring wastes GPU fill-rate and degrades readability).
+   - Never apply `opacity` (`< 1`) or `filter` on any ancestor of a floating `backdrop-filter` panel or popover: either property establishes an isolated compositing group that breaks the backdrop-filter sampling context behind the floating surface.
+
+Last verified: 2026-12-24 against [qiaomu-macos-dev LICENSE][qiaomu-mit] (MIT attribution; desktop WebView runtime checks **未验证**).
 
 ## 2. Transparent WebView window configuration
 
 To expose native OS materials or **HyperGlass** behind HTML/CSS surfaces without a white or black startup flash (**source** for Tauri v2 window config properties; runtime composition **未验证**):
 
-1. **`tauri.conf.json` window flags**:
+1. **`tauri.conf.json` window flags & `"macOSPrivateApi"` boundary**:
    - Enable `"transparent": true` on the main window entry under `app.windows` so Tauri configures a transparent WebView2 default background (`alpha == 0`) on Windows and clears `WKWebView` opaque background drawing on macOS (**source** for `WindowConfig.transparent`).
-   - Only set `"decorations": false` when implementing the custom `40 px` chrome strip from [desktop-shell-settings.md](desktop-shell-settings.md); mark drag strips with `data-tauri-drag-region` and preserve native caption hit-testing (Windows 11 Snap Layouts) or macOS `"titleBarStyle": "Overlay"` + `"hiddenTitle": true`.
-   - Do not enable undocumented private APIs merely to imitate glass; native `NSVisualEffectView` and macOS 26+ `NSGlassEffectView` are public AppKit classes (**source** for `NSVisualEffectView`).
+   - On macOS, Tauri v2 requires enabling `"macOSPrivateApi": true` at the app configuration level when using transparent `WKWebView` window backgrounds (**source** for Tauri v2 `macOSPrivateApi`). Keep `"macOSPrivateApi"` disabled for opaque Tauri apps and evaluate Mac App Store distribution constraints explicitly before enabling it; native `NSVisualEffectView` and macOS 26+ `NSGlassEffectView` themselves are public AppKit classes (**source** for `NSVisualEffectView`).
+   - **Dark transparent window border tradeoff**: on macOS, a dark full-transparent window (`"transparent": true`) loses the standard macOS light system highlight outer window border, which can let dark windows visually bleed into dark wallpapers; compensate with an intentional `1 px` crisp window hairline or subtle outer stroke token when targeting dark translucent macOS windows (**未验证**).
+   - Only set `"decorations": false` when implementing the custom `40 px` chrome strip from [desktop-shell-settings.md](desktop-shell-settings.md); mark drag strips with `data-tauri-drag-region`, synchronize `trafficLightPosition` with `--toolbar-height` (section 1), and preserve native caption hit-testing (Windows 11 Snap Layouts) or macOS `"titleBarStyle": "Overlay"` + `"hiddenTitle": true`.
 2. **Transparent HTML/body under glass, solid under opaque overrides**:
    - Set `html, body { background: transparent; }` only when translucent glass is active (`:root[data-surface="glass"]:not([data-theme="black"])`).
    - Immediately paint `html, body { background: var(--color-window-bg); }` whenever `[data-surface="opaque"]` or `[data-theme="black"]` is active (High Contrast, Reduce Transparency, Linux, OLED Pure Black, or startup/error fallback).
@@ -52,23 +72,26 @@ To expose native OS materials or **HyperGlass** behind HTML/CSS surfaces without
 }
 ```
 
-Last verified: 2026-12-07 against [Tauri v2 WindowConfig][tauri-window-config].
+Last verified: 2026-12-24 against [Tauri v2 WindowConfig][tauri-window-config] and [Tauri v2 macOSPrivateApi][tauri-macos-private-api].
 
 ## 3. Rust host backdrop wiring by OS tier
 
 Evaluate the four unconditional overrides in [desktop-materials.md](desktop-materials.md) first (High Contrast -> Reduce Transparency -> `theme == "black"` OLED Pure Black -> backdrop/capture failure). Any active override forces `effective_surface = "opaque"` (`alpha == 1.0`) and disables translucency, **HyperGlass**, **Optical Lens**, and **Liquid Control**.
 
+When wiring native backdrops through the official Rust crate **`tauri-apps/window-vibrancy` `v0.9.0`** (tag `window-vibrancy-v0.9.0`, released 2026-12-22, `Apache-2.0 OR MIT`, **source**; all runtime behaviour **未验证**), observe the versioned OS contracts below:
+
 ### Windows 11 (`build >= 22621`)
 
-Detect real OS build via `RtlGetVersion` (never manifest-spoofed `GetVersionEx`) (**source** for `RtlGetVersion`, `DWMWA_SYSTEMBACKDROP_TYPE`, `DWMWA_WINDOW_CORNER_PREFERENCE`, `DWMWA_USE_IMMERSIVE_DARK_MODE`; Tauri runtime wiring **未验证**):
+Detect real OS build via `RtlGetVersion` (never manifest-spoofed `GetVersionEx`) (**source** for `RtlGetVersion`, `DWMWA_SYSTEMBACKDROP_TYPE`, `DWMWA_WINDOW_CORNER_PREFERENCE`, `DWMWA_USE_IMMERSIVE_DARK_MODE`, and `window-vibrancy v0.9.0` `src/windows.rs`; Tauri runtime wiring **未验证**):
 
-- Map `backdrop` through `DwmSetWindowAttribute` on the window `HWND`:
-  - `mica` (Mica) -> `DWMSBT_MAINWINDOW`
-  - `mica_alt` (Mica Alt) -> `DWMSBT_TABBEDWINDOW`
-  - `acrylic` (Acrylic) -> `DWMSBT_TRANSIENTWINDOW`
+- Map `backdrop` through `DwmSetWindowAttribute` (or `window-vibrancy v0.9.0` `apply_mica` / `apply_tabbed` / `apply_acrylic` / `clear_*`) on the window `HWND`:
+  - `mica` (Mica) -> `DWMSBT_MAINWINDOW` (`apply_mica(window, Some(is_dark))`)
+  - `mica_alt` (Mica Alt) -> `DWMSBT_TABBEDWINDOW` (`apply_tabbed(window, Some(is_dark))`)
+  - `acrylic` (Acrylic) -> `DWMSBT_TRANSIENTWINDOW` (`apply_acrylic(window, None)`)
   - `solid` (Solid) -> `DWMSBT_NONE` when `solid_cleartype == true` (full opaque DWM backing for sharper ClearType subpixel text rendering), or retain `DWMSBT_MAINWINDOW` beneath an opaque WebView fill when `solid_cleartype == false` for flicker-free live switches (**未验证**).
   - `hyperglass` (opt-in) -> attach the shared external `DirectComposition` bottom target (`IDCompositionDevice::CreateTargetForHwnd(hwnd, FALSE)`, `topmost = false`) underneath the WebView2 composition visual tree (**source** for `CreateTargetForHwnd`; runtime composition **未验证**, `observed in a third-party app using patched gpui-pre; not reproduced on upstream GPUI`).
-- Sync `DWMWA_USE_IMMERSIVE_DARK_MODE` with resolved `dark` / `black` polarity.
+- **`window-vibrancy v0.8.0+` / `v0.9.0` `DwmSetWindowAttribute()` error propagation**: since `v0.8.0`, `window-vibrancy` propagates non-`S_OK` `DwmSetWindowAttribute()` failures as `Err(Error::Win32Error { api: "DwmSetWindowAttribute", result })` instead of silently ignoring them (**source**). Always match on `Result`—never `.unwrap()`—and fall back immediately to `effective_surface = "opaque"` (or the next supported tier) while surfacing `override_reason` in `AppearanceState` (**未验证**).
+- **Explicit in-app light/dark theme sync & material refresh**: whenever the user switches light/dark theme inside the app (or OS polarity changes), explicitly write `DWMWA_USE_IMMERSIVE_DARK_MODE` for the resolved `dark` / `black` polarity AND re-apply/refresh the active material (`apply_mica(window, Some(is_dark))` / `apply_tabbed(window, Some(is_dark))` or `DwmSetWindowAttribute`) so Mica, Mica Alt, and Acrylic never remain stuck in the previous theme polarity (**source** for `DWMWA_USE_IMMERSIVE_DARK_MODE` calls inside `apply_mica` / `apply_tabbed`; live refresh behaviour **未验证**).
 - After leaving `acrylic`, explicitly restore `DWMWA_WINDOW_CORNER_PREFERENCE = DWMWCP_DEFAULT` on the main window so rounded corners remain consistent (**未验证**, `observed in a third-party app using patched gpui-pre; not reproduced on upstream GPUI`).
 - Honor `menu_material` (`automatic | mica | mica_alt | acrylic | solid | hyperglass`) for popups; over light-mode Acrylic popups, apply the `0.8` near-white **Surface Wash** veil specified in [desktop-materials.md](desktop-materials.md) (**未验证**).
 
@@ -83,16 +106,21 @@ Detect real build `< 22621` via `RtlGetVersion` / `CurrentBuild` registry fallba
 
 ### macOS host vibrancy & glass bridging
 
-Bridge the native AppKit backdrop view directly behind the `WKWebView` content view (**source** for `NSVisualEffectView` and `WKWebView`; Tauri bridging and macOS 26+ `NSGlassEffectView` **未验证**):
+Bridge the native AppKit backdrop view directly behind the `WKWebView` content view (**source** for `NSVisualEffectView`, `WKWebView`, and `window-vibrancy v0.9.0` `src/macos/liquid_glass.rs`; Tauri bridging and macOS 26+/27+ `NSGlassEffectView` runtime behaviour **未验证**):
 
-- **macOS 26+ (`@available(macOS 26, *)`)**: insert `NSGlassEffectView` (`.regular`, window corner radius, `hasShadow = false`) behind `WKWebView`; expose `liquid_glass`, `vibrancy`, and `solid` plus the single `hg_surface` **Surface Wash** slider.
+- **macOS 26+ (`@available(macOS 26, *)`) & `window-vibrancy v0.9.0` `LiquidGlassOptions`**:
+  - Configure `apply_liquid_glass` via the **`LiquidGlassOptions`** builder (`LiquidGlassOptions::new(NSGlassEffectViewStyle::Regular)` with `.content_view(...)`, `.opaque(...)`, `.radius(...)`, `.tint_color(...)`, and `.interactive(...)`) rather than legacy positional arguments (**source**).
+  - **`v0.9.0` default `clipsToBounds` corner clipping**: when `radius > 0.0`, `apply_liquid_glass` automatically enables `glass_view.setClipsToBounds(true)` so undecorated rounded windows no longer leak square corners outside the glass curve (**source**; runtime **未验证**).
+  - **`v0.8.1` `.interactive(true)` (`NSGlassEffectView.effectIsInteractive`) OS gate**: `.interactive(true)` maps to `NSGlassEffectView.effectIsInteractive` and takes effect **only on macOS 27.0+**; on **macOS 26 and earlier** it is silently ignored while the glass effect itself still applies (**source**; runtime **未验证**).
+  - Expose `liquid_glass`, `vibrancy`, and `solid` plus the single `hg_surface` **Surface Wash** slider (`hasShadow = false` when hosting `NSGlassEffectView` directly).
 - **macOS 13–15**: insert `NSVisualEffectView` (`.sidebar` / `.underWindowBackground` for window backing, `.behindWindow`, `.followsWindowActiveState`; `.popover` for popovers) behind `WKWebView`; expose `vibrancy` and `solid` plus `hg_surface`.
 - **Zero `ScreenCaptureKit`**: never link or invoke `ScreenCaptureKit` and never trigger Screen Recording permission prompts on macOS.
 - Hide Windows-only DXGI sliders (`hg_frost`, `hg_tint`, `hg_refraction`, `hg_saturation`, `hg_freeze_behind`) and `menu_material` / `solid_cleartype` via the capability payload from Rust.
 
 ### Linux
 
-- Force `supported_backdrops = ["solid"]`, `effective_surface = "opaque"`, and `alpha == 1.0` across all windows and popups. Hide the backdrop picker, `menu_material`, `solid_cleartype`, and all `hg_*` sliders while keeping `theme` (`system | light | dark | black`) (**未验证**).
+- **Cross-stack portable baseline (unchanged)**: keep `supported_backdrops = ["solid"]`, `effective_surface = "opaque"`, and `alpha == 1.0` across all windows and popups in the cross-stack `AppearanceConfig` contract ([desktop-materials.md](desktop-materials.md), [desktop-shell-settings.md](desktop-shell-settings.md), [sidebar-architecture.md](sidebar-architecture.md), `DA12`, and GPUI Linux). Hide the cross-stack backdrop picker, `menu_material`, `solid_cleartype`, and all `hg_*` sliders while keeping `theme` (`system | light | dark | black`) (**未验证**).
+- **Upstream Tauri host optional extension note (`window-vibrancy v0.9.0`, NOT in `AppearanceConfig`)**: `window-vibrancy v0.9.0` added `apply_wayland_blur` and `clear_wayland_blur` (`src/lib.rs`, `src/linux.rs`) for Wayland compositors advertising the `ext-background-effect-v1` protocol (such as **KDE Plasma 6.8+**), optionally clipped to a `RoundedRect` (**source**; runtime **未验证**). Treat this strictly as an **upstream Tauri host optional extension**: do **not** add Wayland blur to cross-stack `AppearanceConfig.backdrop`, never let it override High Contrast, Reduce Transparency, or OLED Pure Black (`theme == "black"` -> `#000000`, `alpha == 1.0`), and keep GPUI Linux, X11, and non-supporting Wayland sessions strictly on `Opaque` (`Solid`, `alpha == 1.0`) with error fallback to `Opaque` (**未验证**).
 
 ### Host override observers
 
@@ -101,7 +129,7 @@ Subscribe to OS accessibility and appearance changes in Rust and emit an updated
 - Windows: `SystemParametersInfoW(SPI_GETHIGHCONTRAST)` (`HIGHCONTRASTW`), WinRT `UISettings.AdvancedEffectsEnabled`, `SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION)`.
 - macOS: `NSWorkspace.accessibilityDisplayShouldReduceTransparency`, `NSWorkspace.accessibilityDisplayShouldIncreaseContrast`, `NSWorkspace.accessibilityDisplayShouldReduceMotion`, and `effectiveAppearance`.
 
-Last verified: 2026-12-07 against [RtlGetVersion][ms-rtlgetversion], [DwmSetWindowAttribute][ms-dwm-set], [CreateTargetForHwnd][ms-dcomp-target], [SetWindowDisplayAffinity][ms-display-affinity], [NSVisualEffectView][apple-vev], [Tauri v2 Calling Rust][tauri-ipc] and [Tauri v2 Events][tauri-events].
+Last verified: 2026-12-24 against [RtlGetVersion][ms-rtlgetversion], [DwmSetWindowAttribute][ms-dwm-set], [CreateTargetForHwnd][ms-dcomp-target], [SetWindowDisplayAffinity][ms-display-affinity], [NSVisualEffectView][apple-vev], [Tauri v2 Calling Rust][tauri-ipc], [Tauri v2 Events][tauri-events], [window-vibrancy src/lib.rs][wv-lib], [window-vibrancy src/macos/liquid_glass.rs][wv-macos-lg], [window-vibrancy src/windows.rs][wv-windows], [window-vibrancy src/linux.rs][wv-linux] and [window-vibrancy CHANGELOG.md][wv-changelog].
 
 ## 4. Canonical IPC configuration and state synchronization
 
@@ -151,7 +179,7 @@ export interface AppearanceState {
    - Maintain the `0.40–0.70` bar wash floor from [desktop-materials.md](desktop-materials.md) over active glass, and map `hg_surface` on macOS to the asymmetric light/dark wash curves via CSS custom properties (`--surface-wash-panel`, `--surface-wash-chrome`) pushed from `AppearanceState` (**未验证**).
 3. **Scoped CSS `backdrop-filter`**:
    - Apply CSS `backdrop-filter: blur(...) saturate(...)` **only** to floating in-WebView overlays/popovers when `[data-surface="glass"]` is active AND `popups_forced_opaque === false` (for example Win11 Acrylic popovers or macOS glass sheets).
-   - Never apply `backdrop-filter` to every card over an already-composited native Mica / **HyperGlass** / `NSVisualEffectView` window (double-blurring wastes GPU fill-rate and muddies hierarchy), and remove `backdrop-filter` completely under `[data-surface="opaque"]`, `[data-theme="black"]`, or Windows 10 (`popups_forced_opaque === true`).
+   - Never apply `backdrop-filter` to main containers or every card over an already-composited native Mica / **HyperGlass** / `NSVisualEffectView` / `NSGlassEffectView` window (double-blurring wastes GPU fill-rate and muddies hierarchy), never place `opacity` (`< 1`) or `filter` on any ancestor of a floating `backdrop-filter` panel (which breaks the backdrop compositing context; see section 1), and remove `backdrop-filter` completely under `[data-surface="opaque"]`, `[data-theme="black"]`, or Windows 10 (`popups_forced_opaque === true`).
 4. **Optical Lens & Liquid Control styling in WebView CSS** (**未验证**):
    - **Optical Lens**: pair the `3 px` left-edge joined accent pill ([desktop-shell-settings.md](desktop-shell-settings.md)) with a refractive active-row capsule behind the active sidebar/list item. Animate lens position exclusively with `transform: translateY(...)` (never `top`/`height`, never `transition: all`, no overshoot springs). When external Windows **HyperGlass** GPU lenses (`MAX_LENSES = 8`) track WebView DOM bounds, run the `Rest` -> `Moving` (`140 ms` quiet timer) -> `Settling` (`70 ms` cross-fade) stand-in phase machine during scroll/resize (`observed in a third-party app using patched gpui-pre; not reproduced on upstream GPUI`).
    - **Liquid Control**: activate refractive control treatments only under `:root[data-surface="glass"]`:
@@ -175,7 +203,8 @@ export interface AppearanceState {
 2. **Rust & frontend compilation checks**:
    - Run `cargo check --manifest-path src-tauri/Cargo.toml` (or root `Cargo.toml`) and the frontend typecheck/build command.
 3. **Native window visual & behavioral checks** (on real target hosts; mark untested OS tiers as **未验证** in `Known Gaps`):
-   - Verify Light, Dark, OLED Pure Black (`theme = "black"` -> `alpha == 1.0`, `#000000` ground), and Reduce Transparency (`data-surface="opaque"`) transitions without white flash or stuck transparency.
+   - Verify universal `WKWebView` / `WebView2` hygiene (section 1): zero `window.confirm`/`alert`/`prompt` calls (all confirmations route through the single-root Promise dialog), `overscroll-behavior: none` on the root, aligned `trafficLightPosition` vs `--toolbar-height`, and zero dropped clicks on sidebars/toolbars during high-frequency state updates.
+   - Verify Light, Dark, OLED Pure Black (`theme = "black"` -> `alpha == 1.0`, `#000000` ground), and Reduce Transparency (`data-surface="opaque"`) transitions without white flash or stuck transparency; on Windows, confirm in-app light/dark switches refresh both `DWMWA_USE_IMMERSIVE_DARK_MODE` and the active material.
    - Verify narrow-pane collapse (`<= 760 px` left rail -> `52–56 px` icon strip), `< 120 px` setting control wrapping, and closed-expander live search jump-and-highlight ([desktop-shell-settings.md](desktop-shell-settings.md)).
    - On Windows 10 (`build < 22621`): confirm `mica` / `mica_alt` and `menu_material` are hidden, popups remain opaque with `1 px` borders and zero halo, and inline disclosures are visible.
    - On macOS: confirm zero Screen Recording permission prompt and honest `NSGlassEffectView` (macOS 26+) vs `NSVisualEffectView` (macOS 13–15) stratification.
@@ -184,14 +213,17 @@ export interface AppearanceState {
 
 | Domain | Claim scope | Grade | Anchor / provenance |
 | --- | --- | --- | --- |
-| Tauri v2 window & IPC contracts | `WindowConfig.transparent`, `decorations`, `titleBarStyle`, `invoke` commands, and `listen` events | **source** | Official Tauri v2 documentation (links below) |
+| Tauri v2 window & IPC contracts | `WindowConfig.transparent`, `macOSPrivateApi`, `decorations`, `titleBarStyle`, `invoke` commands, and `listen` events | **source** | Official Tauri v2 documentation (links below) |
+| `tauri-apps/window-vibrancy` `v0.9.0` (`window-vibrancy-v0.9.0`, Apache-2.0 OR MIT) | `apply_liquid_glass` via `LiquidGlassOptions` (`content_view`, `opaque`, `radius`, `clipsToBounds` on `radius > 0.0`, `.interactive(true)` / `NSGlassEffectView.effectIsInteractive` macOS 27.0+ only), `v0.8.0+` `DwmSetWindowAttribute()` error propagation (`Error::Win32Error`), `apply_mica` / `apply_tabbed` `DWMWA_USE_IMMERSIVE_DARK_MODE` wiring, and upstream optional Linux `apply_wayland_blur` / `clear_wayland_blur` (`ext-background-effect-v1`, KDE Plasma 6.8+, `RoundedRect`) | **source** | Pinned `tauri-apps/window-vibrancy` `window-vibrancy-v0.9.0` source & `CHANGELOG.md` (links below; runtime **未验证**) |
 | Host OS backdrop & override APIs | `RtlGetVersion`, `DwmSetWindowAttribute`, `DWMWA_SYSTEMBACKDROP_TYPE`, `DWMWA_WINDOW_CORNER_PREFERENCE`, `DWMWA_USE_IMMERSIVE_DARK_MODE`, `IDCompositionDevice::CreateTargetForHwnd`, `SetWindowDisplayAffinity`, `SPI_GETHIGHCONTRAST`, `SPI_GETCLIENTAREAANIMATION`, `UISettings.AdvancedEffectsEnabled`, `NSVisualEffectView`, `WKWebView`, `NSWorkspace` accessibility properties | **source** | Microsoft Learn & Apple Developer Documentation (links below) |
+| Universal `WKWebView` / `WebView2` host pitfalls | Ban `window.confirm`/`alert`/`prompt` -> single-root Promise dialog, high-frequency click-loss prevention (narrow selectors, no inner component definitions), `overscroll-behavior: none`, `trafficLightPosition` vs `--toolbar-height` sync, no double `backdrop-filter` or ancestor `opacity`/`filter` breaking compositing | **未验证** | Clean-room rewritten with MIT attribution to `joeseesun/qiaomu-macos-dev` ([LICENSE][qiaomu-mit]); verify on real macOS/Windows Tauri hosts |
 | External `DirectComposition` mounting, post-Acrylic `DWMWCP_DEFAULT` restore, light-Acrylic `0.8` veil, `140 ms / 70 ms` scroll stand-in | Runtime composition ordering, corner restoration, popup veil, and scroll sync timing | **未验证** | `observed in a third-party app using patched gpui-pre; not reproduced on upstream GPUI` (`rustyfiles`, MIT) |
-| Tauri/WebView runtime recipes | Transparent WebView2/WKWebView bring-up, Win11/Win10/macOS/Linux host wiring, IPC sync, CSS **Surface Wash** / **Optical Lens** / **Liquid Control**, `NSGlassEffectView` bridging, transparent-surface typography/ClearType weight & contrast verification | **未验证** | No local execution anchor yet; verify on target hosts and record untested tiers in `Known Gaps` |
+| Tauri/WebView runtime recipes | Transparent WebView2/WKWebView bring-up, dark transparent macOS border tradeoff, Win11/Win10/macOS/Linux host wiring, `window-vibrancy v0.9.0` runtime calls (including optional Wayland blur), IPC sync, CSS **Surface Wash** / **Optical Lens** / **Liquid Control**, `NSGlassEffectView` bridging, transparent-surface typography/ClearType weight & contrast verification | **未验证** | No local execution anchor yet; verify on target hosts and record untested tiers in `Known Gaps` |
 
-Last verified: 2026-12-07 against [Tauri v2 WindowConfig][tauri-window-config], [Tauri v2 Calling Rust][tauri-ipc], [Tauri v2 Events][tauri-events], [RtlGetVersion][ms-rtlgetversion], [DwmSetWindowAttribute][ms-dwm-set], [CreateTargetForHwnd][ms-dcomp-target], [SetWindowDisplayAffinity][ms-display-affinity] and [NSVisualEffectView][apple-vev].
+Last verified: 2026-12-24 against [Tauri v2 WindowConfig][tauri-window-config], [Tauri v2 macOSPrivateApi][tauri-macos-private-api], [Tauri v2 Calling Rust][tauri-ipc], [Tauri v2 Events][tauri-events], [RtlGetVersion][ms-rtlgetversion], [DwmSetWindowAttribute][ms-dwm-set], [CreateTargetForHwnd][ms-dcomp-target], [SetWindowDisplayAffinity][ms-display-affinity], [NSVisualEffectView][apple-vev], [window-vibrancy src/lib.rs][wv-lib], [window-vibrancy src/macos/liquid_glass.rs][wv-macos-lg], [window-vibrancy src/windows.rs][wv-windows], [window-vibrancy src/linux.rs][wv-linux], [window-vibrancy CHANGELOG.md][wv-changelog] and [qiaomu-macos-dev LICENSE][qiaomu-mit].
 
 [tauri-window-config]: https://v2.tauri.app/reference/config/#windowconfig
+[tauri-macos-private-api]: https://v2.tauri.app/reference/config/#macosprivateapi
 [tauri-ipc]: https://v2.tauri.app/develop/calling-rust/
 [tauri-events]: https://v2.tauri.app/develop/calling-frontend/
 [ms-rtlgetversion]: https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-rtlgetversion
@@ -199,3 +231,9 @@ Last verified: 2026-12-07 against [Tauri v2 WindowConfig][tauri-window-config], 
 [ms-dcomp-target]: https://learn.microsoft.com/en-us/windows/win32/api/dcomp/nf-dcomp-idcompositiondevice-createtargetforhwnd
 [ms-display-affinity]: https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowdisplayaffinity
 [apple-vev]: https://developer.apple.com/documentation/appkit/nsvisualeffectview
+[wv-lib]: https://github.com/tauri-apps/window-vibrancy/blob/window-vibrancy-v0.9.0/src/lib.rs
+[wv-macos-lg]: https://github.com/tauri-apps/window-vibrancy/blob/window-vibrancy-v0.9.0/src/macos/liquid_glass.rs
+[wv-windows]: https://github.com/tauri-apps/window-vibrancy/blob/window-vibrancy-v0.9.0/src/windows.rs
+[wv-linux]: https://github.com/tauri-apps/window-vibrancy/blob/window-vibrancy-v0.9.0/src/linux.rs
+[wv-changelog]: https://github.com/tauri-apps/window-vibrancy/blob/window-vibrancy-v0.9.0/CHANGELOG.md
+[qiaomu-mit]: https://github.com/joeseesun/qiaomu-macos-dev/blob/main/LICENSE

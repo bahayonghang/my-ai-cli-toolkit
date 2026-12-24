@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Row-level contract tests for GPUI v0.3.0 & gpui-kit v1.0.0 motion baseline and cross-stack translation (#168)."""
+"""Row-level contract tests for GPUI v0.3.0 & gpui-kit v1.1.0 motion baseline and cross-stack translation (#168 / #179)."""
 
 from __future__ import annotations
 
@@ -48,13 +48,13 @@ EXPECTED_NEW_URLS = {
     "g-spring": "https://github.com/zed-industries/gpui/blob/v0.3.0/crates/gpui/src/spring.rs",
     "g-anim": "https://github.com/zed-industries/gpui/blob/v0.3.0/crates/gpui/src/elements/animation.rs",
     "g-canvas": "https://github.com/zed-industries/gpui/blob/v0.3.0/crates/gpui/src/elements/canvas.rs",
-    "kit-base-motion": "https://github.com/longbridge/gpui-kit/blob/v1.0.0/crates/base/src/motion.rs",
-    "kit-base-reduce-motion": "https://github.com/longbridge/gpui-kit/blob/v1.0.0/crates/base/src/reduce_motion.rs",
-    "kit-theme-motion": "https://github.com/longbridge/gpui-kit/blob/v1.0.0/crates/component/src/theme/motion.rs",
-    "kit-shimmer": "https://github.com/longbridge/gpui-kit/blob/v1.0.0/crates/component/src/shimmer.rs",
-    "kit-skeleton": "https://github.com/longbridge/gpui-kit/blob/v1.0.0/crates/component/src/skeleton.rs",
-    "kit-spinner": "https://github.com/longbridge/gpui-kit/blob/v1.0.0/crates/component/src/spinner.rs",
-    "kit-motion-docs": "https://github.com/longbridge/gpui-kit/blob/v1.0.0/docs/STYLING-AND-MOTION.md",
+    "kit-base-motion": "https://github.com/longbridge/gpui-kit/blob/v1.1.0/crates/base/src/motion.rs",
+    "kit-base-reduce-motion": "https://github.com/longbridge/gpui-kit/blob/v1.1.0/crates/base/src/reduce_motion.rs",
+    "kit-theme-motion": "https://github.com/longbridge/gpui-kit/blob/v1.1.0/crates/component/src/theme/motion.rs",
+    "kit-shimmer": "https://github.com/longbridge/gpui-kit/blob/v1.1.0/crates/component/src/shimmer.rs",
+    "kit-skeleton": "https://github.com/longbridge/gpui-kit/blob/v1.1.0/crates/component/src/skeleton.rs",
+    "kit-spinner": "https://github.com/longbridge/gpui-kit/blob/v1.1.0/crates/component/src/spinner.rs",
+    "kit-motion-docs": "https://github.com/longbridge/gpui-kit/blob/v1.1.0/docs/STYLING-AND-MOTION.md",
 }
 
 UPSTREAM_V030_MOTION_ROWS = (
@@ -101,7 +101,7 @@ UPSTREAM_V030_MOTION_ROWS = (
     },
 )
 
-GPUI_KIT_V100_MOTION_ROWS = (
+GPUI_KIT_V110_MOTION_ROWS = (
     {
         "name": "gpui_base::motion primitives",
         "key_tokens": (
@@ -117,8 +117,8 @@ GPUI_KIT_V100_MOTION_ROWS = (
             "MotionTransform",
             "Interpolate",
         ),
-        "version": "v1.0.0",
-        "date": "2026-12-22",
+        "version": "v1.1.0",
+        "date": "2026-12-24",
         "urls": (EXPECTED_NEW_URLS["kit-base-motion"], EXPECTED_NEW_URLS["kit-motion-docs"]),
     },
     {
@@ -134,22 +134,22 @@ GPUI_KIT_V100_MOTION_ROWS = (
             "set_reduce_motion_preference",
             "cx.set_reduce_motion",
         ),
-        "version": "v1.0.0",
-        "date": "2026-12-22",
+        "version": "v1.1.0",
+        "date": "2026-12-24",
         "urls": (EXPECTED_NEW_URLS["kit-base-reduce-motion"], EXPECTED_NEW_URLS["kit-motion-docs"]),
     },
     {
         "name": "gpui_component::theme::motion::MotionTokens",
         "key_tokens": ("gpui_component::theme::motion::MotionTokens", "MotionTokens"),
-        "version": "v1.0.0",
-        "date": "2026-12-22",
+        "version": "v1.1.0",
+        "date": "2026-12-24",
         "urls": (EXPECTED_NEW_URLS["kit-theme-motion"], EXPECTED_NEW_URLS["kit-motion-docs"]),
     },
     {
         "name": "Shimmer, Skeleton & Spinner components",
         "key_tokens": ("Shimmer", "ShimmerStyle", "Skeleton", "Spinner"),
-        "version": "v1.0.0",
-        "date": "2026-12-22",
+        "version": "v1.1.0",
+        "date": "2026-12-24",
         "urls": (
             EXPECTED_NEW_URLS["kit-shimmer"],
             EXPECTED_NEW_URLS["kit-skeleton"],
@@ -282,7 +282,8 @@ class GpuiMotionContractTests(unittest.TestCase):
         self.assertEqual(len(stamps), self.gpui_text.count("Last verified: 2"))
         dates = {d for d, _label in stamps}
         self.assertIn("2026-12-16", dates, "historical 2026-12-16 baseline anchors must be preserved")
-        self.assertIn("2026-12-22", dates, "new 2026-12-22 motion anchors must be present")
+        self.assertIn("2026-12-22", dates, "upstream v0.3.0 2026-12-22 motion anchors must be present")
+        self.assertIn("2026-12-24", dates, "refreshed gpui-kit v1.1.0 2026-12-24 anchors must be present")
 
         # Historical run anchors preserved and zero unanchored run claims introduced
         body_1_to_10 = "## 1. " + self.gpui_text.split("## 1. ", 1)[1].split("## 11. ", 1)[0]
@@ -311,20 +312,18 @@ class GpuiMotionContractTests(unittest.TestCase):
             with self.subTest(upstream_no_leak=leaked):
                 self.assertNotIn(leaked, upstream)
 
-    def test_gpui_kit_v100_motion_probe_rows_bind_symbols_version_url_date_and_grade(self) -> None:
+    def test_gpui_kit_v110_motion_probe_rows_bind_symbols_version_url_date_and_grade(self) -> None:
         probe = section_body(self.gpui_text, "## 2. Probe capabilities", "## 3. ")
-        kit = subsection_body(probe, "gpui-kit (`v1.0.0`)")
+        kit = subsection_body(probe, "gpui-kit (`v1.1.0`)")
         rows = parse_markdown_table(kit)
 
-        baseline_rows = [r for r in rows if "Last verified: 2026-12-16 against " in r[4]]
-        new_rows = [r for r in rows if "Last verified: 2026-12-22 against " in r[4]]
-        self.assertGreaterEqual(len(baseline_rows), 9, "all 9 existing 2026-12-16 gpui-kit rows must stay intact")
-        self.assertEqual(len(new_rows), len(GPUI_KIT_V100_MOTION_ROWS))
-        self.assertEqual(len(baseline_rows) + len(new_rows), len(rows))
+        refreshed_rows = [r for r in rows if "Last verified: 2026-12-24 against " in r[4]]
+        self.assertGreaterEqual(len(rows), 17, "gpui-kit v1.1.0 table must retain all 13 prior rows plus 4 v1.1.0 delta rows")
+        self.assertEqual(len(refreshed_rows), len(rows), "all gpui-kit v1.1.0 rows must carry refreshed 2026-12-24 anchors")
 
-        for expected in GPUI_KIT_V100_MOTION_ROWS:
+        for expected in GPUI_KIT_V110_MOTION_ROWS:
             with self.subTest(gpui_kit_row=expected["name"]):
-                self._assert_probe_row_binding(new_rows, expected, table_name="gpui-kit-v1.0.0")
+                self._assert_probe_row_binding(rows, expected, table_name="gpui-kit-v1.1.0")
 
         self.assertIn("cargo metadata", kit)
 
@@ -348,7 +347,7 @@ class GpuiMotionContractTests(unittest.TestCase):
         self.assertIn("Cross-Stack Motion Translation", sec5)
         self.assertNotIn("**run**", sec5)
         self.assertIn("Last verified: 2026-12-16 against ", sec5)
-        self.assertIn("Last verified: 2026-12-22 against ", sec5)
+        self.assertIn("Last verified: 2026-12-24 against ", sec5)
 
         # Required Web <-> GPUI translation tokens, non-portable red lines, and independent hard constraints
         for token in (
@@ -465,7 +464,7 @@ class GpuiMotionContractTests(unittest.TestCase):
             "Skeleton",
             "Spinner",
             "cargo metadata",
-            "Last verified: 2026-12-22 against ",
+            "Last verified: 2026-12-24 against ",
             "未验证",
         ):
             with self.subTest(sec10_token=token):
@@ -476,6 +475,8 @@ class GpuiMotionContractTests(unittest.TestCase):
         for token in (
             "2026-12-16",
             "2026-12-22",
+            "2026-12-24",
+            "v1.1.0",
             "spring.rs",
             "with_spring",
             "with_animations",

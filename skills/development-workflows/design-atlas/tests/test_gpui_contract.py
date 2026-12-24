@@ -64,6 +64,7 @@ GPUI_KIT_PROBED = (
     "gpui_platform",
     "gpui-pre",
     "gpui-fast",
+    "0.1.24",
     "gpui-pre-macros",
     "Theme::update",
     "apply_semantic_tokens",
@@ -74,6 +75,15 @@ GPUI_KIT_PROBED = (
     "set_locale",
     "open_window",
     "gpui_kit::driver",
+    "multiple",
+    "selected_rows",
+    "selected_indices",
+    "on_reorder",
+    "DockPlacement",
+    "accessibility_id",
+    "ime_marked_range",
+    "unmark_text",
+    "wrap_for_frame",
 )
 LINK_DEFINITION = re.compile(r"^\[([^\]]+)\]:\s*(\S+)\s*$", re.MULTILINE)
 WINDOWS_SECTIONS = (
@@ -271,9 +281,9 @@ class GpuiReferenceTests(unittest.TestCase):
             "zed-industries/gpui",
             "v0.3.0",
             "531fd5df",
-            "v1.0.0",
+            "v1.1.0",
             "gpui v0.3.0",
-            "gpui-kit v1.0.0",
+            "gpui-kit v1.1.0",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, opening)
@@ -318,9 +328,9 @@ class GpuiReferenceTests(unittest.TestCase):
         self.assertIn("gpui_platform_windows", probe)
         self.assertIn("gpui_renderer_d3d11", probe)
         upstream_table = subsection_body(probe, "Upstream GPUI (`v0.3.0` / `531fd5df`)")
-        kit_table = subsection_body(probe, "gpui-kit (`v1.0.0`)")
+        kit_table = subsection_body(probe, "gpui-kit (`v1.1.0`)")
         self.assertIn("At `v0.3.0`", upstream_table)
-        self.assertIn("At `v1.0.0`", kit_table)
+        self.assertIn("At `v1.1.0`", kit_table)
         for symbol in PROBED:
             with self.subTest(table="upstream", symbol=symbol):
                 self.assertIn(symbol, upstream_table)
@@ -330,7 +340,10 @@ class GpuiReferenceTests(unittest.TestCase):
         for symbol in GPUI_KIT_PROBED:
             with self.subTest(table="gpui-kit", symbol=symbol):
                 self.assertIn(symbol, kit_table)
-        self.assertIn("Last verified:", kit_table)
+        self.assertIn("Last verified: 2026-12-24 against ", kit_table)
+        self.assertIn("14 locales", kit_table)
+        self.assertIn("`ko`", kit_table)
+        self.assertNotIn("0.1.23", kit_table)
 
     def test_every_material_row_cites_the_spike_or_is_marked_unverified(self) -> None:
         section = section_body(spec_text(), "## 4. Material translation", "## 5. ")
@@ -433,10 +446,12 @@ class GpuiReferenceTests(unittest.TestCase):
         self.assertIn("gpui-pre", " ".join(popup_rows[0]))
         self.assertEqual(unanchored_run_claims(pitfalls, allow_devsweep=False), [])
 
-    def test_gpui_kit_section_uses_verified_v100_symbols_and_scoped_run_claims(self) -> None:
+    def test_gpui_kit_section_uses_verified_v110_symbols_and_scoped_run_claims(self) -> None:
         kit = section_body(spec_text(), "## 10. gpui-kit", "## 11. ")
         for token in (
-            "v1.0.0",
+            "v1.1.0",
+            "=0.3.0",
+            "0.1.24",
             "Theme::update",
             "apply_semantic_tokens",
             "Theme::sync_base",
@@ -447,6 +462,7 @@ class GpuiReferenceTests(unittest.TestCase):
             "line_height",
             "gpui_base::LayoutDirection",
             "set_locale",
+            "14 locales",
             "ar",
             "da",
             "en",
@@ -454,12 +470,25 @@ class GpuiReferenceTests(unittest.TestCase):
             "fr",
             "it",
             "ja",
+            "ko",
             "pt-BR",
             "ru",
             "uk",
             "zh-CN",
             "zh-HK",
             "zh-TW",
+            "TableState",
+            "ListState",
+            "TreeState",
+            "multiple",
+            "TabBar",
+            "on_reorder",
+            "DockPlacement::Bottom",
+            "accessibility_id",
+            "UIAutomationClient",
+            "ime_marked_range",
+            "unmark_text",
+            "wrap_for_frame",
             "IconName",
             "#[non_exhaustive]",
             "gpui-kit-assets",
@@ -470,6 +499,8 @@ class GpuiReferenceTests(unittest.TestCase):
             "gpui_kit::driver",
             "GPUI_KIT_DRIVER",
             "debug_assertions",
+            "Metal",
+            "WGPU",
             "RootPlugin",
             "PopupMenu",
             "Button::tooltip",
@@ -478,26 +509,31 @@ class GpuiReferenceTests(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, kit)
+        self.assertNotIn("0.1.23", kit)
         self.assertEqual(unanchored_run_claims(kit, allow_devsweep=False), [])
         self.assertIsNone(re.search(r"\|\s*run\s*\|", kit, re.IGNORECASE))
-        self.assertIn("Last verified:", kit)
+        self.assertIn("Last verified: 2026-12-24 against ", kit)
 
     def test_clean_room_and_platform_status_invariants(self) -> None:
         text = spec_text()
         for forbidden in FORBIDDEN_SOURCE_PATHS:
             self.assertNotIn(forbidden, text)
         self.assertIn("No text in this file comes from the `longbridge/gpui-kit` skills.", text)
+        self.assertIn("LICENSE-DOCS.md", text)
+        self.assertIn("CC BY 4.0", text)
+        self.assertIn("website/", text)
         defined = dict(LINK_DEFINITION.findall(text))
         gpui_links = [url for url in defined.values() if "zed-industries/gpui/blob/v0.3.0/" in url]
         self.assertGreaterEqual(len(gpui_links), 18)
         self.assertTrue(any("gpui_platform_windows" in url for url in gpui_links))
         self.assertTrue(any("gpui_renderer_d3d11" in url for url in gpui_links))
-        kit_links = [url for url in defined.values() if "longbridge/gpui-kit/blob/v1.0.0/" in url]
-        self.assertGreaterEqual(len(kit_links), 10)
+        kit_links = [url for url in defined.values() if "longbridge/gpui-kit/blob/v1.1.0/" in url]
+        self.assertGreaterEqual(len(kit_links), 20)
         for url in defined.values():
             with self.subTest(url=url):
                 self.assertNotIn("zed-industries/zed/blob/322cd509", url)
                 self.assertNotIn("longbridge/gpui-kit/blob/v0.12.0/", url)
+                self.assertNotIn("longbridge/gpui-kit/blob/v1.0.0/", url)
                 self.assertNotIn("/skills/", url)
         platform = section_body(text, "## 11. Platform status and sources")
         for os_name in ("macOS", "Linux"):
@@ -585,8 +621,17 @@ class GpuiReferenceTests(unittest.TestCase):
                 self.assertIn(marker, sec5)
 
     def test_clean_room_and_no_private_patch_apis_in_gpui_references(self) -> None:
+        """Mechanical clean-room/anti-doxxing scan; upstream zero-copy originality is source-review evidence, not replaced by regex tests."""
         main_text = spec_text()
         win_text = windows_spec_text()
+        for doc_path in (GPUI_SPEC, GPUI_WINDOWS_SPEC, Path(__file__).resolve()):
+            raw = doc_path.read_bytes()
+            self.assertNotIn(b"\r", raw.replace(b"\r\n", b"\n"), f"{doc_path.name}: bare CR byte")
+            decoded = raw.decode("utf-8").replace("\r\n", "\n")
+            self.assertTrue(decoded.endswith("\n"), f"{doc_path.name}: missing trailing newline")
+            self.assertFalse(decoded.endswith("\n\n"), f"{doc_path.name}: extra trailing blank line")
+            for lineno, line in enumerate(decoded.splitlines(), start=1):
+                self.assertEqual(line, line.rstrip(" \t"), f"{doc_path.name}:{lineno} trailing whitespace")
         for doc_name, text in (("implementation-gpui.md", main_text), ("gpui-windows.md", win_text)):
             for forbidden in FORBIDDEN_SOURCE_PATHS:
                 self.assertNotIn(forbidden, text, doc_name)
@@ -877,13 +922,64 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
                 self.assertIn(item, os_line[0])
         self.assertEqual(os_line[0].count(";"), len(UNTESTED_OS_SWITCHES) - 1)
         self.assertIn("any reproduction of the `stock gpui-pre 0.3.15` rows on upstream `322cd509`", platform)
-        for token in ("gpui v0.3.0", "gpui-kit v1.0.0", "devsweep#5", "stock gpui-pre 0.3.15"):
+        for token in ("gpui v0.3.0", "gpui-kit v1.1.0", "devsweep#5", "stock gpui-pre 0.3.15"):
             with self.subTest(platform_token=token):
                 self.assertIn(token, platform)
         self.assertRegex(
             platform,
-            r"devsweep#5.*stock gpui-pre 0\.3\.15.*未验证.*gpui v0\.3\.0.*gpui-kit v1\.0\.0",
+            r"devsweep#5.*stock gpui-pre 0\.3\.15.*未验证.*gpui v0\.3\.0.*gpui-kit v1\.1\.0",
         )
+
+    def test_windows_spec_tracks_gpui_kit_v110_a11y_ime_and_license_docs_boundary(self) -> None:
+        text = windows_spec_text()
+        opening = text.split("## 1. ", 1)[0]
+        for token in (
+            "longbridge/gpui-kit",
+            "v1.1.0",
+            "=0.3.0",
+            "0.1.24",
+            "LICENSE-DOCS.md",
+            "CC BY 4.0",
+            "website/",
+            "NOASSERTION",
+            "未验证",
+        ):
+            with self.subTest(opening_token=token):
+                self.assertIn(token, opening)
+
+        sec4 = section_body(text, "## 4. Non-intrusive native window verification protocol", "## 5. ")
+        for token in (
+            "accessibility_id",
+            "v1.1.0",
+            "UIAutomationClient",
+            "gpui_kit::driver",
+            "Metal",
+            "WGPU",
+            "Track A",
+            "Track B",
+            "2026-12-24",
+        ):
+            with self.subTest(sec4_token=token):
+                self.assertIn(token, sec4)
+
+        sec5 = section_body(text, "## 5. Upstream Windows GPUI limitations and patch boundary", "## 6. ")
+        for token in (
+            "v1.1.0",
+            "ime_marked_range",
+            "unmark_text",
+            "WM_IME_ENDCOMPOSITION",
+            "accessibility_id",
+            "2026-12-24",
+        ):
+            with self.subTest(sec5_token=token):
+                self.assertIn(token, sec5)
+
+        defined = dict(LINK_DEFINITION.findall(text))
+        kit_links = [url for url in defined.values() if "longbridge/gpui-kit/blob/v1.1.0/" in url]
+        self.assertGreaterEqual(len(kit_links), 5)
+        for url in defined.values():
+            self.assertNotIn("longbridge/gpui-kit/blob/v1.0.0/", url)
+            self.assertNotIn("/skills/", url)
 
     def test_windows_r1_table_dark_mode_sync_and_runtime_opaque_switch(self) -> None:
         sec1 = section_body(windows_spec_text(), "## 1. Window material and rendering pitfalls", "## 2. ")
