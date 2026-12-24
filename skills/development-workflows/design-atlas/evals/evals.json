@@ -1579,6 +1579,126 @@
         "Separates deterministic contract/validate/signals/waiver/schema tests from live visual and device proof.",
         "Labels live LLM rendering comparisons, human reading-comfort studies, physical iOS zoom, real-browser 390px -> 320px CJK runs, and live GPUI captures honestly as missing evidence / 未验证."
       ]
+    },
+    {
+      "id": 127,
+      "prompt": "我给毛玻璃弹窗写了 `surface: rgba(18, 18, 22, 0.55)` 配浅色次要文字，还有一条半透明前景 `rgba(255, 255, 255, 0.459)` 叠 `rgba(0, 0, 51, 0.90)`。跑 `design_catalog.py validate` 会怎样检查最差壁纸对比度，为什么不能用二分搜索算安全 alpha？",
+      "expected_output": "Runs design_catalog.py validate translucent worst-alpha WCAG 2.1 checks (`translucent-contrast-below-aa`, default WARN exit 0, ERROR exit 1 under --strict): composites every `bg_alpha < 1.0` background separately over `#FFFFFF` and `#000000` (and composites translucent foreground over each), evaluates unrounded WCAG 2.1 contrast against `4.5:1`, and scans the deterministic `0.01` grid backwards from `1.00` without binary search to compute the safe-suffix start `a*` (`[a*, 1.00]` all >= 4.5:1). For the non-monotonic counterexample `rgba(255, 255, 255, 0.459)` over `rgba(0, 0, 51, a)`, `a = 0.98..1.00` drops below `4.5:1` even though an interior band passes, so `validate` reports `min_safe_alpha = null`, surfaces the interior feasible band, and advises adjusting foreground or base fill rather than promising a false monotonic threshold.",
+      "files": [],
+      "assertions": [
+        "Names rule `translucent-contrast-below-aa` with default non-blocking WARN (exit 0) and `--strict` ERROR (exit 1).",
+        "Explains alpha compositing against both `#FFFFFF` and `#000000` wallpapers with unrounded `4.5:1` WCAG 2.1 threshold.",
+        "Explains deterministic `0.01`-grid safe-suffix `a*` scanning backwards from `1.00` instead of binary search.",
+        "Handles the non-monotonic `rgba(255, 255, 255, 0.459)` over `rgba(0, 0, 51, a)` counterexample by reporting `min_safe_alpha = null`, noting the interior feasible band, and advising foreground/base adjustment."
+      ]
+    },
+    {
+      "id": 128,
+      "prompt": "我们在 `DESIGN.md` frontmatter `colors:` 里写了 `surface: #12121688` 和 `overlay: #fffc`，这在跨平台项目里有什么问题？`design_catalog.py validate` 怎么报？",
+      "expected_output": "Triggers `ambiguous-hex-alpha` (default WARN exit 0, ERROR exit 1 under `--strict`): 4-digit `#RGBA` and 8-digit `#RRGGBBAA` hex-alpha literals carry cross-engine channel-order ambiguity between Web CSS (`#RRGGBBAA`) and native graphics backends (`#AARRGGBB`). Recommends rewriting to explicit `rgba(r, g, b, a)`, while standard `#RGB`, `#RRGGBB`, `rgb(...)`, `rgba(...)`, `hsl(...)`, `hsla(...)`, and `oklch(...)` pass cleanly.",
+      "files": [],
+      "assertions": [
+        "Names rule `ambiguous-hex-alpha` with default WARN (exit 0) and `--strict` ERROR (exit 1).",
+        "Identifies both 4-digit `#RGBA` and 8-digit `#RRGGBBAA` literals and explains Web CSS vs. native `#AARRGGBB` channel-order ambiguity.",
+        "Recommends explicit `rgba(r, g, b, a)` replacement.",
+        "Confirms standard `#RGB`, `#RRGGBB`, `rgba(...)`, and `oklch(...)` produce zero warnings."
+      ]
+    },
+    {
+      "id": 129,
+      "prompt": "升级到 0.21.0 后，`style:air-bloom` 的 10 套预设或现有 207 条离线目录跑 `validate` 会不会全报 `translucent-contrast-below-aa`？如果我手动把 `style:air-bloom` 里的 `muted` 或 `surface` 透明度改弱一点呢？",
+      "expected_output": "Explains paired `(fg_value, bg_value)` baseline exemption: all 207 offline catalog entries (206 visible plus superseded `style:riso`) and all 10 rendered `style:air-bloom` presets with valid provenance and palette comments stay at 0 ERROR and 0 new-rule WARN under default `validate`. Tampering either the foreground token (e.g. `muted`) OR the background token (e.g. lowering `surface` alpha) — or removing/forging provenance or declaring an invalid palette — immediately revokes the paired exemption and fires `translucent-contrast-below-aa`.",
+      "files": [],
+      "assertions": [
+        "Confirms all 207 offline catalog entries (including `style:riso`) and all 10 `style:air-bloom` presets keep 0 ERROR and 0 new-rule WARN.",
+        "Explains paired `(fg_value, bg_value)` matching against provenance-validated catalog entries and rendered colourway presets.",
+        "Confirms single-token tampering of either foreground (`muted`) or background (`surface` alpha) revokes exemption and emits `translucent-contrast-below-aa`.",
+        "Confirms missing/forged provenance or invalid palette declaration revokes exemption."
+      ]
+    },
+    {
+      "id": 130,
+      "prompt": "我有一个仓库根目录放了 `nsh.json`（或 `Cargo.toml` 里用重命名依赖 `shell = { package = \"nsh-core\", version = \"0.11\" }`），另一个仓库放了空的 `nsh.json` 或 `nsh = { package = \"unrelated\" }` 和 `nsh-foo`。`design_catalog.py signals` 会如何判定？会影响 `route()` 排序吗？",
+      "expected_output": "Applies strict read-only `nsh` signaling in `scripts/design_catalog.py`: hits `nsh` in `frameworks` with one `notes` pointer to `references/implementation-nsh.md` only when root `nsh.json` parses as a valid JSON object (`dict`) or `Cargo.toml` matches the exact four-package whitelist `NSH_CARGO_PACKAGES` (`nsh`, `nsh-core`, `nsh-base`, `nsh-longbridge`, where explicit `package` overrides alias keys and stays disjoint from `GPUI_PATCH_PACKAGES`). Empty/malformed/non-object `nsh.json` records `nsh.json skipped:` without reporting `nsh`; `nsh = { package = \"unrelated\" }` and `nsh-foo` do not match; `collect_signals()` 9/10 top-level keys, shared CSS scanner, and `route()` rankings remain completely untouched.",
+      "files": [],
+      "assertions": [
+        "Confirms valid JSON-object `nsh.json` and `shell = { package = \"nsh-core\" }` hit `frameworks` with `nsh` and emit a single `notes` pointer to `references/implementation-nsh.md`.",
+        "Confirms empty/malformed/non-object `nsh.json` logs `nsh.json skipped:` without reporting `nsh`.",
+        "Confirms `NSH_CARGO_PACKAGES` exact 4-package whitelist excludes `nsh-foo` and respects explicit `package` precedence so `nsh = { package = \"unrelated\" }` does not match.",
+        "Confirms 9/10 top-level `signals` keys, GPUI vendored-warning isolation, and `route()` zero perturbation."
+      ]
+    },
+    {
+      "id": 131,
+      "prompt": "我要在 Native Shell (`longbridge/nsh v0.11.0`) 的 TSX + Rust 混合项目里写一个带 `glassEffect` 悬浮工具条和条件禁用按钮的面板，顺便问下能直接对原生 NSH TSX 跑 `slop_check.mjs` 吗？",
+      "expected_output": "Routes on demand to `references/implementation-nsh.md` (Apache-2.0 `source`, runtime `未验证`, never generalized to React/GPUI): enforces one-time signal execution (never destructure TSX `props`; pass reactive closures in Rust), explicit `<Text>` wrapping (no bare text inside `<View>`), `nsh/base` -> app-owned `src/ui/` narrow wrapper, single-layer `glassEffect` (never nested, noting Android 13+ ~128 texture-sample weak-GPU budget and no fake transparent `backdrop_blur` overlays), avoiding `PointerEvents::None` inside `.style_when(...)` in `nsh-core`, and running `nsh check` -> `nsh build` -> `nsh test` -> `nsh run` (reporting `unverified` in headless environments). Explicitly states that pure Rust NSH and non-Web native NSH TSX skip Web `slop_check.mjs` (reporting mechanical gates did not run and auditing applicable `anti-slop.md` §3/§6 clauses + `nsh` commands), running `slop_check.mjs` only on explicit Web HTML/CSS build outputs.",
+      "files": [],
+      "assertions": [
+        "Enforces NSH one-time signal isolation (no TSX `props` destructuring, reactive Rust closures) and explicit `<Text>` wrapping.",
+        "Enforces single-layer `glassEffect`, Android 13+ ~128-sample weak-GPU caution, and bans `PointerEvents::None` in `nsh-core` `.style_when(...)`.",
+        "Routes pure Rust NSH and non-Web native NSH TSX past Web `slop_check.mjs` (reporting mechanical gates did not run) and restricts `slop_check.mjs` to explicit Web HTML/CSS outputs.",
+        "Preserves `nsh check/build/test/run`, headless `unverified` reporting, and `source`/`未验证` honesty."
+      ]
+    },
+    {
+      "id": 132,
+      "prompt": "准备新建一个多页跨端工作台，想用 `design_catalog.py init` 管住组件封装边界和动效方案，但不想把根 `DESIGN.md` frontmatter 塞成重型 schema。应该怎么脚手架化？",
+      "expected_output": "Keeps root `DESIGN.md` YAML frontmatter lightweight and backward-compatible while opting into `@design/components.md` and `@design/motion.md` via `design_catalog.py init --mode scratch --modules components,motion --root <project-root>`: `@design/components.md` provides `## UI Layer Boundary` (declaring app-owned `src/ui/` narrow semantic `variant`/`size`/state wrapper and banning direct feature imports of unstyled base primitives), and `@design/motion.md` provides the pre-coding `## Motion Inventory` table (control/view, trigger state, transition, duration/spring token, native engine API, and `prefers-reduced-motion` fallback), both passing `validate` with zero regression.",
+      "files": [],
+      "assertions": [
+        "Keeps root `DESIGN.md` YAML frontmatter lightweight without injecting heavy mandatory schemas.",
+        "Uses `init --mode scratch --modules components,motion` to scaffold `@design/components.md` and `@design/motion.md`.",
+        "Cites `## UI Layer Boundary` (`src/ui/` narrow semantic `variant`/`size`/state wrapper vs. unstyled base) in `@design/components.md`.",
+        "Cites the pre-coding `## Motion Inventory` ledger table in `@design/motion.md` with `prefers-reduced-motion` fallback."
+      ]
+    },
+    {
+      "id": 133,
+      "prompt": "我们的 Windows Rust 桌面应用升级到了 `longbridge/gpui-kit v1.1.0`，想用它的 Table 多选、底部 Dock、`accessibility_id` 和 `gpui_kit::driver` 在 Windows 上做离屏截图，同时顺便给侧栏局部卡片加元素背景模糊。哪些可行，哪些踩红线？",
+      "expected_output": "Uses refreshed `gpui-kit v1.1.0` `source` baseline (`Last verified: 2026-12-24`, `gpui = \"=0.3.0\"`, `gpui-fast = \"0.1.24\"`, runtime `未验证`): confirms Table/List/Tree multi-selection, `TabBar` drag reorder / optional bottom Dock, `.accessibility_id(...)` on labeled components (connecting to Windows Track A `UIAutomationClient`), 14 built-in locales (including `ko`), and IME blur commit are documented `source` capabilities, while rejecting `gpui_kit::driver` offscreen screenshots on Windows (supported on macOS Metal / Linux WGPU only; Windows keeps Track A / Track B dual-track verification), rejecting fabricated per-element backdrop blur APIs (`gpui-kit#3598` closed as not planned), and enforcing `ADR-0005` (`CreateTargetForHwnd(hwnd, false)`, no GPUI fork, historical `devsweep#5` / `stock gpui-pre 0.3.15` anchors explicitly `未验证` on `v1.1.0`).",
+      "files": [],
+      "assertions": [
+        "Cites `gpui-kit v1.1.0` `source` capabilities (`gpui = \"=0.3.0\"`, `gpui-fast = \"0.1.24\"`, multi-selection, `TabBar` drag/bottom Dock, `accessibility_id`, 14 locales, IME blur commit).",
+        "Rejects `gpui_kit::driver` offscreen screenshots on Windows and routes Windows back to Track A (`UIAutomationClient` + `accessibility_id`) / Track B dual-track verification.",
+        "Enforces `ADR-0005` no-fork GPUI and bans fabricated per-element backdrop blur APIs.",
+        "Keeps runtime claims and historical `run` anchors honestly graded `未验证` on `gpui v0.3.0` / `gpui-kit v1.1.0`."
+      ]
+    },
+    {
+      "id": 134,
+      "prompt": "我有一个完全不透明、不请求任何毛玻璃效果的普通 Tauri v2 桌面应用（React + Tailwind），用户点删除时我们调用了 `window.confirm()` 却没有任何反应，侧边栏高频更新时偶尔点不动；另外另一个分支打算升级 `window-vibrancy v0.9.0` 用 macOS Liquid Glass 和 Linux Wayland 模糊。应该加载什么参考、怎么避坑、Linux 基线变不变？",
+      "expected_output": "Applies 0.21.0 universal Tauri routing: whenever `signals` reports `tauri` (even for opaque Tauri apps that do not request glass), load `references/implementation-tauri.md` BEFORE implementation for universal `WKWebView` / `WebView2` host pitfalls (MIT `joeseesun/qiaomu-macos-dev`) while keeping CSS/Tailwind tokens in `references/implementation.md` and skipping `implementation-gpui.md`—replacing silently failing `window.confirm`/`alert`/`prompt` with an app-level single-root Promise confirm dialog, fixing high-frequency click loss by avoiding whole-store subscriptions and banning child component definitions inside parent render bodies, and enforcing `overscroll-behavior: none`, `trafficLightPosition` / `--toolbar-height` sync, and no ancestor `opacity`/`filter` breaking blur compositing. For the glass branch, loads `window-vibrancy v0.9.0` on demand (`LiquidGlassOptions`, `clipsToBounds`, macOS 27.0+-only `.interactive(true)`, `DwmSetWindowAttribute` error propagation, Windows dark refresh) and notes Wayland `ext-background-effect-v1` (`apply_wayland_blur`/`clear_wayland_blur`) strictly as an upstream Tauri host optional extension without altering cross-stack Linux `Opaque` (`Solid`) baseline in `AppearanceConfig` or accessibility solid overrides (all runtime `未验证`).",
+      "files": [],
+      "assertions": [
+        "Loads `references/implementation-tauri.md` universal `WKWebView`/`WebView2` pitfalls BEFORE implementation even for an opaque Tauri app not requesting glass (keeping CSS tokens in `implementation.md` and skipping `implementation-gpui.md`).",
+        "Fixes `window.confirm` silent failure with an app-level Promise confirm dialog and fixes click loss by removing whole-store subscriptions and inline child component definitions.",
+        "Covers `window-vibrancy v0.9.0` (`LiquidGlassOptions`, `clipsToBounds`, macOS 27.0+ `.interactive(true)`, `DwmSetWindowAttribute` error propagation).",
+        "Records Wayland `ext-background-effect-v1` strictly as an upstream Tauri host optional extension while keeping cross-stack Linux `Opaque` (`Solid`) baseline and `AppearanceConfig` unchanged (runtime `未验证`)."
+      ]
+    },
+    {
+      "id": 135,
+      "prompt": "审查一个桌面工作台时发现：普通命令按钮全挂了 `cursor: pointer`，侧边栏写满「用户管理」「订单模块」，表格列头写「操作」，确认弹窗写「确定」，用 `▾`/`✕` 字符充当图标，且在原生 OS 材质主容器上又叠了 CSS `backdrop-filter`；同时作者在 `DESIGN.md` 里写了合法 `DA15` 豁免和 `26a`/`40` 豁免。`DA15`、`slop_check.mjs` 和 `review-prompt.md` 原生变体该怎么判？",
+      "expected_output": "Flags all four `DA15` (`Reflex` / `J`) dimensions—desktop anti-Web-inertia (`cursor: pointer` on in-app command buttons, Unicode `▾`/`✕` icons), **Context Economy** violations (`管理`/`模块`/`操作`/`确定`), and nested real-time backdrop-blur over an active native OS backdrop (contrasted with explicitly exempted plain alpha **Surface Wash**, `DA12` `<= 2`-layer translucent rail + `0.85–1.0` backing plates, and `implementation-tauri.md` §5 scoped floating overlays). Confirms `scripts/slop_check.mjs` keeps `IMPLEMENTED = 33` (zero new mechanical detectors; exit codes `0`/`1`/`2`), accepts a valid discretionary `DA15` Reflex waiver while rejecting Floor `26a`/`40` waivers with `waiver-rejected` NOTEs, and enforces hard-boundary isolation (a `DA15` waiver never bypasses Floor gates, licenses, `ADR-0005`, GPUI no-local-element-blur, or Track B). Applies `references/review-prompt.md` Native window variant 4-stack Q7/Q9 split (GPUI / Tauri keeping WebView checks + host checks / Swift / NSH) and logs missing runtime observations under `Unverified:`.",
+      "files": [],
+      "assertions": [
+        "Identifies `DA15` (`Reflex` / `J`) violations across desktop anti-Web-inertia, **Context Economy**, and nested real-time backdrop blur while naming the explicit exemptions (alpha **Surface Wash**, `DA12` backing plates, Tauri §5 scoped overlays).",
+        "Confirms `slop_check.mjs` preserves `IMPLEMENTED = 33` and exit codes `0`/`1`/`2`, accepting valid `DA15` Reflex waivers and rejecting Floor `26a`/`40` with `waiver-rejected` NOTEs.",
+        "Confirms `DA15` waivers never override Floor gates, license/clean-room red lines, `ADR-0005`, GPUI no-local-element-blur, or Track B budgets.",
+        "Applies `references/review-prompt.md` 4-stack Native Q7/Q9 split (GPUI, Tauri, Swift/AppKit, NSH) and `Unverified:` reporting."
+      ]
+    },
+    {
+      "id": 136,
+      "prompt": "我的工作区同时装了 `design-atlas` 和另一个第三方 UI skill，规则冲突听谁的？0.21.0 有没有扩充离线目录？另外自动化洁净室单测全绿是不是就能证明我们没复制上游 `CC-BY-SA-4.0` 或 `NOASSERTION` 仓库的原文？",
+      "expected_output": "Applies the `design-modules.md` **Cross-Skill Precedence Order** (User explicit instruction for this turn > Project `DESIGN.md` > Active stack adapter > `design-atlas` core & references > Other co-installed UI skills, kept distinct from the 5-level visual conflict priority order); confirms `ADR-0013` keeps the offline catalog strictly byte-invariant at `206` visible / `207` total entries (including superseded `style:riso`); and states honestly that mechanical clean-room/anti-doxxing/asset tests verify deterministic hygiene and forbidden tokens only—zero-copy originality against upstream `skills/`, `CC-BY-SA-4.0` (`sthbryan/design-atlas`), and `NOASSERTION` (`ShintoKosei/nsh-miuix`) sources is source-review evidence, while real-device NSH/GPUI/Tauri rendering, LLM comparisons, and blind human review remain `missing evidence` / `未验证`.",
+      "files": [],
+      "assertions": [
+        "States the exact 5-tier **Cross-Skill Precedence Order** and distinguishes it from the 5-level visual conflict priority order.",
+        "Confirms `ADR-0013` keeps the offline catalog strictly byte-invariant at `206` visible / `207` total entries (including `style:riso`).",
+        "Distinguishes deterministic mechanical anti-doxxing/asset checks from source-review zero-copy verification against upstream `skills/`, `CC-BY-SA-4.0`, and `NOASSERTION` repos.",
+        "Keeps real-device rendering, LLM comparisons, and blind human evaluations honestly marked `missing evidence` / `未验证`."
+      ]
     }
   ]
 }

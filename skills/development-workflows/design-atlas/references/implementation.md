@@ -14,7 +14,7 @@ Read the project before you write code:
 | CSS-in-JS (styled-components, Emotion, MUI, Chakra)              | the library's theme object                                                             |
 | Component library with its own tokens (shadcn/ui, Ant Design)    | map DESIGN.md roles onto the library's token names; do not run two parallel token sets |
 | GPUI (`signals` reports `gpui` in `frameworks`)                  | one Rust token module; follow [implementation-gpui.md](implementation-gpui.md)         |
-| Tauri / WebView (`signals` reports `tauri` in `frameworks`)      | keep the web CSS/Tailwind token layer above; load [implementation-tauri.md](implementation-tauri.md) on demand for native window backdrop (skip `implementation-gpui.md`) |
+| Tauri / WebView (`signals` reports `tauri` in `frameworks`)      | keep the web CSS/Tailwind token layer above; load [implementation-tauri.md](implementation-tauri.md) before implementation for universal `WKWebView`/`WebView2` host pitfalls (and on demand for native window backdrop; skip `implementation-gpui.md`) |
 | macOS Swift / AppKit (`signals` reports `swift-appkit`)           | AppKit/SwiftUI native token layer; follow [implementation-macos.md](implementation-macos.md) |
 | Native Shell / NSH (`signals` reports `nsh` in `frameworks`)     | single semantic token module / `src/ui/` narrow layer; follow [implementation-nsh.md](implementation-nsh.md) (skip `implementation-gpui.md`) |
 | Other native or UI frameworks                                    | the platform's theme or style resource file                                            |
