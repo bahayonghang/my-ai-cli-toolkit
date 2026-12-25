@@ -574,12 +574,19 @@ design_catalog.py palette <id> [--root DIR] [--prompt TEXT] [--palette ...] [--f
     - `palette --format css`: works for both `airy-glass` (no AI-slop replacement comment) and `semantic-ink` (includes preset source + 10-item AI-slop replacement comment) with `:root`, `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ... } }`, and `:root[data-theme="dark"]`. On any gate failure, **stdout is strictly empty**, stderr prints full diagnostics (gate IDs with `dark ` prefix, fg/bg, ratio, min), and exit code is `1` so shell redirection never overwrites a CSS file with broken tokens.
   - Per-preset provenance & license archive: every preset records `source` (`kind`, `repo`, `commit`, `palette_file`, `license`, `license_file`, `adoption`, plus `upstream_roles` / `adapted_roles` when adapted). Upstream MIT licenses are archived verbatim under `assets/catalog/LICENSES/<name>.LICENSE` and verified by tests.
 
+- Fourth dial engine `air-bloom` contract (design-atlas 0.19.0, `ADR-0011`):
+  - Roles: 15 per mode (`canvas`, `bloom-start`, `bloom-mid`, `bloom-core`, `surface`, `surface-solid`, `surface-muted`, `border-subtle`, `control-edge`, `ink`, `muted`, `on-accent`, `accent-fill`, `accent-text`, `accent-wash`), written as 30 YAML keys in `colors:` (`<role>` + `<role>-dark`) and rewritten strictly by `(mode, role)` key name.
+  - Presets & curated-only selection (`model == "air-bloom"`): 10 curated soft-mist presets (`glacier-mist` default, `peach-cloud`, `sakura-silk`, `citrus-sun`, `wisteria-air`, `matcha-dew`, `coral-dawn`, `honey-champagne`, `lagoon-breeze`, `rose-quartz`) with representative hue anchors separated by `>= 15° > match_degrees (12°)`. `--palette hue:<0-359>` exits `2` with zero writes; under `--palette auto`, a chromatic brand accent outside `12°` falls through to bilingual domain keywords, then `glacier-mist`.
+  - Gates: 17 unrounded WCAG 2.2 AA gated pairs + 2 reported pairs per mode (`34` gated + `4` reported across Light and Dark) compositing `surface` over `{canvas, bloom-start, bloom-mid, bloom-core}` and `surface-muted` over those sheets, plus opaque `surface-solid` and `accent-wash` checks; `ink-bloom-worst` and `border-subtle-surface` are reported only.
+  - Managed blocks & fail-closed `--format css`: `_render_air_bloom` regenerates 5 managed blocks (`colourway`, `colourway-dark`, `tokens-css`, `contrast`, `contrast-dark`); `palette style:air-bloom --palette <preset> --format css` emits Light/Dark custom properties, `--bg-air-bloom`, and reduced-transparency/high-contrast opaque fallbacks (strictly empty stdout + stderr diagnostics + exit `1` on any gate failure).
+  - Clean-room provenance & Gate `2a` parity: every preset records `source` (`kind: "first-party"`, `license: "MIT"`, `adoption: "color-stops-only"`). Declaring `gradient` / `柔雾渐变` and all stop hexes in frontmatter `colors:` triggers `slop_check.mjs` `DECLARED['2a']` automatically without altering `slop_check.mjs`.
+
 ### 4. Validation & Error Matrix
 
 | Input | Result |
 | --- | --- |
 | `--palette` not `auto`, a preset name, or `hue:0`–`hue:359` | exit 2, nothing written |
-| `--palette hue:<0-359>` on curated-only `semantic-ink` entry (`style:ink-paper`) | exit 2, nothing written |
+| `--palette hue:<0-359>` on curated-only `semantic-ink` entry (`style:ink-paper`) or `air-bloom` entry (`style:air-bloom`) | exit 2, nothing written |
 | `--palette` or `--prompt` on an entry with no dial | exit 2, nothing written |
 | Chosen colourway fails a gate in either group, or a `palette:` marker is missing | exit 1, nothing written. stderr names each failed gate; a dark one as `dark <id>` |
 | `palette --format text\|json` on a colourway that fails a gate in either group | The report is still printed; exit 1, with the same names on stderr |
@@ -699,7 +706,7 @@ backup_existing(root)         # only after every check passed
 
 ## Scenario: design-atlas Design Contract CLI (init, validate, slop_check NOTE)
 
-Source: `design-atlas` 0.13.0 (`#127`–`#131`), extended in 0.14.0 (`#135`–`#138`), 0.16.0 (`#144`–`#147`, ADR-0006), and 0.17.0 (`#154`–`#157`, ADR-0008). Pure-stdlib contract engine in
+Source: `design-atlas` 0.13.0 (`#127`–`#131`), extended in 0.14.0 (`#135`–`#138`), 0.16.0 (`#144`–`#147`, ADR-0006), 0.17.0 (`#154`–`#157`, ADR-0008), 0.18.0 (`#166`–`#170`, ADR-0010), 0.20.0 (`#171`–`#175`, ADR-0012), and 0.21.0 (`#176`–`#181`, ADR-0013). Pure-stdlib contract engine in
 `skills/development-workflows/design-atlas/scripts/design_doc.py`, wired through
 `scripts/design_catalog.py`, plus non-blocking contract metadata `NOTE`s in
 `scripts/slop_check.mjs`.
@@ -790,10 +797,36 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
     - `init --mode capture` preserves captured non-4px CSS spacing variables
       verbatim for `validate --check-drift` parity and appends a `spacing-grid:`
       reminder to both `notes` and `omitted`.
+  - **Non-blocking typography structure checks & `<bdi>` tolerance (`0.20.0`, `ADR-0012`)**:
+    - `design_catalog.py validate` (via `design_doc.validate_design_file()`) adds
+      three non-blocking `WARN` rules (escalated to `ERROR` only under `--strict`)
+      over structured `typography` `fontSize`/`font-size` and `lineHeight`/`line-height`
+      tokens (supporting `{group.key}` resolution; skipping plain font-family maps
+      and non-evaluable expressions such as `clamp()`, `calc()`, `em`, `%`, `vw`):
+      `typography-fixed-line-height` (explicit length/`%` line-height; unitless and
+      `normal` pass), `typography-scale-inversion` (inverted static `px`/`rem` scale
+      using Web `1rem = 16px` across `display`/`hero` > `h1`–`h4` > `body`/`body-md`/`base`/`text-base`),
+      and `typography-body-floor` (body aliases `< 14px`; `14px`/`0.875rem` pass).
+    - Per-token baseline exemption against the provenance-matched catalog entry keeps
+      all `207` catalog entries (`206` visible + superseded `style:riso`) at `0 ERROR`
+      and `0 WARN` across the three new typography rules while preserving existing
+      legitimate warnings on `brand:mistral.ai` and `brand:claude`; tampering a single
+      upstream token immediately revokes its exemption.
+    - `HTML_TAGS` in `scripts/design_doc.py` includes `"bdi"` so bare `<bdi>` / `</bdi>`
+      in `DESIGN.md` prose produces zero `unresolved-placeholder` warnings.
+  - **Non-blocking translucent worst-alpha WCAG 2.1 & ambiguous hex-alpha checks + companion stub upgrades (`0.21.0`, `ADR-0013`)**:
+    - `design_doc.validate_design_file()` (via `design_catalog.py validate`) removes the `bg_alpha < 1.0` skip in `_check_contrast` and adds `translucent-contrast-below-aa` (`WARN` default, `ERROR` under `--strict`): for every `CONTRAST_PAIRS` pair with `0 <= bg_alpha < 1.0`, composite the background over `#FFFFFF` and `#000000` (applying foreground alpha over each composite when present), compare the unrounded worst ratio against `4.5:1`, and scan the deterministic `0.01` grid from `ceil(bg_alpha * 100) / 100` through `1.00` backwards from `1.00` (no binary search) to report `min_safe_alpha` (safe suffix `a*` where `[a*, 1.00]` all pass, or `null` when `1.00` fails, surfacing any interior `feasible_alpha_bands` such as `rgba(255, 255, 255, 0.459)` on `rgba(0, 0, 51, a)`).
+    - `ambiguous-hex-alpha` (`WARN` default, `ERROR` under `--strict`) flags 4-digit `#RGBA` and 8-digit `#RRGGBBAA` literals in frontmatter `colors:`, advising explicit `rgba(r, g, b, a)`.
+    - Paired `(fg_value, bg_value)` baseline exemption matches provenance-validated catalog entries and rendered colourway presets (including all 10 `style:air-bloom` presets) so all `207` entries and presets stay at `0 ERROR` and `0` new-rule `WARN`, while tampering either foreground or background or forging/invalidating provenance/palette revokes exemption immediately.
+    - `design_catalog.py init --mode scratch --modules components,motion` keeps root `DESIGN.md` frontmatter lightweight while upgrading `design/components.md` (`## UI Layer Boundary`) and `design/motion.md` (`## Motion Inventory`).
+  - **Strict read-only `nsh` signaling & `DA15` judged-only parity (`0.21.0`, `ADR-0013`)**:
+    - `design_catalog.py signals` adds `NSH_SPEC = "references/implementation-nsh.md"` and `NSH_CARGO_PACKAGES = frozenset({"nsh", "nsh-core", "nsh-base", "nsh-longbridge"})` (strictly disjoint from `GPUI_PATCH_PACKAGES`, `CARGO_FRAMEWORKS`, and `TAURI_CARGO_PACKAGES`, with explicit Cargo `package` field overriding alias keys) plus strict root `nsh.json` JSON-object validation (malformed/empty/non-object files record `nsh.json skipped: ...` without reporting `"nsh"`), keeping 9/10 top-level keys, shared CSS scanner, non-NSH `notes`, and `route()` unchanged.
+    - `DA15` (`Reflex` / `J`) is registered solely in `references/anti-slop.md` and `scripts/slop_check.mjs` `TIERS` / `CLASSES` (`IMPLEMENTED = 33`, exit codes `0`/`1`/`2` unchanged; `da15-waiver` locks valid `DA15` acceptance paired with Floor `26a`/`40` rejection), while `references/review-prompt.md` splits Native Q7/Q9 across GPUI, Tauri, Swift/AppKit, and NSH, and pure Rust / non-Web native NSH TSX skips Web `slop_check.mjs`.
   - **Unrounded WCAG 2.x reuse**: `_check_contrast` reuses `palette.over`,
     `palette.contrast`, and `palette.TEXT_MIN` (`4.5`) with unrounded comparison
-    over light and `-dark` foreground/background pairs (skipping translucent
-    backgrounds).
+    over light and `-dark` foreground/background pairs (opaque pairs emit
+    `contrast-below-aa`, while translucent backgrounds `0 <= bg_alpha < 1.0`
+    route to `translucent-contrast-below-aa` against `#FFFFFF` and `#000000`).
   - **General upstream prose-typo downgrade**: when a `DESIGN.md` carries a
     `<!-- design-atlas: entry=<id>; source=... -->` provenance comment matching
     an offline catalog entry, any dangling `{group.token}` body reference that
@@ -801,7 +834,7 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
     `upstream-token-ref` (`WARN`) so all 205 catalog entries pass `validate`
     with exit `0`, while user-introduced dangling references remain
     `dangling-token-ref` (`ERROR`).
-- **`slop_check.mjs` non-blocking `NOTE` & `DA9`/`DA10`/`DA11`/`DA12` registration contract**:
+- **`slop_check.mjs` non-blocking `NOTE` & `DA9`/`DA10`/`DA11`/`DA12`/`DA13` registration contract**:
   `readContractNotes(design)` inspects parsed `DESIGN.md` frontmatter and emits
   `NOTE` findings (`gate: "contract"`, `tier: "note"`, `grade: "NOTE"`) with
   `rule: "design-omitted"` for non-empty `omitted` lists and
@@ -824,7 +857,44 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   33 mechanical gates; exit codes `0` / `1` / `2` unchanged; no new `validate`
   sidebar rule), validated by `tests/fixtures/slop/da12-waiver/` (clean HTML +
   `DESIGN.md` with `<= 3` waivers accepting `DA12` and rejecting Floor `40` and
-  `46a` with exactly 2 `waiver-rejected` `NOTE`s).
+  `46a` with exactly 2 `waiver-rejected` `NOTE`s). In `0.18.0` (`ADR-0010`),
+  `DA13` (third-party motion-library integration hygiene, **Motion Frequency
+  Gate**, and JS reduced-motion guard) extends the identical judged-only parity
+  contract: registered strictly in `TIERS` (`"reflex"`) and `CLASSES` (`"J"`)
+  with zero mechanical detectors (`IMPLEMENTED` stays at 33 mechanical gates;
+  exit codes `0` / `1` / `2` unchanged), explicitly scoping manual `DA13`
+  waivers to discretionary motion choices while keeping Tier 3 non-commercial /
+  Pro license limits, `ADR-0005` no-fork GPUI, Track B `<= 1` idle frame / `60s`
+  budgets, and all Floor gates (`10a`, `15`, `27`, `33`, `48`) non-waivable and
+  independently enforced, validated by `tests/fixtures/slop/da13-waiver/` (clean
+  HTML + `DESIGN.md` with `<= 3` waivers accepting `DA13` and rejecting Floor
+  `27` and `48` with exactly 2 `waiver-rejected` `NOTE`s). In `0.18.0`,
+  `design_catalog.py signals` also emits one read-only `notes` hint pointing to
+  `references/motion-libraries.md` (`MOTION_LIBRARIES_SPEC`) when
+  `components.json` or `package.json` (`dependencies`/`devDependencies`)
+  declares `motion`, `framer-motion`, `gsap`, `@radix-ui/*`, `@base-ui/*`, or
+  `@base-ui-components/*`, while strictly preserving the 9 top-level keys of
+  `collect_signals()` and no-`--prompt` CLI (plus the 10th `prompt` key when
+  `--prompt` is non-empty), keeping non-motion `notes` identical, and leaving
+  `DEP_HINTS`, `FRAMEWORKS`, and `route()` scoring untouched. In `0.20.0`
+  (`ADR-0012`), `DA14` (typography system, mixed-script **Orphan-Unit Binding**,
+  and `<= 200 KB` Web font hygiene) extends the identical judged-only parity
+  contract: registered strictly in `TIERS` (`"reflex"`) and `CLASSES` (`"J"`)
+  with zero mechanical detectors (`IMPLEMENTED` stays at 33 mechanical gates;
+  exit codes `0` / `1` / `2` unchanged), explicitly scoping manual `DA14` waivers
+  and `references/review-prompt.md` contract-declaration allowance rules away
+  from commercial Webfont licensing/clean-room red lines, Windows GPUI
+  DirectWrite two-weight constraints (`400`/`600` only, keeping `DA11` metrics
+  at `400`), Tier 3/`ADR-0005`/Track B, and all Floor gates, validated by
+  `tests/fixtures/slop/da14-waiver/` (accepting valid `DA14` while rejecting
+  Floor `48` and `55a` with 2 `waiver-rejected` `NOTE`s). Also in `0.20.0`,
+  `design_catalog.py signals` runs an isolated bounded read-only Web font /
+  typography probe (`TYPOGRAPHY_SYSTEM_SPEC = "references/typography-system.md"`
+  covering `@fontsource/*`, `@fontsource-variable/*`, `@tailwindcss/typography`,
+  comment-stripped `@font-face` in scanned CSS, and a separate 24-file / 128 KB
+  comment-stripped Web template scan for `next/font` and external font hosts)
+  emitting through `notes` only without altering the shared CSS scanner budget,
+  9/10 top-level keys, or `route()` scoring.
 
 ### 4. Exit-Code Matrix
 
@@ -848,17 +918,27 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   `validate --check-drift` with 0 `token-drift`).
 - `tests/slop_check.test.mjs`: `design-omitted` and `design-status` non-blocking
   `NOTE` findings in text and `--json` output with exit `0` preserved, plus
-  `DA9`, `DA10`, `DA11`, and `DA12` `TIERS`/`CLASSES` parity, zero new detectors
-  (`IMPLEMENTED` stays 33), `tests/fixtures/slop/da10-da11-waiver/` and
-  `tests/fixtures/slop/da12-waiver/` Reflex waiver acceptance paired with
-  unwaivable Floor `40`/`46a` rejection, and inline waiver edge cases.
+  `DA9`, `DA10`, `DA11`, `DA12`, and `DA13` `TIERS`/`CLASSES` parity, zero new
+  detectors (`IMPLEMENTED` stays 33), `tests/fixtures/slop/da10-da11-waiver/`,
+  `tests/fixtures/slop/da12-waiver/`, and `tests/fixtures/slop/da13-waiver/`
+  Reflex waiver acceptance paired with unwaivable Floor `27`/`40`/`46a`/`48`
+  rejection, and inline waiver edge cases.
 - `tests/test_design_modules_contract.py`, `tests/test_spacing_gestalt_contract.py`,
   `tests/test_information_hierarchy_contract.py`,
   `tests/test_sidebar_architecture_contract.py`,
+  `tests/test_motion_libraries_contract.py`, `tests/test_gpui_motion_contract.py`,
+  `tests/test_da13_contract.py`,
   `tests/test_release_0130_contract.py`, `tests/test_release_0140_contract.py`,
   `tests/test_release_0150_contract.py`, `tests/test_release_0160_contract.py`,
-  & `tests/test_release_0170_contract.py`:
-  1+5, spacing-gestalt, information-hierarchy, and sidebar-architecture
-  reference reachability, `SKILL.md` / `README.md` / `agents/interface.yaml` /
-  `evals.json` (`1..104`, ID `37` verbatim) release locks, 205/206 catalog
-  byte-invariance hashes, and clean-room scan.
+  `tests/test_release_0170_contract.py`, & `tests/test_release_0180_contract.py`:
+  1+5, spacing-gestalt, information-hierarchy, sidebar-architecture,
+  motion-libraries, GPUI `v0.3.0`/`v1.0.0` row-bound motion probe, and `DA13`
+  contracts, `SKILL.md` / `README.md` / `agents/interface.yaml` /
+  `evals.json` (`1..112`, canonical baseline `1..104` digest + ID `37` verbatim)
+  release locks, and clean-room scan.
+- `tests/test_air_bloom_palette.py` and `tests/test_release_0190_contract.py`:
+  all 10 `style:air-bloom` presets (`340` gated pairs across Light/Dark), exact original 3-stop hex preservation, anchor circular separation `> match_degrees (12°)`, disjoint non-generic bilingual keywords, curated-only `hue:<0-359>` exit `2` with zero writes, fail-closed `--format css` empty stdout on gate failure, `apply` / `render` round-trip and `validate --strict` 0-error pass across all 10 presets, `slop_check.mjs` `DECLARED['2a']` auto-waiver on `wisteria-air` / `rose-quartz` paired with undeclared purple-blue failure, exact `10 x 2 x 15 = 300` token parity + `slop_check.mjs` exit `0` on `assets/reference/air-bloom/index.html`, and `0.19.0` entrypoint/evals (`1..112` digest + `113..118`)/`ADR-0011`/clean-room release locks.
+- `tests/test_typography_system_contract.py`, `tests/test_typography_cross_stack_contract.py`, `tests/test_da14_contract.py`, `tests/test_design_validate.py` (`0.20.0` CLI typography rules, `<bdi>`, all `207` catalog entries), `tests/slop_check.test.mjs` (`DA14` + `da14-waiver`), and `tests/test_release_0200_contract.py`:
+  `ADR-0012` & 4 glossary terms, single-source `references/typography-system.md` & 5 sibling pointers + Restyle order, isolated `signals` Web font probe (`TYPOGRAPHY_SYSTEM_SPEC`) with zero shared-CSS/route perturbation, real CLI `design_catalog.py validate` 3 typography `WARN`/`--strict` rules + `<bdi>` + `207`-entry baseline exemption + tampered-token revocation, GPUI/Windows GPUI (`400`/`600` & `DA11` `400`)/Tauri/macOS cross-stack alignment, `DA14` judged-only parity (`IMPLEMENTED = 33`), narrowed `review-prompt.md` + `Unverified` slot + Native Q7/Q9 sync, `da14-waiver`, relaxed `0.18.0`/`0.19.0` release locks, and `0.20.0` entrypoint/README `## 命令` (`206`/`207`)/evals (`1..118` digest + `119..126`)/`206`/`207` catalog byte-invariance/clean-room locks.
+- `tests/test_nsh_and_governance_contract.py`, `tests/test_design_validate.py` & `tests/test_design_init.py` (`0.21.0` translucent worst-alpha WCAG 2.1 + `0.01`-grid safe-suffix / non-monotonic反例 + `ambiguous-hex-alpha` + paired `(fg, bg)` `207`/10-preset exemption + `UI Layer Boundary`/`Motion Inventory` stubs), `tests/test_gpui_contract.py` / `tests/test_gpui_motion_contract.py` / `tests/test_desktop_materials.py` / `tests/test_desktop_signals_stacks.py` (`gpui-kit v1.1.0`, `window-vibrancy v0.9.0`, Wayland optional extension note, universal Tauri `WKWebView` pitfalls), `tests/test_da13_contract.py` / `tests/test_da14_contract.py` / `tests/test_da15_contract.py` / `tests/slop_check.test.mjs` (`DA15`, tightened checklist slicing + negative `DA14` deletion test, `da15-waiver`, 4-stack Native Q7/Q9 split), and `tests/test_release_0210_contract.py`:
+  `ADR-0013` & 4 glossary terms, relaxed `0.15.0`/`0.20.0` locks, `0.21.0` entrypoint (`description <= 1024`, universal Tauri entry relaxation, NSH `slop_check.mjs` split), `README.md` `qiaomu-meta` 6-precedent ledger, evals `1..126` canonical digest + `127..136`, `206`/`207` byte-invariance, and full in-skill + out-of-skill tracked-file hygiene & clean-room scans.

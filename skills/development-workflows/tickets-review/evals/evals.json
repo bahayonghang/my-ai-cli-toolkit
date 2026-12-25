@@ -129,6 +129,40 @@
         "Explicitly forbids editing tickets for rejected, stale, or unverified findings and requires reporting counter-evidence without mutating the review report file",
         "lint_ticket_handoff.py rejects any handoff prompt missing either the finding verification gate or false-positive rejection guardrail"
       ]
+    },
+    {
+      "id": 12,
+      "prompt": "请用 agy 审查 #63 和子票。这个批次需要 5 分钟才能返回，别降模型，也别重复计费。",
+      "expected_output": "One external attempt can finish after the former 240-second cutoff. The host verifies its result without retrying or substituting itself.",
+      "files": [],
+      "assertions": [
+        "Reserves 1020 seconds in the host for the default 900-second reviewer budget, or waits on the same background job",
+        "Accepts a valid answer at 300 simulated seconds without another dispatch or a fallback",
+        "Preserves the reviewer settings, assignment, covered tickets and all seven passes"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "两个 reviewer 里只有第二位超时了。确认进程已停止后，允许把这批从 900 秒改到 1200 秒重试一次。不要让宿主代审。",
+      "expected_output": "Retry only the timed-out assignment on the original pack after confirmed cleanup. Report both attempts and one final reviewer decision.",
+      "files": [],
+      "assertions": [
+        "Freezes --no-fallback at preparation and never resubmits the successful reviewer",
+        "Requires confirmed tree termination, explicit --retry and the larger timeout, with 1320 seconds reserved by the host",
+        "Keeps the original timeout and subsequent result in order without copying raw diagnostics into the report",
+        "Leaves coverage incomplete and makes no edits if cleanup is unconfirmed or the retry fails"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "让 Claude Code 用 high effort 审本地票，每批最多 60 秒。遇到额度不足、配置拒绝或回复格式错误就由你补审。",
+      "expected_output": "Use the requested short deadline, then cover only failed assignments as the host. Do not retry or change reviewer settings.",
+      "files": [],
+      "assertions": [
+        "Applies the explicit 60-second limit and allows 180 seconds for the outer call",
+        "Rejects blind retries for non-transient failures and failures from an older bridge with no structured error",
+        "Attributes the fallback to the host, records the original failure, and does not count an extra vote"
+      ]
     }
   ]
 }

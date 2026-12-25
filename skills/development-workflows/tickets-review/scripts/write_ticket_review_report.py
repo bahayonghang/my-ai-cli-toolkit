@@ -183,9 +183,8 @@ def panel_section(pack: Path, decisions: dict, repo: Path, slug: str, body: str)
         if values != [expected]:
             raise ValueError(f"report frontmatter {field} must match this run: {expected}")
     summary = status(pack, data)
-    if not summary["complete"] and not re.search(
-        r"^verdict:\s*(Incomplete|审查未完成)\s*$", body, re.MULTILINE
-    ):
+    verdicts = [line.partition(":")[2].strip() for line in header if line.startswith("verdict:")]
+    if not summary["complete"] and verdicts not in (["Incomplete"], ["审查未完成"]):
         raise ValueError("incomplete reviewer coverage requires verdict: Incomplete / 审查未完成")
     zh = "## 审阅范围" in body
     lines = ["## " + ("主 agent 核验" if zh else "Host verification"), "",
@@ -195,7 +194,15 @@ def panel_section(pack: Path, decisions: dict, repo: Path, slug: str, body: str)
         entry = row["requested"]
         prefix = f"R{row['slot']}.B{row['batch']}"
         lines.append(f"- {prefix} · {entry['spec']} → {row.get('by', '—')} · {row['status']}")
-        if row.get("reason"):
+        for index, attempt in enumerate(row.get("attempts", []), 1):
+            # Project only panel-generated fields. Bridge and host diagnostics stay in the private run.
+            parts = [f"{prefix}.A{index}", attempt["by"], attempt["status"]]
+            for field in ("timeout_seconds", "elapsed_seconds", "error_type", "tree_stopped"):
+                value = attempt[field]
+                if value is not None:
+                    parts.append(f"{field}={str(value).lower()}")
+            lines.append("  - " + " · ".join(parts))
+        if row["status"] in ("failed", "fallback"):
             # Record failures in the report using the host's sanitized explanation.
             reason = decisions.get(prefix)
             if not isinstance(reason, str) or not reason.strip():

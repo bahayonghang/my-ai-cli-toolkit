@@ -14,6 +14,18 @@ _Avoid_: template, preset, boilerplate
 A deterministic palette-switching mechanism attached to a **Design Language Entry** that selects or derives light and dark (and optionally OLED black) colour groups gated by automated WCAG contrast checks.
 _Avoid_: skin, theme pack, swatch list
 
+**Air Bloom**:
+The curated-only soft-mist multi-stop gradient **Colourway Dial** model (`style:air-bloom`) pairing an **Atmospheric Bloom Layer** with a **Protective Sheet Floor** and hue-calibrated WCAG 2.2 AA accents across Light and Dark modes.
+_Avoid_: neon mesh, raw gradient background, pastel theme pack
+
+**Atmospheric Bloom Layer**:
+The background multi-blob radial gradient plane composed strictly from declared `canvas` and three bloom stops (`bloom-start`, `bloom-mid`, `bloom-core`) that carries visual atmosphere as the view's sole chromatic **Focal Budget** surface.
+_Avoid_: decorative backdrop, random gradient fill
+
+**Protective Sheet Floor**:
+The translucent or opaque-fallback content surface (`0.78` alpha upgrading to `1.0` solid under reduced transparency or high contrast) composited over an **Atmospheric Bloom Layer** so body text, secondary copy, and form control edges maintain worst-case WCAG 2.2 AA contrast even over high-chroma bloom cores.
+_Avoid_: glass card, white overlay hack
+
 ### Desktop Surfaces & Materials
 
 **System Backdrop**:
@@ -113,6 +125,60 @@ _Avoid_: pill counter, badge everything, bubble count
 **Translucent Rail Wash**:
 The minimum semi-opaque surface veil applied to a general CSS `backdrop-filter` translucent sidebar (`0.76–0.84` alpha in light mode, `0.76–0.86` alpha in dark mode, paired with moderate `blur(20–28px) saturate(130–160%)` and opaque fallbacks under reduced transparency or high contrast) so text, tree guides, and selection cues remain readable over arbitrary backgrounds.
 _Avoid_: raw blur, naked glass, frosted opacity
+
+### Motion Libraries & Cross-Stack Translation
+
+**Motion Library Tier**:
+The three-level license and risk classification governing third-party Web motion libraries—Tier 1 pure OSI MIT sources preferred first, Tier 2 end-product-free non-pure-OSI sources permitted for final sites and apps but never repackaged as competing libraries, and Tier 3 non-commercial ML models or paid Pro blocks explicitly excluded from silent adoption.
+_Avoid_: animation pack list, free component directory, open-source bundle
+
+**Motion Frequency Gate**:
+An interaction-frequency filter evaluated before adding any UI motion (`100+/day` instantaneous zero motion, `tens/day` ultra-restrained micro-feedback, `occasional` standard transitions, and `rare / AI-waiting` expressive purposeful motion) requiring every animated element to name an explicit functional purpose.
+_Avoid_: animation speed preference, motion vibe, flourish rule
+
+**Post-Install Token Sanitation**:
+The mandatory six-step cleanup executed immediately after installing a third-party motion component—stripping raw hex values, framework stock palettes, and duplicated dark-mode overrides back onto the project's **Design Contract** tokens, enforcing paired CSS and JS reduced-motion guards, eliminating layout-property and `transition-all` animations, preserving immediate focus rings and accessible names, and removing undeclared showcase glows or gradients.
+_Avoid_: quick theme tweak, CSS cleanup, restyle pass
+
+**Cross-Stack Motion Translation**:
+The honest mapping of Web interaction motion patterns onto native desktop engine primitives (such as GPUI analytical springs, lifecycle presence wrappers, and bounded canvas animations) paired with explicit non-portable boundaries for WebGL shaders, SVG gooey filters, element-level backdrop blur, and 3D CSS perspective transforms.
+_Avoid_: 1:1 animation port, web effect clone, shader rewrite
+
+### Typography Systems & Mixed-Script Readability
+
+**Modular Type Scale**:
+A density-calibrated typographic size ratio ladder (`1.067–1.414`, such as `1.067–1.125` for dense data workbenches, `1.200` for standard product UI, and `1.250–1.333` for editorial or marketing views) that bundles each semantic text role into one coherent `(size, line-height, weight)` decision instead of ad-hoc sizes.
+_Avoid_: arbitrary font sizes, type dump, magic type scale
+
+**Measured-vs-Preferred Typography**:
+The triage separation between objective, verifiable typographic violations (such as fixed-unit line-height, cramped multi-line leading, thin weights below `18px`, mobile `< 16px` input auto-zoom, missing real font faces, or raw low-level CSS font-tag overrides) and subjective aesthetic preferences (such as pairing, ratio choice, or tracking), which are reported only when contradicting the project's **Design Contract** and never used to turn an audit into a redesign.
+_Avoid_: font taste, typography score, blanket redesign
+
+**Fluid Convergence Guard**:
+The responsive sizing invariant restricting fluid `clamp()` expressions (always anchored with a `rem` base term to preserve user text zoom) to top-level display or hero headings while holding body copy and adjacent small tiers at fixed sizes so intermediate viewports never converge or invert adjacent type steps.
+_Avoid_: fluid everything, raw vw sizing, uniform clamp
+
+**Orphan-Unit Binding**:
+Localized non-breaking binding between numerals and their immediately attached short units, currencies, or status suffixes (such as `299 元` or `10 kg`) in mixed CJK/Latin layouts so narrow viewports (`390px → 320px`) keep numeral and unit together without resorting to global `word-break: keep-all`, hardcoded line breaks, or manual inter-script spaces.
+_Avoid_: global keep-all, manual spacing hack, hard line break
+
+### Cross-Engine UI Governance & Translucent Hygiene
+
+**UI Layer Boundary**:
+The structural separation between an unstyled behavioral primitive base and an application-owned visual wrapper layer that exposes only semantic variants, sizes, states, and slots, preventing feature views from importing unstyled base primitives directly or fabricating clickable containers for standard controls.
+_Avoid_: raw primitive imports, inline component styling, clickable div
+
+**Translucent Contrast Floor**:
+The worst-case WCAG 2.1 contrast check that composites a translucent surface against both pure white and pure black wallpapers so body and secondary copy remain legible over any desktop backdrop, paired with a deterministic safe-suffix minimum opacity when one exists.
+_Avoid_: average wallpaper contrast, assumed dark backdrop, visual opacity guess
+
+**Motion Inventory**:
+An opt-in pre-coding ledger of animated controls and views—recording trigger state, geometric or optical transition, duration or spring token, engine primitive, and reduced-motion fallback—authored before implementation so motion stays bounded by frequency and degradation discipline.
+_Avoid_: ad-hoc animation notes, afterthought transitions, motion wishlist
+
+**Context Economy**:
+Bilingual microcopy discipline that uses nouns for destinations and objects, specific action verbs in place of vague confirmations (`Delete` / `删除` instead of `OK` / `确定`), strips redundant sidebar wrapper words (`Management` / `管理`, `Module` / `模块`) and empty table `Operation` / `操作` column headers, and enforces one shared product lexicon across toolbars, menus, and dialogs.
+_Avoid_: generic OK button, redundant sidebar labels, inconsistent UI terminology
 
 ### Academic Diagram Prompting
 

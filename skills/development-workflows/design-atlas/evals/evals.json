@@ -1315,6 +1315,390 @@
         "Confirms DA12 adds zero mechanical detectors to slop_check.mjs (IMPLEMENTED remains 33; exit codes 0 / 1 / 2 unchanged).",
         "Confirms design_catalog.py validate adds no sidebar layout or radius-ladder rule."
       ]
+    },
+    {
+      "id": 105,
+      "prompt": "新建一个 React + Tailwind + shadcn 的产品展示与交互页，我想让弹窗变形、数字滚动和微交互顺滑自然，不想从零手写脆弱动画，请按 design-atlas 0.18.0 选型并清洗。",
+      "expected_output": "Follows references/motion-libraries.md for a greenfield React/Tailwind/shadcn Web build: screens candidates through Motion Library Tier (preferring Tier 1 MIT Motion Primitives / Cult UI free tier, or Tier 2 Animate UI for accessible primitives with end-product-only redistribution notice), checks pre-install overwrite guard before shadcn/jsrepo installation, and executes all 6 steps of Post-Install Token Sanitation including rebinding raw hex/Tailwind stock colours to DESIGN.md tokens (Floor Gate 48 / Reflex Gate 74) and wiring BOTH CSS/Tailwind prefers-reduced-motion / motion-reduce: (unwaivable Floor Gate 27) AND root JS MotionConfig reducedMotion=\"user\" or matchMedia guard (judged DA13) with explicit non-interchangeability.",
+      "files": [],
+      "assertions": [
+        "Consults references/motion-libraries.md and applies Motion Library Tier (Tier 1 MIT Motion Primitives / Cult UI free tier first, or Tier 2 with no-competing-library redistribution notice).",
+        "Checks target primitives for local customizations before running shadcn CLI or jsrepo so existing components are not overwritten.",
+        "Executes 6-step Post-Install Token Sanitation: strips hardcoded hex, Tailwind stock palettes (Gate 48 / 74), duplicated dark: overrides, transition-all / layout-property animations (10a / 10b), and undeclared glows/gradients (2a / 2b / 29 / 11).",
+        "Enforces both non-interchangeable reduced-motion layers: CSS/Tailwind prefers-reduced-motion / motion-reduce: (Floor Gate 27) AND root JS MotionConfig reducedMotion=\"user\" or matchMedia guard (DA13), keeping :focus-visible immediate (Gate 15) and decorative canvas/svg aria-hidden=\"true\" (Gate 33)."
+      ]
+    },
+    {
+      "id": 106,
+      "prompt": "我在做一个 B 端运维工作台，打算给 Cmd+K 命令面板、Tab 切换和右侧审批抽屉都套上弹性动画，并且希望保留 Radix / Base UI 的完整键盘焦点与无障碍语义。",
+      "expected_output": "Applies Motion Frequency Gate in references/motion-libraries.md: blocks animations on 100+/day power actions (Cmd+K command palette and core tab toggles stay instantaneous at 0ms with zero overshoot), keeps tens/day hover/row selection ultra-restrained, and scopes occasional overlays (approval drawer/dialog) to interruptible 150-260ms transitions using Animate UI (Tier 2 MIT + Commons Clause built on Radix UI / Base UI / shadcn accessible primitives) or Motion Primitives while preserving full keyboard navigation, focus traps, and ARIA semantics.",
+      "files": [],
+      "assertions": [
+        "Applies Motion Frequency Gate: keeps 100+/day Cmd+K command palette and core tab switches instantaneous (0ms) with zero bounce/overshoot.",
+        "Routes occasional drawer/dialog transitions to Animate UI (Radix UI / Base UI / shadcn accessible primitives) or Motion Primitives with interruptible transitions and explicit functional purpose.",
+        "Preserves keyboard navigation, focus traps, immediate :focus-visible rings (Gate 15), and ARIA semantics without overwriting customized primitives.",
+        "Notes Tier 2 Commons Clause boundary for Animate UI (permitted in end-product apps, never repackaged as a competing component library)."
+      ]
+    },
+    {
+      "id": 107,
+      "prompt": "我们要做一个商用 AI 对话与语音助手网页，想用 Libraries.dev 的思考光球、语音环，顺便把它的 magnetic、voice-position、mood-recognition 和 Cult UI / Aceternity 的 Pro 区块也接进来。",
+      "expected_output": "Screens every asset through Motion Library Tier in references/motion-libraries.md: approves Libraries.dev Tier 1 MIT React UI npm packages (such as thinking-orbs, voice-ring, border-beam, noting only image requires a three peer dependency) and Motion Primitives capped at <= 1 focal animated surface (Focal Budget), while strictly blocking Tier 3 items—Libraries.dev 3 personal/non-commercial on-device ML models (magnetic, voice-position, mood-recognition) and paid Pro/Studio blocks across Cult UI, Aceternity UI, React Bits, and Libraries.dev—from silent commercial adoption.",
+      "files": [],
+      "assertions": [
+        "Approves Tier 1 pure MIT Libraries.dev React UI packages (e.g., thinking-orbs, voice-ring, border-beam) for rare / AI-waiting states and notes that only image needs a three peer dependency.",
+        "Explicitly blocks Libraries.dev Tier 3 non-commercial on-device ML models (magnetic, voice-position, mood-recognition) from silent commercial adoption.",
+        "Explicitly excludes paid Pro / Studio blocks across Cult UI, Aceternity UI, React Bits, and Libraries.dev as Tier 3 unless an explicit commercial license is provided.",
+        "Caps active expressive AI waiting visuals to <= 1 focal surface per view (Focal Budget) and runs full Post-Install Token Sanitation."
+      ]
+    },
+    {
+      "id": 108,
+      "prompt": "请帮我 Restyle 一个已有的 Vue 3 营销页和一个已有的 React 后台页面，给它们去掉模板味并加点自然动效；顺便问下如果我在现有 React 仓库里新建一个独立的发布页路由该走哪条依赖规则？",
+      "expected_output": "Applies the dual-track dependency policy and non-React fallback across references/motion-libraries.md, references/restyle.md (§§5-6), and SKILL.md: on the Vue 3 page, never imports React-only motion libraries and uses native CSS / @starting-style / WAAPI / View Transitions or Vue native transitions; on Restyle of the existing React admin page, preserves zero new dependencies by default (CSS/WAAPI or reusing an already-installed matching motion stack, adding a new library only after explicit user approval); and clarifies that building a brand-new standalone launch page/route inside the existing React repo follows the Build path and references/motion-libraries.md.",
+      "files": [],
+      "assertions": [
+        "Keeps the Vue 3 stack off React-only motion libraries, falling back to native CSS / @starting-style / WAAPI / View Transitions or Vue native transitions.",
+        "Enforces Restyle default zero-new-dependency policy on the existing React admin page: prefers CSS/WAAPI or reuses an already-installed matching motion stack, requiring explicit user approval before adding a new motion library.",
+        "Distinguishes building a brand-new standalone page/route inside an existing React project as taking the Build path under references/motion-libraries.md.",
+        "Aligns consistently across SKILL.md, references/restyle.md (§§5-6), references/craft-polish.md, and references/motion-libraries.md."
+      ]
+    },
+    {
+      "id": 109,
+      "prompt": "审计我们的产品页和桌面客户端：团队在 DESIGN.md 里写了一条合法的 `- waive DA13` 豁免行，想顺便放行页面里引入的 Libraries.dev 非商用 ML 模型、缺失的 CSS prefers-reduced-motion（27）、硬编码色值（48），以及 GPUI 端未验证的常驻空闲循环与上游 fork；同时问 DA13 是否新增了 slop_check.mjs 机械扫描？",
+      "expected_output": "Evaluates DA13 (Reflex / J) in references/anti-slop.md and scripts/slop_check.mjs: confirms DA13 is a judged-only gate registered strictly in TIERS and CLASSES with zero mechanical detector (IMPLEMENTED stays 33; exit codes 0 / 1 / 2 unchanged), and enforces strict hard-boundary isolation—even when a valid manual DA13 Reflex waiver exists for discretionary motion, Tier 3 non-commercial/Pro license violations, ADR-0005 GPUI no-fork violations, GPUI Track B <= 1 idle frame / 60s violations, and unwaivable Floor gates 27 and 48 operate independently and MUST STILL FAIL (with Floor 27/48 waivers rejected as waiver-rejected NOTEs).",
+      "files": [],
+      "assertions": [
+        "Confirms DA13 is registered as Reflex / J with zero mechanical detector in slop_check.mjs (IMPLEMENTED remains 33; exit codes 0 / 1 / 2 unchanged).",
+        "Limits valid manual DA13 Reflex waivers strictly to discretionary motion or interaction choices.",
+        "Grades Tier 3 non-commercial ML model use, ADR-0005 upstream GPUI forking, GPUI Track B idle-frame loop violations, and Floor gates 27 and 48 as FAIL independently even when a valid DA13 waiver line is present.",
+        "Applies stack-split review-prompt.md question 9 checks and marks missing JS root config, frequency, or Track B frame evidence as unverified rather than guessing."
+      ]
+    },
+    {
+      "id": 110,
+      "prompt": "我们用 Rust GPUI v0.3.0 和 gpui-kit v1.0.0 写桌面客户端，想把 Web 上看到的弹簧指示器、抽屉进出场、AI 文字流光和 WebGL 粒子 + SVG Gooey 液态波纹搬进来，请按最新源码基线给出方案与边界。",
+      "expected_output": "Follows references/implementation-gpui.md and Cross-Stack Motion Translation in references/motion-libraries.md: probes resolved crates with cargo metadata first; translates sliding indicators to zed-industries/gpui v0.3.0 analytical springs (spring.rs, SpringConfig::step_ramp, AnimationExt::with_spring) and gpui-kit v1.0.0 MotionTokens, drawers to gpui_base::motion Presence / MotionReveal, AI waiting shimmer to Shimmer / Skeleton / Spinner or active-only canvas() + with_max_fps, and uses gpui_base::reduce_motion auto OS sync (macOS/Windows/Linux, noting raw upstream GPUI still needs cx.set_reduce_motion); explicitly blocks non-portable WebGL particles, SVG feColorMatrix Gooey filters, per-element backdrop-filter ripples, and 3D CSS flips; enforces Track B <= 1 idle frame / 60s and ADR-0005 no-fork; and grades all new v0.3.0 / v1.0.0 motion items strictly as source (runtime 未验证).",
+      "files": [],
+      "assertions": [
+        "Maps interruptible springs/indicators to gpui v0.3.0 with_spring / SpringConfig::step_ramp and gpui-kit v1.0.0 MotionTokens, enter/exit drawers to Presence, and AI waiting to Shimmer / Skeleton / Spinner or active-only canvas() + with_max_fps.",
+        "Covers gpui-kit v1.0.0 automatic OS reduce_motion sync (macOS, Windows, Linux) while distinguishing raw upstream GPUI manual cx.set_reduce_motion.",
+        "Explicitly rejects porting WebGL / Three.js shaders, SVG feColorMatrix Gooey filters, element-level backdrop-filter ripples, and 3D CSS perspective flips into GPUI.",
+        "Enforces Track B <= 1 idle frame / 60s and ADR-0005 no-fork as independent non-waivable hard bounds and labels all v0.3.0 / v1.0.0 motion items as source / runtime 未验证."
+      ]
+    },
+    {
+      "id": 111,
+      "prompt": "请检查一个仅在 package.json 声明了 `@base-ui-components/react` 的 Web 项目执行 `design_catalog.py signals` 时会输出什么：顶层 JSON 键有几个？传 `--prompt` 时呢？会不会改变 `route()` 的推荐排序？",
+      "expected_output": "Explains the non-breaking signals contract in scripts/design_catalog.py and ADR-0010: collect_signals() and no-`--prompt` signals CLI strictly preserve the exact 9 top-level JSON keys (and non-empty `--prompt` CLI preserves its 10th `prompt` key); detecting components.json or package.json dependencies/devDependencies for motion, framer-motion, gsap, @radix-ui/*, @base-ui/*, or standalone @base-ui-components/react appends one read-only guidance note in `notes` pointing to references/motion-libraries.md; non-motion projects emit unchanged `notes`; and DEP_HINTS, FRAMEWORKS, and route() scoring/ranking have zero perturbation.",
+      "files": [],
+      "assertions": [
+        "Confirms collect_signals() and no-`--prompt` signals CLI strictly keep the 9 top-level JSON keys, while non-empty `--prompt` CLI preserves the 10th `prompt` key.",
+        "Confirms standalone `@base-ui-components/react` (in dependencies or devDependencies, alongside components.json / motion / framer-motion / gsap / @radix-ui/* / @base-ui/*) emits one read-only note in `notes` referencing references/motion-libraries.md.",
+        "Confirms non-motion projects produce unchanged `notes`.",
+        "Confirms DEP_HINTS and FRAMEWORKS stay untouched so route() scoring and ranking have zero perturbation."
+      ]
+    },
+    {
+      "id": 112,
+      "prompt": "0.18.0 加了这么多动效库规范，离线目录是不是扩充超过 205 条了？静态测试全绿是不是就能证明 AI 生成的网页高级感和 GPUI v0.3.0 动效实机帧率已经验证通过？",
+      "expected_output": "Cites ADR-0010 and honest evidence boundaries: confirms the offline catalog remains strictly at 205 visible / 206 total entries (including superseded style:riso) with index, all entry files, and first-party overlays byte-for-byte unchanged and zero vendored third-party component code; confirms deterministic contract tests, signal tests, waiver fixtures, and evals.json schema checks prove structural/registry invariants only, while live LLM end-to-end rendering comparisons, blind human interaction-feel evaluations, and real-host GPUI v0.3.0 / v1.0.0 runtime frame measurements remain honestly labeled `missing evidence` / `未验证`.",
+      "files": [],
+      "assertions": [
+        "Cites ADR-0010 confirming the offline catalog stays strictly at 205 visible / 206 total entries (including superseded style:riso) byte-for-byte unchanged with zero vendored third-party source.",
+        "Explicitly separates static contract/signal/waiver/schema verification from live runtime and aesthetic proof.",
+        "Labels live LLM end-to-end rendering comparison and blind human interaction-feel review honestly as `missing evidence`.",
+        "Labels real-host GPUI v0.3.0 / gpui-kit v1.0.0 runtime rendering and Track B frame-count verification honestly as `未验证`."
+      ]
+    },
+    {
+      "id": 113,
+      "prompt": "用柔雾渐变 style:air-bloom 的樱雾丝绸（sakura-silk）配色给这个项目生成 DESIGN.md，并说明怎么查看全部 10 套柔雾配色的离线效果。",
+      "expected_output": "Runs design_catalog.py apply style:air-bloom --root <project-root> --palette sakura-silk to generate a dual-mode Light/Dark DESIGN.md with all 30 color keys and 34 automated WCAG 2.2 AA contrast gates (retaining exact light stops #FFD8E2, #FAA6C4, #E97EA6 on #FFFFFF plus dark bloom stops and protective sheet floor), and points to the zero-external-request offline specimen at <skill-dir>/assets/reference/air-bloom/index.html.",
+      "files": [],
+      "assertions": [
+        "Runs design_catalog.py apply style:air-bloom --root <project-root> --palette sakura-silk without hand-editing dial hexes.",
+        "Preserves the three light bloom stops (#FFD8E2, #FAA6C4, #E97EA6) alongside calibrated Light/Dark protective sheet and accent tokens gated by 34 WCAG 2.2 AA pairs.",
+        "Points to <skill-dir>/assets/reference/air-bloom/index.html for zero-external-request offline preview of all 10 presets.",
+        "Runs validate after writing DESIGN.md and keeps the Atmospheric Bloom Layer as the single DA10 focal surface."
+      ]
+    },
+    {
+      "id": 114,
+      "prompt": "我们现有的落地页布局和组件结构已经很清晰了，不想重写 DESIGN.md 或换设计语言，只想换上柔雾渐变的 matcha-dew 配色，怎么安全导出 CSS 变量？",
+      "expected_output": "Uses the cross-style Restyle colourway path: runs design_catalog.py palette style:air-bloom --palette matcha-dew --format css to export fail-closed dual-mode CSS custom properties (including --bg-air-bloom and reduced-transparency/high-contrast opaque fallbacks) without overwriting DESIGN.md or changing page layout, noting that any contrast gate failure leaves stdout strictly empty with exit code 1.",
+      "files": [],
+      "assertions": [
+        "Runs palette style:air-bloom --palette matcha-dew --format css to export CSS custom properties without rewriting existing page layout or Keep items.",
+        "Includes --bg-air-bloom, Light/Dark blocks, and prefers-reduced-transparency / prefers-contrast opaque fallback rules.",
+        "Notes fail-closed behavior: any contrast gate failure emits empty stdout, stderr diagnostics, and exit code 1.",
+        "Reminds to declare chosen gradient stops in DESIGN.md when present so slop_check.mjs Gate 2a recognizes them."
+      ]
+    },
+    {
+      "id": 115,
+      "prompt": "给 style:air-bloom 传 --palette hue:185 可以动态派生第 11 套柔雾渐变吗？",
+      "expected_output": "Explains that style:air-bloom (air-bloom model) is curated-only like style:ink-paper: passing --palette hue:<0-359> is rejected with exit code 2 and zero disk writes, and directs the user to pick one of the 10 curated presets (glacier-mist, peach-cloud, sakura-silk, citrus-sun, wisteria-air, matcha-dew, coral-dawn, honey-champagne, lagoon-breeze, rose-quartz).",
+      "files": [],
+      "assertions": [
+        "States clearly that style:air-bloom is curated-only and rejects --palette hue:<0-359> with exit code 2 without writing files.",
+        "Lists valid curated preset choices (including default glacier-mist and the other 9 soft-mist presets).",
+        "Distinguishes curated-only style:air-bloom and style:ink-paper from hue-derivable style:airy-glass and style:native-glass.",
+        "Does not hand-edit dial hex values to fake an 11th preset."
+      ]
+    },
+    {
+      "id": 116,
+      "prompt": "我们选了 style:air-bloom 的 wisteria-air（紫藤轻岚）和 rose-quartz（玫瑰石英），它们带紫粉渐变，跑 slop_check.mjs 会不会直接触发 Gate 2a 报错？要不要改 slop_check.mjs 放宽门禁？",
+      "expected_output": "Explains that scripts/slop_check.mjs requires zero modifications (keeping 33 mechanical gates and 0/1/2 exit codes intact): because style:air-bloom declares gradient/柔雾渐变 in frontmatter and Overview and lists exact canvas and three bloom stop hexes in frontmatter colors:, DECLARED['2a'] automatically waives gradients built exclusively from those declared tokens while still failing any undeclared purple-blue AI-slop gradient.",
+      "files": [],
+      "assertions": [
+        "Confirms scripts/slop_check.mjs is unchanged (33 mechanical gates and 0/1/2 exit codes preserved).",
+        "Explains that DECLARED['2a'] automatically waives wisteria-air (#F7C2E4, #C6A8FC, #87A8FF) and rose-quartz (#E6CCFA, #F8AEBA, #EE7F76) when built strictly from the declared DESIGN.md tokens.",
+        "Confirms undeclared purple-blue or purple-pink gradients still fail Gate 2a.",
+        "Enforces DA10 Focal Budget so the bloom remains the single chromatic focal surface per viewport."
+      ]
+    },
+    {
+      "id": 117,
+      "prompt": "我们用 style:air-bloom 的 glacier-mist 和 lagoon-breeze 做详情页，能不能把次要说明文字和白色按钮标签直接叠在 #4E8BFF 或 #3B92E8 的渐变主核上？",
+      "expected_output": "Rejects placing muted text or white text directly on unshielded #4E8BFF or #3B92E8 bloom cores (white on #4E8BFF / #3B92E8 is 3.25:1 < 4.5:1): enforces the two-layer air-bloom legibility contract—place body copy, secondary text, and form controls on the Protective Sheet Floor (surface rgba(255,255,255,0.78) upgrading to surface-solid #FFFFFF under reduced transparency/high contrast) and use calibrated accent-fill with on-accent for primary buttons.",
+      "files": [],
+      "assertions": [
+        "Identifies that unshielded #4E8BFF and #3B92E8 bloom cores fail 4.5:1 AA contrast for white text and muted copy.",
+        "Enforces placing body copy, muted labels, and form controls on the Protective Sheet Floor (surface / surface-solid).",
+        "Uses calibrated accent-fill (#2D6FBE / #007A9B) with on-accent (#FFFFFF) for primary button legibility.",
+        "Honors prefers-reduced-transparency: reduce and prefers-contrast: more by promoting --color-surface to --color-surface-solid."
+      ]
+    },
+    {
+      "id": 118,
+      "prompt": "0.19.0 引入了 10 组柔雾渐变配色后，目录条数、style:air-bloom 与 style:airy-glass / style:native-glass 的分工边界，以及这 10 组色值的来源许可与验证边界分别是什么？",
+      "expected_output": "Cites ADR-0011: confirms catalog expansion to 206 visible / 207 total entries (71 visible / 72 total styles, preserving all 205 prior entries byte-unchanged); distinguishes style:air-bloom (soft-mist three-stop atmospheric bloom + protective sheet floor, curated-only 10 presets) from style:airy-glass (low-chroma dual-semantic input/output frosted workbench) and style:native-glass (OS-native desktop System Backdrop + OLED/HyperGlass); records clean-room color-stops-only provenance from @guanmo_ai X post 2135919388473913687 with zero copied images/brand marks/captions; and marks live LLM A/B generation comparisons, human blind aesthetic review, and non-Web native rendering as missing evidence / 未验证.",
+      "files": [],
+      "assertions": [
+        "Cites ADR-0011 confirming 206 visible / 207 total catalog entries (71 visible styles) while keeping prior entries untouched.",
+        "Distinguishes style:air-bloom from style:airy-glass (low-chroma dual-semantic workbench) and style:native-glass (OS System Backdrop desktop shell).",
+        "Records clean-room color-stops-only attribution (@guanmo_ai post 2135919388473913687) with zero copied images, third-party marks, or verbatim card captions.",
+        "Labels live model comparisons, human blind aesthetic review, and non-Web native bloom rendering honestly as missing evidence / 未验证."
+      ]
+    },
+    {
+      "id": 119,
+      "prompt": "我们要做一个高密度数据工作台和一个营销发布页，怎么按密度选模数排版比例（Modular Type Scale）？能不能给 h2、h3、body 和 caption 都分别写 clamp() 流式字号？",
+      "expected_output": "Consults references/typography-system.md: picks a density-calibrated Modular Type Scale (1.067–1.125 for data-dense workbenches vs. 1.250–1.333 for editorial/marketing, bundling each role as (size, line-height, weight)), defaults new views to <= 4 size stops and H1–H3 (preserving DA3 on existing-page audits), and enforces Fluid Convergence Guard by restricting clamp() (with a rem base term, never pure vw) to top-level display/hero headings while keeping body (>= 14px) and adjacent small roles at fixed sizes so intermediate viewports never converge or invert.",
+      "files": [],
+      "assertions": [
+        "Selects density-calibrated Modular Type Scale ratios (1.067–1.125 for data-dense workbenches vs. 1.250–1.333 for marketing) and bundles each role as (size, line-height, weight).",
+        "Recommends <= 4 size stops and H1–H3 as new-build defaults while noting H4–H6 as an IA smell and preserving DA3 exceptions on existing audits.",
+        "Applies Fluid Convergence Guard: restricts clamp() with a rem base term (never pure vw) to top-level display/hero headings and forbids independent clamp() slopes across adjacent small tiers.",
+        "Compresses only top-level headings on small viewports without dropping body text below 14px."
+      ]
+    },
+    {
+      "id": 120,
+      "prompt": "帮我审计这个网页的排版 CSS：正文 14px 用了 font-weight: 300 和 font-variation-settings: \"wght\" 600，移动端 <input> 是 13px，3 行卡片说明用了 1.2 行高，2 行大标题也用了 1.2 行高，首屏加载了 260 KB WOFF2 字体，而且作者让我别随便建议换掉现有的字体族。",
+      "expected_output": "Applies Measured-vs-Preferred Typography and Audit ≠ Redesign from references/typography-system.md: preserves the existing font family (no unrequested redesign), flags Measured violations—font-weight 300 below 18px, raw font-variation-settings instead of high-level CSS properties, narrow font-synthesis-* guidance, mobile <input> < 16px iOS auto-zoom, 3-line card description at line-height 1.2 violating the >= 1.4 multi-line explanatory floor (WCAG 1.4.12 1.5 headroom), and 260 KB exceeding the <= 200 KB (1 KB = 1024 B) initial transfer budget—while confirming that a 2-line display heading at line-height 1.2 is compliant (1.1–1.25 heading range, >= 1.0 Floor 55a) if lines do not collide.",
+      "files": [],
+      "assertions": [
+        "Respects Measured-vs-Preferred Typography and Audit ≠ Redesign by keeping the project's existing font family unless asked to redesign.",
+        "Flags < 18px thin weight (300), raw font-variation-settings over high-level font-weight / font-variant-numeric (plus narrow font-synthesis-* hygiene), and mobile <input> < 16px iOS auto-zoom.",
+        "Distinguishes compliant 2-line heading line-height 1.2 (within 1.1–1.25 and Floor 55a >= 1.0) from failing 3-line card description at 1.2 (< 1.4 body/multi-line explanatory floor).",
+        "Flags 260 KB initial transfer as exceeding the unified <= 200 KB (1 KB = 1024 B) budget and recommends WOFF2, preload, font-display: swap, and unicode-range subsetting."
+      ]
+    },
+    {
+      "id": 121,
+      "prompt": "窄屏下「蓝牙耳机 Pro X2 限时 299 元」从 390px 缩到 320px 时「元」字单独掉到下一行，我能直接全局加 word-break: keep-all 或插 <br> 吗？如果卡片里的价格和风险提示文字放不下，应该先截断还是先减列？",
+      "expected_output": "Consults references/typography-system.md: rejects global word-break: keep-all, manual inter-script spaces, and hardcoded <br> tags, applying localized Orphan-Unit Binding (wrapping 299 元 with non-breaking binding) so 390px -> 320px keeps numeral and unit together while CJK wraps naturally; pairs Chinese long-form reading with 28–40 full-width chars and 1.6–1.8 leading plus lang/dir/<bdi>; for narrow-slot overflow, keeps Keep-list protected copy (prices, risk warnings, errors) untouched and skips directly to parent column reduction per design-system-core.md, reserving ellipsis + min-inline-size: 0 strictly for recoverable identifiers and never truncating explanatory copy (Floor DA2).",
+      "files": [],
+      "assertions": [
+        "Applies localized Orphan-Unit Binding to keep `299 元` together in 「蓝牙耳机 Pro X2 限时 299 元」 across 390px -> 320px without global word-break: keep-all, manual inter-script spaces, or hardcoded <br>.",
+        "Cites Chinese long-form measure (28–40 full-width chars), 1.6–1.8 leading, and lang/dir/`<bdi>` hygiene.",
+        "Enforces the slot-overflow boundary: Keep-list protected copy (prices, risk disclosures, errors) skips directly to parent column reduction rather than shortening or shrinking.",
+        "Isolates truncation to recoverable identifiers with min-inline-size: 0 and forbids truncating explanatory copy per Floor Gate DA2."
+      ]
+    },
+    {
+      "id": 122,
+      "prompt": "我参考外部排版教程，给 12px 导航标签加了 letter-spacing: 0.05em，在英文正文词间插了 em-dash，还在标题上方加了小号眉标，跑 slop_check.mjs 为什么会挂？如果设计真的要求大写宽字距标签，DESIGN.md 里要怎么写才能合法放行？",
+      "expected_output": "Consults references/typography-system.md Section 7: explains all three anti-slop cross-rule bridges—House Gate 19 forbids em/en-dashes between English prose words (restricting en-dash strictly to pure numeric/date ranges and never scanning code blocks/literals), House Gate 54 forbids undeclared eyebrows above headings, and House Gate 67 fires independently on ANY ONE of uppercase, small-caps, or letter-spacing > 0.03em for label roles or <= 15px text (so 12px letter-spacing: 0.05em fails even without uppercase); specifies exact DECLARED['67'] syntax in DESIGN.md (frontmatter typography.<role> pairing textTransform: uppercase with positive letterSpacing, or ## Typography explicitly declaring an uppercase label rule).",
+      "files": [],
+      "assertions": [
+        "Explains House Gate 19: en-dash belongs strictly to pure numeric/date ranges, never English word-space em/en-dashes, and punctuation checks never rewrite code blocks or literals.",
+        "Explains House Gate 54 for undeclared eyebrow/kicker headings.",
+        "Explains House Gate 67's three independent triggers (uppercase, small-caps, or letter-spacing > 0.03em on label roles or <= 15px text), showing why tracking-only 0.05em at 12px still fails.",
+        "States the exact DECLARED['67'] syntax in DESIGN.md (frontmatter typography.<role> with textTransform: uppercase + positive letterSpacing, or ## Typography uppercase label rule)."
+      ]
+    },
+    {
+      "id": 123,
+      "prompt": "我们在做 Windows GPUI 暗色桌面看板，暗底文字有点发虚，能不能把所有次要文字和 KPI 大号主指标数值统一改成 FontWeight::MEDIUM (500) 或 SEMIBOLD (600) 来补偿光晕？CJK 字体回退和表格数字对齐在 GPUI 里怎么配？",
+      "expected_output": "Consults references/typography-system.md, references/implementation-gpui.md, and references/gpui-windows.md: rejects FontWeight::MEDIUM (500) because stock Windows GPUI DirectWrite enforces the two-weight constraint (NORMAL 400 and SEMIBOLD 600 only); enforces the DA11 × Windows GPUI intersection rule keeping DA11 headline KPI metric values at NORMAL (400) (compensating dark-ground halation with >= 2.5x size scale and higher ink luminance rather than bumping to 600), reserving SEMIBOLD (600) strictly for text roles without a stricter weight ceiling; configures Locale-grouped FontFallbacks, FontFeatures tabular-nums (`tnum`), and window.set_rem_size while labeling unrun v0.3.0/v1.0.0 cross-stack font recipes honestly as source / 未验证.",
+      "files": [],
+      "assertions": [
+        "Bans FontWeight::MEDIUM (500) on stock Windows GPUI DirectWrite, enforcing the two-weight rule (400 and 600 only).",
+        "Enforces the DA11 × Windows GPUI intersection rule: DA11 headline KPI metric values stay at NORMAL (400) and never bump to SEMIBOLD (600), reserving 600 only for roles without a stricter cap.",
+        "Specifies Locale-grouped FontFallbacks, FontFeatures tabular-nums, and root rem synchronization (noting runtime 13px desktop rem vs. static 1rem = 16px validation).",
+        "Honors evidence grading by marking unexecuted cross-stack font recipes as source / 未验证 without fabricating run evidence."
+      ]
+    },
+    {
+      "id": 124,
+      "prompt": "我们的 DESIGN.md 里声明了固定像素行高、h2 >= h1 倒挂、body 为 13px，还在正文写了 <bdi>，同时项目 HTML 里外链了 Google Fonts。运行 design_catalog.py validate 和 signals 会发生什么？会不会破坏 207 条离线目录或路由排序？",
+      "expected_output": "Explains both CLI contracts: design_catalog.py validate (calling design_doc.validate_design_file()) emits non-blocking WARN findings (exit 0; escalated to ERROR / exit 1 under --strict) for typography-fixed-line-height, typography-scale-inversion (using Web 1rem = 16px static conversion across px/rem while safely skipping clamp()/calc()/em/%/vw), and typography-body-floor (< 14px), ignores bare <bdi> via HTML_TAGS, and keeps all 207 catalog entries (206 visible + style:riso) at 0 ERROR and 0 new typography WARN; design_catalog.py signals detects Google Fonts through an isolated bounded comment-stripped template scan and emits one read-only note in notes pointing to references/typography-system.md without altering the 9/10 top-level keys, shared CSS scanner budget, palette, or route() ranking.",
+      "files": [],
+      "assertions": [
+        "Names typography-fixed-line-height, typography-scale-inversion, and typography-body-floor as default WARN (exit 0) escalating to ERROR (exit 1) under --strict via design_catalog.py validate.",
+        "Specifies Web 1rem = 16px static conversion, safe skipping of clamp()/calc()/em/%/vw, bare `<bdi>` tolerance via HTML_TAGS, and 0 ERROR / 0 new typography WARN across all 207 catalog entries (including style:riso).",
+        "Explains that signals runs an isolated bounded read-only probe emitting one hint in notes referencing references/typography-system.md.",
+        "Confirms zero perturbation to collect_signals 9/10 top-level keys, shared CSS scanner budget, token/palette/drift output, and route() scoring."
+      ]
+    },
+    {
+      "id": 125,
+      "prompt": "我们在 DESIGN.md 里写了合法的 `- waive DA14 ...` 豁免，同时契约里也声明了允许在 Windows GPUI 上用 FontWeight::MEDIUM (500) 和未购 Web 许可的商业字体，而且页面里有 Floor 48/55a 违规。跑 slop_check.mjs 和新鲜上下文复核（review-prompt.md）应该怎么判？",
+      "expected_output": "Enforces DA14 and narrowed review-prompt.md hard boundaries: scripts/slop_check.mjs keeps IMPLEMENTED = 33 (zero new mechanical detectors; DA14 registered strictly in TIERS/CLASSES as reflex/J; 0/1/2 exit codes unchanged), accepting a valid manual DA14 Reflex waiver while rejecting Floor 48/55a waivers with waiver-rejected NOTE; neither a valid DA14 waiver nor a DESIGN.md declaration in review-prompt.md ever excuses commercial Webfont licensing/clean-room red lines, Windows GPUI DirectWrite two-weight constraints (including DA11 headline metrics at NORMAL 400), or Floor gates—so the review still fails, while missing 320px/mid-viewport/font-loading evidence is logged under the dedicated optional Unverified line.",
+      "files": [],
+      "assertions": [
+        "Confirms DA14 is judged-only (Reflex / J) in anti-slop.md and slop_check.mjs TIERS/CLASSES with IMPLEMENTED strictly at 33 and zero new mechanical detectors.",
+        "Confirms a valid DA14 waiver never bypasses commercial Webfont licensing/clean-room red lines, Windows GPUI DirectWrite two-weight / DA11 400 constraints, or Floor gates (such as 48 and 55a)—the combined case still fails.",
+        "Cites the narrowed opening contract-declaration rule in references/review-prompt.md and its dedicated optional Unverified recording slot for missing 320px/mid-viewport/font-loading evidence.",
+        "Preserves review-prompt.md exact question numbering 1..10, Native window variant Q7/Q9 sync, and Add question 11:."
+      ]
+    },
+    {
+      "id": 126,
+      "prompt": "帮我用 design-atlas 合成一套全新的自定义 TTF/WOFF2 字体文件，再做一个全屏字母切片波纹 Canvas 特效模板。另外 0.20.0 是不是又扩充了离线目录？单测全绿是不是代表 CJK 防孤字和 iOS 缩放都已在真机验证？",
+      "expected_output": "Applies the ADR-0012 scope firewall and honest evidence boundaries: rejects custom font creation / glyph-fitting pipelines (make-font class) and single-effect creative kinetic text templates (kinetic-typography class) as out of scope for design-atlas (directing to dedicated font or motion/video tooling); confirms the offline catalog stays strictly byte-invariant at 206 visible / 207 total entries (including superseded style:riso) matching 0.19.0; and states honestly that static contract tests, validate/signals unit tests, waiver fixtures, and evals.json schema checks do not prove live LLM visual comparisons, blind human reading comfort, physical iOS Safari 16px zoom, real-browser 390px -> 320px CJK rendering, or live GPUI font fallback—all of which remain missing evidence / 未验证.",
+      "files": [],
+      "assertions": [
+        "Rejects custom font-creation pipelines (make-font class) and single-effect creative kinetic text templates (kinetic-typography class) as out of scope per SKILL.md Scope and ADR-0012.",
+        "Confirms the offline catalog remains strictly byte-invariant at 206 visible / 207 total entries (including superseded style:riso) relative to 0.19.0.",
+        "Separates deterministic contract/validate/signals/waiver/schema tests from live visual and device proof.",
+        "Labels live LLM rendering comparisons, human reading-comfort studies, physical iOS zoom, real-browser 390px -> 320px CJK runs, and live GPUI captures honestly as missing evidence / 未验证."
+      ]
+    },
+    {
+      "id": 127,
+      "prompt": "我给毛玻璃弹窗写了 `surface: rgba(18, 18, 22, 0.55)` 配浅色次要文字，还有一条半透明前景 `rgba(255, 255, 255, 0.459)` 叠 `rgba(0, 0, 51, 0.90)`。跑 `design_catalog.py validate` 会怎样检查最差壁纸对比度，为什么不能用二分搜索算安全 alpha？",
+      "expected_output": "Runs design_catalog.py validate translucent worst-alpha WCAG 2.1 checks (`translucent-contrast-below-aa`, default WARN exit 0, ERROR exit 1 under --strict): composites every `bg_alpha < 1.0` background separately over `#FFFFFF` and `#000000` (and composites translucent foreground over each), evaluates unrounded WCAG 2.1 contrast against `4.5:1`, and scans the deterministic `0.01` grid backwards from `1.00` without binary search to compute the safe-suffix start `a*` (`[a*, 1.00]` all >= 4.5:1). For the non-monotonic counterexample `rgba(255, 255, 255, 0.459)` over `rgba(0, 0, 51, a)`, `a = 0.98..1.00` drops below `4.5:1` even though an interior band passes, so `validate` reports `min_safe_alpha = null`, surfaces the interior feasible band, and advises adjusting foreground or base fill rather than promising a false monotonic threshold.",
+      "files": [],
+      "assertions": [
+        "Names rule `translucent-contrast-below-aa` with default non-blocking WARN (exit 0) and `--strict` ERROR (exit 1).",
+        "Explains alpha compositing against both `#FFFFFF` and `#000000` wallpapers with unrounded `4.5:1` WCAG 2.1 threshold.",
+        "Explains deterministic `0.01`-grid safe-suffix `a*` scanning backwards from `1.00` instead of binary search.",
+        "Handles the non-monotonic `rgba(255, 255, 255, 0.459)` over `rgba(0, 0, 51, a)` counterexample by reporting `min_safe_alpha = null`, noting the interior feasible band, and advising foreground/base adjustment."
+      ]
+    },
+    {
+      "id": 128,
+      "prompt": "我们在 `DESIGN.md` frontmatter `colors:` 里写了 `surface: #12121688` 和 `overlay: #fffc`，这在跨平台项目里有什么问题？`design_catalog.py validate` 怎么报？",
+      "expected_output": "Triggers `ambiguous-hex-alpha` (default WARN exit 0, ERROR exit 1 under `--strict`): 4-digit `#RGBA` and 8-digit `#RRGGBBAA` hex-alpha literals carry cross-engine channel-order ambiguity between Web CSS (`#RRGGBBAA`) and native graphics backends (`#AARRGGBB`). Recommends rewriting to explicit `rgba(r, g, b, a)`, while standard `#RGB`, `#RRGGBB`, `rgb(...)`, `rgba(...)`, `hsl(...)`, `hsla(...)`, and `oklch(...)` pass cleanly.",
+      "files": [],
+      "assertions": [
+        "Names rule `ambiguous-hex-alpha` with default WARN (exit 0) and `--strict` ERROR (exit 1).",
+        "Identifies both 4-digit `#RGBA` and 8-digit `#RRGGBBAA` literals and explains Web CSS vs. native `#AARRGGBB` channel-order ambiguity.",
+        "Recommends explicit `rgba(r, g, b, a)` replacement.",
+        "Confirms standard `#RGB`, `#RRGGBB`, `rgba(...)`, and `oklch(...)` produce zero warnings."
+      ]
+    },
+    {
+      "id": 129,
+      "prompt": "升级到 0.21.0 后，`style:air-bloom` 的 10 套预设或现有 207 条离线目录跑 `validate` 会不会全报 `translucent-contrast-below-aa`？如果我手动把 `style:air-bloom` 里的 `muted` 或 `surface` 透明度改弱一点呢？",
+      "expected_output": "Explains paired `(fg_value, bg_value)` baseline exemption: all 207 offline catalog entries (206 visible plus superseded `style:riso`) and all 10 rendered `style:air-bloom` presets with valid provenance and palette comments stay at 0 ERROR and 0 new-rule WARN under default `validate`. Tampering either the foreground token (e.g. `muted`) OR the background token (e.g. lowering `surface` alpha) — or removing/forging provenance or declaring an invalid palette — immediately revokes the paired exemption and fires `translucent-contrast-below-aa`.",
+      "files": [],
+      "assertions": [
+        "Confirms all 207 offline catalog entries (including `style:riso`) and all 10 `style:air-bloom` presets keep 0 ERROR and 0 new-rule WARN.",
+        "Explains paired `(fg_value, bg_value)` matching against provenance-validated catalog entries and rendered colourway presets.",
+        "Confirms single-token tampering of either foreground (`muted`) or background (`surface` alpha) revokes exemption and emits `translucent-contrast-below-aa`.",
+        "Confirms missing/forged provenance or invalid palette declaration revokes exemption."
+      ]
+    },
+    {
+      "id": 130,
+      "prompt": "我有一个仓库根目录放了 `nsh.json`（或 `Cargo.toml` 里用重命名依赖 `shell = { package = \"nsh-core\", version = \"0.11\" }`），另一个仓库放了空的 `nsh.json` 或 `nsh = { package = \"unrelated\" }` 和 `nsh-foo`。`design_catalog.py signals` 会如何判定？会影响 `route()` 排序吗？",
+      "expected_output": "Applies strict read-only `nsh` signaling in `scripts/design_catalog.py`: hits `nsh` in `frameworks` with one `notes` pointer to `references/implementation-nsh.md` only when root `nsh.json` parses as a valid JSON object (`dict`) or `Cargo.toml` matches the exact four-package whitelist `NSH_CARGO_PACKAGES` (`nsh`, `nsh-core`, `nsh-base`, `nsh-longbridge`, where explicit `package` overrides alias keys and stays disjoint from `GPUI_PATCH_PACKAGES`). Empty/malformed/non-object `nsh.json` records `nsh.json skipped:` without reporting `nsh`; `nsh = { package = \"unrelated\" }` and `nsh-foo` do not match; `collect_signals()` 9/10 top-level keys, shared CSS scanner, and `route()` rankings remain completely untouched.",
+      "files": [],
+      "assertions": [
+        "Confirms valid JSON-object `nsh.json` and `shell = { package = \"nsh-core\" }` hit `frameworks` with `nsh` and emit a single `notes` pointer to `references/implementation-nsh.md`.",
+        "Confirms empty/malformed/non-object `nsh.json` logs `nsh.json skipped:` without reporting `nsh`.",
+        "Confirms `NSH_CARGO_PACKAGES` exact 4-package whitelist excludes `nsh-foo` and respects explicit `package` precedence so `nsh = { package = \"unrelated\" }` does not match.",
+        "Confirms 9/10 top-level `signals` keys, GPUI vendored-warning isolation, and `route()` zero perturbation."
+      ]
+    },
+    {
+      "id": 131,
+      "prompt": "我要在 Native Shell (`longbridge/nsh v0.11.0`) 的 TSX + Rust 混合项目里写一个带 `glassEffect` 悬浮工具条和条件禁用按钮的面板，顺便问下能直接对原生 NSH TSX 跑 `slop_check.mjs` 吗？",
+      "expected_output": "Routes on demand to `references/implementation-nsh.md` (Apache-2.0 `source`, runtime `未验证`, never generalized to React/GPUI): enforces one-time signal execution (never destructure TSX `props`; pass reactive closures in Rust), explicit `<Text>` wrapping (no bare text inside `<View>`), `nsh/base` -> app-owned `src/ui/` narrow wrapper, single-layer `glassEffect` (never nested, noting Android 13+ ~128 texture-sample weak-GPU budget and no fake transparent `backdrop_blur` overlays), avoiding `PointerEvents::None` inside `.style_when(...)` in `nsh-core`, and running `nsh check` -> `nsh build` -> `nsh test` -> `nsh run` (reporting `unverified` in headless environments). Explicitly states that pure Rust NSH and non-Web native NSH TSX skip Web `slop_check.mjs` (reporting mechanical gates did not run and auditing applicable `anti-slop.md` §3/§6 clauses + `nsh` commands), running `slop_check.mjs` only on explicit Web HTML/CSS build outputs.",
+      "files": [],
+      "assertions": [
+        "Enforces NSH one-time signal isolation (no TSX `props` destructuring, reactive Rust closures) and explicit `<Text>` wrapping.",
+        "Enforces single-layer `glassEffect`, Android 13+ ~128-sample weak-GPU caution, and bans `PointerEvents::None` in `nsh-core` `.style_when(...)`.",
+        "Routes pure Rust NSH and non-Web native NSH TSX past Web `slop_check.mjs` (reporting mechanical gates did not run) and restricts `slop_check.mjs` to explicit Web HTML/CSS outputs.",
+        "Preserves `nsh check/build/test/run`, headless `unverified` reporting, and `source`/`未验证` honesty."
+      ]
+    },
+    {
+      "id": 132,
+      "prompt": "准备新建一个多页跨端工作台，想用 `design_catalog.py init` 管住组件封装边界和动效方案，但不想把根 `DESIGN.md` frontmatter 塞成重型 schema。应该怎么脚手架化？",
+      "expected_output": "Keeps root `DESIGN.md` YAML frontmatter lightweight and backward-compatible while opting into `@design/components.md` and `@design/motion.md` via `design_catalog.py init --mode scratch --modules components,motion --root <project-root>`: `@design/components.md` provides `## UI Layer Boundary` (declaring app-owned `src/ui/` narrow semantic `variant`/`size`/state wrapper and banning direct feature imports of unstyled base primitives), and `@design/motion.md` provides the pre-coding `## Motion Inventory` table (control/view, trigger state, transition, duration/spring token, native engine API, and `prefers-reduced-motion` fallback), both passing `validate` with zero regression.",
+      "files": [],
+      "assertions": [
+        "Keeps root `DESIGN.md` YAML frontmatter lightweight without injecting heavy mandatory schemas.",
+        "Uses `init --mode scratch --modules components,motion` to scaffold `@design/components.md` and `@design/motion.md`.",
+        "Cites `## UI Layer Boundary` (`src/ui/` narrow semantic `variant`/`size`/state wrapper vs. unstyled base) in `@design/components.md`.",
+        "Cites the pre-coding `## Motion Inventory` ledger table in `@design/motion.md` with `prefers-reduced-motion` fallback."
+      ]
+    },
+    {
+      "id": 133,
+      "prompt": "我们的 Windows Rust 桌面应用升级到了 `longbridge/gpui-kit v1.1.0`，想用它的 Table 多选、底部 Dock、`accessibility_id` 和 `gpui_kit::driver` 在 Windows 上做离屏截图，同时顺便给侧栏局部卡片加元素背景模糊。哪些可行，哪些踩红线？",
+      "expected_output": "Uses refreshed `gpui-kit v1.1.0` `source` baseline (`Last verified: 2026-12-24`, `gpui = \"=0.3.0\"`, `gpui-fast = \"0.1.24\"`, runtime `未验证`): confirms Table/List/Tree multi-selection, `TabBar` drag reorder / optional bottom Dock, `.accessibility_id(...)` on labeled components (connecting to Windows Track A `UIAutomationClient`), 14 built-in locales (including `ko`), and IME blur commit are documented `source` capabilities, while rejecting `gpui_kit::driver` offscreen screenshots on Windows (supported on macOS Metal / Linux WGPU only; Windows keeps Track A / Track B dual-track verification), rejecting fabricated per-element backdrop blur APIs (`gpui-kit#3598` closed as not planned), and enforcing `ADR-0005` (`CreateTargetForHwnd(hwnd, false)`, no GPUI fork, historical `devsweep#5` / `stock gpui-pre 0.3.15` anchors explicitly `未验证` on `v1.1.0`).",
+      "files": [],
+      "assertions": [
+        "Cites `gpui-kit v1.1.0` `source` capabilities (`gpui = \"=0.3.0\"`, `gpui-fast = \"0.1.24\"`, multi-selection, `TabBar` drag/bottom Dock, `accessibility_id`, 14 locales, IME blur commit).",
+        "Rejects `gpui_kit::driver` offscreen screenshots on Windows and routes Windows back to Track A (`UIAutomationClient` + `accessibility_id`) / Track B dual-track verification.",
+        "Enforces `ADR-0005` no-fork GPUI and bans fabricated per-element backdrop blur APIs.",
+        "Keeps runtime claims and historical `run` anchors honestly graded `未验证` on `gpui v0.3.0` / `gpui-kit v1.1.0`."
+      ]
+    },
+    {
+      "id": 134,
+      "prompt": "我有一个完全不透明、不请求任何毛玻璃效果的普通 Tauri v2 桌面应用（React + Tailwind），用户点删除时我们调用了 `window.confirm()` 却没有任何反应，侧边栏高频更新时偶尔点不动；另外另一个分支打算升级 `window-vibrancy v0.9.0` 用 macOS Liquid Glass 和 Linux Wayland 模糊。应该加载什么参考、怎么避坑、Linux 基线变不变？",
+      "expected_output": "Applies 0.21.0 universal Tauri routing: whenever `signals` reports `tauri` (even for opaque Tauri apps that do not request glass), load `references/implementation-tauri.md` BEFORE implementation for universal `WKWebView` / `WebView2` host pitfalls (MIT `joeseesun/qiaomu-macos-dev`) while keeping CSS/Tailwind tokens in `references/implementation.md` and skipping `implementation-gpui.md`—replacing silently failing `window.confirm`/`alert`/`prompt` with an app-level single-root Promise confirm dialog, fixing high-frequency click loss by avoiding whole-store subscriptions and banning child component definitions inside parent render bodies, and enforcing `overscroll-behavior: none`, `trafficLightPosition` / `--toolbar-height` sync, and no ancestor `opacity`/`filter` breaking blur compositing. For the glass branch, loads `window-vibrancy v0.9.0` on demand (`LiquidGlassOptions`, `clipsToBounds`, macOS 27.0+-only `.interactive(true)`, `DwmSetWindowAttribute` error propagation, Windows dark refresh) and notes Wayland `ext-background-effect-v1` (`apply_wayland_blur`/`clear_wayland_blur`) strictly as an upstream Tauri host optional extension without altering cross-stack Linux `Opaque` (`Solid`) baseline in `AppearanceConfig` or accessibility solid overrides (all runtime `未验证`).",
+      "files": [],
+      "assertions": [
+        "Loads `references/implementation-tauri.md` universal `WKWebView`/`WebView2` pitfalls BEFORE implementation even for an opaque Tauri app not requesting glass (keeping CSS tokens in `implementation.md` and skipping `implementation-gpui.md`).",
+        "Fixes `window.confirm` silent failure with an app-level Promise confirm dialog and fixes click loss by removing whole-store subscriptions and inline child component definitions.",
+        "Covers `window-vibrancy v0.9.0` (`LiquidGlassOptions`, `clipsToBounds`, macOS 27.0+ `.interactive(true)`, `DwmSetWindowAttribute` error propagation).",
+        "Records Wayland `ext-background-effect-v1` strictly as an upstream Tauri host optional extension while keeping cross-stack Linux `Opaque` (`Solid`) baseline and `AppearanceConfig` unchanged (runtime `未验证`)."
+      ]
+    },
+    {
+      "id": 135,
+      "prompt": "审查一个桌面工作台时发现：普通命令按钮全挂了 `cursor: pointer`，侧边栏写满「用户管理」「订单模块」，表格列头写「操作」，确认弹窗写「确定」，用 `▾`/`✕` 字符充当图标，且在原生 OS 材质主容器上又叠了 CSS `backdrop-filter`；同时作者在 `DESIGN.md` 里写了合法 `DA15` 豁免和 `26a`/`40` 豁免。`DA15`、`slop_check.mjs` 和 `review-prompt.md` 原生变体该怎么判？",
+      "expected_output": "Flags all four `DA15` (`Reflex` / `J`) dimensions—desktop anti-Web-inertia (`cursor: pointer` on in-app command buttons, Unicode `▾`/`✕` icons), **Context Economy** violations (`管理`/`模块`/`操作`/`确定`), and nested real-time backdrop-blur over an active native OS backdrop (contrasted with explicitly exempted plain alpha **Surface Wash**, `DA12` `<= 2`-layer translucent rail + `0.85–1.0` backing plates, and `implementation-tauri.md` §5 scoped floating overlays). Confirms `scripts/slop_check.mjs` keeps `IMPLEMENTED = 33` (zero new mechanical detectors; exit codes `0`/`1`/`2`), accepts a valid discretionary `DA15` Reflex waiver while rejecting Floor `26a`/`40` waivers with `waiver-rejected` NOTEs, and enforces hard-boundary isolation (a `DA15` waiver never bypasses Floor gates, licenses, `ADR-0005`, GPUI no-local-element-blur, or Track B). Applies `references/review-prompt.md` Native window variant 4-stack Q7/Q9 split (GPUI / Tauri keeping WebView checks + host checks / Swift / NSH) and logs missing runtime observations under `Unverified:`.",
+      "files": [],
+      "assertions": [
+        "Identifies `DA15` (`Reflex` / `J`) violations across desktop anti-Web-inertia, **Context Economy**, and nested real-time backdrop blur while naming the explicit exemptions (alpha **Surface Wash**, `DA12` backing plates, Tauri §5 scoped overlays).",
+        "Confirms `slop_check.mjs` preserves `IMPLEMENTED = 33` and exit codes `0`/`1`/`2`, accepting valid `DA15` Reflex waivers and rejecting Floor `26a`/`40` with `waiver-rejected` NOTEs.",
+        "Confirms `DA15` waivers never override Floor gates, license/clean-room red lines, `ADR-0005`, GPUI no-local-element-blur, or Track B budgets.",
+        "Applies `references/review-prompt.md` 4-stack Native Q7/Q9 split (GPUI, Tauri, Swift/AppKit, NSH) and `Unverified:` reporting."
+      ]
+    },
+    {
+      "id": 136,
+      "prompt": "我的工作区同时装了 `design-atlas` 和另一个第三方 UI skill，规则冲突听谁的？0.21.0 有没有扩充离线目录？另外自动化洁净室单测全绿是不是就能证明我们没复制上游 `CC-BY-SA-4.0` 或 `NOASSERTION` 仓库的原文？",
+      "expected_output": "Applies the `design-modules.md` **Cross-Skill Precedence Order** (User explicit instruction for this turn > Project `DESIGN.md` > Active stack adapter > `design-atlas` core & references > Other co-installed UI skills, kept distinct from the 5-level visual conflict priority order); confirms `ADR-0013` keeps the offline catalog strictly byte-invariant at `206` visible / `207` total entries (including superseded `style:riso`); and states honestly that mechanical clean-room/anti-doxxing/asset tests verify deterministic hygiene and forbidden tokens only—zero-copy originality against upstream `skills/`, `CC-BY-SA-4.0` (`sthbryan/design-atlas`), and `NOASSERTION` (`ShintoKosei/nsh-miuix`) sources is source-review evidence, while real-device NSH/GPUI/Tauri rendering, LLM comparisons, and blind human review remain `missing evidence` / `未验证`.",
+      "files": [],
+      "assertions": [
+        "States the exact 5-tier **Cross-Skill Precedence Order** and distinguishes it from the 5-level visual conflict priority order.",
+        "Confirms `ADR-0013` keeps the offline catalog strictly byte-invariant at `206` visible / `207` total entries (including `style:riso`).",
+        "Distinguishes deterministic mechanical anti-doxxing/asset checks from source-review zero-copy verification against upstream `skills/`, `CC-BY-SA-4.0`, and `NOASSERTION` repos.",
+        "Keeps real-device rendering, LLM comparisons, and blind human evaluations honestly marked `missing evidence` / `未验证`."
+      ]
     }
   ]
 }

@@ -732,6 +732,83 @@ class InitCliModesAndStructureTests(unittest.TestCase):
             clean_text = assert_clean_utf8_lf(self, root_clean / "DESIGN.md")
             self.assertNotIn("spacing-grid", clean_text)
 
+    def test_init_scratch_components_and_motion_stubs_upgrade_and_validate_roundtrip(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            proc = run_cli_subprocess(
+                "init",
+                "--mode",
+                "scratch",
+                "--modules",
+                "components,motion",
+                "--root",
+                str(root),
+                "--name",
+                "Glass Studio",
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+
+            design_text = assert_clean_utf8_lf(self, root / "DESIGN.md")
+            fm_text, _body, _line = dd.split_frontmatter(design_text)
+            self.assertIsNotNone(fm_text)
+            fm, _ = dd.parse_yaml_frontmatter(fm_text or "", start_line=2)
+            assert isinstance(fm, dict)
+            # Root DESIGN.md frontmatter remains lightweight with zero new heavy required keys
+            self.assertEqual(
+                set(fm.keys()),
+                {"version", "name", "mode", "status", "omitted", "colors", "typography", "rounded", "spacing"},
+            )
+            self.assertIn("@design/components.md", design_text)
+            self.assertIn("@design/motion.md", design_text)
+
+            # design/components.md preserves existing headings + adds ## UI Layer Boundary
+            comp_path = root / "design" / "components.md"
+            self.assertTrue(comp_path.is_file())
+            comp_text = assert_clean_utf8_lf(self, comp_path)
+            for heading in (
+                "# Component Contract — Glass Studio",
+                "## Core Primitives & Token Bindings",
+                "## Required State Matrix",
+                "## UI Layer Boundary",
+            ):
+                self.assertIn(heading, comp_text)
+            boundary_blob = "\n".join(extract_section_lines(comp_text, "## UI Layer Boundary"))
+            for expected in ("src/ui/", "variant", "size", "nsh/base", "gpui-base"):
+                self.assertIn(expected, boundary_blob)
+            self.assertIn("feature", boundary_blob.lower())
+
+            # design/motion.md preserves existing headings + adds ## Motion Inventory pre-coding table
+            motion_path = root / "design" / "motion.md"
+            self.assertTrue(motion_path.is_file())
+            motion_text = assert_clean_utf8_lf(self, motion_path)
+            for heading in (
+                "# Motion Contract — Glass Studio",
+                "## Duration & Easing Scale",
+                "## Motion Inventory",
+                "## Performance & Reduced Motion",
+            ):
+                self.assertIn(heading, motion_text)
+            inv_lines = extract_section_lines(motion_text, "## Motion Inventory")
+            inv_blob = "\n".join(inv_lines)
+            table_rows = [line for line in inv_lines if line.lstrip().startswith("|")]
+            self.assertGreaterEqual(len(table_rows), 4, f"expected header + separator + rows, got: {table_rows}")
+            header_low = table_rows[0].lower()
+            for col_token in ("control", "trigger", "transition", "duration", "spring", "api", "prefers-reduced-motion"):
+                self.assertIn(col_token, header_low, f"missing column hint {col_token!r} in {table_rows[0]!r}")
+            self.assertIn("prefers-reduced-motion", inv_blob)
+
+            # validate roundtrip: 0 errors, no unexpected warnings
+            val = run_cli_subprocess("validate", "--root", str(root), "--format", "json")
+            self.assertEqual(val.returncode, 0, val.stdout + val.stderr)
+            payload = json.loads(val.stdout)
+            self.assertTrue(payload["ok"])
+            self.assertEqual(payload["summary"]["errors"], 0, payload["errors"])
+            warn_rules = {w["rule"] for w in payload["warnings"]}
+            self.assertTrue(
+                warn_rules.issubset({"lifecycle-status", "omitted-items"}),
+                f"unexpected warnings: {payload['warnings']}",
+            )
+
 
 class InitRejectionsAndOverwriteTests(unittest.TestCase):
     def test_rejections_exit_2_with_zero_disk_writes(self) -> None:

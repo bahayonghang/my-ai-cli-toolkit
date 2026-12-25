@@ -55,16 +55,37 @@ def match_hint(hints, text):
     return next((message for pattern, message in hints if pattern.search(lowered)), None)
 
 
+QUOTA = phrases("insufficient_quota", "quota", "402", "payment required", "out of credits")
+RATE_LIMIT = phrases("rate limit", "429", "too many requests")
+AUTH = phrases("unauthorized", "401", "not logged in", "authentication required", "please log in",
+               "login required")
+
+
+def failure_type(outcome):
+    """Only exact standalone transport codes can authorize an explicit network retry."""
+    diagnostic = outcome.diagnostics.strip()
+    if diagnostic in ("ECONNRESET", "EAI_AGAIN", "ETIMEDOUT") and outcome.banner == outcome.diagnostics:
+        return "network"
+    # The first line is the diagnostic; model-selection errors can append a model list.
+    headline = diagnostic.partition("\n")[0].strip().lower().removeprefix("error:").strip()
+    code = headline.partition(":")[0].strip()
+    if AUTH.fullmatch(code):
+        return "auth"
+    if code == "resource_exhausted" or QUOTA.fullmatch(code) or RATE_LIMIT.fullmatch(code):
+        return "quota"
+    if re.fullmatch(r"invalid (?:model selection|effort)(?: \([^\r\n]*\))?(?::.*)?", headline):
+        return "configuration"
+    return "reviewer_failed"
+
+
 # Hint tables are ``(compiled pattern, message)`` pairs searched in lower-cased CLI text. An
 # adapter's own ``hints`` are tried before these.
 COMMON_HINTS = (
     (phrases("model_not_found", "model not found", "unknown model", "does not exist", "invalid model",
              "unsupported model", "model is not supported", "not a valid model"), MODEL_REJECTED),
-    (phrases("insufficient_quota", "quota", "402", "payment required", "out of credits"),
-     "额度用尽或需要付费，补充额度后重跑该评审者"),
-    (phrases("rate limit", "429", "too many requests"), "达到用量限制，稍后重跑该评审者"),
-    (phrases("unauthorized", "401", "not logged in", "authentication required", "please log in",
-             "login required"), "登录失效或未登录"),
+    (QUOTA, "额度用尽或需要付费，补充额度后重跑该评审者"),
+    (RATE_LIMIT, "达到用量限制，稍后重跑该评审者"),
+    (AUTH, "登录失效或未登录"),
     (phrases("unexpected argument", "unknown option", "unrecognized option", "unknown flag",
              "unknown feature flag"), "CLI 不支持所需参数，检查版本与帮助"),
     (phrases("context window", "context length", "maximum context"), "超过上下文窗口"),

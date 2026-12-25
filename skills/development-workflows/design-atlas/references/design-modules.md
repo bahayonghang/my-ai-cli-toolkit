@@ -20,9 +20,9 @@ A small app or single page can keep all rules in the root `DESIGN.md` (1). When 
 | Module | File | When to split out | Core rules owned | Minimal structure | Mount syntax |
 | --- | --- | --- | --- | --- | --- |
 | `routes` | `design/routes.md` | 2+ routes, distinct page shells, or breakpoint collapse differences | Route inventory, shell archetypes, viewport breakpoints, empty/error route fallbacks | `## Route Inventory` table + `## Responsive Breakpoints` (`375px` / `768px` / `1280px`) | `@design/routes.md` |
-| `components` | `design/components.md` | 4+ reusable primitives or shared component state contracts | Core primitive geometry, surface/border token bindings, required 6-state matrix | `## Core Primitives & Token Bindings` table + `## Required State Matrix` | `@design/components.md` |
+| `components` | `design/components.md` | 4+ reusable primitives or shared component state contracts | Core primitive geometry, surface/border token bindings, required 6-state matrix, **UI Layer Boundary** (`src/ui/` narrow semantic interface vs. unstyled base) | `## Core Primitives & Token Bindings` + `## Required State Matrix` + `## UI Layer Boundary` | `@design/components.md` |
 | `icons` | `design/icons.md` | Custom SVG set or strict iconography consistency rules | Shared `viewBox`, stroke weight, caps/joins, sizing scale, `currentColor`, a11y naming | `## Geometry & Scale` + `## Accessibility & Hygiene` | `@design/icons.md` |
-| `motion` | `design/motion.md` | Shared transition tiers, overlays, drawers, or scroll-linked motion | Duration/easing tiers, GPU-composited properties (`transform`, `opacity`), interruption, `prefers-reduced-motion` | `## Duration & Easing Scale` table + `## Performance & Reduced Motion` | `@design/motion.md` |
+| `motion` | `design/motion.md` | Shared transition tiers, overlays, drawers, or scroll-linked motion | Duration/easing tiers, GPU-composited properties (`transform`, `opacity`), interruption, `prefers-reduced-motion`, pre-coding **Motion Inventory**, and curated Web library/frequency/sanitation rules ([motion-libraries.md](motion-libraries.md)) | `## Duration & Easing Scale` + `## Motion Inventory` + `## Performance & Reduced Motion` | `@design/motion.md` |
 | `interaction` | `design/interaction.md` | Multi-step forms, dialogs, async loading, or dense keyboard workflows | Tab order, `:focus-visible` ring, hit targets, async feedback thresholds, inline error recovery | `## Keyboard & Focus Discipline` + `## Async Feedback & Error Recovery` | `@design/interaction.md` |
 
 Scaffold the root contract and any requested stubs together:
@@ -49,6 +49,16 @@ When design rules, layout constraints, and aesthetic preferences collide, resolv
 3. **Spatial hierarchy & zero overflow (空间层级与零溢出)** — Maintain clear visual grouping, token-bound spacing cadence (see [spacing-gestalt.md](spacing-gestalt.md) for **4px Spacing Scale** and **Gestalt Spacing Hierarchy** invariants), and 0px horizontal page overflow across desktop and mobile viewports (1440px / 390px / 320px).
 4. **Brand visual character (品牌视觉特征)** — Express visual identity through declared colour roles, typography, radius, elevation, and material voice without violating levels 1–3.
 5. **Local micro-motion (局部微动效)** — Constrain hover, press, and state transitions to 120ms–320ms GPU-composited `transform` and `opacity` changes with immediate focus indicators and reduced-motion fallbacks.
+
+### Cross-Skill Precedence Order (跨 UI Skill 冲突裁决优先级)
+
+When multiple UI skills are installed in the same workspace, resolve authority across competing skill instructions in this strict order—keeping it distinct from the **Unified 5-Level Conflict Priority Order** above (which resolves competing visual rules within one design system):
+
+1. **User's explicit instruction for the current turn (用户当次显式指令)**
+2. **Project-root `DESIGN.md` and mounted `@design/*.md` contracts (项目 `DESIGN.md`)**
+3. **Active target-stack adapter (活跃栈适配器: `implementation-gpui.md`, `implementation-tauri.md`, `implementation-macos.md`, `implementation-nsh.md`)**
+4. **`design-atlas` core & on-demand references (`design-atlas` 核心与参考)**
+5. **Other co-installed UI skills (其他并存 UI Skill)**
 
 ## 4. Adaptation Boundary (`Keep / Replace / Never Copy` — 保留 / 替换 / 禁止照搬)
 
@@ -90,7 +100,7 @@ Every visual, token, layout, or interaction change updates `DESIGN.md` (and any 
 
 Verify from contract outward to rendered UI in four ordered layers:
 
-1. **Document structure & contract gates (文档结构与契约门禁)**: Run `python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>"` (add `--strict` before final delivery) to verify YAML frontmatter, `{group.token}` references, `@design/*.md` mount safety, contrast pairs, spacing cadence ([spacing-gestalt.md](spacing-gestalt.md)), and anchored constraint language.
+1. **Document structure & contract gates (文档结构与契约门禁)**: Run `python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>"` (add `--strict` before final delivery) to verify YAML frontmatter, `{group.token}` references, `@design/*.md` mount safety, contrast pairs, spacing cadence ([spacing-gestalt.md](spacing-gestalt.md)), typography token structure ([typography-system.md](typography-system.md)), and anchored constraint language.
 2. **Asset & token alignment (素材与 Token 对齐)**: Run `python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>" --check-drift` to confirm 0 `token-drift` warnings between `DESIGN.md` frontmatter and project CSS/Tailwind custom properties, and confirm licensed fonts and assets obey [brand-boundary.md](brand-boundary.md).
 3. **Multi-viewport layout & component states (多屏排版与组件状态)**: Verify the running UI at desktop (`1440px`), mobile (`390px`), and narrow (`320px`) widths for 0px horizontal overflow, full keyboard focus continuity, WCAG 2.2 AA contrast on painted surfaces, and every applicable component state (see [implementation.md](implementation.md) section 5).
 4. **Interaction & anti-AI-slop gates (交互与防 AI 味门禁)**: Run `node "<skill-dir>/scripts/slop_check.mjs" <page-or-src-dir>` until it reports 0 FAIL and every REFLEX is fixed or waived, walk the judged checklist in [anti-slop.md](anti-slop.md) section 6, and run the fresh-context review in [review-prompt.md](review-prompt.md).

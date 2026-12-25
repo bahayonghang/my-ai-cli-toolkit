@@ -35,9 +35,27 @@ just install-projects --skill verification-skill
 
 - **仓库勘察与生成**：宿主文件与命令行工具（`Read` / `Glob` / `Grep` / `Edit` / `Write` / `Bash`）。
 - **目标应用或形式化工具**：由被验证仓库自身决定（如 Playwright、curl、tmux/PTY、Java + TLC/TLA+、Kani、CBMC、Z3、Lean 4 或语言原生 PBT 工具）。工具不可用或目标语言无代码级验证器时按降级规则诚实说明，不伪造通过。
-- **内置离线审计器**：`python >= 3.10`（仅标准库，用于运行 `scripts/check_verification_skill.py` 检查生成的 `verify-*` 目录质量）。
+- **目标解析、分发与离线审计**：`python >= 3.10`（仅标准库，`scripts/skill_targets.py` 和 `scripts/check_verification_skill.py`）。
 
 ## 输出契约与风险边界
+
+### 输出到哪些 Agent
+
+新建 `verify-*` 时，默认同时写入目标项目的 `.agents/skills/` 和 `.claude/skills/`。缺目录就创建；即使 `.agents/` 被 Git 忽略，也不改写到 `.github/skills/`。这与上面安装生成器本身的目录无关。
+
+- “也给 Cursor 和 Pi 生成”：在当前列表追加 `.cursor/skills/` 和 `.pi/skills/`。
+- “只给 Claude Code 生成”：本次只写 `.claude/skills/`。
+- 团队需要固定目标时，可手动在项目根创建 `.verification-skill.json`。下面的完整列表保留默认两处并加上 OpenCode：
+
+```json
+{"agents": ["universal", "claude-code", "opencode"]}
+```
+
+本次明确指定的列表优先于项目配置，未配置才使用默认值。配置无效会停止，不猜目录。支持的键、只读预览和失败恢复见 [目标解析与分发](references/skill-targets.md)。若某宿主同时发现两个同名入口，可显式选择单个目标；切换配置不会删除旧副本。
+
+`maintain` 只更新选中的已有副本。同名同内容只验证一次；内容分歧先比较再确认。指定单一路径时只维护该路径，不迁移、不自动补齐其他目录。
+
+### 交付检查
 
 - **生成物隔离**：仅向目标项目的 `<skills>/verify-*/` 目录与约定的验证/模型目录写入文件；默认**绝不修改产品源码**（形式化自证的 scratch break 必须临时引入并在验收前彻底还原）。
 - **交付硬门禁（Prove-or-Draft）**：

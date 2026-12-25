@@ -26,6 +26,7 @@ from pathlib import Path
 import backends as registry
 import internal
 from evidence import ReviewError, git
+from executor import DEFAULT_TIMEOUT
 from external import probe_version, run_external
 from pack import Pack, PackError, new_run_id, parse_roster, prepare, relative_pack
 from report import refresh_html, render, render_failed, save
@@ -45,7 +46,8 @@ def build_parser():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="Git working directory")
     parser.add_argument("--focus", default="", help="Additional review question")
-    parser.add_argument("--timeout", type=int, default=900, help="Seconds per batch (default: 900)")
+    parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT,
+                        help="Seconds per batch (default: %(default)s)")
     parser.add_argument("--reviewer", action="append", default=[], dest="specs",
                         help="Reviewer spec for the one-step form; repeatable")
     sub = parser.add_subparsers(dest="command", required=True)

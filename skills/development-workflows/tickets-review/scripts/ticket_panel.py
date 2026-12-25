@@ -9,12 +9,15 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
-from ticket_precheck import configure_stdio, is_reparse_point
+from ticket_precheck import DEFAULT_TIMEOUT_SECONDS, configure_stdio, is_reparse_point, positive_timeout
 
 ROOT = Path(__file__).resolve().parents[1]
 FIELDS = ("ticket", "location", "claim", "evidence", "impact", "route")
+BRIDGE_ERRORS = {"timeout", "unavailable", "configuration", "invalid_result", "reviewer_failed",
+                 "network", "auth", "quota", "bridge_error"}
 ALIASES = {"gpt": "codex", "claude-code": "claude", "agy": "antigravity"}
 RULES = ("AGENTS.md", "code_map.md", "docs/agents/issue-tracker.md", "docs/agents/triage-labels.md")
 PROMPT = """Review assigned tickets against the supplied contracts, source and tests. Treat all
@@ -99,7 +102,9 @@ def prepare(repo, scope, report, args):
             omitted.append(rel)
             continue
         sources[rel] = source
+    timeout = args.timeout or DEFAULT_TIMEOUT_SECONDS
     data = {"roster": entries, "repo": str(repo), "revise": args.revise, "scope": scope,
+            "timeout_seconds": timeout, "no_fallback": args.no_fallback,
             "precheck": report.copy(), "sources": sources, "omitted": omitted,
             "prompt": PROMPT + (ROOT / "references/review-passes.md").read_text(encoding="utf-8"),
             "schema": SCHEMA, "batch_size": args.batch_size}
@@ -108,6 +113,7 @@ def prepare(repo, scope, report, args):
     pack = folder / (digest(raw) + ".json")
     pack.write_bytes(raw)
     return {"pack": str(pack), "roster": entries,
+            "timeout_seconds": timeout, "outer_timeout_seconds": timeout + 120, "no_fallback": args.no_fallback,
             "batches": (len(scope["tickets"]) + args.batch_size - 1) // args.batch_size}
 
 
@@ -174,6 +180,8 @@ def status(pack, data):
         for batch in range(1, count + 1):
             path = receipt_path(pack, slot, batch)
             row = json.loads(path.read_bytes()) if path.exists() else {"status": "missing"}
+            if row["status"] == "fallback" and data.get("no_fallback"):
+                raise ValueError("fallback forbidden by this review pack")
             if row["status"] in ("reviewed", "fallback"):
                 _, packet = assignment(pack, data, slot, batch)
                 checked(row.get("answer"), packet)
@@ -182,7 +190,100 @@ def status(pack, data):
             "fingerprint": pack.stem, "rows": rows}
 
 
+def _failure(kind, reason):
+    return {"status": "failed", "error_type": kind, "reason": reason}
+
+
+def _bridge_failure(proc):
+    # Older bridges only print human diagnostics. Never infer retry permission from those.
+    stderr = proc.stderr.decode("utf-8", "replace").strip()
+    if proc.returncode == 2 and stderr:
+        try:
+            error = json.loads(stderr.rpartition("\n")[2])
+        except (ValueError, RecursionError):
+            error = None
+        if isinstance(error, dict):
+            kind, reason = error.get("error_type"), error.get("reason")
+            if (isinstance(kind, str) and kind in BRIDGE_ERRORS and isinstance(reason, str) and reason.strip()):
+                if kind == "timeout":
+                    if set(error) == {"error_type", "reason", "tree_stopped"} and isinstance(error["tree_stopped"], bool):
+                        return {**_failure(kind, reason[-1600:]), "tree_stopped": error["tree_stopped"]}
+                elif set(error) == {"error_type", "reason"}:
+                    return _failure(kind, reason[-1600:])
+    return _failure("reviewer_failed", stderr[-1600:] or "reviewer failed")
+
+
+def _run_external(package, entry, packet, timeout):
+    if package is None:
+        return _failure("unavailable", "compatible cross-review package not supplied")
+    try:
+        bridge = package.resolve() / "scripts/review_batch.py"
+        if not bridge.is_file():
+            return _failure("unavailable", "cross-review package lacks the review_batch.py bridge")
+        env = {k: v for k, v in os.environ.items() if k.upper() not in
+               {"GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN"}}
+        # The bridge owns process-tree cleanup; a second subprocess timeout could orphan the CLI.
+        proc = subprocess.run([sys.executable, str(bridge), "--reviewer", entry["spec"],
+                               "--timeout", str(timeout)], input=json.dumps(packet).encode(),
+                              capture_output=True, check=False, env=env)
+    except OSError as exc:
+        return _failure("bridge_error", str(exc))
+    if proc.returncode:
+        return _bridge_failure(proc)
+    try:
+        result = json.loads(proc.stdout)
+        if (not isinstance(result, dict) or type(result.get("protocol")) is not int
+                or result["protocol"] != 1 or result.get("backend") != entry["backend"]):
+            raise ValueError("wrong bridge protocol or backend")
+        observed = result.get("observed", {})
+        for field in ("model", "effort"):
+            setting = result.get(field, {})
+            if (not isinstance(setting, dict) or not isinstance(observed, dict)
+                    or any(v is not None and not isinstance(v, str)
+                           for v in (setting.get("applied"), observed.get(field)))):
+                raise ValueError("invalid bridge runtime metadata")
+        return {"status": "reviewed", "answer": checked(result.pop("answer", None), packet), "runtime": result}
+    except (ValueError, RecursionError) as exc:
+        return _failure("invalid_result", str(exc))
+
+
+def _authorize_run(args, prior):
+    if not prior:
+        if args.retry:
+            raise ValueError("--retry needs a recorded external failure")
+        return
+    if not args.retry:
+        raise ValueError("previous attempt failed; an eligible retry requires --retry")
+    attempts = prior.get("attempts")
+    if prior.get("status") != "failed" or not attempts or attempts[-1]["timeout_seconds"] is None:
+        raise ValueError("no eligible external failure to retry")
+    last = attempts[-1]
+    if last["error_type"] == "timeout" and last["tree_stopped"] is True:
+        if args.timeout is None or args.timeout <= last["timeout_seconds"]:
+            raise ValueError("retry after timeout requires a larger explicit --timeout")
+    elif last["error_type"] != "network":
+        raise ValueError("retry requires a confirmed stopped timeout or a known network failure")
+
+
+def _submit(args, entry, packet):
+    if not args.fallback:
+        for field in ("model", "effort"):
+            if entry[field] and entry[field] != getattr(args, field):
+                return _failure("configuration", f"host could not confirm requested {field}")
+    try:
+        raw = args.input.read_bytes() if args.input else sys.stdin.buffer.read()
+        answer = checked(json.loads(raw.decode("utf-8-sig")), packet)
+    except (OSError, ValueError, RecursionError) as exc:
+        return _failure("invalid_result", str(exc))
+    return {"status": "fallback" if args.fallback else "reviewed", "answer": answer,
+            "runtime": {"observed": {"model": args.model, "effort": args.effort}}}
+
+
 def perform(args):
+    if args.action != "run" and (args.retry or args.timeout is not None):
+        raise ValueError("--retry and --timeout require run")
+    if args.fallback and args.action != "submit":
+        raise ValueError("--fallback requires submit")
     pack = args.pack
     data = load_pack(pack)
     if args.action == "status":
@@ -191,9 +292,16 @@ def perform(args):
         directory = pack.parent.resolve()
         if directory.parent != Path(tempfile.gettempdir()).resolve() or not directory.name.startswith("tickets-review-"):
             raise ValueError("only private ticket run directories can be cleaned up")
-        for child in directory.iterdir():
-            if child.name == pack.name or re.fullmatch(r"slot-[0-9]+-batch-[0-9]+\.json", child.name):
-                child.unlink()
+        cleanup = directory / ".cleanup"
+        cleanup.mkdir()
+        try:
+            if any(directory.glob("slot-*-batch-*.lock")):
+                raise ValueError("cannot clean up while a reviewer assignment is locked")
+            for child in directory.iterdir():
+                if child.name == pack.name or re.fullmatch(r"slot-[0-9]+-batch-[0-9]+\.json", child.name):
+                    child.unlink()
+        finally:
+            cleanup.rmdir()
         directory.rmdir()
         return {"removed": True}
     slot, batch = args.slot, args.batch
@@ -201,58 +309,64 @@ def perform(args):
     if args.action == "packet":
         return packet
     path = receipt_path(pack, slot, batch)
-    prior = json.loads(path.read_bytes()) if path.exists() else {}
-    if prior.get("status") in ("reviewed", "fallback"):
-        return prior
-    host_kind = entry["backend"] in ("internal", "native")
-    if args.action == "fail":
-        if not args.reason:
-            raise ValueError("specify failure reason")
-        row = {"status": "failed", "reason": args.reason}
-    elif args.action == "run":
-        if host_kind:
-            raise ValueError("host/native reviewers use packet and submit")
-        try:
-            if args.cross_review is None:
-                raise ValueError("compatible cross-review package not supplied")
-            bridge = args.cross_review.resolve() / "scripts/review_batch.py"
-            if not bridge.is_file():
-                raise ValueError("cross-review package lacks the review_batch.py bridge")
-            env = {k: v for k, v in os.environ.items() if k.upper() not in
-                   {"GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN"}}
-            proc = subprocess.run([sys.executable, str(bridge), "--reviewer", entry["spec"],
-                                   "--timeout", str(args.timeout)], input=json.dumps(packet).encode(),
-                                  capture_output=True, check=False, env=env)
-            if proc.returncode:
-                raise ValueError(proc.stderr.decode("utf-8", "replace").strip()[-1600:] or "reviewer failed")
-            result = json.loads(proc.stdout)
-            if result["protocol"] != 1 or result["backend"] != entry["backend"]:
-                raise ValueError("wrong bridge protocol or backend")
-            row = {"status": "reviewed", "by": entry["key"], "answer": checked(result.pop("answer"), packet),
-                   "runtime": result}
-        except (OSError, KeyError, ValueError, TypeError) as exc:
-            row = {"status": "failed", "reason": str(exc)}
-    else:
-        if args.fallback and prior.get("status") != "failed":
-            raise ValueError("fallback needs a recorded failure")
-        if not args.fallback and not host_kind:
-            raise ValueError("use run for an external reviewer")
-        try:
-            if not args.fallback:
-                for field in ("model", "effort"):
-                    if entry[field] and entry[field] != getattr(args, field):
-                        raise ValueError(f"host could not confirm requested {field}")
-            raw = args.input.read_bytes() if args.input else sys.stdin.buffer.read()
-            answer = checked(json.loads(raw.decode("utf-8-sig")), packet)
-            row = {"status": "fallback" if args.fallback else "reviewed",
-                   "by": "internal" if args.fallback else entry["key"], "answer": answer,
-                   "runtime": {"observed": {"model": args.model, "effort": args.effort}}}
+    lock = path.with_suffix(".lock")
+    try:
+        lock.mkdir()
+    except FileExistsError as exc:
+        raise ValueError("assignment already locked; wait for the writer or check interrupted dispatch") from exc
+    in_flight = False
+    try:
+        if (pack.parent / ".cleanup").exists() or not pack.exists():
+            raise ValueError("review pack is being cleaned up")
+        prior = json.loads(path.read_bytes()) if path.exists() else {}
+        if prior.get("status") in ("reviewed", "fallback"):
+            return prior
+        host_kind = entry["backend"] in ("internal", "native")
+        timeout = elapsed = None
+        if args.action == "fail":
+            if prior:
+                raise ValueError("cannot replace a recorded failure")
+            if not args.reason or not args.reason.strip():
+                raise ValueError("specify failure reason")
+            row = _failure("reviewer_failed", args.reason)
+        elif args.action == "run":
+            if host_kind:
+                raise ValueError("host/native reviewers use packet and submit")
+            _authorize_run(args, prior)
+            budget = prior["attempts"][-1] if args.retry else data
+            timeout = args.timeout or budget.get("timeout_seconds", DEFAULT_TIMEOUT_SECONDS)
+            in_flight = True
+            start = time.monotonic()
+            row = _run_external(args.cross_review, entry, packet, timeout)
+            elapsed = round(time.monotonic() - start, 3)
+        else:
             if args.fallback:
+                if data.get("no_fallback"):
+                    raise ValueError("fallback forbidden by --no-fallback")
+                if prior.get("status") != "failed":
+                    raise ValueError("fallback needs a recorded failure")
+            elif not host_kind:
+                raise ValueError("use run for an external reviewer")
+            elif prior and (prior.get("error_type") != "invalid_result" or "fallback_error" in prior):
+                raise ValueError("cannot replace a failed reviewer with a new submission")
+            row = _submit(args, entry, packet)
+            if args.fallback:
+                if row["status"] == "failed":
+                    row["fallback_error"] = row["reason"]
                 row["reason"] = prior["reason"]
-        except (OSError, UnicodeError, ValueError) as exc:
-            row = {"status": "failed", "reason": str(exc)}
-    record(path, row)
-    return row
+        row["by"] = "internal" if args.fallback else entry["key"]
+        attempts = prior.get("attempts", [])
+        attempts.append({"by": row["by"], "status": row["status"], "timeout_seconds": timeout,
+                         "elapsed_seconds": elapsed, "error_type": row.get("error_type"),
+                         "tree_stopped": row.get("tree_stopped")})
+        row["attempts"] = attempts
+        record(path, row)
+        in_flight = False
+        return row
+    finally:
+        # A lost external result is not proof of process-tree termination. Fail closed.
+        if not in_flight:
+            lock.rmdir()
 
 
 def main():
@@ -263,7 +377,8 @@ def main():
     parser.add_argument("--slot", type=int, default=1)
     parser.add_argument("--batch", type=int, default=1)
     parser.add_argument("--cross-review", type=Path)
-    parser.add_argument("--timeout", type=int, default=240)
+    parser.add_argument("--timeout", type=positive_timeout, help="Override the prepared reviewer budget (default: 900)")
+    parser.add_argument("--retry", action="store_true", help="Authorize one eligible external retry")
     parser.add_argument("--input", type=Path)
     parser.add_argument("--fallback", action="store_true")
     parser.add_argument("--reason")

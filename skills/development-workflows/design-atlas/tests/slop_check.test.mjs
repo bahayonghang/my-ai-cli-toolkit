@@ -438,6 +438,139 @@ test('DA12 manual Reflex waiver rejects short, malformed, or ungrounded entries 
   assertReflexWaiverValidation('DA12', { checkUngrounded: true });
 });
 
+test('DA13 is registered as a Reflex judgement gate with no mechanical detector', () => {
+  assert.equal(TIERS['DA13'], 'reflex', 'DA13 tier');
+  assert.equal(CLASSES['DA13'], 'J', 'DA13 class');
+  assert.equal(IMPLEMENTED.includes('DA13'), false, 'DA13 must not have a mechanical detector');
+  assert.equal(IMPLEMENTED.length, 33, 'mechanical detector count must stay at 33');
+});
+
+test('da13-waiver accepts Reflex waiver for DA13 and rejects Floor waivers 27 and 48', () => {
+  const dir = join(FIX, 'da13-waiver');
+  const design = readDesign(join(dir, 'DESIGN.md'));
+  assert.ok(design.waiverSec, 'da13-waiver DESIGN.md must include Anti-slop Waivers section');
+  const waiverLines = design.waiverSec.lines.filter((l) => /^-\s+waive\b/.test(l.text.trim()));
+  assert.ok(waiverLines.length <= 3, `da13-waiver must keep total waivers <= 3, got ${waiverLines.length}`);
+  assert.ok(
+    waiverLines.some((l) => /^-\s+waive\s+DA13\b/.test(l.text.trim())),
+    'da13-waiver DESIGN.md must include a DA13 waiver line'
+  );
+
+  const r = check(dir);
+  assert.equal(r.code, 0, r.output);
+  const notes = r.findings.filter((f) => f.grade === 'NOTE');
+  assert.equal(
+    notes.filter((n) => n.gate === 'DA13').length,
+    0,
+    `valid DA13 waiver must emit zero rejection NOTEs:\n${r.output}`
+  );
+  assert.equal(notes.length, 2, `expected exactly 2 Floor rejection NOTEs:\n${r.output}`);
+  assert.deepEqual(
+    notes.map((n) => n.gate).sort(),
+    ['27', '48'],
+    `expected Floor rejection NOTEs for 27 and 48:\n${r.output}`
+  );
+  for (const note of notes) {
+    assert.equal(note.rule, 'waiver-rejected');
+    assert.match(note.message, /waiver rejected/);
+    assert.match(note.message, /Floor/);
+  }
+});
+
+test('DA13 manual Reflex waiver rejects short, malformed, or ungrounded entries and accepts grounded reasons without changing exit code', () => {
+  assertReflexWaiverValidation('DA13', { checkUngrounded: true });
+});
+
+test('DA14 is registered as a Reflex judgement gate with no mechanical detector', () => {
+  assert.equal(TIERS['DA14'], 'reflex', 'DA14 tier');
+  assert.equal(CLASSES['DA14'], 'J', 'DA14 class');
+  assert.equal(IMPLEMENTED.includes('DA14'), false, 'DA14 must not have a mechanical detector');
+  assert.equal(IMPLEMENTED.length, 33, 'mechanical detector count must stay at 33');
+});
+
+test('da14-waiver accepts Reflex waiver for DA14 and rejects Floor waivers 48 and 55a', () => {
+  const dir = join(FIX, 'da14-waiver');
+  const design = readDesign(join(dir, 'DESIGN.md'));
+  assert.ok(design.waiverSec, 'da14-waiver DESIGN.md must include Anti-slop Waivers section');
+  const waiverLines = design.waiverSec.lines.filter((l) => /^-\s+waive\b/.test(l.text.trim()));
+  assert.ok(waiverLines.length <= 3, `da14-waiver must keep total waivers <= 3, got ${waiverLines.length}`);
+  assert.ok(
+    waiverLines.some((l) => /^-\s+waive\s+DA14\b/.test(l.text.trim())),
+    'da14-waiver DESIGN.md must include a DA14 waiver line'
+  );
+
+  const r = check(dir);
+  assert.equal(r.code, 0, r.output);
+  const notes = r.findings.filter((f) => f.grade === 'NOTE');
+  assert.equal(
+    notes.filter((n) => n.gate === 'DA14').length,
+    0,
+    `valid DA14 waiver must emit zero rejection NOTEs:\n${r.output}`
+  );
+  assert.equal(notes.length, 2, `expected exactly 2 Floor rejection NOTEs:\n${r.output}`);
+  assert.deepEqual(
+    notes.map((n) => n.gate).sort(),
+    ['48', '55a'],
+    `expected Floor rejection NOTEs for 48 and 55a:\n${r.output}`
+  );
+  for (const note of notes) {
+    assert.equal(note.rule, 'waiver-rejected');
+    assert.match(note.message, /waiver rejected/);
+    assert.match(note.message, /Floor/);
+  }
+});
+
+test('DA14 manual Reflex waiver rejects short, malformed, or ungrounded entries and accepts grounded reasons without changing exit code', () => {
+  assertReflexWaiverValidation('DA14', { checkUngrounded: true });
+});
+
+test('DA15 is registered as a Reflex judgement gate with no mechanical detector', () => {
+  assert.equal(TIERS['DA15'], 'reflex', 'DA15 tier');
+  assert.equal(CLASSES['DA15'], 'J', 'DA15 class');
+  assert.equal(IMPLEMENTED.includes('DA15'), false, 'DA15 must not have a mechanical detector');
+  assert.equal(IMPLEMENTED.length, 33, 'mechanical detector count must stay at 33');
+});
+
+test('da15-waiver accepts Reflex waiver for DA15 and rejects Floor waivers 26a and 40', () => {
+  const dir = join(FIX, 'da15-waiver');
+  const design = readDesign(join(dir, 'DESIGN.md'));
+  assert.ok(design.waiverSec, 'da15-waiver DESIGN.md must include Anti-slop Waivers section');
+  const waiverLines = design.waiverSec.lines.filter((l) => /^-\s+waive\b/.test(l.text.trim()));
+  assert.ok(waiverLines.length <= 3, `da15-waiver must keep total waivers <= 3, got ${waiverLines.length}`);
+  assert.ok(
+    waiverLines.some((l) => /^-\s+waive\s+DA15\b/.test(l.text.trim())),
+    'da15-waiver DESIGN.md must include a DA15 waiver line'
+  );
+
+  const r = check(dir);
+  assert.equal(r.code, 0, r.output);
+  const notes = r.findings.filter((f) => f.grade === 'NOTE');
+  assert.equal(
+    notes.filter((n) => n.gate === 'DA15').length,
+    0,
+    `valid DA15 waiver must emit zero rejection NOTEs:\n${r.output}`
+  );
+  assert.equal(notes.length, 2, `expected exactly 2 Floor rejection NOTEs:\n${r.output}`);
+  assert.deepEqual(
+    notes.map((n) => n.gate).sort(),
+    ['26a', '40'],
+    `expected Floor rejection NOTEs for 26a and 40:\n${r.output}`
+  );
+  for (const note of notes) {
+    assert.equal(note.rule, 'waiver-rejected');
+    assert.match(note.message, /waiver rejected/);
+    assert.match(note.message, /Floor/);
+  }
+  const proc = spawnSync(process.execPath, [SCRIPT, dir], { encoding: 'utf8' });
+  assert.equal(proc.status, 0, proc.stderr + proc.stdout);
+  assert.equal(proc.stderr, '');
+  assert.match(proc.stdout, /NOTE 2/);
+});
+
+test('DA15 manual Reflex waiver rejects short, malformed, or ungrounded entries and accepts grounded reasons without changing exit code', () => {
+  assertReflexWaiverValidation('DA15', { checkUngrounded: true });
+});
+
 test('waiver reason must relate to the page', () => {
   const design = PLAIN_DESIGN + '\n## Anti-slop Waivers\n\n- waive 1 · --font-display · quarterly velocity metrics demand neutrality everywhere\n';
   withProject({ 'DESIGN.md': design, 'index.html': page({ tokens: '--font-display: "Inter", sans-serif;' }) }, (dir) => {

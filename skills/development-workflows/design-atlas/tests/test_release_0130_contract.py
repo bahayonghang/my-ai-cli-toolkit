@@ -28,8 +28,8 @@ FORBIDDEN_TOKENS = (
 )
 
 LOCKED_0120_DESC_TOKENS = (
-    "205",
-    "70 styles",
+    "206",
+    "71 styles",
     "纸墨",
     "Flexoki",
     "GPUI",
@@ -167,7 +167,7 @@ class Release0130EntrypointContractTests(unittest.TestCase):
         ]
         self.assertEqual(keys, ["display_name", "short_description", "default_prompt"])
         for token in (
-            "205",
+            "206",
             "init",
             "validate",
             "--check-drift",

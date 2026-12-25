@@ -12,7 +12,7 @@ When rules conflict, resolve strictly in the unified 5-level conflict priority o
 2. **Accessibility & WCAG 2.2 AA readability (无障碍可读性)** — Accessibility wins over aesthetic preferences; record any trade-off in `Known Gaps`.
 3. **Spatial hierarchy & zero overflow (空间层级与零溢出)** — Hold clear visual grouping, token-bound spacing cadence, and 0px horizontal page overflow.
 4. **Brand visual character (品牌视觉特征)** — Express brand identity through declared palette, typography, radius, and surface tokens without overriding levels 1–3.
-5. **Local micro-motion (局部微动效)** — Constrain micro-interactions to GPU-composited properties (`transform`, `opacity`) with reduced-motion fallbacks.
+5. **Local micro-motion (局部微动效)** — Constrain micro-interactions to GPU-composited properties (`transform`, `opacity`) with reduced-motion fallbacks, calibrated by **Motion Frequency Gate**, **Motion Library Tier**, and **Post-Install Token Sanitation** in [motion-libraries.md](motion-libraries.md).
 
 ## 2. Authoring order
 
@@ -32,6 +32,7 @@ When rules conflict, resolve strictly in the unified 5-level conflict priority o
 - Spacing uses the entry's scale only (defaulting to the **4px Spacing Scale** and **Gestalt Spacing Hierarchy** in [spacing-gestalt.md](spacing-gestalt.md) for new or custom token sets, while respecting declared legacy brand scales). Do not add an off-scale value to fix one layout; change the layout.
 - For B-end workbenches and dense product views, organize surface tokens along the 3-level **Surface Tier** (`canvas` → `card` → `inset`), decreasing radius ladder (`frame > card > inset > control`), and **Focal Budget** action-vs-risk separation in [information-hierarchy.md](information-hierarchy.md).
 - When the entry names a proprietary font, use the substitute that the entry or `brand-boundary.md` names. Keep the same role (display, body, mono) and similar metrics.
+- For density-calibrated **Modular Type Scale**, **Measured-vs-Preferred Typography**, **Fluid Convergence Guard**, CJK **Orphan-Unit Binding**, and `<= 200 KB` Web font loading hygiene, see [typography-system.md](typography-system.md).
 
 ## 4. Component rules
 
@@ -46,13 +47,16 @@ When extending an existing component, preserve its API/props and semantics; pref
 - Loading: keep the component size; announce the change with `aria-busy` or a live region.
 - Error: color plus text or icon. Color alone is not an error signal.
 - State the token for spacing, type, and color of each part. Example: "button-primary: background `{colors.primary}`, text `{colors.on-primary}`, type `{typography.button}`, height 40px".
+- **UI Layer Boundary**: keep unstyled behavioral primitives inside the base layer (Radix/Base UI, `gpui-base`, `nsh/base`) and wrap visual styling inside an app-owned narrow-interface layer (such as `src/ui/` or `src/components/ui/`, documented in `@design/components.md` `## UI Layer Boundary`). Expose only semantic `variant`, `size`, boolean states, and slots—reject raw color/radius/font-size passthrough—and forbid feature views from bypassing `src/ui/` to import headless primitives directly or fake standard controls with clickable containers.
+- **Accent-Masked Hierarchy Check & No Double Padding**: masking out the brand accent color must still leave the primary task, active selection, and next action distinguishable through typography and spatial proximity alone; never nest a full-padding card inside a pane that already carries outer container padding.
+- **Context Economy (bilingual microcopy)**: use nouns for destinations and objects, replace vague confirmations (`OK` / `确定`) with concrete action verbs (`Delete` / `删除`, `Save draft` / `保存草稿`), strip redundant sidebar wrapper words (`Management` / `管理`, `Module` / `模块`) and empty table column headers (`Operation` / `操作`), and share one consistent product lexicon across toolbars, context menus, command palettes, and dialogs.
 - Cover edge cases: long labels, empty states, overflow, and right-to-left text when the product needs it.
 
 ### Icons
 
 Inline icons that belong to one set follow one drawing rule.
 
-- Share one `viewBox`, stroke width, line cap, and fill style across the set.
+- Share one `viewBox`, stroke width, line cap, and fill style across the set; never substitute Unicode text characters (such as `▾`, `✕`) for GUI icons.
 - A monochrome icon uses `currentColor`. Do not recolor a multi-color illustration as if it were a monochrome icon.
 - When you optimize an SVG, keep every `id`, `class`, and `defs` entry that CSS, script, or animation still references.
 - Check the icon at the size it renders. A shape that is unreadable at that size does not belong in the set.
@@ -80,12 +84,14 @@ Run this list in code review or after implementation:
 - [ ] Spacing tokens follow [spacing-gestalt.md](spacing-gestalt.md) (**4px Spacing Scale**, `intra-group < sibling-group < section`, and `inner-gap <= container-padding < outer-gap`, unless a declared legacy brand scale overrides the base step).
 - [ ] Product views and dashboards hold [information-hierarchy.md](information-hierarchy.md) (**Surface Tier** `canvas` → `card` → `inset`, `<= 1` **Focal Budget** surface with separated action/risk hues, **Metric Context** with `46a` slots on missing baselines, and **Explanation Chain** on gaps/forecasts).
 - [ ] Workbench sidebars and translucent rails follow [sidebar-architecture.md](sidebar-architecture.md) (four-zone **Workbench Sidebar Anatomy**, independent Zone 3 scroll, **Badge-Count Decoupling**, and translucent readability/degradation rules).
+- [ ] Typography tokens and copy hold [typography-system.md](typography-system.md) (unitless leading, density-matched **Modular Type Scale**, **Fluid Convergence Guard**, CJK **Orphan-Unit Binding**, `<= 200 KB` Web font transfer, and zero conflict with Gates `19`/`54`/`67` and `DA11`).
 - [ ] Text contrast meets section 3 for every used pair, in every theme.
 - [ ] Every interactive component shows the states in section 4.
 - [ ] Keyboard-only use reaches and runs every action; focus is always visible.
 - [ ] Layout works at each documented breakpoint and at 320px width.
-- [ ] `prefers-reduced-motion` disables non-essential animation.
-- [ ] Labels are specific ("Save draft", not "OK").
+- [ ] `prefers-reduced-motion` (and root JS `<MotionConfig reducedMotion="user">` / `matchMedia` guards when JS motion libraries are used; see [motion-libraries.md](motion-libraries.md)) disables non-essential animation.
+- [ ] Labels follow **Context Economy** (specific action verbs like "Save draft" / "Delete" instead of "OK" / "确定"; no redundant `Management` / `管理`, `Module` / `模块`, or empty `Operation` / `操作` column headers; consistent lexicon across toolbars, menus, and dialogs).
+- [ ] **UI Layer Boundary**, **Accent-Masked Hierarchy Check**, and **No Double Padding** hold across feature views (narrow `src/ui/` semantic `variant`/`size` interface; no raw base-primitive bypass or clickable fake controls).
 - [ ] The entry's Do's and Don'ts hold on every new screen.
 - [ ] No brand asset violates `brand-boundary.md`.
 - [ ] `anti-slop.md` holds: `slop_check` reports 0 FAIL, every REFLEX is fixed or waived in `DESIGN.md`, and the judged checklist (section 6) is walked.

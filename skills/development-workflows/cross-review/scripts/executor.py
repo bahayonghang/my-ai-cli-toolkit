@@ -7,6 +7,7 @@ diagnostics apart from the answer payload.
 """
 from __future__ import annotations
 
+import argparse
 import os
 import signal
 import subprocess
@@ -14,12 +15,25 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
+DEFAULT_TIMEOUT = 900
 DIAG_TAIL = 16384
 DIAG_HEAD = 4096
 
 
+def positive_timeout(value):
+    seconds = int(value)
+    if seconds <= 0:
+        raise argparse.ArgumentTypeError("must be positive")
+    return seconds
+
+
 class ExecTimeout(Exception):
-    """The batch exceeded its timeout; the message says whether the process tree stopped."""
+    """A batch exceeded its hard deadline. Only confirmed cleanup permits a retry."""
+
+    def __init__(self, label, timeout, tree_stopped):
+        self.tree_stopped = tree_stopped
+        detail = "进程树已停止" if tree_stopped else "已停止主进程，子进程状态未确认"
+        super().__init__(f"{label} 单批超过 {timeout} 秒，{detail}。")
 
 
 @dataclass
@@ -80,9 +94,7 @@ def execute(inv, cwd, timeout, label):
             try:
                 proc.wait(timeout)
             except subprocess.TimeoutExpired:
-                stopped = stop_tree(proc)
-                detail = "进程树已停止" if stopped else "已停止主进程，子进程状态未确认"
-                raise ExecTimeout(f"{label} 单批超过 {timeout} 秒，{detail}。") from None
+                raise ExecTimeout(label, timeout, stop_tree(proc)) from None
         log.seek(0)
         raw = log.read()
         diagnostics = raw[-DIAG_TAIL:].decode("utf-8", "replace")

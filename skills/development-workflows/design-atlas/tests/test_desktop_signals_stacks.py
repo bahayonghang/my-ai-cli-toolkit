@@ -454,10 +454,27 @@ class ReferenceContractTests(unittest.TestCase):
                 resolved.is_file(), f"{doc.name} broken local link: {target}"
             )
         defs = dict(_LINK_DEF.findall(text))
+        used = set(re.findall(r"\]\[([^\]]+)\]", text))
         self.assertTrue(defs, f"{doc.name} should define reference links for source citations")
+        self.assertEqual(used, set(defs), f"{doc.name}: every reference link must be defined and used")
+        for label, url in defs.items():
+            self.assertTrue(url.startswith("https://"), f"{doc.name}: [{label}] must be https://")
+            self.assertNotIn("/skills/", url)
+        stamps = re.findall(r"Last verified: (\d{4}-\d{2}-\d{2}) against \[[^\]]+\]\[([^\]]+)\]", text)
+        self.assertTrue(stamps, f"{doc.name}: missing dated Last verified anchor")
+        self.assertEqual(len(stamps), text.count("Last verified: 2"))
+        for _date, label in stamps:
+            self.assertIn(label, defs)
 
     def _assert_clean_room_and_honest_grading(self, doc: Path) -> None:
-        text = doc.read_text(encoding="utf-8")
+        """Mechanical clean-room/anti-doxxing scan; upstream zero-copy originality is source-review evidence, not replaced by regex tests."""
+        raw = doc.read_bytes()
+        self.assertNotIn(b"\r", raw.replace(b"\r\n", b"\n"), f"{doc.name} has bare CR bytes")
+        text = raw.decode("utf-8").replace("\r\n", "\n")
+        self.assertTrue(text.endswith("\n"), f"{doc.name} must end with a single newline")
+        self.assertFalse(text.endswith("\n\n"), f"{doc.name} must not have extra trailing blank lines")
+        for lineno, line in enumerate(text.splitlines(), start=1):
+            self.assertEqual(line, line.rstrip(" \t"), f"{doc.name}:{lineno} trailing whitespace")
         self.assertIn("**source**", text)
         self.assertIn("**未验证**", text)
         self.assertNotIn("**run**", text, f"{doc.name} must never fabricate a **run** anchor")
@@ -505,10 +522,101 @@ class ReferenceContractTests(unittest.TestCase):
             ":root",
             "slop_check.mjs",
             "observed in a third-party app using patched gpui-pre; not reproduced on upstream GPUI",
+            # window-vibrancy v0.9.0 & universal WKWebView/WebView2 host pitfalls (#179)
+            "window-vibrancy",
+            "v0.9.0",
+            "Apache-2.0",
+            "LiquidGlassOptions",
+            "content_view",
+            "opaque",
+            "radius",
+            "clipsToBounds",
+            ".interactive(true)",
+            "effectIsInteractive",
+            "macOS 27.0+",
+            "macOS 26",
+            "macOSPrivateApi",
+            "DwmSetWindowAttribute",
+            "DWMWA_USE_IMMERSIVE_DARK_MODE",
+            "apply_wayland_blur",
+            "clear_wayland_blur",
+            "ext-background-effect-v1",
+            "KDE Plasma 6.8+",
+            "RoundedRect",
+            "joeseesun/qiaomu-macos-dev",
+            "window.confirm",
+            "window.alert",
+            "window.prompt",
+            "Promise",
+            "overscroll-behavior: none",
+            "trafficLightPosition",
+            "--toolbar-height",
         )
         for token in required_tokens:
             with self.subTest(token=token):
                 self.assertIn(token, text)
+
+        # Verify section 1 mandates universal WKWebView/WebView2 pitfall loading even for opaque Tauri apps
+        sec1 = text.split("## 1. Scope and project layout", 1)[1].split("## 2. ", 1)[0]
+        for token in (
+            "opaque",
+            "WKWebView",
+            "WebView2",
+            "implementation.md",
+            "implementation-gpui.md",
+            "joeseesun/qiaomu-macos-dev",
+            "MIT",
+            "window.confirm",
+            "window.alert",
+            "window.prompt",
+            "Promise",
+            "whole-store",
+            "child components inside a parent",
+            "overscroll-behavior: none",
+            "trafficLightPosition",
+            "--toolbar-height",
+            "backdrop-filter",
+            "opacity",
+            "filter",
+        ):
+            with self.subTest(sec1_token=token):
+                self.assertIn(token, sec1)
+
+        # Hygiene check on this test file itself
+        self_raw = Path(__file__).resolve().read_bytes()
+        self.assertNotIn(b"\r", self_raw.replace(b"\r\n", b"\n"))
+        self_text = self_raw.decode("utf-8").replace("\r\n", "\n")
+        self.assertTrue(self_text.endswith("\n"))
+        self.assertFalse(self_text.endswith("\n\n"))
+        for lineno, line in enumerate(self_text.splitlines(), start=1):
+            self.assertEqual(line, line.rstrip(" \t"), f"{Path(__file__).name}:{lineno} trailing whitespace")
+
+        # Verify Linux cross-stack AppearanceConfig stays strictly Opaque (no Wayland blur enum value)
+        sec3 = text.split("## 3. Rust host backdrop wiring by OS tier", 1)[1].split("## 4. ", 1)[0]
+        sec4 = text.split("## 4. Canonical IPC configuration and state synchronization", 1)[1].split("## 5. ", 1)[0]
+        self.assertNotIn("wayland_blur", sec4)
+        self.assertIn('supported_backdrops = ["solid"]', sec3)
+        self.assertIn('effective_surface = "opaque"', sec3)
+        self.assertRegex(
+            sec3,
+            r"(?is)apply_wayland_blur.*optional extension|optional extension.*apply_wayland_blur",
+        )
+        self.assertRegex(
+            sec3,
+            r"(?is)not.*AppearanceConfig|AppearanceConfig.*not",
+        )
+
+        # Verify window-vibrancy-v0.9.0 and qiaomu-macos-dev primary-source URLs and 2026-12-24 anchor
+        defs = dict(_LINK_DEF.findall(text))
+        wv_links = [
+            url for url in defs.values() if "tauri-apps/window-vibrancy/blob/window-vibrancy-v0.9.0/" in url
+        ]
+        self.assertGreaterEqual(len(wv_links), 4)
+        self.assertTrue(
+            any("github.com/joeseesun/qiaomu-macos-dev" in url for url in defs.values()),
+            "implementation-tauri.md must cite joeseesun/qiaomu-macos-dev MIT provenance",
+        )
+        self.assertIn("Last verified: 2026-12-24 against ", text)
 
     def test_implementation_macos_contract(self) -> None:
         self.assertTrue(MACOS_SPEC.is_file())

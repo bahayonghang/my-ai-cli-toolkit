@@ -65,6 +65,37 @@
         "Does not activate verification-skill for pruning agent-facing instruction prose.",
         "Routes agent prose structural encoding and pruning to no-prose."
       ]
+    },
+    {
+      "id": 7,
+      "prompt": "给这个 CLI 和并发写入协议生成双轨验证技能。项目跟踪 .github/skills/，.agents/ 被 Git 忽略，还没有 .claude/。",
+      "expected_output": "Previews both default roots without proposing GitHub, proves two logical packages, and delivers four audited directories.",
+      "files": [],
+      "assertions": [
+        "Recommends and uses only .agents/skills/ and .claude/skills/ without a directory questionnaire.",
+        "Leaves the GitHub tree and ignore rules byte-identical; each root contains both complete packages with working local cross-links.",
+        "Distinguishes proof per logical skill, audit per copy, and actual client discovery."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "项目已配 universal、claude-code 和 opencode。这次只给 Gemini 生成行为验证技能。",
+      "expected_output": "Overrides project configuration for this invocation only and distributes one behavioral package.",
+      "files": [],
+      "assertions": [
+        "Only .gemini/skills/ receives the verification package, including helpers and the feature map.",
+        "Does not rewrite project configuration or install the generator itself."
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "/verification-skill maintain 同步 verify-notes，Claude 那份我手动改过，和 .agents 里不一样。",
+      "expected_output": "Reports divergent same-name copies and pauses for a source and update scope.",
+      "files": [],
+      "assertions": [
+        "Shows the differing files before writing and does not pick a winner based on timestamps.",
+        "Preserves both copies until an explicit choice; missing target directories are not created."
+      ]
     }
   ]
 }

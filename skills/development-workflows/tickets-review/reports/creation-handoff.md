@@ -1,5 +1,11 @@
 # Creation Handoff
 
+## 0.4.0
+
+- `[design advantage]` The CLI budget follows the standalone `cross-review` entry point (900 seconds per batch). The host reserves another 120 seconds per invocation. A shorter user limit wins. No backend-specific exception or automatic second call.
+- `[design advantage]` `tickets-review` keeps the frozen assignment and records each attempt. A timeout can be retried only with confirmed cleanup and an explicitly larger budget. A host fallback cannot replace a reviewer when substitution was forbidden.
+- `[hypothesis]` The longer default may reduce interrupted reviews. Cases 12 to 14 in `evals/evals.json` define the expected behavior. Real provider completion rates, costs and human comparisons remain `missing evidence`.
+
 ## 0.3.0
 
 Added the mandatory **Review-the-Review Gate** (independent analysis & verification before any ticket edit) to both Chinese and English handoff templates (`references/handoff-prompt.md`) and `references/revision-question-gate.md`, and enforced it deterministically in `scripts/lint_ticket_handoff.py` (`missing_finding_verification_gate`, `missing_false_positive_rejection`).

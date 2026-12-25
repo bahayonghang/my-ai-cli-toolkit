@@ -119,3 +119,7 @@ python "<skill-dir>/scripts/review.py" refresh-html "<报告.md>"
 ## 供票据审查复用的 CLI 入口
 
 `scripts/review_batch.py --reviewer SPEC` 从 stdin 接收 protocol 1 的提示、证据与结果 schema，调用点名的后端后返回答复及实际运行信息。票据包负责验证返回的票号、批次与证据。此入口不会启动 Git 范围审查或生成代码审查报告。
+
+单批时限与独立入口一致，默认 900 秒，可用 `--timeout` 指定正整数秒数。宿主还需给版本探测、启动和清理预留时间。审阅失败时退出码为 2，stderr 末行是含 `error_type` 和 `reason` 的 JSON。超时时另有 `tree_stopped`，只有 `true` 表示已确认进程树停止。桥接器本身不重试。
+
+登录失效和额度耗尽分别记为 `auth` 和 `quota`。只有明确的临时网络错误码（`ECONNRESET`、`EAI_AGAIN` 或 `ETIMEDOUT`）才记为 `network`。诊断文本中出现「超时」不能证明审阅进程已停止。
