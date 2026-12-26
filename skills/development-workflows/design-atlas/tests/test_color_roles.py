@@ -43,6 +43,11 @@ class ColorRoleTests(unittest.TestCase):
         return {**seed["colors"], **{k + "-dark": v for k, v in seed["dark"]["colors"].items()}}
 
     def test_roundtrip_every_seed_pair_and_isolate_dark_warning(self):
+        def by_identity(rows):
+            index = {(r["mode"], r["state"], r["fg_role"], r["bg_role"]): r for r in rows}
+            self.assertEqual(len(index), len(rows), "duplicate colour pair identity")
+            return index
+
         for color in ("#0D9488", "#FFDA00"):
             seed = self.seed(color)
             colors = self.flatten(seed)
@@ -54,7 +59,7 @@ class ColorRoleTests(unittest.TestCase):
             self.assertEqual(report["summary"]["report_only"], 6)
             expected = seed["contrast"] + seed["dark"]["contrast"]
             actual = [{k: row[k] for k in expected[0]} for row in report["pairs"]]
-            self.assertEqual(actual, expected)
+            self.assertEqual(by_identity(actual), by_identity(expected))
 
         colors["warning-text-dark"] = colors["warning-wash-dark"]
         self.contract(colors)
@@ -99,7 +104,7 @@ class ColorRoleTests(unittest.TestCase):
                        "on-dark": "#fff", "surface-dark": "#000"})
         report = self.check("--strict")["color_roles"]
         self.assertEqual(report["summary"]["tested"], 3)
-        self.assertEqual([r["mode"] for r in report["pairs"]], ["light", "light", "dark"])
+        self.assertCountEqual([r["mode"] for r in report["pairs"]], ["light", "light", "dark"])
         self.contract({"ink-dark": "#fff", "canvas-dark": "#000"})
         report = self.check("--strict")["color_roles"]
         self.assertEqual(report["summary"]["tested"], 1)
@@ -178,6 +183,35 @@ class ColorRoleTests(unittest.TestCase):
         row, = self.check("--strict")["color_roles"]["pairs"]
         self.assertEqual((row["fg"], row["ratio"]), ("#000", 21))
 
+    def test_each_reference_cycle_has_one_diagnostic_across_entry_points(self):
+        self.contract({"ink": "{colors.muted}", "muted": "{colors.ink}", "canvas": "#fff",
+                       "focus": "{colors.ink}", "control-edge": "{colors.control-edge}"})
+        for args, code, field in [((), 0, "warnings"), (("--strict",), 1, "errors")]:
+            with self.subTest(strict=bool(args)):
+                result = self.check(*args, code=code)
+                self.assertEqual(len(result[field]), 2)
+                self.assertTrue(all("cycle" in d["message"] for d in result[field]))
+                self.assertEqual(result["color_roles"]["summary"]["unverified"], 4)
+                for row in result["color_roles"]["pairs"]:
+                    self.assertIn("cycle", row["reason"])
+                    self.assertIsNone(row["ratio"])
+
+    def test_invalid_function_channels_are_not_measured_as_opaque_colors(self):
+        self.contract({"canvas": "#fff", "ink": "rgba(0,0,0,0,0)", "control-edge": "rgb(0 0 0 0 / 1)",
+                       "muted": "hsla(0,0%,0%,1,1)", "focus": "oklch(0 0 0 1)",
+                       "body": "rgb(0 0 0 / 100%)", "text-primary": "rgba(0,0,0,1)"})
+        report = self.check("--strict", code=1)["color_roles"]
+        self.assertEqual(report["summary"]["tested"], 2)
+        self.assertEqual(report["summary"]["pass"], 2)
+        invalid = [r for r in report["pairs"] if r["status"] == "unverified"]
+        self.assertCountEqual([r["fg_role"] for r in invalid], ["ink", "control-edge", "muted", "focus"])
+        for row in invalid:
+            self.assertIsNone(row["ratio"])
+            self.assertIn("unparseable", row["reason"])
+        legacy = json.loads(self.cli("validate", "--design", str(self.design), "--strict", "--format", "json"))
+        self.assertEqual(legacy["diagnostics"], [])
+        self.assertNotIn("color_roles", legacy)
+
     def test_translucent_edge_and_text_have_distinct_safe_suffixes(self):
         self.contract({"surface": "rgba(255,255,255,0.80)", "ink": "#888888",
                        "control-edge": "#888888", "border-subtle": "#888888"})
@@ -248,6 +282,24 @@ class ColorRoleTests(unittest.TestCase):
         self.contract(colors)
         missing, = [r for r in self.check()["color_roles"]["pairs"] if r["status"] == "unverified"]
         self.assertEqual((missing["mode"], missing["fg_role"]), ("dark", "on-danger"))
+
+    def test_ink_paper_mirrors_shared_fills_and_prefers_local_dedicated_labels(self):
+        self.cli("apply", "style:ink-paper", "--palette", "flexoki", "--root", str(self.root))
+        original = self.design.read_text(encoding="utf-8")
+        broken = "".join(line for line in original.splitlines(keepends=True)
+                         if not line.startswith("  danger-fill-dark:"))
+        for label, contract in (("on-accent", broken),
+                                ("on-danger", broken.replace("colors:\n", 'colors:\n  on-danger-dark: "#fff"\n', 1))):
+            with self.subTest(label=label):
+                self.design.write_text(contract, encoding="utf-8")
+                result = self.check("--strict", code=1)
+                row, = [r for r in result["color_roles"]["pairs"] if r["status"] == "unverified"]
+                self.assertEqual((row["mode"], row["fg_role"], row["bg_role"]), ("dark", label, "danger-fill"))
+                self.assertIn("missing colors.danger-fill-dark", row["reason"])
+                self.assertIsNone(row["bg"])
+                self.assertIsNone(row["ratio"])
+                if label == "on-accent":
+                    self.assertEqual(row["source"], "style:ink-paper (semantic-ink)")
 
     def test_mirrored_state_is_missing_but_other_surfaces_are_optional(self):
         self.contract({"canvas": "#fff", "surface": "#fff", "canvas-dark": "#000",

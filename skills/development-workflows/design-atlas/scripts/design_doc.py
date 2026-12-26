@@ -2132,11 +2132,30 @@ def _check_ambiguous_hex_alpha(
         )
 
 
+class _ContrastCase(NamedTuple):
+    fg_key: str
+    bg_key: str | None
+    mode: str | None = None
+    pair: color_roles.ColorPair | None = None
+    source: str | None = None
+
+    def evidence(self, line_map: dict[str, int], fg: str | None, bg: str | None, ratio: float | None) -> dict:
+        row = self.pair.evidence(self.mode, fg, bg, ratio)
+        row["fg_line"] = line_map.get(f"colors.{self.fg_key}")
+        row["bg_line"] = line_map.get(f"colors.{self.bg_key}") if self.bg_key else None
+        row["line"] = row["fg_line"] or row["bg_line"] or line_map.get("colors")
+        if not self.bg_key:
+            row["bg_role"] = None
+        if self.source:
+            row["source"] = self.source
+        return row
+
+
 def _contrast_pairs(colors: dict, extended: bool, semantic_ink: bool):
     if not extended:
         for fg, bg in CONTRAST_PAIRS:
             if fg in colors and bg in colors:
-                yield fg, bg, None, None, None
+                yield _ContrastCase(fg, bg)
         return
 
     pairs = dict.fromkeys(color_roles.PAIRS)
@@ -2156,37 +2175,57 @@ def _contrast_pairs(colors: dict, extended: bool, semantic_ink: bool):
             fg, bg = pair.fg_role, pair.bg_role
             if fg in local:
                 candidates.setdefault(fg, []).append(pair)
+            # A dedicated label in one mode does not preclude sharing in the other.
+            shared = semantic_ink and fg != "on-accent" and bg.endswith("-fill")
+            other_label = fg in other or (shared and "on-accent" in other)
             # Surfaces are alternatives, not an obligation to define all layers.
             # Dedicated fills, washes and interaction states require their label.
             surface = bg in colourway.SEMANTIC_SURFACES or bg in ("background", "paper")
             if bg in local:
                 if surface and fg not in local and not (mirror and fg in other and pair.minimum):
                     continue
-            elif surface or not (mirror and bg in other and fg in other):
+            elif surface or not (mirror and bg in other and other_label):
                 continue
             via = None
-            if semantic_ink and fg not in local and fg != "on-accent" and bg.endswith("-fill"):
+            if shared and fg not in local:
                 fg = "on-accent"
                 pair = pair._replace(fg_role=fg)
                 via = "style:ink-paper (semantic-ink)"
             covered.add(fg)
-            yield fg + suffix, bg + suffix, mode, pair, via
+            yield _ContrastCase(fg + suffix, bg + suffix, mode, pair, via)
 
         for fg, choices in candidates.items():
             if fg not in covered and choices[0].minimum is not None:
                 # Report one missing background, not one per alternative.
                 pair = choices[0]
                 bg = pair.bg_role if len(choices) == 1 else None
-                yield fg + suffix, bg + suffix if bg else None, mode, pair, None
+                yield _ContrastCase(fg + suffix, bg + suffix if bg else None, mode, pair)
     if "on-dark" in colors:
-        yield "on-dark", "surface-dark", "dark", color_roles.ColorPair("on-dark", "surface"), None
+        yield _ContrastCase("on-dark", "surface-dark", "dark", color_roles.ColorPair("on-dark", "surface"))
 
 
 class _RoleValue(NamedTuple):
     raw: str | None
     parsed: _Color | None
     reason: str | None
-    ref: str | None = None
+    cause: str | None = None
+
+
+def _parse_role_color(value: str) -> _Color | None:
+    # The legacy scanner consumes the first three channels even if more follow.
+    # Require either three space-separated channels with optional / alpha, or
+    # the comma syntax for RGB/HSL (including an optional fourth channel).
+    name, opening, args = value.partition("(")
+    if opening:
+        channels, slash, alpha = args.removesuffix(")").partition("/")
+        if "," in channels:
+            parts = channels.split(",")
+            if (name.lower() == "oklch" or slash or len(parts) not in (3, 4)
+                    or any(len(part.split()) != 1 for part in parts)):
+                return None
+        elif len(channels.split()) != 3 or (slash and len(alpha.split()) != 1):
+            return None
+    return _parse_color_with_alpha(value)
 
 
 def _role_value(fm: dict, key: str | None) -> _RoleValue:
@@ -2195,24 +2234,27 @@ def _role_value(fm: dict, key: str | None) -> _RoleValue:
     if key not in fm["colors"]:
         return _RoleValue(None, None, f"missing colors.{key}", f"{{colors.{key}}}")
     value = fm["colors"][key]
-    visited = set()
+    visited = {}
     while isinstance(value, str):
         value = value.strip()
         ref = TOKEN_REF_RE.fullmatch(value)
         if not ref:
-            parsed = _parse_color_with_alpha(value)
+            parsed = _parse_role_color(value)
             if parsed:
                 return _RoleValue(value, parsed, None)
             break
         if value in visited:
-            return _RoleValue(value, None, f"reference cycle at {value}")
-        visited.add(value)
+            # A token has only one outgoing reference. The least member of the
+            # loop identifies it uniquely, excluding any path leading into it.
+            first = min(member for member, index in visited.items() if index >= visited[value])
+            return _RoleValue(value, None, f"reference cycle at {value}", f"cycle:{first}")
+        visited[value] = len(visited)
         group, token = ref.groups()
         table = fm.get("components" if group == "component" else group)
         if not isinstance(table, dict) or token not in table:
             return _RoleValue(value, None, f"dangling-token-ref {value}", value)
         value = table[token]
-    return _RoleValue(str(value), None, f"unparseable color for colors.{key}")
+    return _RoleValue(str(value), None, f"unparseable color for colors.{key}", f"invalid:{key}")
 
 
 def _unverified_role(row: dict, fg: _RoleValue, bg: _RoleValue, diagnostics: list[dict],
@@ -2222,9 +2264,12 @@ def _unverified_role(row: dict, fg: _RoleValue, bg: _RoleValue, diagnostics: lis
     row["fix"] = "Declare or repair the same-mode role and its background with resolvable colors."
     for value, line in ((fg, row["fg_line"]), (bg, row["bg_line"])):
         reason = value.reason
-        if not reason or value.ref in reported:
-            continue  # Structural error already reported at the reference.
-        cause = reason if row["bg_role"] else f"{reason} for {row['fg_role']} ({row['mode']})"
+        if not reason:
+            continue
+        cause = value.cause
+        if cause is None:  # No applicable background for this foreground.
+            cause = f"background:{row['mode']}:{row['fg_role']}"
+            reason += f" for {row['fg_role']} ({row['mode']})"
         if cause in reported:
             continue
         reported.add(cause)
@@ -2232,7 +2277,7 @@ def _unverified_role(row: dict, fg: _RoleValue, bg: _RoleValue, diagnostics: lis
             "rule": "color-role-unverified", "severity": "WARN",
             "line": line or row["line"],
             "mode": row["mode"], "state": row["state"],
-            "message": f"{cause}; {row['fix']}",
+            "message": f"{reason}; {row['fix']}",
         })
 
 
@@ -2268,7 +2313,8 @@ def _check_contrast(
     if rows is not None:
         values = {}
         reported = {d["ref"] for d in diagnostics if d["rule"] == "dangling-token-ref"}
-    for fg_key, bg_key, mode, pair, via in _contrast_pairs(colors, rows is not None, semantic_ink):
+    for case in _contrast_pairs(colors, rows is not None, semantic_ink):
+        fg_key, bg_key = case.fg_key, case.bg_key
         if rows is None:
             fg_raw = _resolve_fm_token_ref(colors[fg_key], fm)
             bg_raw = _resolve_fm_token_ref(colors[bg_key], fm)
@@ -2298,16 +2344,9 @@ def _check_contrast(
                 ratio = colourway.contrast(effective_fg, bg_hex)
 
         if rows is not None:
-            row = pair.evidence(mode, fg_raw, bg_raw, ratio)
-            row["fg_line"] = line_map.get(f"colors.{fg_key}")
-            row["bg_line"] = line_map.get(f"colors.{bg_key}") if bg_key else None
-            row["line"] = row["fg_line"] or row["bg_line"] or line_map.get("colors")
-            if via:
-                row["source"] = via
+            row = case.evidence(line_map, fg_raw, bg_raw, ratio)
             rows.append(row)
             if ratio is None:
-                if not bg_key:
-                    row["bg_role"] = None
                 _unverified_role(row, fg, bg, diagnostics, reported)
                 continue
             if bg_alpha < 1.0:
@@ -2318,7 +2357,7 @@ def _check_contrast(
         elif ratio >= colourway.TEXT_MIN:
             continue
 
-        minimum = pair.minimum if pair else colourway.TEXT_MIN
+        minimum = case.pair.minimum if case.pair else colourway.TEXT_MIN
         ratio_text = f"{ratio:.3f}" if round(ratio, 2) >= minimum else f"{ratio:.2f}"
         line = line_map.get(f"colors.{fg_key}") or line_map.get("colors")
         if bg_alpha < 1.0:
@@ -2358,11 +2397,11 @@ def _check_contrast(
             diagnostic.update(worst_backdrop=worst_backdrop, ratio_on_white=round(ratio_white, 4),
                               ratio_on_black=round(ratio_black, 4), min_safe_alpha=alpha,
                               feasible_alpha_bands=bands)
-            if rows is not None:
-                row.update(min_safe_alpha=alpha, feasible_alpha_bands=bands)
         if rows is not None:
             row.update(rule=rule, line=line, fix=remedy, reason="Contrast below minimum.")
-            diagnostic.update(mode=mode, state=pair.state)
+            if bg_alpha < 1.0:
+                row.update(min_safe_alpha=alpha, feasible_alpha_bands=bands)
+            diagnostic.update(mode=row["mode"], state=row["state"])
         diagnostic["message"] = message
         diagnostics.append(diagnostic)
 
