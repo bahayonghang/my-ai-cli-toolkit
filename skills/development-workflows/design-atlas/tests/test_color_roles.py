@@ -251,6 +251,32 @@ class ColorRoleTests(unittest.TestCase):
         self.assertEqual(report["summary"]["pass"], 5)
         self.assertTrue(all(row["ratio"] == 21 for row in report["pairs"]))
 
+    def test_role_measurement_requires_supported_channel_ranges(self):
+        for value in ("oklch(101% 0 0)", "oklch(110% 0 0)", "oklch(1.1 0 0)",
+                      "oklch(-0.1 0 0)", "oklch(-1% 0 0)", "oklch(0.5 -0.1 0)",
+                      "oklch(0.5 -1% 0)", "oklch(0.5 101% 0)", "oklch(0.5 0.41 0)",
+                      "rgb(256 0 0)", "rgb(-1 0 0)",
+                      "rgb(0 0 101%)", "hsl(0 110% 10%)", "hsl(0 0% 101%)",
+                      "rgb(0 0 0 / -0.1)", "oklch(0 0 0 / 101%)"):
+            with self.subTest(value=value):
+                self.contract({"control-edge": value, "canvas": "#fff"})
+                report = self.check("--strict", code=1)["color_roles"]
+                row, = report["pairs"]
+                self.assertEqual(row["status"], "unverified")
+                self.assertIsNone(row["ratio"])
+                self.assertTrue(row["reason"])
+                self.assertTrue(report["summary"]["zero_coverage"])
+
+        self.contract({"canvas": "#fff", "ink": "oklch(100% 0% 720deg)",
+                       "muted": "oklch(1 0 -60)", "body": "oklch(0% 0 0)",
+                       "text-primary": "oklch(0 0 0)", "control-edge": "rgb(255 255 255)",
+                       "focus": "hsl(360 0% 100% / 100%)"})
+        rows = self.check()["color_roles"]["pairs"]
+        self.assertEqual({r["fg_role"]: (r["status"], r["ratio"]) for r in rows}, {
+            "ink": ("fail", 1), "muted": ("fail", 1), "body": ("pass", 21),
+            "text-primary": ("pass", 21), "control-edge": ("fail", 1), "focus": ("fail", 1),
+        })
+
     def test_translucent_edge_and_text_have_distinct_safe_suffixes(self):
         self.contract({"surface": "rgba(255,255,255,0.80)", "ink": "#888888",
                        "control-edge": "#888888", "border-subtle": "#888888"})

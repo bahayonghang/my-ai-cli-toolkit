@@ -2214,6 +2214,30 @@ class _RoleValue(NamedTuple):
 _ROLE_CHANNEL = re.compile(r"([+-]?(?:[0-9]*\.[0-9]+|[0-9]+)(?:e[+-]?[0-9]+)?)(%|deg)?")
 
 
+def _supported_role_channel(name: str, index: int, part: str) -> bool:
+    token = _ROLE_CHANNEL.fullmatch(part)
+    if not token:
+        return False
+    number, unit = float(token[1]), token[2]
+    if not math.isfinite(number):
+        return False
+    if (name.startswith("hsl") and index == 0) or (name == "oklch" and index == 2):
+        return unit != "%"  # Hue wraps, including negative angles.
+    if unit == "%":
+        return 0 <= number <= 100
+    if unit or number < 0:
+        return False
+    if index == 3:
+        return number <= 1
+    if name.startswith("rgb"):
+        return number <= 255
+    if name == "oklch":
+        # Stay within the converter's 0–100% reference range for L and C.
+        # In particular, the legacy scanner interprets unitless L > 1 as percent.
+        return number <= (1 if index == 0 else 0.4)
+    return False  # HSL saturation and lightness require percentages.
+
+
 def _parse_role_color(value: str) -> _Color | None:
     # The legacy scanner tolerates partial channels. Validate the entire literal
     # before reusing its colour conversion and alpha handling for role evidence.
@@ -2239,20 +2263,9 @@ def _parse_role_color(value: str) -> _Color | None:
         if slash:
             parts.append(alpha.strip())
 
-    for index, part in enumerate(parts):
-        token = _ROLE_CHANNEL.fullmatch(part)
-        if not token or not math.isfinite(float(token[1])):
-            return None
-        angle = (name.startswith("hsl") and index == 0) or (name == "oklch" and index == 2)
-        if angle:
-            if token[2] == "%":
-                return None
-        elif token[2] == "deg" or (name.startswith("hsl") and index in (1, 2) and token[2] != "%"):
-            return None
-    try:
-        return _parse_color_with_alpha(value)
-    except OverflowError:  # Finite OKLCH inputs can still overflow the cubic transform.
+    if not all(_supported_role_channel(name, index, part) for index, part in enumerate(parts)):
         return None
+    return _parse_color_with_alpha(value)
 
 
 def _role_value(fm: dict, key: str | None) -> _RoleValue:
