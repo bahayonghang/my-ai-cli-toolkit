@@ -10,6 +10,16 @@ function exportSeed(seed) {
 }
 const exported = exportSeed('#0D9488');
 
+function pair(rows, fg, bg, state = 'default') {
+  const row = rows.find(r => r.fg_role === fg && r.bg_role === bg && r.state === state);
+  assert.ok(row, `missing ${state} ${fg}/${bg}`);
+  return row;
+}
+
+const ink = rows => pair(rows, 'ink', 'canvas');
+const decoration = rows => pair(rows, 'border-subtle', 'canvas');
+const lightAccent = data => data.adjustments.find(a => a.mode === 'light' && a.role === 'accent-text');
+
 function file(edit) {
   const data = JSON.parse(exported);
   edit?.(data);
@@ -23,7 +33,11 @@ async function load(edit) {
 }
 
 test('loads both modes from the public CLI, matching by identity, not order or shared colours', async () => {
-  const view = await load(data => data.dark.contrast.reverse());
+  const view = await load(data => {
+    data.contrast.reverse();
+    data.dark.contrast.reverse();
+    data.adjustments.reverse();
+  });
   assert.equal(view.status, 'pass');
   assert.equal(view.seed, '#0D9488');
   const source = JSON.parse(exported);
@@ -65,9 +79,9 @@ test('a rejected file clears the prior result immediately; only the latest selec
     data => { delete data.dark.colors['control-edge']; },
     data => { data.dark.colors.canvas = ['#FFFFFF']; },
     data => { data.colors.focus = 'url(https://example.invalid/pixel)'; },
-    data => { data.contrast[0].fg = '#AAABBB00'; },
-    data => { data.dark.contrast[0].ratio = '21'; },
-    data => { data.adjustments[0].final = data.seed; },
+    data => { ink(data.contrast).fg = '#AAABBB00'; },
+    data => { ink(data.dark.contrast).ratio = '21'; },
+    data => { lightAccent(data).final = data.seed; },
     data => { data.notes = [{}]; },
   ]) {
     await open(file(edit));
@@ -78,11 +92,11 @@ test('a rejected file clears the prior result immediately; only the latest selec
   const hostile = '<img src="https://example.invalid/pixel" onerror="alert(1)">';
   await open(file(data => {
     data.notes = [hostile];
-    data.adjustments[0].reason = hostile;
+    lightAccent(data).reason = hostile;
   }));
   assert.equal(view.status, 'pass');
   assert.deepEqual(view.notes, [hostile]);
-  assert.equal(view.modes[0].adjustments[0].reason, hostile);
+  assert.equal(lightAccent(view.modes[0]).reason, hostile);
 });
 
 test('rejects duplicate names before trusting any JSON object, including escaped keys', async () => {
@@ -180,20 +194,20 @@ test('4.4961 is not 4.50: neither rounding nor a forged minimum can rescue a fai
 
 test('incomplete or inconsistent evidence is unverified even if the colours alone would pass', async () => {
   for (const edit of [
-    rows => rows.pop(),
-    rows => rows.push(rows[0]),
-    rows => { rows[0] = rows[1]; },
-    rows => { rows[0].mode = 'light'; },
-    rows => { rows.find(r => r.state === 'hover').state = 'pressed'; },
-    rows => { rows[0].bg_role = 'accent-fill'; },
-    rows => { rows[0].fg = '#FFFFFF'; },
-    rows => { rows[0].ratio -= 0.00001; },
-    rows => { rows[0].min = 3; },
-    rows => { rows[0].status = 'fail'; },
-    rows => { rows[0].ratio = null; rows[0].status = 'unverified'; },
-    rows => { rows.at(-1).status = 'pass'; },
+    rows => rows.splice(rows.indexOf(decoration(rows)), 1),
+    rows => rows.push(ink(rows)),
+    rows => Object.assign(ink(rows), pair(rows, 'muted', 'canvas')),
+    rows => { ink(rows).mode = 'light'; },
+    rows => { pair(rows, 'on-accent', 'accent-hover', 'hover').state = 'pressed'; },
+    rows => { ink(rows).bg_role = 'accent-fill'; },
+    rows => { ink(rows).fg = ink(rows).bg; },
+    rows => { ink(rows).ratio -= 0.00001; },
+    rows => { ink(rows).min = 3; },
+    rows => { ink(rows).status = 'fail'; },
+    rows => Object.assign(ink(rows), { ratio: null, status: 'unverified' }),
+    rows => { decoration(rows).status = 'pass'; },
   ]) {
-    const view = await load(data => edit(data.dark.contrast));
+    const view = await load(data => edit(data.dark.contrast.reverse()));
     assert.equal(view.status, 'unverified', String(edit));
     assert.equal(view.modes[0].status, 'pass');
     assert.equal(view.modes[1].status, 'unverified');
