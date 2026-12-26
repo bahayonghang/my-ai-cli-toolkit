@@ -25,13 +25,21 @@ apply writes DIR/DESIGN.md (UTF-8, LF). An existing design.md in any letter
 case stops the command with exit 3 unless --force is given; --force first
 renames the old file to <name>.bak-YYYYMMDD-HHMMSS.
 
-An entry with data in overlays/palettes.json (style:airy-glass, style:ink-paper)
-has a colourway dial. A colourway has a light group and a dark group, and apply
-always writes both. apply picks the colourway from the project: a chromatic
-accent token first (a preset when its hue is close, or a derived colourway for
-airy-glass; curated-only semantic-ink falls through to keywords/default), then
-preset keywords in --prompt and the project text, then the default. --palette
-names a preset (or hue:N 0-359 for airy-glass; hue:N exits 2 on semantic-ink)
+palette --seed takes a quoted six-digit brand HEX instead of a catalog ID.
+It does not scan or edit the project. Omit --palette and --prompt. The default
+is text; use --format json for assets/palette-preview.html. Check exit status
+before using any output. Failed contrast gates block CSS export (exit 1).
+
+validate checks DESIGN.md without changing it. --check-color-roles tests
+pairs by mode, state and surface. A warning (exit 0; --strict: error, exit 1)
+can mean missing evidence or zero coverage, not just low contrast. Add
+--check-drift to compare declared tokens to CSS, not to verify rendered UI.
+
+Four styles have a colourway dial: airy-glass, ink-paper, native-glass and
+air-bloom. apply writes both light and dark groups. Auto-pick uses a chromatic
+accent first (a nearby preset, or a derived hue on airy-glass/native-glass),
+then keywords in --prompt and project text, then the default. --palette names
+a preset or hue:N (0-359; exit 2 on curated-only ink-paper and air-bloom)
 and skips the automatic choice. apply renders the entry with that colourway,
 adds a palette comment under the provenance comment, and prints a palette: line.
 palette prints the same choice with the colours and the contrast table of each
@@ -2333,7 +2341,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     source = palette_cmd.add_mutually_exclusive_group(required=True)
     source.add_argument("id", nargs="?")
-    source.add_argument("--seed", metavar="#RRGGBB", help="use a brand HEX without scanning the project")
+    source.add_argument(
+        "--seed", metavar="#RRGGBB",
+        help="use a brand HEX without scanning the project; omit --palette and --prompt",
+    )
     palette_cmd.add_argument("--root", type=Path, default=Path.cwd())
     palette_cmd.add_argument("--prompt")
     palette_cmd.add_argument("--palette")
@@ -2355,6 +2366,14 @@ def main(argv: list[str] | None = None) -> int:
     validate_cmd = commands.add_parser(
         "validate",
         help="validate a project DESIGN.md contract (read-only)",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Contract only:\n"
+            "  python design_catalog.py validate --root . --check-color-roles --format json\n"
+            "Include CSS drift and fail on warnings:\n"
+            "  python design_catalog.py validate --root . --check-color-roles --check-drift --strict --format json\n"
+            "Neither verifies the rendered UI."
+        ),
     )
     validate_cmd.add_argument("--design", type=Path, help="path to DESIGN.md")
     validate_cmd.add_argument("--root", type=Path, help="project root directory")

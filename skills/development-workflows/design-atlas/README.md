@@ -10,6 +10,7 @@ A complete UI design skill: pick a design language from an offline catalog (auto
 
 ## 适用场景
 
+- 用品牌 HEX 生成浅深配色，在离线小样里比较，或只读检查现有界面与设计契约
 - 列出、搜索或比较设计条目，按类别浏览
 - 项目没有 `DESIGN.md`、用户也没点名风格时，按项目需求自动选择条目
 - 按某个产品的设计语言做页面（Linear、Vercel、Stripe、Claude、Apple 等）
@@ -20,7 +21,7 @@ A complete UI design skill: pick a design language from an offline catalog (auto
 - 审查已有页面的“AI 模板味”（只出报告，不改文件）
 - 在 GPUI 原生应用里按 `DESIGN.md` 实施界面：`signals` 报出 `gpui`（或对多层 Rust workspace 成员输出 `--root` 提示）时改走 `references/implementation-gpui.md`（Windows 目标按需加载 `references/gpui-windows.md`），支持不透明/双模 `semantic-ink`（如 `style:ink-paper`）、`style:airy-glass` 与 `gpui-kit` 单源主题，成品在原生窗口里验证
 
-不适用：文案或段落的去 AI 味改写（用 `write`）；HTML 报告、计划、幻灯片式产出物（用 `html-artifact`）；截图或设计稿的忠实复刻（用 `image-to-ui-skill`；只借鉴点名的网格、字号比例等属性仍用本技能）；自定义造字/字形拟合管线（`make-font` 类）与单一创意文字动效模板（`kinetic-typography` 类）；3D 场景建模与灯光、独立 SVG 资产优化、代码动画或视频；非 UI 任务。
+不适用：纯色彩理论、幻灯片套主题；文案或段落的去 AI 味改写（用 `write`）；HTML 报告、计划、幻灯片式产出物（用 `html-artifact`）；截图或设计稿的忠实复刻（用 `image-to-ui-skill`；只借鉴点名的网格、字号比例等属性仍用本技能）；自定义造字/字形拟合管线（`make-font` 类）与单一创意文字动效模板（`kinetic-typography` 类）；3D 场景建模与灯光、独立 SVG 资产优化、代码动画或视频；非 UI 任务。
 
 ## 安装
 
@@ -50,6 +51,26 @@ npx skills add https://github.com/bahayonghang/my-ai-cli-toolkit --skill design-
 - 这个后台首页太像模板了，按品牌继续用 Inter，别动表单和业务逻辑
 - 保留现有终端风格，精修状态反馈、中英混排和流式消息，别加玻璃或弹跳
 
+## 只处理配色（0.22.0）
+
+给出一个品牌原色就能生成一套浅深配色，不用先选目录风格。检查现有界面不需要种子色，也不要求项目有设计契约。
+
+| 请求 | 做到哪一步 |
+| --- | --- |
+| “用 #0D9488 出一套浅深配色，别改项目。” | `palette --seed` 默认输出文字，列出原色、各角色最终值和调整理由。用 `--format json` 导出供复核的报告，或用 `--format css` 取变量。只输出到标准流。 |
+| “Compare this export offline.” | 把种子 JSON 存到项目外，在本机打开 [配色校样](assets/palette-preview.html)，点“选择 JSON”。对照相同数据，用键盘和鼠标试焦点、选择、悬停和按下。缺行显示未验证，文件无效则换一份完整导出。 |
+| “只查页面哪里看不清，别改。” | 按 [只读体检](references/color-audit.md) 走一次实际任务。按组件、状态和真实底色列证据、保留项和最小修复。用项目外的副本留证，比较原项目完整文件集与字节。只有浅色截图时，暗色和交互仍未验证。 |
+| “Check the contract only.” | `validate --check-color-roles` 只测契约声明的组合，区分失败、未验证和不适用。没有契约就说明缺口，不生成文件，也不推断页面效果。 |
+| “把核实过的配色用到这个项目，保留切换器。” | 仅明确授权后按 [实施指南](references/implementation.md#apply-a-seed-palette-to-a-project) 操作。写入前与原色重新导出的完整 JSON 比对，缺项、伪造或不一致就停止。保留可还原副本，先改契约并校验，再同步原有变量、查漂移、看实际界面。失败时报出停在哪一步及如何还原。 |
+
+例如，`#0D9488` 上的白字只有 `3.7443:1`，黑字有 `5.6086:1`。按钮保留原底色并改用黑字。用作正文强调色时，浅色改为 `#00736A`，暗色改为 `#41B3A7`。亮黄 `#FFDA00` 也可留作按钮底色。警告需独立的状态色和图标或明示文字。按钮靠轮廓才能辨认时，量实际边界与相邻底色，不强求有字按钮的填充色与页面达到 3:1。
+
+**怎样读报告。** 浅色在 `colors` / `contrast`，深色在 `dark.colors` / `dark.contrast`。每种模式有 30 个角色、39 个必检对和 3 个只报告的装饰对。用最终 sRGB 值按 WCAG 2.2 复算，按未取整的比值判断。[文字对比度](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)通常至少 4.5:1，有大字证据才降至 3:1。必要控件边界和焦点按[非文字对比度](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)至少 3:1。按[颜色使用](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)检查选中、风险和数据是否还有形状或文字线索。
+
+**契约、漂移与实景分开查。** 例如将浅色角色写入 `colors`，暗色同名键加 `-dark`。只声明 `brand` 时没有可测必检对，显式角色检查给一条 `WARN`（退出 0），`--strict` 升为 `ERROR`（退出 1）。已有同因未验证诊断时不重复提醒。关闭开关沿用原校验。需要比对 CSS 变量时再加 `--check-drift`。两种检查都看不到完整级联，须在运行中的页面分别试系统偏好和手选覆盖，查看条纹行、半透明叠层和真实焦点。小样不能替代这一步。
+
+`--seed` 只接受带井号的六位 HEX，不能与条目 ID、`--palette` 或 `--prompt` 同用。错误输入退出 2。对比度门禁失败退出 1，CSS 标准输出为空。先检查退出码，再把成功结果写入目标，避免重定向提前清空文件。目录 `apply` 不接收种子。普通页面、只调间距或保留品牌时不启动生成器，也不因“暗色”安装依赖或增设开关。
+
 ## 按现有风格精修
 
 0.6.0 增加按需加载的 `references/craft-polish.md`：为反馈、浮层、中英混排、动态数字和流式内容先记录适用条件、已有 token/组件、状态与打断、键盘/触屏、reduced-motion、回退和运行检查。按钮触感、菜单安全区、拖拽反馈及表面层次只在实际问题需要时选用；保留现有组件 API、业务行为和依赖，不默认给 flat/terminal 增加玻璃或弹跳。
@@ -66,6 +87,11 @@ python skills/development-workflows/design-atlas/scripts/design_catalog.py show 
 python skills/development-workflows/design-atlas/scripts/design_catalog.py signals --root .
 python skills/development-workflows/design-atlas/scripts/design_catalog.py route --prompt "给精酿啤酒厂做官网" --root .
 python skills/development-workflows/design-atlas/scripts/design_catalog.py apply theme:hedgerow --root .
+python -X utf8 skills/development-workflows/design-atlas/scripts/design_catalog.py palette --seed "#0D9488"
+python -X utf8 skills/development-workflows/design-atlas/scripts/design_catalog.py palette --seed "#FFDA00" --format json
+python -X utf8 skills/development-workflows/design-atlas/scripts/design_catalog.py palette --seed "#0D9488" --format css
+python -X utf8 skills/development-workflows/design-atlas/scripts/design_catalog.py validate --root . --check-color-roles --format json
+python -X utf8 skills/development-workflows/design-atlas/scripts/design_catalog.py validate --root . --check-color-roles --check-drift --strict --format json
 python skills/development-workflows/design-atlas/scripts/design_catalog.py palette style:airy-glass --root .
 python skills/development-workflows/design-atlas/scripts/design_catalog.py apply style:airy-glass --root . --palette sky
 python skills/development-workflows/design-atlas/scripts/design_catalog.py apply style:ink-paper --root . --palette flexoki
@@ -86,13 +112,13 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 - `init` 在内存中完成参数校验与模板渲染后再落盘（UTF-8、LF）：支持 `--mode scratch|adapt|capture` 与可选 1+5 伴生模块 `--modules routes,components,icons,motion,interaction`（写入 `design/<mod>.md` 并在主文档以 `@design/<mod>.md` 挂载；其中 `@design/components.md` 存根含 `## UI Layer Boundary` 窄接口封装契约，`@design/motion.md` 存根含 `## Motion Inventory` 编码前动效台账，保持根 `DESIGN.md` frontmatter 轻量不变）。退出码 0 表示成功；退出码 2 表示非法参数（包括越界的 `--mode reproduce`——忠实复刻统一分流 `image-to-ui-skill`——或 `3d` / `scenes` 等 3D 模块）；退出码 3 表示目标 `DESIGN.md` 或 `design/<mod>.md` 已存在且未传 `--force`（加 `--force` 会先按时间戳备份全部冲突文件）。
 - `validate` 纯标准库只读静态校验 `DESIGN.md`（支持 `stitch` / `theme` / `legacy` 三类格式，兼容全部 `206` 条可见 / `207` 条全量离线目录含 `style:riso` 及色盘渲染预设），除 3 条非阻塞排版告警（`typography-fixed-line-height`、`typography-scale-inversion`、`typography-body-floor`，按 Web `1rem = 16px` 静态换算、安全跳过 `clamp()`/`em`/`%` 并兼容正文裸写 `<bdi>`）外，0.21.0 新增 2 条默认非阻塞半透明/透明度告警：`translucent-contrast-below-aa`（将 `bg_alpha < 1.0` 背景分别叠纯白 `#FFFFFF` 与纯黑 `#000000` 计算最差未舍入 WCAG 2.1 对比度，在 `0.01` 网格倒扫给出严格安全后缀起点 `a*` 或非单调场景 `min_safe_alpha = null`）与 `ambiguous-hex-alpha`（拦截 `#RGBA`/`#RRGGBBAA` 跨端通道歧义并建议改用 `rgba(r, g, b, a)`），通过 `(fg_value, bg_value)` 成对目录/色盘基线豁免保持全部 `207` 条目录与 `style:air-bloom` 全部 10 套预设默认 `0 ERROR` 与新规则 `0 WARN`，可附加 `--check-drift`（复用只读 CSS token 扫描器比对亮/暗双模漂移）、`--strict`（将 `WARN` 升级为 `ERROR`）与 `--format json`。退出码 0 表示无 `ERROR`，1 表示存在 `ERROR`（或 `--strict` 升级的 `WARN`），2 表示缺少 `DESIGN.md` 或参数非法。
 - `signals` 只读扫描项目元数据、框架与 CSS/字体/动效信号，严守 9 顶层键（带非空 `--prompt` 保留第 10 键 `prompt`）与 `route()` 打分零扰动；0.21.0 补齐严格 `nsh` 探测（根 `nsh.json` 须为合法 JSON 对象，否则记 `nsh.json skipped:` 不触发；`Cargo.toml` 匹配精确四包白名单 `nsh`/`nsh-core`/`nsh-base`/`nsh-longbridge` 且显式 `package` 字段优先、与 `GPUI_PATCH_PACKAGES` 不相交）。
-- `palette` 只读：打印某个项目会得到的色板、选择理由，以及浅色和深色两组的色值和对比度表（`--format json` 输出 JSON，深色组在 `dark` 字段里；`--format css` 输出可直接落入 token 层的 `:root`、系统暗色与 `[data-theme="dark"]` 变量块，`style:native-glass` 额外输出 OLED Pure Black 与 opaque-fallback 组，`style:air-bloom` 额外输出 `--bg-air-bloom` 柔雾径向网格配方与减透明不透明回退规则）。`--format css` 在任一对比度门禁失败时 **stdout 严格留空**、stderr 输出全部失败门禁并以退出码 1 结束，防止重定向写坏样式表。目前 `style:airy-glass`、`style:ink-paper`、`style:native-glass` 与 `style:air-bloom` 有色板拨盘；对无拨盘条目使用 `palette` / `--palette` / `apply --prompt`，或对 curated-only 的 `style:ink-paper` / `style:air-bloom` 传入 `--palette hue:<0-359>`，均以退出码 2 结束且不写文件。
+- `palette <id>` 只读：打印某个项目会得到的色板、选择理由，以及浅色和深色两组的色值和对比度表（`--format json` 输出 JSON，深色组在 `dark` 字段里；`--format css` 输出可直接落入 token 层的 `:root`、系统暗色与 `[data-theme="dark"]` 变量块，`style:native-glass` 额外输出 OLED Pure Black 与 opaque-fallback 组，`style:air-bloom` 额外输出 `--bg-air-bloom` 柔雾径向网格配方与减透明不透明回退规则）。`--format css` 在任一对比度门禁失败时 **stdout 严格留空**、stderr 输出全部失败门禁并以退出码 1 结束，不要直接重定向到在用样式表。目前 `style:airy-glass`、`style:ink-paper`、`style:native-glass` 与 `style:air-bloom` 有色板拨盘；对无拨盘条目使用 `palette` / `--palette` / `apply --prompt`，或对 curated-only 的 `style:ink-paper` / `style:air-bloom` 传入 `--palette hue:<0-359>`，均以退出码 2 结束且不写文件。
 - `route` 结果确定可复现：同一需求、同一项目得到同一结果；`--reroll 1` 换下一组。中英文需求都能路由；brand 条目只在点名或 `--include-brands` 时参与。
 - `slop_check.mjs` 退出码 0 表示没有未处理的 FAIL/REFLEX，1 表示有，2 表示参数错误，或路径下没有脚本会读的文件（见「限制」）。豁免写在 `DESIGN.md` 的 `## Anti-slop Waivers` 章节；当 `DESIGN.md` 声明非空 `omitted` 或 `status: seed` / `draft` 时，脚本会输出非阻塞的 `NOTE`（`design-omitted` / `design-status`），不改变退出码 0/1/2。
 
 ## 自动路由
 
-项目没有 `DESIGN.md`、用户也没点名条目时，skill 读取项目信号（package.json、README、已有 CSS token、依赖）和用户原话，按关键词（中英文）、流派、场景、配色兼容和依赖线索打分，同一视觉家族不会同时进入前三。默认直接取第 1 名继续实施，并在回复开头给出 Picks 块：选中理由、两个备选、怎么切换。用户要求比较时才停下来等选择。规则见 `references/routing.md`。
+以下针对要实施的界面，生成配色、预览和只读检查到上面的对应步骤就停止。项目没有 `DESIGN.md`、用户也没点名条目时，skill 读取项目信号（package.json、README、已有 CSS token、依赖）和用户原话，按关键词（中英文）、流派、场景、配色兼容和依赖线索打分，同一视觉家族不会同时进入前三。默认直接取第 1 名继续实施，并在回复开头给出 Picks 块：选中理由、两个备选、怎么切换。用户要求比较时才停下来等选择。规则见 `references/routing.md`。
 
 ## 北欧风格
 
@@ -268,6 +294,24 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
   - 辅助生态锚点：`tauri-apps/window-vibrancy`（`v0.9.0`，GitHub ★1,048，Apache-2.0）与 `zed-industries/gpui`（`v0.3.0`）。
 - **三层诚实证据边界区分**：① **可机械验证的确定性证据**：纯标准库半透明最差 Alpha WCAG 2.1 与 `0.01` 网格安全后缀（含非单调反例）、`#RGBA`/`#RRGGBBAA` 校验、`207` 目录及 `style:air-bloom` 10 套预设成对豁免、`nsh` 严格只读信号探测、`DA15` 注册表与 `da15-waiver` 夹具、206/207 目录字节不变、全仓改动追踪文件编码卫生与机械防开盒/禁入字体资产扫描；② **源码审阅级零复制证据**：对上游 `skills/`、`CC-BY-SA-4.0` 与 `NOASSERTION` 来源的零复制原创性判定归属源码审阅证据，不以自动化正则测试冒充替代；③ **`missing evidence` / `未验证` 实机与模型边界**：NSH `v0.11.0` 八端真机渲染、`gpui-kit v1.1.0` 与 `window-vibrancy v0.9.0`（含 macOS 26/27 `LiquidGlassOptions` 与 Wayland `ext-background-effect-v1`）实机表现、真实大模型端到端对比与人工盲审均保持 `未验证` / `missing evidence`。
 
+## 配色方法与证据（0.22.0）
+
+2026-12-25 的[先例调研](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/183)从[Ian 的原推](https://x.com/ianneo_ai/status/2136355859944931469)、[作者回复](https://x.com/ianneo_ai/status/2136355866337247600)和[Topinspo 的 Color 清单](https://www.topinspo.design/skills?category=Color)回到固定提交。七项来自五个仓库，同仓条目不算独立佐证。以下是源码审阅（source），未执行候选代码。借鉴方法，不移入第三方脚本、文案、字库或演示素材。
+
+| 先例与许可 | 采用或调整 | 舍弃的做法与原因 |
+| --- | --- | --- |
+| [better-colors](https://github.com/jakubkrehel/skills/blob/2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a/skills/better-colors/palette-generation.md#L5-L24) · MIT | 保留品牌原值，按用途区分功能色、边线与装饰。 | 不按色差合并，今天同值的图例与按钮在另一模式下可能不同。 |
+| [color-palette](https://github.com/jezweb/claude-skills/blob/1260fa7439b36b18dbf16648ccc7fb44783f6c23/plugins/design-assets/skills/color-palette/SKILL.md#L118-L188) · MIT | 浅深模式都给按钮配独立字色。 | 不固定 HSL 档位。[速查表](https://github.com/jezweb/claude-skills/blob/1260fa7439b36b18dbf16648ccc7fb44783f6c23/plugins/design-assets/skills/color-palette/SKILL.md#L230-L249)里的对比度须对[实际 CSS](https://github.com/jezweb/claude-skills/blob/1260fa7439b36b18dbf16648ccc7fb44783f6c23/plugins/design-assets/skills/color-palette/assets/tailwind-colors.css#L21-L107)重算。 |
+| [color-expert](https://github.com/meodai/skill.color-expert/blob/5bf7c7704d56bccc6aeea38c36bcf449abe56a6c/SKILL.md#L14-L23) · 原创文字 [CC BY 4.0，第三方材料另计](https://github.com/meodai/skill.color-expert/blob/5bf7c7704d56bccc6aeea38c36bcf449abe56a6c/THIRD_PARTY_NOTICES.md#L8-L38) | 分开处理色域映射、量化和最终对比度，记录调整原因。 | 不引入来源不清的算法，不上传色值，不拿 APCA 当 WCAG AA 判据。 |
+| [algorithmic-color-palette](https://github.com/dembrandt/dembrandt-skills/blob/12b0e09ee5241a00ad42bc3b51e9235985b4b191/skills/algorithmic-color-palette/SKILL.md#L54-L145) · MIT | 中性色用低彩度，状态底与字色分开，品牌红与危险操作分工。 | 固定减亮度会把极暗按钮的悬停与按下压成同一种黑。 |
+| [tailwind-theme-builder](https://github.com/jezweb/claude-skills/blob/1260fa7439b36b18dbf16648ccc7fb44783f6c23/plugins/frontend/skills/tailwind-theme-builder/assets/index.css#L15-L124) · MIT | 沿用项目变量，按[官方 Tailwind 变量引用](https://tailwindcss.com/docs/theme#referencing-other-variables)、[模式选择器](https://tailwindcss.com/docs/dark-mode)与 [shadcn 前景配对](https://ui.shadcn.com/docs/theming#token-convention)复核。 | 不套蓝色示例，不删配置。组件的 `accent` 可能只是悬停底。 |
+| [color-mode-and-theme](https://github.com/dembrandt/dembrandt-skills/blob/12b0e09ee5241a00ad42bc3b51e9235985b4b191/skills/color-mode-and-theme/SKILL.md#L47-L154) · MIT | 分别确定支持的模式、默认值和切换方式，暗面靠亮度分层。 | 不反相，不强加切换器，不覆盖 OLED 纯黑或不透明回退。 |
+| 对照：[theme-factory](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/theme-factory/SKILL.md#L19-L41) · Apache-2.0 | 用相同数据和实际控件比较两种模式，再决定是否应用。 | 不引入主题包，也不让自动选色每次停下来等选择。 |
+
+在 skills.sh 与 SkillsMP 分别查 `brand color palette`、`color contrast dark mode`、`semantic color tokens`，按仓库与技能去重得 234 个候选族。前者的安装量（[better-colors 55K](https://skills.sh/jakubkrehel/skills/better-colors)、[color-palette 3.9K](https://skills.sh/jezweb/claude-skills/color-palette)、[algorithmic-color-palette 1.4K](https://skills.sh/dembrandt/dembrandt-skills/algorithmic-color-palette)）与后者的仓库星数（[SkillsMP 的 theme-factory 条目](https://skillsmp.com/creators/anthropics/skills/skills-theme-factory)为 211434）口径不同，未命中不等于零，均不能推断质量（rating evidence unavailable）。Dembrandt 提交时间晚于采样日，仅以哈希定位。
+
+本版让生成、契约检查与小样使用同一份角色证据。运行记录（run）只覆盖实际输入、浏览器和状态。`evals/evals.json` 的 137–160 是中英文请求对，161–166 检查边界；`just evals-check` 只验结构。模型评测须列模型、语言、实际操作和输出，不能用手选命令代替。未实跑的模型、原生设备与人工盲评均为 `missing evidence`。是否更美观、是否减少返工仍是假设。
+
 ## Anti-AI-slop
 
 规则见 `references/anti-slop.md`，沿用 hallmark 的 gate 编号，分四级：
@@ -313,6 +357,7 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 
 ## 输出
 
+- 仅处理配色时按请求返回浅深角色报告、小样观察或只读诊断。以下是实施界面的交付项。
 - 项目根目录的 `DESIGN.md`（必要时附旧文件备份）
 - 一个 token 层（CSS 变量、Tailwind theme 或项目现有主题文件）
 - 按 `DESIGN.md` 实现的组件与页面

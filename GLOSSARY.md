@@ -14,6 +14,14 @@ _Avoid_: template, preset, boilerplate
 A deterministic palette-switching mechanism attached to a **Design Language Entry** that selects or derives light and dark (and optionally OLED black) colour groups gated by automated WCAG contrast checks.
 _Avoid_: skin, theme pack, swatch list
 
+**Seed Palette**:
+One standalone light/dark set of semantic colours generated from an explicit six-digit brand HEX, retaining the original, role adjustments and contrast evidence without selecting a **Design Language Entry**.
+_Avoid_: Colourway Dial, catalog preset, contract lifecycle status
+
+**Colour Role Coverage**:
+The measured, failed, unverified and report-only foreground/background combinations for declared roles by mode, surface and state. A **Design Contract** can have zero coverage even when it has no **Token Drift**.
+_Avoid_: palette quality score, rendered accessibility certification
+
 **Air Bloom**:
 The curated-only soft-mist multi-stop gradient **Colourway Dial** model (`style:air-bloom`) pairing an **Atmospheric Bloom Layer** with a **Protective Sheet Floor** and hue-calibrated WCAG 2.2 AA accents across Light and Dark modes.
 _Avoid_: neon mesh, raw gradient background, pastel theme pack

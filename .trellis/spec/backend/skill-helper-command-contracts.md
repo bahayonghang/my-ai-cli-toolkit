@@ -360,6 +360,7 @@ validate the presentation envelope separately without lending it to a command.
 ```text
 design_catalog.py apply <id> [--root DIR] [--force] [--palette auto|<preset>|hue:<0-359>] [--prompt TEXT]
 design_catalog.py palette <id> [--root DIR] [--prompt TEXT] [--palette ...] [--format text|json|css]
+design_catalog.py palette --seed '#0D9488' [--format text|json|css]
 ```
 
 - `scripts/palette.py`: `load_palettes()`, `model_of(spec)`, `gates(colors, fixed, theme="light", model="airy-glass")`
@@ -731,7 +732,7 @@ python "<skill-dir>/scripts/design_catalog.py" init \
 
 python "<skill-dir>/scripts/design_catalog.py" validate \
   [--design <DESIGN.md> | --root "<project-root>"] \
-  [--check-drift] [--strict] [--format text|json]
+  [--check-color-roles] [--check-drift] [--strict] [--format text|json]
 
 node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   [--design <DESIGN.md>] [--scope page|component|app] [--json]
@@ -739,6 +740,22 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
 
 ### 3. Contracts
 
+- **Seed Palette and Colour Role Coverage** (0.22.0, #183–#189):
+  `palette --seed` takes one six-digit sRGB HEX instead of a catalog ID.
+  Reject `--palette` or `--prompt` with it (exit 2); never infer a seed, scan
+  the project or write files. The default is text. A failed gate exits 1
+  and withholds CSS. Keep catalog auto-pick, four dials and `apply` separate.
+  JSON exposes `colors` / `contrast` and their `dark` counterparts: per mode,
+  30 roles, 39 required pairs and 3 decorative `report_only` pairs. Identity
+  is (mode, state, foreground role, background role), not HEX or array order.
+  Measure final sRGB values before rounding the ratio.
+- Only `validate --check-color-roles` adds `color_roles`. Check applicable
+  declared pairs, not an assumed complete palette. Separate failures from
+  unverified pairs. No measurable required pair means zero coverage: emit
+  one WARN (exit 0), ERROR under `--strict` (exit 1), without duplicating
+  an existing same-cause diagnostic or weakening structural failures.
+  `--check-drift` independently compares CSS tokens. Neither command
+  can confirm painted colours, interaction states or mode overrides.
 - **Shared read-only CSS token scanner & `signals` invariance**:
   `design_catalog.py` exposes `scan_css_tokens(root)` (reusing `token_blocks`,
   `dark_token_blocks`, `strip_css_comments`, and `resolve_var`) so `signals`,
@@ -905,6 +922,8 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
 | `slop_check.mjs` | 0 open FAIL and 0 open REFLEX (`NOTE` allowed) | >= 1 open FAIL or REFLEX | Bad arguments or `no scannable files` (stdout empty) | — |
 
 ### 5. Tests Required
+
+- `tests/test_seed_palette.py`, `tests/test_color_roles.py`, `tests/palette-preview.test.mjs` and `tests/test_release_0220_contract.py`: independent ratios, real JSON round trips, mode-specific damage, drift and opt-in diagnostics, preview tampering, CLI examples and release compatibility.
 
 - `tests/test_design_validate.py`: YAML parser edge cases, Markdown code/comment
   masking with exact line numbers, `@` mount security (`..`, absolute paths,

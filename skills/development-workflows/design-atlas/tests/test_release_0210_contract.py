@@ -131,7 +131,7 @@ TOUCHED_0210_REPO_FILES = (
 class Release0210EntrypointContractTests(unittest.TestCase):
     def test_skill_md_0210_frontmatter_budget_workflow_tauri_nsh_and_da15(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertEqual(skill_version(skill_md), (0, 21, 0))
+        self.assertGreaterEqual(skill_version(skill_md), (0, 21, 0))
         m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
         self.assertIsNotNone(m, "SKILL.md description missing")
         assert m is not None
@@ -309,7 +309,7 @@ class Release0210CatalogEvalsAdrSpecsAndHygieneTests(unittest.TestCase):
         evals = manifest["evals"]
         by_id = {case["id"]: case for case in evals}
         self.assertEqual(len(by_id), len(evals), "Duplicate eval IDs")
-        self.assertEqual(sorted(by_id), list(range(1, 137)))
+        self.assertEqual(sorted(by_id)[:136], list(range(1, 137)))
 
         baseline_1_126 = [by_id[i] for i in range(1, 127)]
         canon = json.dumps(baseline_1_126, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -413,14 +413,16 @@ class Release0210CatalogEvalsAdrSpecsAndHygieneTests(unittest.TestCase):
         ]
         self.assertEqual(font_files, [], f"Unexpected vendored font files: {font_files}")
 
-        # Docs catalog pages must reflect 0.21.0 after just docs-sync.
+        # Both generated pages must show the current version, not a historical mention.
+        version = skill_version((SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8"))
+        current = ".".join(map(str, version))
         for docs_page in (
             "docs/skills/development-workflows/design-atlas.md",
             "docs/en/skills/development-workflows/design-atlas.md",
         ):
             text = (REPO_ROOT / docs_page).read_text(encoding="utf-8")
             with self.subTest(docs_page=docs_page):
-                self.assertIn("0.21.0", text)
+                self.assertRegex(text, rf"(?m)^\| (?:版本|Version) \| `{re.escape(current)}` \|$")
 
 
 if __name__ == "__main__":
