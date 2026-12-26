@@ -33,6 +33,8 @@ Unlike React's re-rendering component functions, NSH components follow a **one-t
 
 ## 4. UI Layer Boundary (`nsh/base` -> `src/ui/`) & Semantic Tokens
 
+For an authorized seed change follow the [application gate and role table](implementation.md#apply-a-seed-palette-to-a-project). Bind `canvas`, `surface` and `surface-raised` to the existing page, panel and overlay theme. Resolve `accent-fill` / `on-accent` and hover/pressed values inside the primary variant, `control-edge` / `focus` in the field, and `X-wash` / `X-text` in notices. Use the reactive reads in section 2, not a snapshot at mount. Preserve system materials, OLED and accessibility fallbacks. In section 7 switch appearance while a menu is open; inspect the painted overlay, keyboard focus return and opaque fallback on the target. Build success alone leaves these unverified.
+
 Enforce the cross-engine **UI Layer Boundary** ([design-system-core.md](design-system-core.md), [design-modules.md](design-modules.md)):
 
 1. **Unstyled behavior stays in `nsh/base`**: keyboard interaction, focus management, disclosure, menu positioning, and accessibility semantics live in `nsh/base` primitives.

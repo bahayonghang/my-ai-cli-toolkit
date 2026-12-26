@@ -1,6 +1,16 @@
 # Implement UI from DESIGN.md
 
-Use this file after the project root has a `DESIGN.md`. The goal is code whose tokens, components, and layout match that file, verified in a running page. Follow **Spec-First** sync discipline: every visual, token, layout, or interaction change updates `DESIGN.md` (and any mounted `@design/<mod>.md`) first before syncing code, advancing `status` toward `verified` as open `omitted` items close (see [design-modules.md](design-modules.md)).
+Implement from the project’s `DESIGN.md`. Follow **Spec-First**: update the contract and affected mounted `@design/<mod>.md` before code. Promote `status` only as `omitted` items close and verification passes (see [design-modules.md](design-modules.md)).
+
+## Apply a seed palette to a project
+
+Only an explicit request to **apply** the colours authorizes edits. For generation, comparison, preview or audit, leave the project unchanged. For a colour-only change follow this gate, section 1, the applicable token mapping and verification; do not rebuild the page.
+
+1. **Verify before any project write**, even `init`. Run `python "<skill-dir>/scripts/design_catalog.py" palette --seed "#0D9488" --format json` with the requested original HEX. Require exit 0 and use the fresh JSON as the reference. For a supplied report, reject duplicate JSON keys and compare the complete parsed values and types with that export, including `kind: seed`, `schema_version`, `seed`, `notes` and `adjustments`. Never trust an empty failures list or silently substitute a different report.
+2. Check **both** `colors` + `contrast` (light) and `dark.colors` + `dark.contrast`, even for a light-only product. Per mode require the same 30 roles and exact row set as the export, keyed once by `(mode, state, fg_role, bg_role)`: 39 required `pass`, 3 decorative `report_only` with `min: null`. Match each `fg` and `bg` to that mode’s final role values and check the threshold, unrounded sRGB contrast and status. A missing mode, missing or duplicate row, failure, unverified result, stale value or contradiction stops the change. Name the mismatch and request a fresh export.
+3. **Show the change first**: original seed; per affected mode and role list existing → final value, where it differs from the seed and why, and the consuming token/component/state. List Keep items: other roles (even identical HEX), assets, layout, behaviour, component API, dependencies, mode coverage, default and override rules. A Colourway Dial owns its groups: never patch those values or route a seed through `apply`. Offer the existing dial choices ([design-md-format.md](design-md-format.md) §4; `ink-paper` and `air-bloom` are curated-only). To leave the style, show conflicts and wait for explicit replacement approval before using the backed-up replacement flow. No approval, no `--force` or edits.
+4. **Contract first**. Record a restorable baseline. Patch only affected roles and usage rules in place. Without a contract use `init --mode capture` for existing UI or `init --mode scratch` for a new one; reconcile captured gaps, not just the fallback values. Keep existing names, e.g. `colors.primary` and `colors.primary-dark` can hold light and dark `accent-fill`. Keep the raw seed and adjustment reasons in the contract, not a parallel runtime palette. A light-only request uses light values only; dark remains reference material.
+5. Run `python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>"` and resolve errors and affected warnings **before** syncing the one token layer and existing component variants. Update by mode and role, never by literal or append; a repeat must leave the same declarations. Run `validate --root "<project-root>" --check-drift` after sync and verify the rendered result below. On failure stop, name the incomplete step, affected paths and how to restore just these edits from the baseline or backup. Do not claim application succeeded.
 
 ## 1. Detect the stack
 
@@ -23,6 +33,26 @@ If the project already has a token layer, extend or replace it. Do not add a sec
 
 A GPUI project reads [implementation-gpui.md](implementation-gpui.md) in place of sections 2 and 5 of this file. Its project root is the crate directory that declares the GPUI dependency. No other stack reads that file.
 
+### Seed roles in the existing theme
+
+Use the same verified mode table for each stack. Map only roles the project uses. The Web names below follow [shadcn’s foreground pairs](https://ui.shadcn.com/docs/theming#token-convention); plain CSS can keep its existing `--color-*` names.
+
+| Seed roles | Use and destination |
+| --- | --- |
+| `canvas`, `surface`, `surface-raised` | Page `background`, card `card`, overlay `popover`. Pair `ink` with each via `foreground`, `card-foreground`, `popover-foreground`. |
+| `muted`, `control-edge`, `focus`, `border-subtle` | Secondary text `muted-foreground` (not the `muted` fill), required input edge `input`, focus `ring`, decorative `border` respectively. Check whether `input` also paints a field fill. |
+| `accent-fill` + `on-accent` | Main action `primary` + `primary-foreground`. Use `accent-hover` and `accent-pressed` for its states with the same label. Do not pour the seed into shadcn `accent`. |
+| `accent-wash` + `accent-text` | Selected surface and label, e.g. `accent` + `accent-foreground` if used that way. Keep a checkmark or other non-colour cue. |
+| `success`, `warning`, `danger`, `info` families | For each `X`, pair `X-fill` with `on-X` on solid actions, `X-wash` with `X-text` on tinted notices. A solid destructive button and inline error text may need different tokens. Keep chart series independent; distinguish actions and risks by wording or shape as well as colour. |
+
+Keep the existing selectors, preference owner and switch. Do not install a kit, run a framework scaffold, remove configuration, add storage or introduce another theme controller. If the stack is absent, give only the applicable mapping and report the missing runtime.
+
+**Web** (last verified: 2026-12-26 against the linked Tailwind v4 and shadcn docs):
+
+- Plain CSS: update the default, OS branch and explicit overrides in place. For example, `@media (prefers-color-scheme: dark)` can target `:root:not([data-theme=light])` while `:root[data-theme=dark]` works outside that query. The seed CSS export is a value reference, not a second stylesheet to cascade over the app.
+- Tailwind v4: use [inline references](https://tailwindcss.com/docs/theme#referencing-other-variables), e.g. `@theme inline { --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground); }` for `bg-primary text-primary-foreground`. Match the [dark variant](https://tailwindcss.com/docs/dark-mode) to the **resolved** mode, e.g. `@custom-variant dark (&:where(.dark, .dark *));` or `@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));`, not both. A preference of `system` is not itself a resolved dark selector. Keep media-only projects media-only.
+- Trace through aliases to the consumer. Reference a complete HEX, `oklch(...)` or `hsl(...)` with `var(--primary)` directly. For bare HSL channels preserve the existing channel syntax and wrap **once**, e.g. `hsl(var(--primary))`; verify conversion against the final sRGB. Never point `--color-primary` back to itself, directly or through an alias.
+
 ## 2. Build the token layer
 
 1. Map every frontmatter token to one variable. Keep the role name: `colors.surface-card` → `--color-surface-card`. For two-layer 4px spacing roles and default hallmark `theme:*` `--space-*` fallbacks inside this single token layer, see [spacing-gestalt.md](spacing-gestalt.md).
@@ -30,7 +60,7 @@ A GPUI project reads [implementation-gpui.md](implementation-gpui.md) in place o
 3. Load fonts: use an open font that the entry names as a substitute, or a system stack. Do not download or embed a licensed brand font (see `brand-boundary.md`). Follow [typography-system.md](typography-system.md) for density-calibrated **Modular Type Scale**, `<= 200 KB` initial Web font transfer (`WOFF2`, `preload`, `font-display: swap`, `unicode-range`), and modern CSS typography hygiene.
 4. Add `prefers-reduced-motion` handling and a `:focus-visible` style in the same global file.
 5. Check the contrast of each text/background pair that the entry's components use before you build components. Upstream pairs can fail WCAG AA: in `brand:claude`, white text on `primary` (#cc785c) is 3.28:1, below 4.5:1 for 14px button text. When a pair fails, change the token in `DESIGN.md` (for example, a darker button background or a larger, bolder label), record the change in `Known Gaps`, and then update the token layer.
-6. Verify **Token Drift** right after writing the token layer: run `python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>" --check-drift` (use `py -3` on Windows when `python` is unavailable) so CSS/Tailwind custom properties stay aligned 1:1 with `DESIGN.md` frontmatter.
+6. Verify **Token Drift** right after writing the token layer: run `python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>" --check-drift` (use `py -3` on Windows when `python` is unavailable). Report directly matched variables separately from mappings proved at runtime. Exit 0 can include warnings; silence does not verify `:not(...)`, unquoted attributes, nested aliases or compiled utilities. Keep the actual selectors.
 
 Example (plain CSS):
 
@@ -108,6 +138,12 @@ Compile success is not visual verification. Follow the 4-layer verification orde
 
 If you cannot run the page, report each check above that did not run. Do not report the UI as verified.
 
+### Seed application checks
+
+- Exercise OS light and dark with system default, then OS dark + manual light and OS light + manual dark wherever supported. Record OS, choice, resolved selector, icon, `color-scheme` and screenshots. A stale explicit branch can pass static checks even when only the media branch changed.
+- At the button, input and alert compare contract → matched rule and computed foreground, background, border and ring → actual paint on the adjacent surface. For utilities record the version, source variables, build and loaded CSS artifact. Tab through controls, hover and press, and check selection. A `/80` hover fill or `/30` ring is not the exported opaque pair. Check responsive `:active` opacity too: it can fade both label and fill while computed colours still match. Measure the composite including ancestor effects. If it fails, correct the affected variant with the verified solid fill or opaque offset ring and retest.
+- Judge unrounded contrast (ordinary text ≥4.5:1, evidenced large text ≥3:1; required boundaries and focus ≥3:1 against actual neighbours). Keep a readable bright yellow button with dark text even if the fill alone is below 3:1 against the page. If the control needs an edge to be recognizable, verify that edge separately; offset focus onto a tested surface. Never infer a native backdrop, OLED, reduced-transparency, high-contrast or opaque fallback result from the seed table. Preserve those paths; record source evidence and actual device checks separately.
+
 ## 6. Anti-slop check
 
 Run after section 5, on the page files and the stylesheet they load:
@@ -127,4 +163,4 @@ WARN lines are worth a look but do not block. When `DESIGN.md` still has open `o
 
 ## 7. Final report
 
-Give: the entry id, customizations made to `DESIGN.md`, files changed, token layer location, verification results with screenshot paths, the `slop_check` summary line and any waivers, the review verdict (marked `自检，非独立复核` when no subagent ran it), and open gaps.
+Give: the entry id or original seed and role changes, Keep list, customizations made to `DESIGN.md`, files changed, token layer location, verification results with screenshot paths, the `slop_check` summary line and any waivers, the review verdict (marked `自检，非独立复核` when no subagent ran it), and open gaps.
