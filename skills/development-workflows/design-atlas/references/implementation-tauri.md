@@ -171,7 +171,9 @@ export interface AppearanceState {
 
 ## 5. In-WebView CSS tokens, Surface Wash, Optical Lens & Liquid Control
 
-1. **Generate the CSS token layer from `design_catalog.py`**:
+For an authorized seed change use the [application gate and Web mapping](implementation.md#apply-a-seed-palette-to-a-project) **instead of step 1**. Resolve `canvas` / `surface` / `surface-raised` in the existing WebView CSS layer; bind button, field and alert variants there, not in a second Rust palette. Follow the current host appearance state and preserve system material, OLED, high-contrast and opaque overrides. In section 6 compare host state with computed styles and the painted window after each override, including reduced transparency. A browser screenshot does not verify WebView compositing.
+
+1. **For `style:native-glass`, generate the CSS token layer from `design_catalog.py`**:
    - Run `python "<skill-dir>/scripts/design_catalog.py" palette style:native-glass --format css --palette <choice>` and import the output as the single colour token stylesheet. Never hard-code raw hex colours inside component CSS.
    - **Pure `#000000` / `#FFFFFF` containment rule**: keep `#000000` (OLED `window-bg`) and `#FFFFFF` (`on-accent`) strictly inside `:root` and `:root[data-theme="..."]` declarations — never inside `:root[data-surface="opaque"]` blocks or component selectors (matching `palette --format css` and `slop_check.mjs` contracts).
 2. **Surface Wash readability veils**:
