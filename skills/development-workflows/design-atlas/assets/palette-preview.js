@@ -36,6 +36,20 @@ const isRecord = value => value !== null && typeof value === 'object' && !Array.
 
 class InvalidFile extends Error {}
 
+function parseExport(text) {
+  // In valid JSON each colon outside a string introduces one object member.
+  // Duplicate names (including escaped equivalents) reduce the retained count.
+  let members = 0;
+  const data = JSON.parse(text, (_, value) => {
+    if (isRecord(value)) members += Object.keys(value).length;
+    return value;
+  });
+  for (const [token] of text.matchAll(/"(?:[^"\\]|\\.)*"|:/g)) {
+    if (token === ':' && --members < 0) throw new InvalidFile('JSON 含重复字段。');
+  }
+  return data;
+}
+
 function validate(data) {
   if (data?.kind !== 'seed' || data.schema_version !== 1 || !isHex(data.seed)) {
     throw new InvalidFile('需要 palette --seed 导出的 JSON（版本 1）。');
@@ -70,6 +84,11 @@ function validate(data) {
       throw new InvalidFile('调整记录与原色、模式或角色不一致。');
     }
     seen.add(`${item.mode}:${item.role}`);
+  }
+  for (const [mode, group] of groups) {
+    if (group.colors['accent-fill'] !== data.seed && !seen.has(`${mode}:accent-fill`)) {
+      throw new InvalidFile(`${mode} 的 accent-fill 与原色不一致，缺少调整记录。`);
+    }
   }
 }
 
@@ -126,11 +145,12 @@ function createImporter(show) {
     try {
       const text = await file.text();
       if (current !== selection) return;
-      data = JSON.parse(text);
+      data = parseExport(text);
       validate(data);
     } catch (error) {
       if (current !== selection) return;
-      if (!(error instanceof InvalidFile || error instanceof SyntaxError || error instanceof DOMException)) throw error;
+      if (!(error instanceof InvalidFile || error instanceof SyntaxError || error instanceof DOMException
+            || error instanceof RangeError)) throw error;
       const message = error instanceof InvalidFile ? error.message : '无法读取 JSON，请检查文件和编码。';
       show({ status: 'error', message });
       return;
@@ -215,7 +235,10 @@ function enableMeasurements(panel) {
   const output = details.querySelector('div');
   const button = panel.querySelector('.primary');
   const card = panel.querySelector('.card');
+  const stateLabel = card.querySelector('small');
   function measure() {
+    const state = button.matches(':active') ? '按下' : button.matches(':hover') ? '悬停' : '默认';
+    stateLabel.textContent = `主按钮 · ${state}`;
     if (!details.open || panel.hidden) return;
     const lines = [element('p', '只测下列不透明样本。用 Tab 聚焦主按钮，或用鼠标悬停、按住。')];
     function sample(name, source, surface, prop = 'color', min = 4.5) {
@@ -229,7 +252,6 @@ function enableMeasurements(panel) {
       const verdict = ratio >= min ? '通过' : '失败';
       lines.push(element('p', `${name} · ${fg} / ${bg} · ${format(ratio)}（≥ ${min}:1）${verdict}`));
     }
-    const state = button.matches(':active') ? '按下' : button.matches(':hover') ? '悬停' : '默认';
     sample(`主按钮文字 · ${state}`, button, button);
     sample('按钮边缘', button, card, 'borderTopColor', 3);
     const fill = cssHex(getComputedStyle(button).backgroundColor);
@@ -247,7 +269,7 @@ function enableMeasurements(panel) {
   }
   details.addEventListener('toggle', measure);
   for (const event of ['pointerenter', 'pointerleave', 'pointerdown', 'pointerup', 'keydown', 'keyup', 'focus', 'blur']) {
-    button.addEventListener(event, () => { if (details.open) requestAnimationFrame(measure); });
+    button.addEventListener(event, () => requestAnimationFrame(measure));
   }
   return measure;
 }

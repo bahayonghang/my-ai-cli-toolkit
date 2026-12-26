@@ -23,7 +23,16 @@ test('loads both modes from the public CLI, matching by identity, not order or s
   const view = await load(data => data.dark.contrast.reverse());
   assert.equal(view.status, 'pass');
   assert.equal(view.seed, '#0D9488');
+  const source = JSON.parse(exported);
+  const identity = (r, mode = r.mode) => JSON.stringify([mode, r.state, r.fg_role, r.bg_role]);
+  assert.deepEqual(view.modes.map(group => group.mode).sort(), ['dark', 'light']);
   for (const mode of view.modes) {
+    const group = mode.mode === 'light' ? source : source.dark;
+    const expected = new Map(group.contrast.map(row => [identity(row), row.min]));
+    const actual = new Map(mode.checks.map(row => [identity(row, mode.mode), row.min]));
+    assert.equal(expected.size, group.contrast.length);
+    assert.equal(actual.size, mode.checks.length);
+    assert.deepEqual(actual, expected);
     assert.equal(mode.checks.filter(row => row.status === 'pass').length, 39);
     assert.equal(mode.checks.filter(row => row.status === 'report_only').length, 3);
     assert.equal(mode.colors['on-accent'], '#000000');
@@ -71,6 +80,49 @@ test('a rejected file clears the prior result immediately; only the latest selec
   assert.equal(view.status, 'pass');
   assert.deepEqual(view.notes, [hostile]);
   assert.equal(view.modes[0].adjustments[0].reason, hostile);
+});
+
+test('rejects duplicate names before trusting any JSON object, including escaped keys', async () => {
+  let view;
+  const open = preview.createImporter(state => { view = state; });
+  for (const [key, extra] of [
+    ['"kind"', '"kind":"dial",'],
+    ['"colors"', '"\\u0063olors":{},'],
+    ['"status"', '"status":"fail",'],
+    ['"status"', '"st\\u0061tus":"fail",'],
+    ['"reason"', '"reason":"unreported",'],
+    ['"notes"', '"extra":[{"nested":{"x":0,"\\u0078":1}}],'],
+  ]) {
+    const text = exported.replace(key, extra + key);
+    await open(new File([text], 'duplicate.json'));
+    assert.equal(view.status, 'error', extra);
+    assert.match(view.message, /重复/);
+    assert.equal(view.modes, undefined);
+  }
+  const literal = String.raw`"status": "fail", "status": "pass", \\ { } :`;
+  await open(file(data => { data.notes = [literal]; }));
+  assert.equal(view.status, 'pass');
+  assert.deepEqual(view.notes, [literal]);
+});
+
+test('a changed primary fill needs an adjustment in the same mode even when contrast still passes', async () => {
+  for (const mode of ['light', 'dark']) {
+    function adjust(data, record) {
+      const group = mode === 'light' ? data : data.dark;
+      const fill = group.contrast.find(r => r.bg_role === 'accent-fill');
+      const hover = group.contrast.find(r => r.bg_role === 'accent-hover');
+      group.colors['accent-fill'] = hover.bg;
+      Object.assign(fill, { bg: hover.bg, ratio: hover.ratio });
+      if (record) data.adjustments.push({
+        mode, role: 'accent-fill', original: data.seed, final: hover.bg, reason: 'Stronger outline contrast',
+      });
+    }
+    const incomplete = await load(data => adjust(data, false));
+    assert.equal(incomplete.status, 'error');
+    assert.match(incomplete.message, new RegExp(`${mode}.*accent-fill`));
+    const recorded = await load(data => adjust(data, true));
+    assert.equal(recorded.status, 'pass');
+  }
 });
 
 test('a dark-only warning failure remains visible even when the report claims success', async () => {
