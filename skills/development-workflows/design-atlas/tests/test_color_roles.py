@@ -212,6 +212,45 @@ class ColorRoleTests(unittest.TestCase):
         self.assertEqual(legacy["diagnostics"], [])
         self.assertNotIn("color_roles", legacy)
 
+    def test_invalid_reference_diagnostics_follow_the_terminal_token(self):
+        self.contract({"canvas": "#fff", "ink": "{colors.shared}", "muted": "{colors.alias}",
+                       "alias": "{colors.shared}", "shared": "var(--missing)",
+                       "focus": "{colors.distinct}", "distinct": "var(--missing)"})
+        for args, code, field in [((), 0, "warnings"), (("--strict",), 1, "errors")]:
+            with self.subTest(strict=bool(args)):
+                result = self.check(*args, code=code)
+                self.assertEqual(len(result[field]), 2)
+                report = result["color_roles"]
+                self.assertEqual(report["summary"]["unverified"], 3)
+                self.assertTrue(report["summary"]["zero_coverage"])
+                for row in report["pairs"]:
+                    token = "colors.distinct" if row["fg_role"] == "focus" else "colors.shared"
+                    self.assertIn(token, row["reason"])
+                    self.assertEqual(row["fg"], "var(--missing)")
+                    self.assertIsNone(row["ratio"])
+
+    def test_complete_role_literals_are_required_before_measuring(self):
+        for value in ("hsl(0,0%,0%oops)", "hsla(0 0% 0%% / 1)", "hsl(0,0,0%)",
+                      "rgb(0%,0,0)", "rgb(0,0,0 / 1)", "rgb(0 0 0 /)", "rgb(0,,0,0)",
+                      "rgba(0,0,0,100 %)", "rgb(0 0 nan)", "rgb(1e999 0 0)",
+                      "oklch(0 0 inf)", "oklch(0 0 0%)", "oklch(0 0 0 / 1junk)",
+                      "#12345", "#1234567"):
+            with self.subTest(value=value):
+                self.contract({"control-edge": value, "canvas": "#fff"})
+                report = self.check()["color_roles"]
+                row, = report["pairs"]
+                self.assertEqual(row["status"], "unverified")
+                self.assertIsNone(row["ratio"])
+                self.assertIn("unparseable", row["reason"])
+                self.assertTrue(report["summary"]["zero_coverage"])
+
+        self.contract({"ink": "hsl(0,0%,0%)", "muted": "hsla(0deg 0% 0% / 1)",
+                       "body": "rgb(0%,0%,0%)", "text-primary": "oklch(0% 0 0deg)",
+                       "control-edge": "rgb(0 0% 0 / 100%)", "canvas": "#fff"})
+        report = self.check("--strict")["color_roles"]
+        self.assertEqual(report["summary"]["pass"], 5)
+        self.assertTrue(all(row["ratio"] == 21 for row in report["pairs"]))
+
     def test_translucent_edge_and_text_have_distinct_safe_suffixes(self):
         self.contract({"surface": "rgba(255,255,255,0.80)", "ink": "#888888",
                        "control-edge": "#888888", "border-subtle": "#888888"})

@@ -2211,21 +2211,48 @@ class _RoleValue(NamedTuple):
     cause: str | None = None
 
 
+_ROLE_CHANNEL = re.compile(r"([+-]?(?:[0-9]*\.[0-9]+|[0-9]+)(?:e[+-]?[0-9]+)?)(%|deg)?")
+
+
 def _parse_role_color(value: str) -> _Color | None:
-    # The legacy scanner consumes the first three channels even if more follow.
-    # Require either three space-separated channels with optional / alpha, or
-    # the comma syntax for RGB/HSL (including an optional fourth channel).
-    name, opening, args = value.partition("(")
-    if opening:
-        channels, slash, alpha = args.removesuffix(")").partition("/")
-        if "," in channels:
-            parts = channels.split(",")
-            if (name.lower() == "oklch" or slash or len(parts) not in (3, 4)
-                    or any(len(part.split()) != 1 for part in parts)):
-                return None
-        elif len(channels.split()) != 3 or (slash and len(alpha.split()) != 1):
+    # The legacy scanner tolerates partial channels. Validate the entire literal
+    # before reusing its colour conversion and alpha handling for role evidence.
+    if value.startswith("#"):
+        return _parse_color_with_alpha(value)
+    function = re.fullmatch(r"(rgba?|hsla?|oklch)\(([^()]*)\)", value.lower())
+    if not function:
+        return None
+    name, args = function.groups()
+    if "," in args:
+        if name == "oklch" or "/" in args:
             return None
-    return _parse_color_with_alpha(value)
+        parts = [part.strip() for part in args.split(",")]
+        if len(parts) not in (3, 4):
+            return None
+        if name.startswith("rgb") and len({p.endswith("%") for p in parts[:3]}) != 1:
+            return None  # Only modern space-separated RGB permits mixed units.
+    else:
+        channels, slash, alpha = args.partition("/")
+        parts = channels.split()
+        if len(parts) != 3:
+            return None
+        if slash:
+            parts.append(alpha.strip())
+
+    for index, part in enumerate(parts):
+        token = _ROLE_CHANNEL.fullmatch(part)
+        if not token or not math.isfinite(float(token[1])):
+            return None
+        angle = (name.startswith("hsl") and index == 0) or (name == "oklch" and index == 2)
+        if angle:
+            if token[2] == "%":
+                return None
+        elif token[2] == "deg" or (name.startswith("hsl") and index in (1, 2) and token[2] != "%"):
+            return None
+    try:
+        return _parse_color_with_alpha(value)
+    except OverflowError:  # Finite OKLCH inputs can still overflow the cubic transform.
+        return None
 
 
 def _role_value(fm: dict, key: str | None) -> _RoleValue:
@@ -2234,6 +2261,7 @@ def _role_value(fm: dict, key: str | None) -> _RoleValue:
     if key not in fm["colors"]:
         return _RoleValue(None, None, f"missing colors.{key}", f"{{colors.{key}}}")
     value = fm["colors"][key]
+    terminal = f"colors.{key}"
     visited = {}
     while isinstance(value, str):
         value = value.strip()
@@ -2250,11 +2278,14 @@ def _role_value(fm: dict, key: str | None) -> _RoleValue:
             return _RoleValue(value, None, f"reference cycle at {value}", f"cycle:{first}")
         visited[value] = len(visited)
         group, token = ref.groups()
-        table = fm.get("components" if group == "component" else group)
+        if group == "component":
+            group = "components"
+        table = fm.get(group)
         if not isinstance(table, dict) or token not in table:
             return _RoleValue(value, None, f"dangling-token-ref {value}", value)
+        terminal = f"{group}.{token}"
         value = table[token]
-    return _RoleValue(str(value), None, f"unparseable color for colors.{key}", f"invalid:{key}")
+    return _RoleValue(str(value), None, f"unparseable color for {terminal}", f"invalid:{terminal}")
 
 
 def _unverified_role(row: dict, fg: _RoleValue, bg: _RoleValue, diagnostics: list[dict],
