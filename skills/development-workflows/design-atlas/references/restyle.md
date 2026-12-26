@@ -29,10 +29,9 @@ Then read the page on eight dimensions. For each one, name the evidence (a selec
 
 ### Colour on the rendered surface
 
-- Measure necessary text against the surface actually painted beneath it, including opacity. Record the effective pair and ratio for gate 40. Check the on-colour pair on a filled control or dark panel under 41.
-- Match each affected legend key to its data. Exercise a relevant focus, error or selected state and describe the visible cue. A common selection colour can identify the active control across categories. Check its role against the interaction and DESIGN.md.
-- Record the selector, state and method. An audit records the current state. A restyle compares it before and after. Mark missing observations `unverified`.
-- Apply 2a to the specific gradients it detects and 74 to framework presets, with their existing declarations and waivers. Determine what each colour conveys from its use on the page.
+For a colour complaint, a state that is hard to see or any proposed recolour, use [the colour audit](color-audit.md) during diagnosis. Trace the legend, control or text to its painted background and record the current evidence for 40 and 41. Apply 2a to the specific gradients it detects and 74 to framework presets, with their existing declarations and waivers.
+
+For Audit, stop at the report even without a `DESIGN.md`. Continue to section 4 only with permission to edit.
 
 ## 4. Pick the design source
 
@@ -70,7 +69,7 @@ A 3D canvas, video, code animation, or illustration on the page is content, not 
 
 ## 8. Verify
 
-Compare the page before and after at the same viewport, state, and scroll position. Follow the 4-layer verification order in [design-modules.md](design-modules.md) section 6: run `python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>" --check-drift` to confirm zero **Token Drift** between `DESIGN.md` and project CSS tokens, then run `SKILL.md` Workflow steps 7 and 8 (running-page checks and `node "<skill-dir>/scripts/slop_check.mjs"`). If a check cannot be run, list it. Do not call that check verified.
+Repeat the task before and after with the same data, viewport, mode, interaction state and scroll position. Follow the 4-layer verification order in [design-modules.md](design-modules.md) section 6: run `python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>" --check-drift` to confirm zero **Token Drift** between `DESIGN.md` and project CSS tokens, then run `SKILL.md` Workflow steps 7 and 8 (running-page checks and `node "<skill-dir>/scripts/slop_check.mjs"`). If a check cannot be run, list it. Do not call that check verified.
 
 For selected craft changes, also exercise the recipe's interruption, keyboard/touch, focus, reduced-motion and fallback scenarios. Report evidence separately from static checks and visual impressions.
 

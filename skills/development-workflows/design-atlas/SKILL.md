@@ -142,6 +142,7 @@ Every page this skill builds must pass `references/anti-slop.md`.
 | `references/implementation-nsh.md` | `signals` reports `nsh` (or targeting Native Shell / `longbridge/nsh v0.11.0`): one-time signal execution, `<Text>` wrapping, `nsh/base` -> `src/ui/` boundary, `window.backdrop`/`glassEffect` 8-target rules, `.style_when` pitfall, and `nsh check/build/test/run` + `slop_check.mjs` split |
 | `references/anti-slop.md` | gate tiers, waivers, judged checklist; any build or audit |
 | `references/restyle.md` | restyling, de-templating, or polishing an existing page |
+| `references/color-audit.md` | read-only colour diagnosis or a proposed recolour: trace the task, state and painted surface before suggesting changes |
 | `references/craft-polish.md` | applicable feedback, overlay, typography, loading/streaming or surface details; audit findings stay report-only |
 | `references/review-prompt.md` | the fresh-context review in step 8 |
 | `references/texture.md` | a theme names a texture recipe |
