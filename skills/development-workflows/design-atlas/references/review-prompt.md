@@ -1,8 +1,10 @@
 # Fresh-context review prompt
 
-Use this prompt after `slop_check` reports no open FAIL and every REFLEX is fixed or waived. It asks a reader who did not build the page to judge it the way a visitor would. The structure follows hallmark's `review-hero.md` and `review-finish.md` (MIT, commit `8f6969f8`); the wording is new.
+For a build or restyle, use this prompt after `slop_check` reports no open FAIL and every REFLEX is fixed or waived. It asks a reader who did not build the page to judge it the way a visitor would. The structure follows hallmark's `review-hero.md` and `review-finish.md` (MIT, commit `8f6969f8`); the wording is new.
 
 ## How to run it
+
+For an independent read-only [colour audit](color-audit.md), supply the original request and available inputs below. This review can run with open findings, no contract or only a screenshot. Use the existing captures if the view cannot run. Keep evidence outside the project and stop before step 4: the verdict does not authorise edits.
 
 1. Take screenshots: the first screen at about 1440px wide, the same at about 390px, and one full-page capture at desktop width. When typography wrapping, fluid `clamp()` scaling, or Web font loading is in scope, optionally add on demand a `320px` narrow-mobile capture, a `768px–1024px` intermediate viewport capture, and actual font-loading/transfer evidence (loaded/fallback faces and total initial transfer bytes against the `<= 200 KB` budget, `1 KB = 1024 B`). Note the file paths. For a native window, use the inputs in "Native window variant" below.
 2. Start a subagent with no history from the build. Give it the prompt below with the inputs filled in (including any optional `320px`/intermediate captures or font/runtime evidence). Do not paste your build notes, your reasoning, or the `slop_check` output; the reviewer should see what a visitor sees, plus the contract.
@@ -24,11 +26,16 @@ checking it against its written contract.
 
 Inputs
 - Screenshots: <paths: desktop first screen, mobile first screen (390px), desktop full page; optional on demand: 320px narrow mobile and 768px–1024px intermediate viewport>
-- Contract: <path to DESIGN.md>
-- Page source: <paths to the page files>
+- Contract: <path to DESIGN.md or absent>
+- Page source: <paths to the page files or unavailable>
+- For colour review: <original request, path to references/color-audit.md, available view or captures by mode and state>
 - Optional font/runtime evidence: <paths or summary if captured: actual initial font transfer bytes (<= 200 KB, 1 KB = 1024 B), loaded/fallback faces, or native Track B frame/font captures; omit if not captured>
 
-Read DESIGN.md first. It is the contract: colours, type, spacing, components, the x-theme block if present,
+For colour review, follow color-audit.md for questions 6, 9 and 10. Report only. Trace the task in the
+provided view where possible. Limit screenshot-only claims to visible evidence. Without a contract,
+judge the task and observed cues, not drift from an assumed design.
+
+Read DESIGN.md first if present. It is the contract: colours, type, spacing, components, the x-theme block if present,
 and any "## Anti-slop Waivers" lines. A choice the contract declares or waives is not a fault ONLY when it
 is a discretionary style, House, or Reflex choice. Contract declarations and waivers NEVER clear independent
 hard boundaries: any Floor gate (such as contrast, focus, token-layer literals, wrapping uppercase heading
@@ -50,7 +57,7 @@ Whole page (full-page screenshot and source)
 5. Does each section help the visitor’s task? For repeated records, can you tell which title, metadata and
    actions go together, including at narrow width? Keep a grid that makes comparisons clear. Flag filler
    such as stock testimonials or a closing action that merely repeats the hero.
-6. Do the colours, faces and radii match DESIGN.md? Name any value that drifts.
+6. Where a contract exists, do the colours, faces and radii match DESIGN.md? Name any value that drifts.
 7. Does the type set a clear order (display, section head, body, small text) matching DESIGN.md without
    hierarchy collapse (respecting DA3 size counts and editorial/data-dense exceptions) and without labels
    shouting in tracked capitals or monospace for decoration? Check typography by stack — headings stay at
@@ -129,9 +136,11 @@ Answer format (nothing before the first word)
   rebuild = the first screen or the section order fails; patching will not save it.
 - Then at most five issues, most important first. Each one line:
   <where: section or selector> · <what is wrong, concretely> · <the change to make>
-- Optional, only when required viewport, font-loading, OpenType, or native runtime evidence was not provided:
-  Unverified: <item> · <missing evidence (e.g., 320px or 768px–1024px screenshot, actual font transfer/loaded face, or Track B capture)>
-- No praise, no summary, no issue you cannot point to on a screenshot or in the source.
+- For colour review, group by cause. Retain affected locations, mode, state, cue and measured pairs
+  with method and threshold. Add Keep: <verified uses to preserve>. Zero colour changes is valid.
+- For missing viewport, font-loading, OpenType, runtime, mode, state or surface evidence:
+  Unverified: <item> · <missing evidence and next check>
+- No praise, no summary, no issue you cannot locate in the view, a capture or the source.
 ```
 
 ## Native window variant
@@ -162,4 +171,4 @@ Use this variant when the product is a native window, for example a GPUI applica
 
 ## Recording the result
 
-Put the verdict, the issue lines, and any `Unverified:` lines (for missing viewport, font-loading, OpenType, or native runtime evidence) in the final report under "Review". State whether the review was independent (a subagent) or `自检，非独立复核`.
+Put the verdict, issue lines and any `Keep:` and `Unverified:` lines in the final report under "Review". State whether the review was independent (a subagent) or `自检，非独立复核`.

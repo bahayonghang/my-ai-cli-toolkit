@@ -190,7 +190,7 @@ These results belong to the judged checklist. Use the scanner’s own grades and
 - [ ] **11** Does each element have at most one hover signal, on the container, and only when it is interactive?
 - [ ] **29** Is there a blurred orb, halo, or coloured glow behind content?
 - [ ] **38iii** Is one word in a heading set apart by colour, weight, or a highlight? Allowed once, in the hero, only when the entry names it as its signature.
-- [ ] **40** Run a contrast check on each text and surface pair actually used, in every theme.
+- [ ] **40** Run a contrast check on each text and surface pair actually used, in every theme. For colour, state or contrast concerns, follow the [colour audit](color-audit.md) through the rendered task.
 - [ ] **41** Does text on every filled button and dark panel use the paired on-colour token?
 - [ ] **44b** At 1280 x 800 before scrolling (default window for native), can the user start the actual task? Locate and try the search field, index or reading content for lookup, or the real primary action for conversion. Record a displaced action at its control and viewport edge.
 - [ ] **47c** Is any styled-div imitation of a product, object, or photo pretending to be real?
