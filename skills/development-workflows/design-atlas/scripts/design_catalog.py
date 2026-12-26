@@ -12,7 +12,7 @@ Commands:
   signals [--root DIR] [--prompt TEXT]
   route  --prompt TEXT [--root DIR] [--n 3] [--reroll N] [--kind K ...]
          [--include-brands] [--format text|json]
-  validate [--design PATH] [--root DIR] [--check-drift] [--strict]
+  validate [--design PATH] [--root DIR] [--check-drift] [--check-color-roles] [--strict]
          [--format text|json]
   init   --mode MODE [--root DIR] [--name TEXT] [--source ID_OR_DESC]
          [--modules LIST] [--force]
@@ -2148,6 +2148,7 @@ def run_validate(args: argparse.Namespace) -> int:
             design_path,
             root=root,
             check_drift=args.check_drift,
+            check_color_roles=args.check_color_roles,
             strict=args.strict,
             catalog_dir=CATALOG,
         )
@@ -2361,6 +2362,11 @@ def main(argv: list[str] | None = None) -> int:
         "--check-drift",
         action="store_true",
         help="compare frontmatter tokens against project CSS custom properties",
+    )
+    validate_cmd.add_argument(
+        "--check-color-roles",
+        action="store_true",
+        help="report contrast and missing evidence by declared colour role, state and mode",
     )
     validate_cmd.add_argument(
         "--strict",

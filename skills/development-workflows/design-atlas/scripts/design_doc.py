@@ -27,6 +27,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import palette as colourway  # noqa: E402
+import color_roles  # noqa: E402
 
 COMPANION_MODULES = ("routes", "components", "icons", "motion", "interaction")
 OUT_OF_SCOPE_3D_MODULES = frozenset(
@@ -177,10 +178,9 @@ _CATALOG_ENTRY_CACHE: dict[tuple[Path, str], tuple[bool, tuple[dict[str, object]
 _UPSTREAM_DANGLING_CACHE: dict[tuple[Path, str], frozenset[tuple[str, str]]] = {}
 _UPSTREAM_SPACING_CACHE: dict[tuple[Path, str], dict[str, str]] = {}
 _CATALOG_TYPOGRAPHY_CACHE: dict[tuple[Path, str], dict[str, dict[str, set[str]]]] = {}
-_CATALOG_TRANSLUCENT_CACHE: dict[
-    tuple[Path, str, str | None],
-    dict[tuple[str, str], tuple[tuple[str, float] | str, tuple[str, float] | str]],
-] = {}
+_Color = tuple[str, float]
+_TranslucentPairs = dict[tuple[str, str], tuple[_Color, _Color]]
+_CATALOG_TRANSLUCENT_CACHE: dict[tuple[Path, str, str | None], _TranslucentPairs] = {}
 
 
 class _TypographyTierEntry(NamedTuple):
@@ -1229,12 +1229,14 @@ def _normalize_color_key(value: str) -> str:
     return re.sub(r"\s+", " ", value.strip().lower())
 
 
-def _exact_color_pair_key(value: str) -> tuple[str, float] | str:
-    parsed = _parse_color_with_alpha(value)
-    if parsed is not None:
-        rgb_hex, alpha = parsed
-        return (rgb_hex.upper(), round(alpha, 6))
-    return re.sub(r"\s+", " ", value.strip().lower())
+def _matches_baseline(expected: tuple[_Color, _Color] | None, fg: _Color, bg: _Color, *, exact: bool) -> bool:
+    if expected is None:
+        return False
+    if exact:
+        return expected == (fg, bg)
+    # Keep the historical six-place alpha normalization outside the opt-in check.
+    return all(a[0] == b[0] and round(a[1], 6) == round(b[1], 6)
+               for a, b in zip(expected, (fg, bg)))
 
 
 def _format_alpha_decimal(alpha: float) -> str:
@@ -1265,7 +1267,7 @@ def _translucent_worst_contrast(
 
 
 def _search_safe_alpha_suffix(
-    fg_hex: str, fg_alpha: float, bg_hex: str, bg_alpha: float
+    fg_hex: str, fg_alpha: float, bg_hex: str, bg_alpha: float, minimum: float
 ) -> tuple[float | None, list[list[float]]]:
     """Evaluate deterministic 0.01 grid [ceil(bg_alpha*100)/100, 1.00] without assuming monotonicity."""
     start_step = max(0, min(100, math.ceil(bg_alpha * 100.0 - 1e-9)))
@@ -1274,7 +1276,7 @@ def _search_safe_alpha_suffix(
         worst, _, _, _ = _translucent_worst_contrast(
             fg_hex, fg_alpha, bg_hex, step / 100.0
         )
-        passing.append((step, worst >= colourway.TEXT_MIN))
+        passing.append((step, worst >= minimum))
 
     if passing and passing[-1][1]:
         suffix_start = passing[-1][0]
@@ -1673,13 +1675,11 @@ def _load_catalog_palettes(catalog_dir: Path) -> dict:
     return result
 
 
-def _extract_translucent_pairs(
-    fm: dict[str, object],
-) -> dict[tuple[str, str], tuple[tuple[str, float] | str, tuple[str, float] | str]]:
+def _extract_translucent_pairs(fm: dict[str, object]) -> _TranslucentPairs:
     colors = fm.get("colors")
     if not isinstance(colors, dict):
         return {}
-    pairs: dict[tuple[str, str], tuple[tuple[str, float] | str, tuple[str, float] | str]] = {}
+    pairs: _TranslucentPairs = {}
     for fg_key, bg_key in CONTRAST_PAIRS:
         if fg_key not in colors or bg_key not in colors:
             continue
@@ -1690,69 +1690,81 @@ def _extract_translucent_pairs(
         bg_parsed = _parse_color_with_alpha(bg_raw)
         if bg_parsed is None or bg_parsed[1] >= 1.0:
             continue
-        pairs[(fg_key, bg_key)] = (
-            _exact_color_pair_key(fg_raw),
-            _exact_color_pair_key(bg_raw),
-        )
+        fg_parsed = _parse_color_with_alpha(fg_raw)
+        if fg_parsed is not None:
+            pairs[(fg_key, bg_key)] = fg_parsed, bg_parsed
     return pairs
 
 
-def _catalog_baseline_translucent_pairs(
-    raw_text: str, catalog_dir: Path | None
-) -> dict[tuple[str, str], tuple[tuple[str, float] | str, tuple[str, float] | str]]:
-    """Collect paired (fg_key, bg_key) -> (norm_fg, norm_bg) baseline for valid catalog provenance."""
+class _CatalogSource(NamedTuple):
+    catalog: Path
+    entry: dict
+    spec: dict | None
+    preset: str | None
+
+
+def _catalog_color_source(
+    raw_text: str, catalog_dir: Path | None, *, unique: bool
+) -> _CatalogSource | None:
+    """Validate entry, source and optional palette against the offline catalog."""
+    if "design-atlas:" not in raw_text:
+        return None
     try:
         _fm_text, body_text, _ = split_frontmatter(raw_text)
     except YamlParseError:
-        return {}
+        return None
     scan_text = mask_markdown_code(body_text)
     m = PROVENANCE_RE.search(scan_text)
-    if not m:
-        return {}
-    entry_id, declared_source = m.group(1), m.group(2)
+    if not m or (unique and PROVENANCE_RE.search(scan_text, m.end())):
+        return None
+    entry_id, declared_source = m.groups()
     cat = (catalog_dir or DEFAULT_CATALOG).resolve()
     index = _load_catalog_index(cat)
     if not index:
-        return {}
-    entry = next(
-        (e for e in index.get("entries", []) if e.get("id") == entry_id),
-        None,
-    )
+        return None
+    entry = next((e for e in index.get("entries", []) if e.get("id") == entry_id), None)
     if entry is None:
-        return {}
+        return None
 
     entry_source = entry.get("source")
     if entry_source == "first-party":
         if declared_source != "first-party":
-            return {}
+            return None
     else:
         src_info = (index.get("sources") or {}).get(entry_source)
         if not isinstance(src_info, dict) or not src_info.get("repo") or not src_info.get("commit"):
-            return {}
+            return None
         expected_source = f"{src_info['repo']}@{str(src_info['commit'])[:7]}"
         if declared_source != expected_source:
-            return {}
+            return None
 
-    palettes = _load_catalog_palettes(cat)
-    spec = palettes.get(entry_id)
-
+    spec = _load_catalog_palettes(cat).get(entry_id)
     palette_matches = list(ANY_PALETTE_COMMENT_RE.finditer(scan_text))
-    pal_name: str | None = None
+    pal_name = None
     if palette_matches:
         if len(palette_matches) > 1 or spec is None:
-            return {}
+            return None
         inner = palette_matches[0].group(1)
         if ";" not in inner:
-            return {}
-        candidate = inner.split(";", 1)[0].strip()
-        if not candidate or candidate == "auto":
-            return {}
+            return None
+        pal_name = inner.split(";", 1)[0].strip()
+        if not pal_name or pal_name == "auto":
+            return None
         try:
-            colourway.parse_override(candidate, spec)
+            colourway.parse_override(pal_name, spec)
         except ValueError:
-            return {}
-        pal_name = candidate
+            return None
+    return _CatalogSource(cat, entry, spec, pal_name)
 
+
+def _catalog_baseline_translucent_pairs(
+    raw_text: str, source: _CatalogSource | None
+) -> _TranslucentPairs:
+    """Collect paired (fg_key, bg_key) -> (norm_fg, norm_bg) baseline for valid catalog provenance."""
+    if not source:
+        return {}
+    cat, entry, spec, pal_name = source
+    entry_id = entry["id"]
     cache_key = (cat, entry_id, pal_name)
     if cache_key in _CATALOG_TRANSLUCENT_CACHE:
         return _CATALOG_TRANSLUCENT_CACHE[cache_key]
@@ -2120,131 +2132,239 @@ def _check_ambiguous_hex_alpha(
         )
 
 
+def _contrast_pairs(colors: dict, extended: bool, semantic_ink: bool):
+    if not extended:
+        for fg, bg in CONTRAST_PAIRS:
+            if fg in colors and bg in colors:
+                yield fg, bg, None, None, None
+        return
+
+    pairs = dict.fromkeys(color_roles.PAIRS)
+    for fg, bg in CONTRAST_BASE_PAIRS:
+        pairs[color_roles.ColorPair(fg, bg)] = None
+    light = {k for k in colors if not k.endswith("-dark")}
+    dark = {k[:-5] for k in colors if k.endswith("-dark") and k != "on-dark"}
+    # The historical on-dark/surface-dark pair need not describe a second theme.
+    mirror = any(s in light and s in dark for s in colourway.SEMANTIC_SURFACES)
+    if "on-dark" in colors and dark == {"surface"}:
+        mirror = False
+
+    for mode, suffix, local, other in (("light", "", light, dark), ("dark", "-dark", dark, light)):
+        covered = set()
+        candidates = {}
+        for pair in pairs:
+            fg, bg = pair.fg_role, pair.bg_role
+            if fg in local:
+                candidates.setdefault(fg, []).append(pair)
+            # Surfaces are alternatives, not an obligation to define all layers.
+            # Dedicated fills, washes and interaction states require their label.
+            surface = bg in colourway.SEMANTIC_SURFACES or bg in ("background", "paper")
+            if bg in local:
+                if surface and fg not in local and not (mirror and fg in other and pair.minimum):
+                    continue
+            elif surface or not (mirror and bg in other and fg in other):
+                continue
+            via = None
+            if semantic_ink and fg not in local and fg != "on-accent" and bg.endswith("-fill"):
+                fg = "on-accent"
+                pair = pair._replace(fg_role=fg)
+                via = "style:ink-paper (semantic-ink)"
+            covered.add(fg)
+            yield fg + suffix, bg + suffix, mode, pair, via
+
+        for fg, choices in candidates.items():
+            if fg not in covered and choices[0].minimum is not None:
+                # Report one missing background, not one per alternative.
+                pair = choices[0]
+                bg = pair.bg_role if len(choices) == 1 else None
+                yield fg + suffix, bg + suffix if bg else None, mode, pair, None
+    if "on-dark" in colors:
+        yield "on-dark", "surface-dark", "dark", color_roles.ColorPair("on-dark", "surface"), None
+
+
+class _RoleValue(NamedTuple):
+    raw: str | None
+    parsed: _Color | None
+    reason: str | None
+    ref: str | None = None
+
+
+def _role_value(fm: dict, key: str | None) -> _RoleValue:
+    if key is None:
+        return _RoleValue(None, None, "missing applicable background")
+    if key not in fm["colors"]:
+        return _RoleValue(None, None, f"missing colors.{key}", f"{{colors.{key}}}")
+    value = fm["colors"][key]
+    visited = set()
+    while isinstance(value, str):
+        value = value.strip()
+        ref = TOKEN_REF_RE.fullmatch(value)
+        if not ref:
+            parsed = _parse_color_with_alpha(value)
+            if parsed:
+                return _RoleValue(value, parsed, None)
+            break
+        if value in visited:
+            return _RoleValue(value, None, f"reference cycle at {value}")
+        visited.add(value)
+        group, token = ref.groups()
+        table = fm.get("components" if group == "component" else group)
+        if not isinstance(table, dict) or token not in table:
+            return _RoleValue(value, None, f"dangling-token-ref {value}", value)
+        value = table[token]
+    return _RoleValue(str(value), None, f"unparseable color for colors.{key}")
+
+
+def _unverified_role(row: dict, fg: _RoleValue, bg: _RoleValue, diagnostics: list[dict],
+                     reported: set[str]) -> None:
+    reasons = [v.reason for v in (fg, bg) if v.reason]
+    row["reason"] = "; ".join(reasons)
+    row["fix"] = "Declare or repair the same-mode role and its background with resolvable colors."
+    for value, line in ((fg, row["fg_line"]), (bg, row["bg_line"])):
+        reason = value.reason
+        if not reason or value.ref in reported:
+            continue  # Structural error already reported at the reference.
+        cause = reason if row["bg_role"] else f"{reason} for {row['fg_role']} ({row['mode']})"
+        if cause in reported:
+            continue
+        reported.add(cause)
+        diagnostics.append({
+            "rule": "color-role-unverified", "severity": "WARN",
+            "line": line or row["line"],
+            "mode": row["mode"], "state": row["state"],
+            "message": f"{cause}; {row['fix']}",
+        })
+
+
+def _alpha_remedy(min_safe_alpha: float | None, bands: list[list[float]], minimum: float) -> str:
+    if min_safe_alpha is not None:
+        return (f"raise bg alpha to >= {min_safe_alpha:.2f} "
+                f"for safe suffix [{min_safe_alpha:.2f}, 1.00]")
+    if bands:
+        bands_str = ", ".join(f"{lo:.2f}..{hi:.2f}" for lo, hi in bands)
+        return ("no monotonic safe alpha suffix to 1.00 "
+                f"(interior feasible band [{bands_str}] drops below {minimum}:1 again by 1.00); "
+                "adjust foreground or base fill color")
+    return "no safe bg alpha up to 1.00; adjust foreground or base fill color"
+
+
 def _check_contrast(
     fm: dict[str, object],
     line_map: dict[str, int],
     diagnostics: list[dict],
     raw_text: str = "",
     catalog_dir: Path | None = None,
+    rows: list[dict] | None = None,
 ) -> None:
     colors = fm.get("colors")
     if not isinstance(colors, dict):
         return
-    baseline_translucent: (
-        dict[tuple[str, str], tuple[tuple[str, float] | str, tuple[str, float] | str]] | None
-    ) = None
-    for fg_key, bg_key in CONTRAST_PAIRS:
-        if fg_key not in colors or bg_key not in colors:
+    baseline_translucent = None
+    source = _catalog_color_source(raw_text, catalog_dir, unique=True) if rows is not None else None
+    semantic_ink = (
+        source is not None and source.entry["id"] == "style:ink-paper"
+        and source.spec is not None and colourway.model_of(source.spec) == colourway.MODEL_SEMANTIC_INK
+    )
+    if rows is not None:
+        values = {}
+        reported = {d["ref"] for d in diagnostics if d["rule"] == "dangling-token-ref"}
+    for fg_key, bg_key, mode, pair, via in _contrast_pairs(colors, rows is not None, semantic_ink):
+        if rows is None:
+            fg_raw = _resolve_fm_token_ref(colors[fg_key], fm)
+            bg_raw = _resolve_fm_token_ref(colors[bg_key], fm)
+            if not fg_raw or not bg_raw:
+                continue
+            fg_parsed = _parse_color_with_alpha(fg_raw)
+            bg_parsed = _parse_color_with_alpha(bg_raw)
+            if fg_parsed is None or bg_parsed is None:
+                continue
+        else:
+            for key in (fg_key, bg_key):
+                if key not in values:
+                    values[key] = _role_value(fm, key)
+            fg, bg = values[fg_key], values[bg_key]
+            fg_raw, bg_raw = fg.raw, bg.raw
+            fg_parsed, bg_parsed = fg.parsed, bg.parsed
+        ratio = None
+        if fg_parsed and bg_parsed:
+            fg_hex, fg_alpha = fg_parsed
+            bg_hex, bg_alpha = bg_parsed
+            if bg_alpha < 1.0:
+                ratio, worst_backdrop, ratio_white, ratio_black = (
+                    _translucent_worst_contrast(fg_hex, fg_alpha, bg_hex, bg_alpha)
+                )
+            else:
+                effective_fg = colourway.over(fg_hex, bg_hex, fg_alpha) if fg_alpha < 1.0 else fg_hex
+                ratio = colourway.contrast(effective_fg, bg_hex)
+
+        if rows is not None:
+            row = pair.evidence(mode, fg_raw, bg_raw, ratio)
+            row["fg_line"] = line_map.get(f"colors.{fg_key}")
+            row["bg_line"] = line_map.get(f"colors.{bg_key}") if bg_key else None
+            row["line"] = row["fg_line"] or row["bg_line"] or line_map.get("colors")
+            if via:
+                row["source"] = via
+            rows.append(row)
+            if ratio is None:
+                if not bg_key:
+                    row["bg_role"] = None
+                _unverified_role(row, fg, bg, diagnostics, reported)
+                continue
+            if bg_alpha < 1.0:
+                row.update(bg_alpha=bg_alpha, worst_backdrop=worst_backdrop,
+                           ratio_on_white=ratio_white, ratio_on_black=ratio_black)
+            if row["status"] != "fail":
+                continue
+        elif ratio >= colourway.TEXT_MIN:
             continue
-        fg_raw = _resolve_fm_token_ref(colors[fg_key], fm)
-        bg_raw = _resolve_fm_token_ref(colors[bg_key], fm)
-        if not fg_raw or not bg_raw:
-            continue
-        fg_parsed = _parse_color_with_alpha(fg_raw)
-        bg_parsed = _parse_color_with_alpha(bg_raw)
-        if fg_parsed is None or bg_parsed is None:
-            continue
-        fg_hex, fg_alpha = fg_parsed
-        bg_hex, bg_alpha = bg_parsed
+
+        minimum = pair.minimum if pair else colourway.TEXT_MIN
+        ratio_text = f"{ratio:.3f}" if round(ratio, 2) >= minimum else f"{ratio:.2f}"
+        line = line_map.get(f"colors.{fg_key}") or line_map.get("colors")
         if bg_alpha < 1.0:
-            worst_ratio, worst_backdrop, ratio_white, ratio_black = (
-                _translucent_worst_contrast(fg_hex, fg_alpha, bg_hex, bg_alpha)
+            if baseline_translucent is None:
+                if rows is None:
+                    source = _catalog_color_source(raw_text, catalog_dir, unique=False)
+                baseline_translucent = _catalog_baseline_translucent_pairs(raw_text, source)
+            expected = baseline_translucent.get((fg_key, bg_key))
+            if _matches_baseline(expected, fg_parsed, bg_parsed, exact=rows is not None):
+                if rows is not None:
+                    row.update(status="exempt", reason="Unchanged catalog pair with matching provenance.")
+                continue
+            line = line_map.get(f"colors.{bg_key}") or line
+            alpha, bands = _search_safe_alpha_suffix(fg_hex, fg_alpha, bg_hex, bg_alpha, minimum)
+            remedy = _alpha_remedy(alpha, bands, minimum)
+            rule = "translucent-contrast-below-aa"
+            message = (
+                f"colors.{fg_key} ({fg_raw}) on translucent colors.{bg_key} ({bg_raw}) "
+                f"worst-case contrast is {ratio_text}:1 over {worst_backdrop} "
+                f"(< {minimum}:1 WCAG AA; {remedy})"
             )
-            if worst_ratio < colourway.TEXT_MIN:
-                if baseline_translucent is None:
-                    baseline_translucent = (
-                        _catalog_baseline_translucent_pairs(raw_text, catalog_dir)
-                        if raw_text
-                        else {}
-                    )
-                expected_pair = baseline_translucent.get((fg_key, bg_key))
-                if expected_pair is not None and expected_pair == (
-                    _exact_color_pair_key(fg_raw),
-                    _exact_color_pair_key(bg_raw),
-                ):
-                    continue
-                min_safe_alpha, feasible_bands = _search_safe_alpha_suffix(
-                    fg_hex, fg_alpha, bg_hex, bg_alpha
-                )
-                ratio_text = (
-                    f"{worst_ratio:.3f}"
-                    if round(worst_ratio, 2) >= colourway.TEXT_MIN
-                    else f"{worst_ratio:.2f}"
-                )
-                if min_safe_alpha is not None:
-                    remedy = (
-                        f"raise bg alpha to >= {min_safe_alpha:.2f} "
-                        f"for safe suffix [{min_safe_alpha:.2f}, 1.00]"
-                    )
-                elif feasible_bands:
-                    bands_str = ", ".join(
-                        f"{lo:.2f}..{hi:.2f}" for lo, hi in feasible_bands
-                    )
-                    remedy = (
-                        f"no monotonic safe alpha suffix to 1.00 "
-                        f"(interior feasible band [{bands_str}] drops below "
-                        f"{colourway.TEXT_MIN}:1 again by 1.00); "
-                        "adjust foreground or base fill color"
-                    )
-                else:
-                    remedy = (
-                        "no safe bg alpha up to 1.00; "
-                        "adjust foreground or base fill color"
-                    )
-                diagnostics.append(
-                    {
-                        "severity": "WARN",
-                        "rule": "translucent-contrast-below-aa",
-                        "line": (
-                            line_map.get(f"colors.{bg_key}")
-                            or line_map.get(f"colors.{fg_key}")
-                            or line_map.get("colors")
-                        ),
-                        "fg": fg_key,
-                        "bg": bg_key,
-                        "fg_value": fg_raw,
-                        "bg_value": bg_raw,
-                        "bg_alpha": round(bg_alpha, 4),
-                        "ratio": round(worst_ratio, 4),
-                        "min": colourway.TEXT_MIN,
-                        "worst_backdrop": worst_backdrop,
-                        "ratio_on_white": round(ratio_white, 4),
-                        "ratio_on_black": round(ratio_black, 4),
-                        "min_safe_alpha": min_safe_alpha,
-                        "feasible_alpha_bands": feasible_bands,
-                        "message": (
-                            f"colors.{fg_key} ({fg_raw}) on translucent colors.{bg_key} ({bg_raw}) "
-                            f"worst-case contrast is {ratio_text}:1 over {worst_backdrop} "
-                            f"(< {colourway.TEXT_MIN}:1 WCAG AA; {remedy})"
-                        ),
-                    }
-                )
-            continue
-        effective_fg = (
-            colourway.over(fg_hex, bg_hex, fg_alpha) if fg_alpha < 1.0 else fg_hex
-        )
-        ratio = colourway.contrast(effective_fg, bg_hex)
-        if ratio < colourway.TEXT_MIN:
-            ratio_text = (
-                f"{ratio:.3f}" if round(ratio, 2) >= colourway.TEXT_MIN else f"{ratio:.2f}"
+        else:
+            remedy = f"Adjust {fg_key} or its background to reach {minimum:g}:1."
+            rule = "contrast-below-aa"
+            message = (
+                f"colors.{fg_key} ({fg_raw}) on colors.{bg_key} ({bg_raw}) "
+                f"contrast is {ratio_text}:1 (< {minimum}:1 WCAG AA)"
             )
-            diagnostics.append(
-                {
-                    "severity": "WARN",
-                    "rule": "contrast-below-aa",
-                    "line": line_map.get(f"colors.{fg_key}") or line_map.get("colors"),
-                    "fg": fg_key,
-                    "bg": bg_key,
-                    "fg_value": fg_raw,
-                    "bg_value": bg_raw,
-                    "ratio": round(ratio, 4),
-                    "min": colourway.TEXT_MIN,
-                    "message": (
-                        f"colors.{fg_key} ({fg_raw}) on colors.{bg_key} ({bg_raw}) "
-                        f"contrast is {ratio_text}:1 (< {colourway.TEXT_MIN}:1 WCAG AA)"
-                    ),
-                }
-            )
+        diagnostic = {
+            "severity": "WARN", "rule": rule, "line": line,
+            "fg": fg_key, "bg": bg_key, "fg_value": fg_raw, "bg_value": bg_raw,
+        }
+        if bg_alpha < 1.0:
+            diagnostic["bg_alpha"] = round(bg_alpha, 4)
+        diagnostic.update(ratio=round(ratio, 4), min=minimum)
+        if bg_alpha < 1.0:
+            diagnostic.update(worst_backdrop=worst_backdrop, ratio_on_white=round(ratio_white, 4),
+                              ratio_on_black=round(ratio_black, 4), min_safe_alpha=alpha,
+                              feasible_alpha_bands=bands)
+            if rows is not None:
+                row.update(min_safe_alpha=alpha, feasible_alpha_bands=bands)
+        if rows is not None:
+            row.update(rule=rule, line=line, fix=remedy, reason="Contrast below minimum.")
+            diagnostic.update(mode=mode, state=pair.state)
+        diagnostic["message"] = message
+        diagnostics.append(diagnostic)
 
 
 def _format_px_number(px: float) -> int | float:
@@ -2641,11 +2761,31 @@ def _check_token_drift(
 # ---------------------------------------------------------------------------
 
 
+def _color_role_report(rows: list[dict], diagnostics: list[dict], line: int | None) -> dict:
+    counts = dict.fromkeys(("pass", "fail", "unverified", "report_only", "exempt"), 0)
+    for row in rows:
+        counts[row["status"]] += 1
+    tested = counts["pass"] + counts["fail"]
+    if not tested and not counts["unverified"]:
+        diagnostics.append({
+            "severity": "WARN", "rule": "color-roles-zero-coverage", "line": line,
+            "message": "No applicable required pair. Declare a foreground and its background in colors.",
+        })
+    return {
+        "source": "DESIGN.md",
+        "model": "Contract values only; translucent backgrounds use white and black backdrops, "
+                 "not arbitrary images, gradients or the rendered UI.",
+        "summary": {"tested": tested, **counts, "zero_coverage": not tested},
+        "pairs": rows,
+    }
+
+
 def validate_design_file(
     design_path: Path,
     *,
     root: Path,
     check_drift: bool = False,
+    check_color_roles: bool = False,
     strict: bool = False,
     catalog_dir: Path | None = None,
 ) -> dict:
@@ -2653,6 +2793,7 @@ def validate_design_file(
     raw_bytes = design_path.read_bytes()
     raw_text = raw_bytes.decode("utf-8", errors="replace")
     diagnostics: list[dict] = []
+    rows = [] if check_color_roles else None
 
     fm: dict[str, object] | None = None
     line_map: dict[str, int] = {}
@@ -2866,7 +3007,7 @@ def validate_design_file(
 
         # WARN: contrast-below-aa & translucent-contrast-below-aa
         if fm is not None:
-            _check_contrast(fm, line_map, diagnostics, raw_text, catalog_dir)
+            _check_contrast(fm, line_map, diagnostics, raw_text, catalog_dir, rows)
 
         # WARN: spacing-off-grid & spacing-hierarchy-inversion
         if fm is not None:
@@ -2879,6 +3020,10 @@ def validate_design_file(
         # WARN: token-drift
         if check_drift and fm is not None:
             _check_token_drift(fm, line_map, root, diagnostics)
+
+    report = None
+    if rows is not None:
+        report = _color_role_report(rows, diagnostics, line_map.get("colors"))
 
     if strict:
         for item in diagnostics:
@@ -2905,6 +3050,7 @@ def validate_design_file(
         "errors": errors,
         "warnings": warnings,
         "diagnostics": diagnostics,
+        **({"color_roles": report} if report is not None else {}),
     }
 
 
@@ -2927,6 +3073,26 @@ def format_validate_text(result: dict) -> str:
     err_count = summary.get("errors", 0)
     warn_count = summary.get("warnings", 0)
     verdict = "PASS" if result.get("ok") else "FAIL"
+    if report := result.get("color_roles"):
+        counts = report["summary"]
+        coverage = ", ".join(f"{k}={v}" for k, v in counts.items() if k != "zero_coverage")
+        if counts["zero_coverage"]:
+            coverage += " (zero coverage)"
+        lines.append(f"color roles ({report['source']}): {coverage}")
+        lines.append(report["model"])
+        from seed_palette import format_row
+
+        for row in report["pairs"]:
+            line = f"  {format_row(row)}  lines {row['fg_line']}/{row['bg_line']}"
+            if "source" in row:
+                line += f"  via {row['source']}"
+            if "reason" in row:
+                line += f"  {row['reason']}"
+            if "fix" in row:
+                line += f"  {row['fix']}"
+            lines.append(line)
+        if result["ok"] and warn_count:
+            verdict = "WARN"
     lines.append(f"summary: {err_count} error(s), {warn_count} warning(s) — {verdict}")
     return "\n".join(lines)
 
