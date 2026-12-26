@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" dir="ltr">
 <head>
 <meta charset="utf-8">
+<meta name="description" content="载入本地配色报告，对照浅色和暗色下的表单、任务清单与提示，核对品牌原色、调整记录和色对对比度。">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>配色校样 · Design Atlas</title>
@@ -31,7 +32,7 @@
 * { box-sizing: border-box; }
 html, body { overflow-x: clip; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--paper); color: var(--type); font: 16px/1.6 var(--font); overflow-wrap: anywhere; }
+body { margin: 0; background: var(--paper); color: var(--type); font: 16px/1.6 var(--font); overflow-wrap: anywhere; text-autospace: normal; }
 main { width: min(100% - 2 * var(--outer), 1280px); margin: var(--outer) auto var(--section); }
 h1, h2, h3, p, ul { margin: 0; }
 h1 { font-size: 26px; }
@@ -70,13 +71,21 @@ summary:hover { text-decoration: underline; }
 .chip { display: inline-block; height: 1em; width: 1em; vertical-align: -2px; margin-right: var(--related); border: 1px solid var(--secondary); border-radius: 3px; }
 #notes { margin-bottom: var(--row-gap); }
 ul { padding-left: var(--gutter); }
-#panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: var(--gutter); }
+#panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: var(--group); }
 article { min-width: 0; container-type: inline-size; }
 #panels:has(article[hidden]) { max-width: 800px; margin-inline: auto; }
-.sample { background: var(--canvas); color: var(--ink); padding: var(--group); border-radius: var(--sheet); }
+.sample {
+  --panel-inset: var(--gutter);
+  --card-inset: var(--inset);
+  background: var(--canvas);
+  color: var(--ink);
+  padding: var(--panel-inset);
+  border-radius: calc(var(--sheet) + var(--panel-inset));
+}
 .sample small, .sample summary { color: var(--muted); }
 .sample .row { gap: var(--tight); }
-.card, .tasks, .help p { padding: var(--inset); margin-top: var(--inset); border-radius: var(--sheet); }
+.card, .tasks, .alerts { margin-top: var(--panel-inset); }
+.card, .tasks, .help p { padding: var(--card-inset); border-radius: var(--sheet); }
 .card, .help p { background: var(--surface-raised); }
 .card { border: 1px solid var(--border-subtle); }
 .form-line { margin-top: var(--related); }
@@ -106,20 +115,21 @@ tr:has([aria-pressed=true]), tr:has([aria-pressed=true]) td:last-child { backgro
 .pick { display: grid; place-items: center; width: var(--target); padding: 0; color: var(--ink); background: var(--surface); }
 .pick svg { width: 20px; }
 .pick[aria-pressed=false] svg { visibility: hidden; }
-.alerts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--related); margin-top: var(--inset); }
+.alerts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--inset); }
 .success { --wash: var(--success-wash); --label: var(--success-text); --fill: var(--success-fill); --on: var(--on-success); }
 .warning { --wash: var(--warning-wash); --label: var(--warning-text); --fill: var(--warning-fill); --on: var(--on-warning); }
 .danger { --wash: var(--danger-wash); --label: var(--danger-text); --fill: var(--danger-fill); --on: var(--on-danger); }
 .info { --wash: var(--info-wash); --label: var(--info-text); --fill: var(--info-fill); --on: var(--on-info); }
 .alerts p { background: var(--wash); color: var(--label); font-size: 14px; padding: var(--row-gap); border-radius: var(--control); }
 .alerts strong { padding: 2px var(--tight); border-radius: 3px; margin-right: var(--related); background: var(--fill); color: var(--on); }
-.evidence { margin-top: var(--row-gap); font-variant-numeric: tabular-nums; }
+.evidence { margin-top: var(--group); font-variant-numeric: tabular-nums; }
 .evidence details { border-bottom: 1px solid var(--line); padding-block: var(--tight); }
 .evidence details[open] { padding-bottom: var(--row-gap); }
 .entry { margin-top: var(--related); padding: var(--related) var(--row-gap); background: var(--quiet); }
 .entry p { margin-top: var(--tight); }
 @container (width < 510px) {
-  .sample, .card, .tasks { padding: var(--row-gap); }
+  .sample { --panel-inset: var(--inset); --card-inset: var(--row-gap); }
+  .tasks { padding-block: var(--card-inset); }
   .alerts { grid-template-columns: 1fr; }
   .primary { padding-inline: var(--related); }
   td:not(:first-child) { padding-inline: var(--tight); }
@@ -142,14 +152,14 @@ tr:has([aria-pressed=true]), tr:has([aria-pressed=true]) td:last-child { backgro
       <svg aria-hidden="true" viewBox="0 0 32 32" fill="currentColor"><path d="M0 2h14v28H0zM18 2h14v28H18zM20 4v24h10V4z" fill-rule="evenodd"/></svg>
       <h1>配色校样</h1>
     </div>
-    <label class="choose">选择 JSON<input type="file" accept="application/json,.json"></label>
+    <label class="choose">选择JSON<input type="file" accept="application/json,.json"></label>
   </header>
   <div id="result" role="status" tabindex="-1"></div>
   <section id="start">
     <h2>用同一份清单对照浅色和暗色</h2>
-    <p>已有种子报告？点“选择 JSON”打开文件。需要新报告时，在项目外的空目录运行下面的命令，把 &lt;skill-dir&gt; 换成 design-atlas 的完整路径，把 #0D9488 换成品牌原色。</p>
+    <p>已有种子报告？点“选择JSON”打开文件。需要新报告时，在项目外的空目录运行下面的命令，把&lt;skill-dir&gt;换成design-atlas的完整路径，把#0D9488换成品牌原色。</p>
     <code>python -X utf8 -c "import subprocess,sys; text=subprocess.check_output([sys.executable,'-B','-X','utf8',*sys.argv[1:]],encoding='utf-8'); f=open('palette.json','x',encoding='utf-8',newline='\n'); f.write(text); f.close()" "&lt;skill-dir&gt;/scripts/design_catalog.py" palette --seed "#0D9488" --format json</code>
-    <p>命令只在导出成功后新建 <b>palette.json</b>（UTF-8、LF），不会覆盖同名文件。不要用 PowerShell 的 <b>&gt;</b> 重定向，5.1 版会写成 UTF-16LE。</p>
+    <p>命令只在导出成功后新建<b>palette.json</b>（UTF-8、LF），不会覆盖同名文件。不要用PowerShell的<b>&gt;</b>重定向，5.1版会写成UTF-16LE。</p>
     <p class="secondary">只读取本机文件，不上传、不保存，也不会更改项目配色。</p>
   </section>
   <div id="workspace" hidden>
@@ -172,7 +182,7 @@ tr:has([aria-pressed=true]), tr:has([aria-pressed=true]) td:last-child { backgro
       <form class="card" novalidate autocomplete="off">
         <div class="row"><label>新任务</label><small>主按钮 · 默认</small></div>
         <div class="form-line">
-          <input type="text" required maxlength="32" value="复查封底" spellcheck="false">
+          <input type="text" dir="auto" required maxlength="32" value="复查封底" spellcheck="false">
           <button class="primary" type="submit">添加任务</button>
         </div>
         <p class="feedback" role="status"></p>
@@ -180,7 +190,7 @@ tr:has([aria-pressed=true]), tr:has([aria-pressed=true]) td:last-child { backgro
       <div class="tasks">
         <div class="row">
           <h3>印前清单</h3>
-          <details class="help"><summary>操作说明</summary><p>按空格选中任务，再按一次取消。两份清单同步更新，换文件后重置。按 Esc 收起。</p></details>
+          <details class="help"><summary>操作说明</summary><p>按空格选中任务，再按一次取消。两份清单同步更新，换文件后重置。按Esc收起。</p></details>
         </div>
         <table aria-label="印前任务">
           <thead><tr><th>选择</th><th>项目</th><th>工序</th></tr></thead>
@@ -189,7 +199,7 @@ tr:has([aria-pressed=true]), tr:has([aria-pressed=true]) td:last-child { backgro
       </div>
       <div class="alerts">
         <p class="success"><strong>成功</strong>字体已嵌入</p>
-        <p class="warning"><strong>警告</strong>出血不足 3&nbsp;mm</p>
+        <p class="warning"><strong>警告</strong>出血不足3&nbsp;mm</p>
         <p class="danger"><strong>危险</strong>删除后无法还原</p>
         <p class="info"><strong>提示</strong>这是本地样张</p>
       </div>

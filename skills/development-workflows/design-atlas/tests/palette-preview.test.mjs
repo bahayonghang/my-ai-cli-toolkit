@@ -5,7 +5,10 @@ import { fileURLToPath } from 'node:url';
 import preview from '../assets/palette-preview.js';
 
 const cli = fileURLToPath(new URL('../scripts/design_catalog.py', import.meta.url));
-const exported = execFileSync('python', ['-X', 'utf8', cli, 'palette', '--seed', '#0D9488', '--format', 'json'], { encoding: 'utf8' });
+function exportSeed(seed) {
+  return execFileSync('python', ['-X', 'utf8', cli, 'palette', '--seed', seed, '--format', 'json'], { encoding: 'utf8' });
+}
+const exported = exportSeed('#0D9488');
 
 function file(edit) {
   const data = JSON.parse(exported);
@@ -122,6 +125,26 @@ test('a changed primary fill needs an adjustment in the same mode even when cont
     assert.match(incomplete.message, new RegExp(`${mode}.*accent-fill`));
     const recorded = await load(data => adjust(data, true));
     assert.equal(recorded.status, 'pass');
+  }
+});
+
+test('missing seed adjustments cannot be inferred from contrast or notes', async () => {
+  let view;
+  const open = preview.createImporter(state => { view = state; });
+  const yellow = exportSeed('#FFDA00');
+  for (const [raw, mode, role] of [
+    [exported, 'dark', 'accent-text'],
+    [exported, 'light', 'accent-text'],
+    [yellow, 'light', 'focus'],
+  ]) {
+    const data = JSON.parse(raw);
+    data.adjustments = data.adjustments.filter(a => a.mode !== mode || a.role !== role);
+    await open(new File([JSON.stringify(data)], 'omitted.json'));
+    assert.equal(view.status, 'error');
+    assert.match(view.message, new RegExp(`${mode}.*${role}`));
+    assert.equal(view.modes, undefined);
+    await open(new File([raw], 'complete.json'));
+    assert.equal(view.status, 'pass');
   }
 });
 

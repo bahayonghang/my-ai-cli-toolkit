@@ -45,33 +45,33 @@ function parseExport(text) {
     return value;
   });
   for (const [token] of text.matchAll(/"(?:[^"\\]|\\.)*"|:/g)) {
-    if (token === ':' && --members < 0) throw new InvalidFile('JSON 含重复字段。');
+    if (token === ':' && --members < 0) throw new InvalidFile('JSON含重复字段。');
   }
   return data;
 }
 
 function validate(data) {
   if (data?.kind !== 'seed' || data.schema_version !== 1 || !isHex(data.seed)) {
-    throw new InvalidFile('需要 palette --seed 导出的 JSON（版本 1）。');
+    throw new InvalidFile('需要用palette --seed导出的JSON（版本1）。');
   }
   if (!Array.isArray(data.notes) || !data.notes.every(isText) || !Array.isArray(data.adjustments)) {
-    throw new InvalidFile('检查 notes 和 adjustments 数组。');
+    throw new InvalidFile('检查notes和adjustments数组。');
   }
   const groups = new Map([['light', data], ['dark', data.dark]]);
   for (const [mode, group] of groups) {
     if (!isRecord(group?.colors) || !Array.isArray(group.contrast)) {
-      throw new InvalidFile(`${mode} 需要 colors 和 contrast。`);
+      throw new InvalidFile(`${mode}需要colors和contrast。`);
     }
     for (const role of roles) {
-      if (!isHex(group.colors[role])) throw new InvalidFile(`${mode} 的 ${role} 需要 #RRGGBB 色值。`);
+      if (!isHex(group.colors[role])) throw new InvalidFile(`${mode}的${role}需要#RRGGBB色值。`);
     }
-    if (Object.keys(group.colors).length !== roles.size) throw new InvalidFile(`${mode} 有未知角色。`);
+    if (Object.keys(group.colors).length !== roles.size) throw new InvalidFile(`${mode}有未知角色。`);
     group.contrast.forEach((row, index) => {
       if (!isRecord(row) || ![row.mode, row.state, row.fg_role, row.bg_role].every(isText)
           || ![row.fg, row.bg].every(v => v === null || isHex(v))
           || ![row.min, row.ratio].every(v => v === null || Number.isFinite(v))
           || !['pass', 'fail', 'unverified', 'report_only'].includes(row.status)) {
-        throw new InvalidFile(`${mode} 的第 ${index + 1} 条色对格式错误。`);
+        throw new InvalidFile(`${mode}的第${index + 1}条色对格式错误。`);
       }
     });
   }
@@ -86,8 +86,11 @@ function validate(data) {
     seen.add(`${item.mode}:${item.role}`);
   }
   for (const [mode, group] of groups) {
-    if (group.colors['accent-fill'] !== data.seed && !seen.has(`${mode}:accent-fill`)) {
-      throw new InvalidFile(`${mode} 的 accent-fill 与原色不一致，缺少调整记录。`);
+    // These roles start from the seed, unlike derived washes and interaction states.
+    for (const role of ['accent-fill', 'accent-text', 'focus']) {
+      if (group.colors[role] !== data.seed && !seen.has(`${mode}:${role}`)) {
+        throw new InvalidFile(`${mode}的${role}与原色不一致，缺少调整记录。`);
+      }
     }
   }
 }
@@ -151,7 +154,7 @@ function createImporter(show) {
       if (current !== selection) return;
       if (!(error instanceof InvalidFile || error instanceof SyntaxError || error instanceof DOMException
             || error instanceof RangeError)) throw error;
-      const message = error instanceof InvalidFile ? error.message : '无法读取 JSON，请检查文件和编码。';
+      const message = error instanceof InvalidFile ? error.message : '无法读取JSON，请检查文件和编码。';
       show({ status: 'error', message });
       return;
     }
@@ -198,7 +201,9 @@ function renderEvidence(panel, group) {
   for (const a of group.adjustments) {
     const entry = element('div', `${a.role}　`);
     entry.className = 'entry';
-    entry.append(chip(a.original), ' → ', chip(a.final), element('p', a.reason));
+    const reason = element('p', a.reason);
+    reason.dir = 'auto';
+    entry.append(chip(a.original), ' → ', chip(a.final), reason);
     changes.append(entry);
   }
   for (const [role, hex] of Object.entries(group.colors)) {
@@ -240,7 +245,7 @@ function enableMeasurements(panel) {
     const state = button.matches(':active') ? '按下' : button.matches(':hover') ? '悬停' : '默认';
     stateLabel.textContent = `主按钮 · ${state}`;
     if (!details.open || panel.hidden) return;
-    const lines = [element('p', '只测下列不透明样本。用 Tab 聚焦主按钮，或用鼠标悬停、按住。')];
+    const lines = [element('p', '只测下列不透明样本。用Tab聚焦主按钮，或用鼠标悬停、按住。')];
     function sample(name, source, surface, prop = 'color', min = 4.5) {
       const fg = cssHex(getComputedStyle(source)[prop]);
       const bg = cssHex(getComputedStyle(surface).backgroundColor);
@@ -284,42 +289,47 @@ function setupExample(panels) {
       const row = document.querySelector('#task').content.firstElementChild.cloneNode(true);
       const pick = row.querySelector('button');
       picks.push(pick);
-      pick.setAttribute('aria-label', `选择${name}`);
+      const body = panel.querySelector('tbody');
+      const nameCell = row.cells[1];
+      nameCell.id = `${panel.dataset.mode}-name-${body.rows.length}`;
+      nameCell.append(element('bdi', name));
+      pick.setAttribute('aria-labelledby', `${panel.dataset.mode}-select ${nameCell.id}`);
       pick.setAttribute('aria-pressed', selected);
       pick.addEventListener('click', () => {
         selected = !selected;
         for (const item of picks) item.setAttribute('aria-pressed', selected);
         for (const refresh of measure) refresh();
       });
-      row.cells[1].textContent = name;
       row.cells[2].textContent = step;
-      panel.querySelector('tbody').append(row);
+      body.append(row);
     }
   }
   addTask('检查字体', '排版', true);
   addTask('核对页码', '校对');
   addTask('确认出血', '制版');
 
-  function update(value, message, invalid = false) {
+  function update(value, { error = '', added = '' } = {}) {
     fields.forEach((field, index) => {
       if (field.value !== value) field.value = value;
-      field.setAttribute('aria-invalid', invalid);
-      forms[index].querySelector('.feedback').textContent = message;
+      field.setAttribute('aria-invalid', Boolean(error));
+      const feedback = forms[index].querySelector('.feedback');
+      feedback.textContent = error;
+      if (added) feedback.append('已添加：', element('bdi', added));
     });
   }
   for (const form of forms) {
-    form.addEventListener('input', event => update(event.target.value, ''));
+    form.addEventListener('input', event => update(event.target.value));
     form.addEventListener('submit', event => {
       event.preventDefault();
       const field = form.querySelector('input');
       const name = field.value.trim();
       if (!name) {
-        update('', '错误：请填写任务名称。', true);
+        update('', { error: '错误：请填写任务名称。' });
         field.focus();
         return;
       }
       addTask(name, '待定');
-      update('', `已添加：${name}`);
+      update('', { added: name });
       for (const refresh of measure) refresh();
     });
   }
@@ -333,7 +343,8 @@ function makePanel(group) {
   for (const [role, hex] of Object.entries(group.colors)) sample.style.setProperty(`--${role}`, hex);
   sample.querySelector('h2').textContent = modeName[group.mode];
   const required = group.checks.filter(row => row.min !== null).length;
-  sample.querySelector('small').textContent = `必检 ${required} 对，装饰 ${group.checks.length - required} 对 · ${labels[group.status]}`;
+  sample.querySelector('small').textContent = `必检${required}对，装饰${group.checks.length - required}对 · ${labels[group.status]}`;
+  sample.querySelector('th').id = `${group.mode}-select`;
   const field = sample.querySelector('input');
   field.id = `${group.mode}-task`;
   sample.querySelector('label').htmlFor = field.id;
@@ -385,7 +396,11 @@ function setupPreview() {
       }
     }
     document.querySelector('#seed').append(chip(view.seed));
-    for (const note of view.notes) notes.querySelector('ul').append(element('li', note));
+    for (const note of view.notes) {
+      const item = element('li', note);
+      item.dir = 'auto';
+      notes.querySelector('ul').append(item);
+    }
     notes.hidden = !view.notes.length;
     const columns = view.modes.map(makePanel);
     panels.append(...columns);
