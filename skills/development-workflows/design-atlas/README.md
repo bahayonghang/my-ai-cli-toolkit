@@ -58,7 +58,7 @@ npx skills add https://github.com/bahayonghang/my-ai-cli-toolkit --skill design-
 | 请求 | 做到哪一步 |
 | --- | --- |
 | “用 #0D9488 出一套浅深配色，别改项目。” | `palette --seed` 默认输出文字，列出原色、各角色最终值和调整理由。用 `--format json` 导出供复核的报告，或用 `--format css` 取变量。只输出到标准流。 |
-| “Compare this export offline.” | 把种子 JSON 存到项目外，在本机打开 [配色校样](assets/palette-preview.html)，点“选择 JSON”。对照相同数据，用键盘和鼠标试焦点、选择、悬停和按下。缺行显示未验证，文件无效则换一份完整导出。 |
+| “Compare this export offline.” | 在本机打开 [配色校样](assets/palette-preview.html)，点“选择 JSON”。如需新报告，按页面示例在项目外新建 UTF-8（LF）文件，不覆盖已有文件。不要用 PowerShell `>` 重定向，5.1 版会写成 UTF-16LE。用键盘和鼠标对照两种模式的焦点、选择、悬停和按下状态。缺行显示未验证，重复字段或主填充改色缺少调整记录时请重新导出。 |
 | “只查页面哪里看不清，别改。” | 按 [只读体检](references/color-audit.md) 走一次实际任务。按组件、状态和真实底色列证据、保留项和最小修复。用项目外的副本留证，比较原项目完整文件集与字节。只有浅色截图时，暗色和交互仍未验证。 |
 | “Check the contract only.” | `validate --check-color-roles` 只测契约声明的组合，区分失败、未验证和不适用。没有契约就说明缺口，不生成文件，也不推断页面效果。 |
 | “把核实过的配色用到这个项目，保留切换器。” | 仅明确授权后按 [实施指南](references/implementation.md#apply-a-seed-palette-to-a-project) 操作。写入前与原色重新导出的完整 JSON 比对，缺项、伪造或不一致就停止。保留可还原副本，先改契约并校验，再同步原有变量、查漂移、看实际界面。失败时报出停在哪一步及如何还原。 |

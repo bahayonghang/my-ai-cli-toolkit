@@ -39,8 +39,7 @@ class Release0220Tests(unittest.TestCase):
         canonical = json.dumps(cases[:136], sort_keys=True, ensure_ascii=False, separators=(",", ":"))
         self.assertEqual(hashlib.sha256(canonical.encode()).hexdigest(),
                          "bcedcf2120b98e8154b504722ea88794cd2e90b952ab937fe57429444c8d689f")
-        self.assertEqual([case["id"] for case in cases], list(range(1, len(cases) + 1)))
-        self.assertGreaterEqual(len(cases), 166)
+        self.assertEqual([case["id"] for case in cases], list(range(1, 167)))
         for zh, en in zip(cases[136:160:2], cases[137:160:2]):
             with self.subTest(route=zh["id"]):
                 self.assertRegex(zh["prompt"], "[一-龥]")
