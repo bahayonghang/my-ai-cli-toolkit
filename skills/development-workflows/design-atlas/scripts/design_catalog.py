@@ -8,6 +8,7 @@ Commands:
   apply  ID [--root DIR] [--force] [--palette auto|PRESET|hue:N] [--prompt TEXT]
   palette ID [--root DIR] [--prompt TEXT] [--palette auto|PRESET|hue:N]
          [--format text|json|css]
+  palette --seed '#0D9488' [--format text|json|css]
   signals [--root DIR] [--prompt TEXT]
   route  --prompt TEXT [--root DIR] [--n 3] [--reroll N] [--kind K ...]
          [--include-brands] [--format text|json]
@@ -2262,6 +2263,26 @@ def run_init(args: argparse.Namespace) -> int:
     return 0
 
 
+def show_seed(result: dict, fmt: str) -> int:
+    import seed_palette
+
+    failed = False
+    for mode, group in (("light", result), ("dark", result["dark"])):
+        group["contrast"] = seed_palette.contrast_rows(mode, group["colors"])
+        for row in group["contrast"]:
+            if row["status"] in ("fail", "unverified"):
+                failed = True
+                print(f"error: {seed_palette.format_row(row)}", file=sys.stderr)
+    if fmt == "json":
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif fmt == "css":
+        if not failed:
+            print(colourway.format_seed_css(result["colors"], result["dark"]["colors"]))
+    else:
+        print(seed_palette.format_text(result))
+    return 1 if failed else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -2306,9 +2327,12 @@ def main(argv: list[str] | None = None) -> int:
 
     palette_cmd = commands.add_parser(
         "palette",
-        help="print the colourway an entry would get, with the light and dark contrast tables",
+        help="preview a colourway or a standalone brand seed, with light and dark contrast tables",
+        epilog="Read-only example: python design_catalog.py palette --seed '#0D9488' --format json",
     )
-    palette_cmd.add_argument("id")
+    source = palette_cmd.add_mutually_exclusive_group(required=True)
+    source.add_argument("id", nargs="?")
+    source.add_argument("--seed", metavar="#RRGGBB", help="use a brand HEX without scanning the project")
     palette_cmd.add_argument("--root", type=Path, default=Path.cwd())
     palette_cmd.add_argument("--prompt")
     palette_cmd.add_argument("--palette")
@@ -2371,6 +2395,14 @@ def main(argv: list[str] | None = None) -> int:
         return run_validate(args)
     if args.command == "init":
         return run_init(args)
+    if args.command == "palette" and args.seed is not None:
+        import seed_palette
+
+        if args.palette is not None or args.prompt is not None:
+            palette_cmd.error("--seed cannot be combined with --palette or --prompt")
+        if not re.fullmatch(r"#[0-9A-Fa-f]{6}", args.seed):
+            palette_cmd.error("--seed requires exactly #RRGGBB")
+        return show_seed(seed_palette.generate(args.seed.upper()), args.format)
 
     index = load_index()
     items = enrich(index)
