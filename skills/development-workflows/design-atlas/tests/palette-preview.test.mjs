@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import preview from '../assets/palette-preview.js';
+
+const cli = fileURLToPath(new URL('../scripts/design_catalog.py', import.meta.url));
+const exported = execFileSync('python', ['-X', 'utf8', cli, 'palette', '--seed', '#0D9488', '--format', 'json'], { encoding: 'utf8' });
+
+function file(edit) {
+  const data = JSON.parse(exported);
+  edit?.(data);
+  return new File([JSON.stringify(data)], 'palette.json');
+}
+
+async function load(edit) {
+  let view;
+  await preview.createImporter(state => { view = state; })(file(edit));
+  return view;
+}
+
+test('loads both modes from the public CLI, matching by identity, not order or shared colours', async () => {
+  const view = await load(data => data.dark.contrast.reverse());
+  assert.equal(view.status, 'pass');
+  assert.equal(view.seed, '#0D9488');
+  for (const mode of view.modes) {
+    assert.equal(mode.checks.filter(row => row.status === 'pass').length, 39);
+    assert.equal(mode.checks.filter(row => row.status === 'report_only').length, 3);
+    assert.equal(mode.colors['on-accent'], '#000000');
+    const primary = mode.checks.find(row => row.bg_role === 'accent-fill');
+    assert.equal(primary.ratio.toFixed(4), '5.6086');
+    assert.equal(mode.adjustments.find(a => a.role === 'accent-text').final, mode.colors['accent-text']);
+  }
+});
+
+test('a rejected file clears the prior result immediately; only the latest selection may restore it', async () => {
+  let view;
+  const open = preview.createImporter(state => { view = state; });
+  await open(file());
+  assert.equal(view.status, 'pass');
+  const earlier = open(file());
+  assert.equal(view.status, 'loading');
+  assert.equal(view.modes, undefined);
+  await open(new File(['{'], 'broken.json'));
+  await earlier;
+  assert.equal(view.status, 'error');
+  assert.equal(view.modes, undefined);
+
+  for (const edit of [
+    data => { data.kind = 'dial'; },
+    data => { data.schema_version = '1'; },
+    data => { delete data.dark; },
+    data => { delete data.dark.colors['control-edge']; },
+    data => { data.dark.colors.canvas = ['#FFFFFF']; },
+    data => { data.colors.focus = 'url(https://example.invalid/pixel)'; },
+    data => { data.contrast[0].fg = '#AAABBB00'; },
+    data => { data.dark.contrast[0].ratio = '21'; },
+    data => { data.adjustments[0].final = data.seed; },
+    data => { data.notes = [{}]; },
+  ]) {
+    await open(file(edit));
+    assert.equal(view.status, 'error', String(edit));
+    assert.equal(view.modes, undefined);
+  }
+
+  const hostile = '<img src="https://example.invalid/pixel" onerror="alert(1)">';
+  await open(file(data => {
+    data.notes = [hostile];
+    data.adjustments[0].reason = hostile;
+  }));
+  assert.equal(view.status, 'pass');
+  assert.deepEqual(view.notes, [hostile]);
+  assert.equal(view.modes[0].adjustments[0].reason, hostile);
+});
+
+test('a dark-only warning failure remains visible even when the report claims success', async () => {
+  for (const status of ['fail', 'pass']) {
+    const view = await load(({ dark }) => {
+      dark.colors['warning-text'] = '#929292';
+      const row = dark.contrast.find(r => r.bg_role === 'warning-wash');
+      Object.assign(row, { fg: '#929292', ratio: 4.06699302441361, status });
+    });
+    assert.equal(view.status, 'fail');
+    assert.equal(view.modes[0].status, 'pass');
+    const failure = view.modes[1].checks.find(row => row.status === 'fail');
+    assert.equal(failure.bg_role, 'warning-wash');
+    assert.equal(failure.ratio.toFixed(4), '4.0670');
+    assert.equal(Boolean(failure.issue), status === 'pass');
+  }
+});
+
+test('4.4961 is not 4.50: neither rounding nor a forged minimum can rescue a failed pair', async () => {
+  const view = await load(data => {
+    data.colors['warning-fill'] = '#797677';
+    const row = data.contrast.find(r => r.bg_role === 'warning-fill');
+    Object.assign(row, { bg: '#797677', ratio: 4.50, min: 3, status: 'pass' });
+  });
+  const row = view.modes[0].checks.find(r => r.bg_role === 'warning-fill');
+  assert.equal(row.min, 4.5);
+  assert.equal(row.ratio.toFixed(4), '4.4961');
+  assert.equal(row.status, 'fail');
+  assert.ok(row.issue);
+  assert.equal(view.status, 'fail');
+});
+
+test('incomplete or inconsistent evidence is unverified even if the colours alone would pass', async () => {
+  for (const edit of [
+    rows => rows.pop(),
+    rows => rows.push(rows[0]),
+    rows => { rows[0] = rows[1]; },
+    rows => { rows[0].mode = 'light'; },
+    rows => { rows.find(r => r.state === 'hover').state = 'pressed'; },
+    rows => { rows[0].bg_role = 'accent-fill'; },
+    rows => { rows[0].fg = '#FFFFFF'; },
+    rows => { rows[0].ratio -= 0.00001; },
+    rows => { rows[0].min = 3; },
+    rows => { rows[0].status = 'fail'; },
+    rows => { rows[0].ratio = null; rows[0].status = 'unverified'; },
+    rows => { rows.at(-1).status = 'pass'; },
+  ]) {
+    const view = await load(data => edit(data.dark.contrast));
+    assert.equal(view.status, 'unverified', String(edit));
+    assert.equal(view.modes[0].status, 'pass');
+    assert.equal(view.modes[1].status, 'unverified');
+    assert.ok(view.modes[1].checks.some(row => row.status === 'unverified' && row.issue));
+  }
+});
