@@ -24,6 +24,34 @@ Record unselected mechanisms as `n/a — <reason>`; do not fill every recipe by 
 
 ## 2. Core decisions
 
+### Choice and commit
+
+When a setting looks live but changes disappear, trace one edit through the real write boundary. Identify the last confirmed value, draft, trigger, validation and available reversal. Preserve IDs, empty values, permissions, submission timing and existing undo history when changing presentation. If a labelled native control already matches, keep it. A scope label such as “Save delivery settings” may resolve the ambiguity alone.
+
+| On one settings page | Smallest fit | Replay and expected result |
+| --- | --- | --- |
+| Immediate binary effect | Labelled switch with a stable name, checked state and local status, outside the draft's Save scope | Space or tap changes only this setting. Saving stays provisional. On current failure follow [recovery](#feedback-and-recovery). |
+| Batch of independent choices | Group checkboxes under one legend and show the pending scope | Toggle several, cancel and reopen. Zero writes and the original set returns. Save once submits the validated draft together, excluding the live switch. |
+| One stored value | Named radio group for short comparable choices, native select for compact lists. Preserve a real “none” option when allowed. | Arrow between choices. The selected value remains visible and changes only the draft where Save is required. |
+| Many hard-to-scan values | Existing accessible search picker, or a labelled filter beside a native list | Distinguish query from selected ID. Try no matches, clear and reselect by keyboard. Filtering alone never resets the choice or submits. |
+| Command | Use an action verb on a button or menu item. A split button needs distinct names and targets for the default action and the alternatives. | Opening alternatives executes nothing. After execution keep the command name. A value picker instead displays its selection. |
+
+Apply [component rules](design-system-core.md#4-component-rules) across themes. Use labelled form controls on Web and in a Tauri WebView. Verify host persistence separately. On GPUI, AppKit and Native Shell, reuse the project's native or wrapped controls and check role, name, value, focus order and activation in the host. If custom search or depth lacks accessible support, keep the standard picker or button.
+
+### Feedback and recovery
+
+Pick the least interruption that leaves the next action reachable. Follow the existing [request lifecycle](#numbers-loading-and-streaming-content) for ownership, cancellation and stale completions. Map only accepted events to feedback.
+
+| Consequence | Where it belongs | Check |
+| --- | --- | --- |
+| Invalid field | Associate corrective text with that field, expose invalid state and keep the input | Submit by keyboard. Reach the first error and correct it without retyping other fields. |
+| Immediate save | Update one local status. On a definitive current failure restore the last confirmed value and offer a labelled retry of the intended value. Reconcile uncertain outcomes before claiming rollback. | Fail, retry, then if concurrency is supported return the newer success before the older failure. Keep the new value and focus, with no stale error, rollback or second announcement. |
+| Low-cost success with no visible result | Brief status or toast, without moving focus. Skip it when the result already speaks for itself. | Missing the message must cost no information or action. |
+| Recoverable change | Offer Undo only while the inverse operation really works. Keep it keyboard reachable for the actual window and explain expiry. | Activate, verify restored data, then test expiry. Preserve confirmation for irreversible actions and never promise Undo there. |
+| Background completion or important failure | Update the task record with outcome and destination or remedy. Use a persistent notification when attention is needed away from the task. | Leave and return. Find the result or retry without relying on a disappearing toast. |
+
+Use one announcement source per event. Coalesce repeated updates by operation and state, including rerenders, while allowing a new attempt to report its outcome. Prefer polite status for routine updates. Reserve interrupts for urgent action. Inside a modal keep its error, retry and undo within the active focus scope. Defer unrelated actions until dismissal. Test Tab, activation, dismissal and focus return. Report the decision, reason, preserved behavior and observed versus expected result per action.
+
 ### State motion and interruption
 
 - **Use / exclude:** Use motion to explain a real entry, exit, replacement, or repositioning. Keep static/immediate feedback when motion adds no information; no idle halo or repeated card choreography. DA6 owns restraint; gate 12 still requires an allowed waiver for bounce/overshoot.
@@ -33,10 +61,29 @@ Record unselected mechanisms as `n/a — <reason>`; do not fill every recipe by 
 
 ### Choose an overlay by its content and task
 
-- **Use / exclude:** A Tooltip is supplemental noninteractive text, available on focus as well as hover. No clickable links, buttons, required instructions, prices, consent or errors inside it. Interactive small tasks need the existing accessible popover; longer or blocking tasks may need a dialog/drawer with appropriate focus management. Appearance does not determine semantics.
-- **Tokens / states:** Reuse overlay, elevation, placement, spacing and entry/exit roles. Specify closed, open, dismissed and any pending/error state. DA5 owns progressive disclosure; keep authorisation, payment, deletion and irreversible-action confirmations. An undo affordance requires an existing working undo operation, not optimistic copy.
-- **Interruption / access:** Escape dismisses where appropriate; dismissal and re-opening cancel pending work. Tooltip focus stays on its trigger; popover focus/dismissal follows the component's established pattern. Modal dialogs contain focus and return it to the trigger on close. Nonmodal popovers do not gain a modal focus trap. Touch must have an explicit way to reveal/dismiss useful supplemental content; essential text stays visible.
-- **Fallback / verify:** Retain the existing accessible overlay implementation rather than substituting a new API for polish. When no suitable supplemental disclosure exists, leave the text inline. Test focus/hover, Escape, outside dismissal where applicable, touch, focus return, rapid toggle and reduced motion. Check that no protected information or confirmation disappeared.
+For each finding record the current content and control, the failed action and consequence, the smallest substitution and what stays. Stop at that report for an audit. Reuse existing controls, placement, elevation, spacing, motion roles and pending/error states.
+
+| Can users act here? Must work stop? How long? | Smallest useful change |
+| --- | --- |
+| Optional text only | Tooltip on focus and hover. Leave focus on the trigger, allow travel onto the text and Escape to dismiss. Keep essential directions, prices, consent and errors inline. |
+| A link or brief secondary task, background still usable | A link inside a disappearing tooltip is unreachable. Move just that action inline or into a nonmodal popover with a named trigger and an explicit close action. |
+| One local decision | Use in-place confirmation with a clear verb and cancel. A routine reversible action may need no prompt. DA5 protects authorisation, payment, deletion and irreversible confirmations. Offer undo only if it works. |
+| Extended work alongside the original | Use the existing drawer if context must remain available. Keep it nonmodal while both areas are usable. An inline section costs less if space permits. |
+| Continuing would be unsafe until a decision | Use a named modal dialog with a visible exit and safe initial focus. Length alone never requires blocking. |
+
+Only a modal confines Tab and Shift+Tab and disables the background. For a nonmodal surface, preserve the component's focus order and allow leaving. Provide explicit touch entry and exit. Escape closes just the top dismissible layer and returns focus to its opener, or a visible logical neighbour if it vanished. Outside dismissal, where supported, must respect the newly focused target. Cancel stale callbacks on close and reopen. Retest rapid reopen with reduced motion and check that required decisions remain intact.
+
+### Available space and scrolling
+
+If the panel stayed open but a row disappeared, inspect bounds before changing timing.
+
+1. Measure the visible viewport intersected with the actual clipping ancestors in one coordinate system. Exclude the union of safe insets, fixed bars, software keyboard and other obstructions once. Check the anchor too. On scroll, zoom, content changes or resize, remeasure. Dismiss an anchored menu that loses its anchor, clear pending work and recover focus without scrolling back. Preserve unsaved work in independent dialogs.
+2. Try the preferred side, flip to a side that fits, then shift along its edge. Keep the last good side while it fits. If neither fits, switch only for a meaningful space gain to avoid bouncing at the boundary. Limit height to the remaining room. If columns would overlap, show one level at a time with a visible Back action. Recompute [pointer travel](#pointer-safe-submenu-travel) after placement.
+3. Keep the dialog heading, exit and primary action visible. Let the body shrink and scroll independently. In a menu scroll the list, keeping the focused row fully visible. Reserve room for pinned controls. Prefer native scrolling and system scrollbar visibility, including always-show and high contrast. Add markers only for meaningful destinations, or a synced sticky horizontal bar only when a wide table's own bar is out of reach. Recalculate positions on reflow and data changes. Remove enhancements that obscure focus or break wheel, trackpad, keyboard or touch.
+
+**Web replay.** Put a long command list at both bottom corners above a fixed footer. Zoom and narrow the viewport. Reach the final item separately by wheel and End, dismiss, reopen and scroll the opener out of view. Check for a reachable last action, no stranded panel or focus loss. If collision handling is absent, use an inline disclosure and a native scroll container. For a Tauri WebView check the content viewport and host chrome separately.
+
+**Desktop replay.** In the host's real menu, open a nested list near the window edge and move the window against the opposite work-area edge at a different display scale. Use client bounds for in-window layers and monitor work area for native popups. Compare the actual side, cross the gap, page to the last row, then Escape one level at a time. Verify focus and selection after resizing. Without reliable geometry, keep native click and keyboard commands or use an inline list. Follow [desktop material rules](desktop-materials.md) independently. Record the host, build and observations. Browser replay alone leaves native behaviour unverified.
 
 ### Mixed CJK/Latin reading
 
@@ -96,6 +143,10 @@ Use only adapters that address the observed problem and fit the selected materia
 
 ### Tactile button feedback
 
+Distinguish Save from Cancel by grouping, label weight and the existing primary variant. Keep frequent toolbar commands quiet and immediate under the [Motion Frequency Gate](motion-libraries.md). If the design already uses elevation, drop the primary's contact shadow on press and restore it on release. Leave the secondary flatter. Change the inner face only. Keep an independent focus ring on the stationary hit target.
+
+Measure that target and its neighbor at rest, pressed, busy, disabled, failed and ready to retry in light and dark. Press, drag outside and release for zero actions. Retry by keyboard and tap. For single-submit work, guard the submit path as well as the button during loading. A second activation must produce no extra write. Keep the accessible name and space for the longest state, announce progress separately and restore retry on failure. Preserve intentionally concurrent edits.
+
 - **Use / exclude:** Use for an unclear press/release on a real action. Flat and terminal variants may use only existing active contrast/border feedback; do not add bevels to make them look expensive.
 - **Tokens / states:** Reuse the button variant's surface, border, focus and press tokens. Preserve box geometry through default/hover/focus/pressed/loading/disabled. If a material needs contact/ambient layers, reuse its surface roles and crossfade opacity; do not animate shadows.
 - **Interruption / access:** Pointer cancel, drag-off and release restore the right state without firing an extra action. Enter/Space and touch get equivalent feedback, immediate focus remains visible, disabled/loading follows existing semantics. Do not delay the action for a press animation.
@@ -103,10 +154,17 @@ Use only adapters that address the observed problem and fit the selected materia
 
 ### Pointer-safe submenu travel
 
-- **Use / exclude:** Use only when pointer travel toward an existing submenu accidentally closes it or selects a sibling. Reuse the menu library's intent/safe-area support; do not add menus or a new dependency for this recipe. Not needed for click-open menus with no travel problem.
-- **Tokens / states:** Keep existing placement and open/close delay roles. Define parent-open, submenu-targeted, entered, exited and dismissed. Delays are tuned from the actual geometry, not copied from a source post.
-- **Interruption / access:** Leaving the safe path, dismissal or unmount cancels pending work. Keyboard arrows, Enter and Escape remain immediate according to the existing menu pattern. Touch uses explicit open/close rather than hover intent. Reduced motion changes no navigation behavior.
-- **Fallback / verify:** Keep the existing click-open/keyboard menu if no safe-area capability exists. Test diagonal travel at actual zoom, quick direction reversal, dismissal, keyboard and touch; verify the safe region does not cover unrelated controls.
+Use the existing menu's intent handling only when a pointer crossing closes a branch or opens the wrong sibling. Leave short click-open menus immediate. Do not add a new menu or dependency for this fix. Keep the component's timing policy. Tune from observed accidental opens and reading cost. Sample delays are starting points.
+
+| Input | Result |
+| --- | --- |
+| Fast pass, then a stationary hover | Cancel an uncommitted open on pass-through. After dwell open the current target even without another movement. |
+| Diagonal travel through a sibling or gap | From the last point in the active row to the two corners of the child's **near** edge, protect only motion closing the distance within that triangle. Use its right edge for a left-opening child, left edge for right-opening. Use actual [placed bounds](#available-space-and-scrolling). Never cover adjacent controls with an invisible hit target. |
+| Child entered, direction reversed or movement stopped | End protection on entry or reversal. Bound it even when stationary. Recheck the row under the pointer at expiry. Deliberate same-group switches can use the component's faster warm state. Reset it on group exit. |
+| Brief leave, then re-entry | Allow a short close grace period. Re-entering the trigger or child cancels it. New intent invalidates earlier open, switch and close callbacks. Clear timers on dismissal, cancellation and unmount. Check the current owner before committing any delayed change. |
+| Keyboard, click or touch | Bypass trajectory and delays. Preserve arrows, Enter, Escape and [focus return](#choose-an-overlay-by-its-content-and-task), with immediate visible focus. Use explicit tap to open and close. Keep this path if geometry is unavailable or motion reduced. |
+
+Replay diagonally in both directions, switch rows rapidly, leave and return before closing, then wait past every old deadline. Only the latest target may remain open. Activate once and verify that Escape from each open depth restores the matching trigger. A clipped last row calls for a space check instead.
 
 ### Drag target and cancellation
 

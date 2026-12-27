@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print room · Edition proofs</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; color: #182e37; background: #f4f2ea; font: 16px/1.5 system-ui }
+  header, footer, .tools, .actions { display: flex; align-items: center; gap: 8px }
+  header, footer { position: fixed; inset-inline: 0; padding-inline: 16px; z-index: 2 }
+  header { top: 0; height: 56px; border-bottom: 1px solid #bdcbc6 }
+  footer { bottom: 0; height: 48px; background: #183c40; color: white }
+  main { position: fixed; inset: 56px 0 48px; overflow: auto }
+  section { display: flex; flex-direction: column; justify-content: space-between;
+    min-height: 100%; padding: 16px; border-bottom: 1px solid #bdcbc6 }
+  h1 { font: 500 clamp(32px, 5vw, 52px)/1.1 Georgia, serif; margin: 8px 0 16px }
+  p { margin: 8px 0 }
+  .tools, .actions { justify-content: flex-end; flex-wrap: wrap }
+  .left .tools { justify-content: flex-start }
+  button { cursor: pointer; font: inherit; color: inherit; border-radius: 6px;
+    background: #fff; border: 1px solid #798f90; min-height: 40px; padding-inline: 12px }
+  .primary { background: #165452; color: white }
+  button:hover, button[aria-expanded=true] { color: #163f41; background: #d1ebe1 }
+  :focus-visible { outline: 3px solid #b33b13; outline-offset: -3px }
+  [role=menu], dialog { position: fixed; margin: 0; padding: 6px; border-radius: 10px;
+    color: inherit; background: white; border: 1px solid #798f90; width: min(176px, 95vw) }
+  [role=menuitem] { display: block; text-align: left; width: 100%; border: 0 }
+  [role=menuitem][aria-haspopup]::after { content: "…"; float: right }
+  dialog { margin: auto; width: min(460px, 95vw); padding: 16px }
+  h2 { margin: 0; font: 500 26px Georgia, serif }
+  dialog::backdrop { background: #123a4073 }
+</style>
+<header><strong>Print room</strong> / Proofs</header>
+<main tabindex="-1" aria-label="Proof sheets">
+  <section>
+    <div>
+      <p>Sheet 01 / 02</p>
+      <h1>Estuary studies</h1>
+      <p>Linocut · 24 editions</p>
+    </div>
+    <div class="tools">
+      <button id="quick" aria-haspopup="menu" aria-controls="short">Quick</button>
+      <button id="export" class="primary" aria-haspopup="menu" aria-controls="formats">Export</button>
+      <button id="review">Review</button>
+    </div>
+  </section>
+  <section><h1>Field notes</h1><p>Sheet 02 / 02</p></section>
+</main>
+<footer><output>Ready</output></footer>
+<div role="menu" id="short" aria-label="Quick" hidden>
+  <button role="menuitem">Save proof</button>
+</div>
+<div role="menu" id="formats" aria-label="Format" hidden>
+  <button role="menuitem" aria-haspopup="menu" aria-controls="print">Print</button>
+  <button role="menuitem" aria-haspopup="menu" aria-controls="screen">Screen</button>
+  <button role="menuitem">Original</button>
+</div>
+<div role="menu" id="print" aria-label="Print" hidden>
+  <button role="menuitem" aria-haspopup="menu" aria-controls="editions">Edition</button>
+  <button role="menuitem">Proof sheet</button>
+  <button role="menuitem">Postcard</button>
+  <button role="menuitem">Catalogue</button>
+</div>
+<div role="menu" id="screen" aria-label="Screen" hidden>
+  <button role="menuitem">Preview</button>
+  <button role="menuitem">Thumbnail</button>
+</div>
+<div role="menu" id="editions" aria-label="Editions" hidden></div>
+<dialog aria-labelledby="title">
+  <h2 id="title">Review export</h2>
+  <ol tabindex="0" aria-label="Print checks"></ol>
+  <form method="dialog" class="actions">
+    <button autofocus>Cancel</button><button class="primary">Approve</button>
+  </form>
+</dialog>
+<script>
+  if (location.search === "?left") document.body.className = "left";
+  for (let i = 1; i <= 24; i++) {
+    const item = document.createElement("button");
+    item.role = "menuitem";
+    item.textContent = "Edition " + i;
+    document.querySelector("#editions").append(item);
+    const check = document.createElement("li");
+    check.textContent = "Edition " + i + " · registration";
+    document.querySelector("ol").append(check);
+  }
+  document.querySelector("#review").onclick = () => document.querySelector("dialog").showModal();
+</script>
+<script src="menu.js"></script>
+</html>
