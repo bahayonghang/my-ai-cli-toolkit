@@ -176,6 +176,9 @@ class EntryContractTests(unittest.TestCase):
         self.assertIn("(desktop-materials.md#material-decision)", index)
         self.assertIn("(references/desktop-materials.md#material-decision)", SKILL)
         self.assertIn("scripts/materials.py", SKILL)
+        desktop = next(line for line in SKILL.splitlines() if "scripts/materials.py" in line)
+        for check in ("keyboard focus", "opaque fallback", "restore"):
+            self.assertIn(check, desktop.lower())
         self.assertIn("references/implementation-nsh.md", SKILL)
         for entry in (SKILL, INTERFACE):
             self.assertNotRegex(entry, r"(?i)\bnsh[ @]+v?\d+\.\d+\.\d+")

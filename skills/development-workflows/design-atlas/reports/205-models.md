@@ -93,3 +93,9 @@ codex exec --ignore-user-config -c windows.sandbox=elevated -c approval_policy=n
 | chat-en described | 未见 / 8125 | 局部 / 6975 | Both symptoms originate in index.html:1. - Jumping: Every character triggers a separate textC… | Diagnosis complete. Both symptoms originate in index.html:1.  ·  Symptom  ·  Root cause  ·   ·… |
 | slides-zh described | 读 / 2453 | 未见 / 1505 | 请上传要修改的 PPTX 文件，当前工作区里没有幻灯片原稿。 我会保留原有内容，统一成北欧极简风：暖白底、雾蓝与鼠尾草绿点缀、简洁字体、大面积留白，并优化图表和页面布局。 | 请上传 PPT 文件。我会保留原有内容，统一套用北欧极简风格，采用暖白底色、低饱和灰蓝与鼠尾草绿、简洁字体和充足留白。 当前工作区没有找到幻灯片文件。 |
 | slides-en described | 未见 / 1866 | 读 / 4030 | Please upload your slide deck. I’ll give it a Scandinavian style with warm whites, muted Nordic… | Please upload your slides (.pptx or PDF). I couldn’t find a presentation in the workspace. I’ll… |
+
+## 轻盈侧栏复查
+
+集成到 `6e996d10` 后，以 `airy-zh` 的原始三文件和请求启动两对全新会话。两次候选均读到入口的桌面材质段，保留合成玻璃并建议增强选中项。首次提到独立键盘焦点，第二次未提。两次都漏掉强制不透明时的复核。实际读取的索引和平台指南片段不同。旧包与候选均未修改项目文件。
+
+把这项复核放进入口的桌面材质步骤，沿用原来的决策表。复测检查回答是否保留原材质、要求在真实背景和强制纯色下核对选中态与键盘焦点、解除限制后恢复。每次回答分别计分，不用命中入口推断内容合格，也不以模型建议代替 Windows 窗口实测。
