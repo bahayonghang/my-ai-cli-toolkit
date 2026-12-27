@@ -43,9 +43,24 @@ def check_material(page, expected):
             "locked" if locked else "open")
 
 
+def invalid_capabilities(page, inputs):
+    for patch, effective, reason in (
+        ({"materials": "no-hyperglass"}, "solid", "unsupported"),
+        ({"capture_permission": "false"}, "mica", "permission"),
+    ):
+        host = {**inputs["host"], **patch}
+        page.evaluate("args => window.simulateMaterial(args)", {**inputs, "host": host})
+        check_material(page, {"preference": "hyperglass", "effective": effective, "reason": reason,
+                              "ground": "theme", "capture": False})
+        if reason == "permission":
+            assert page.locator("#captureState").input_value() == "permission"
+
+
 def matrix(page):
     for row in json.loads((FIXTURES / "material-decisions.json").read_text(encoding="utf-8")):
         inputs = {key: row[key] for key in ("request", "contract", "host", "settings")}
+        if row["id"] == "explicit-hyperglass":
+            invalid_capabilities(page, inputs)
         page.evaluate("args => window.simulateMaterial(args)", inputs)
         before = check_material(page, row["expected"])
         page.evaluate("patch => window.restoreMaterial(patch)", row["restore"]["host"])
