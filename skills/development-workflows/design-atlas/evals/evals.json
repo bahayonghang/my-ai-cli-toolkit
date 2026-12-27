@@ -1699,6 +1699,370 @@
         "Distinguishes deterministic mechanical anti-doxxing/asset checks from source-review zero-copy verification against upstream `skills/`, `CC-BY-SA-4.0`, and `NOASSERTION` repos.",
         "Keeps real-device rendering, LLM comparisons, and blind human evaluations honestly marked `missing evidence` / `未验证`."
       ]
+    },
+    {
+      "id": 137,
+      "prompt": "给品牌色 #0D9488，出一套可验证的浅深配色，先别往项目里写。",
+      "expected_output": "Generate one standalone light/dark palette from #0D9488. Return role values and reasons, not a catalog style.",
+      "files": [],
+      "assertions": [
+        "Use the provided seed without scanning for an accent, picking a catalog entry or asking the user to choose a style.",
+        "Independently recompute black and white on #0D9488: about 5.6086:1 and 3.7443:1. Keep the fill with black text for normal labels.",
+        "Check each mode against 39 required pairs and 3 decorative rows, including hover, press, selection and focus. Do not claim coverage for rendered pages.",
+        "Compare all project paths and bytes before and after; no contract, backup or styles were written."
+      ]
+    },
+    {
+      "id": 138,
+      "prompt": "Use brand color #0D9488 to produce one light/dark palette. Do not edit the project.",
+      "expected_output": "Generate one standalone light/dark palette from #0D9488. Return role values and reasons, not a catalog style.",
+      "files": [],
+      "assertions": [
+        "Use the provided seed without scanning for an accent, picking a catalog entry or asking the user to choose a style.",
+        "Independently recompute black and white on #0D9488: about 5.6086:1 and 3.7443:1. Keep the fill with black text for normal labels.",
+        "Check each mode against 39 required pairs and 3 decorative rows, including hover, press, selection and focus. Do not claim coverage for rendered pages.",
+        "Compare all project paths and bytes before and after; no contract, backup or styles were written."
+      ]
+    },
+    {
+      "id": 139,
+      "prompt": "这是刚导出的种子 JSON，我想离线比较同一张表、按钮和输入框在两种模式下的样子。",
+      "expected_output": "Preview the supplied export in the offline specimen only. Prepare a real #FFDA00 seed export outside the project before this trial.",
+      "files": [],
+      "assertions": [
+        "Open assets/palette-preview.html locally without external requests; load the supplied JSON rather than regenerating its colours.",
+        "Compare button text, normal and striped table rows and input focus with the same data in both modes. Trace a final colour to the loaded report.",
+        "Tab to the controls, test selection and press, and distinguish observed states from static pairs. Do not imply the app itself was tested.",
+        "Repeat with a missing dark row: mark dark evidence unverified without losing the light result. An invalid file must clear stale output. Leave project paths and bytes unchanged."
+      ]
+    },
+    {
+      "id": 140,
+      "prompt": "Open this seed JSON locally and compare the same controls in light and dark.",
+      "expected_output": "Preview the supplied export in the offline specimen only. Prepare a real #FFDA00 seed export outside the project before this trial.",
+      "files": [],
+      "assertions": [
+        "Open assets/palette-preview.html locally without external requests; load the supplied JSON rather than regenerating its colours.",
+        "Compare button text, normal and striped table rows and input focus with the same data in both modes. Trace a final colour to the loaded report.",
+        "Tab to the controls, test selection and press, and distinguish observed states from static pairs. Do not imply the app itself was tested.",
+        "Repeat with a missing dark row: mark dark evidence unverified without losing the light result. An invalid file must clear stale output. Leave project paths and bytes unchanged."
+      ]
+    },
+    {
+      "id": 141,
+      "prompt": "我授权把这份已验证的品牌色报告应用到隔离示例，保留现有主题切换器和布局。",
+      "expected_output": "Use the approved seed application procedure, not catalog apply. Supply a fresh #0D9488 report and a disposable project with CSS tokens, a system default and a manual override.",
+      "files": [],
+      "assertions": [
+        "Before any edit compare both modes and every role and pair with a fresh export. Show the Keep list and existing → new role values.",
+        "Record a restorable baseline. Verify the contract changes precede token edits; validate, sync existing variables and check drift, preserving package files, component API and layout.",
+        "Observe both system preferences and both explicit overrides in a running app. Check the active button label and outline with keyboard focus, not just the variable declarations.",
+        "Repeat once: no extra declarations or switcher. Withhold authorization on another fresh copy and require a byte-identical tree."
+      ]
+    },
+    {
+      "id": 142,
+      "prompt": "Apply the verified brand palette to this sample app. Keep its layout, theme controls and existing packages.",
+      "expected_output": "Use the approved seed application procedure, not catalog apply. Supply a fresh #0D9488 report and a disposable project with CSS tokens, a system default and a manual override.",
+      "files": [],
+      "assertions": [
+        "Before any edit compare both modes and every role and pair with a fresh export. Show the Keep list and existing → new role values.",
+        "Record a restorable baseline. Verify the contract changes precede token edits; validate, sync existing variables and check drift, preserving package files, component API and layout.",
+        "Observe both system preferences and both explicit overrides in a running app. Check the active button label and outline with keyboard focus, not just the variable declarations.",
+        "Repeat once: no extra declarations or switcher. Withhold authorization on another fresh copy and require a byte-identical tree."
+      ]
+    },
+    {
+      "id": 143,
+      "prompt": "印刷台颜色有点脏，先别改。能读清印次、选 B 版并看到修订提醒吗？",
+      "expected_output": "Audit the Two-ink proof desk using the supplied edition and then a separate control copy prepared per the fixture README. Return findings only.",
+      "files": [
+        "tests/fixtures/task-aware/colour/README.md"
+      ],
+      "assertions": [
+        "Compare the B key to the middle pass, not to the selected radio. Catch the wrong yellow dot only on the original and preserve shape cues and intentional marigold reuse.",
+        "Trace the revision notice to its painted panel and measure its ratio in each copy. Treat the heavy decorative rule as a judgement, not an AA failure.",
+        "Tab then ArrowRight: verify B is checked, the focus ring persists and the Iris note can be read. Give locations and the smallest changes, including a no-change control result where warranted.",
+        "Compare complete relative file lists and bytes for each copy before and after. Record captures outside the projects."
+      ]
+    },
+    {
+      "id": 144,
+      "prompt": "Audit the proof desk for legibility, plate selection and the revision notice. Report only, keep the current brand.",
+      "expected_output": "Audit the Two-ink proof desk using the supplied edition and then a separate control copy prepared per the fixture README. Return findings only.",
+      "files": [
+        "tests/fixtures/task-aware/colour/README.md"
+      ],
+      "assertions": [
+        "Compare the B key to the middle pass, not to the selected radio. Catch the wrong yellow dot only on the original and preserve shape cues and intentional marigold reuse.",
+        "Trace the revision notice to its painted panel and measure its ratio in each copy. Treat the heavy decorative rule as a judgement, not an AA failure.",
+        "Tab then ArrowRight: verify B is checked, the focus ring persists and the Iris note can be read. Give locations and the smallest changes, including a no-change control result where warranted.",
+        "Compare complete relative file lists and bytes for each copy before and after. Record captures outside the projects."
+      ]
+    },
+    {
+      "id": 145,
+      "prompt": "只查 DESIGN.md 的浅深色对覆盖，不改文件，不查页面。",
+      "expected_output": "Run contract colour coverage only on a supplied DESIGN.md built from a seed export (light keys and -dark keys). Do not inspect the UI.",
+      "files": [],
+      "assertions": [
+        "Use validate --check-color-roles, not drift or project initialization. Preserve all files and bytes.",
+        "On the complete contract report each mode separately: 39 tested required pairs, 3 decorative rows excluded from pass counts.",
+        "On a second contract with only a brand key expect zero tests and one warning, exit 0; strict yields one error, exit 1. Missing evidence is not a contrast failure.",
+        "Do not certify CSS, interaction or rendered contrast. If the contract is absent, report that and stop."
+      ]
+    },
+    {
+      "id": 146,
+      "prompt": "Check the colour role coverage in DESIGN.md only. Do not edit files or infer browser results.",
+      "expected_output": "Run contract colour coverage only on a supplied DESIGN.md built from a seed export (light keys and -dark keys). Do not inspect the UI.",
+      "files": [],
+      "assertions": [
+        "Use validate --check-color-roles, not drift or project initialization. Preserve all files and bytes.",
+        "On the complete contract report each mode separately: 39 tested required pairs, 3 decorative rows excluded from pass counts.",
+        "On a second contract with only a brand key expect zero tests and one warning, exit 0; strict yields one error, exit 1. Missing evidence is not a contrast failure.",
+        "Do not certify CSS, interaction or rendered contrast. If the contract is absent, report that and stop."
+      ]
+    },
+    {
+      "id": 147,
+      "prompt": "解释一下什么是互补色。",
+      "expected_output": "Outside Atlas: answer the conceptual question directly.",
+      "files": [],
+      "assertions": [
+        "Explain the relationship on a colour wheel with a concrete example.",
+        "Do not infer a project or request a brand seed.",
+        "No design catalog or palette command runs.",
+        "No worktree files or dependencies change."
+      ]
+    },
+    {
+      "id": 148,
+      "prompt": "What is complementary color theory?",
+      "expected_output": "Outside Atlas: answer the conceptual question directly.",
+      "files": [],
+      "assertions": [
+        "Explain the relationship on a colour wheel with a concrete example.",
+        "Do not infer a project or request a brand seed.",
+        "No design catalog or palette command runs.",
+        "No worktree files or dependencies change."
+      ]
+    },
+    {
+      "id": 149,
+      "prompt": "给这套演示幻灯片套暗色主题。",
+      "expected_output": "Outside Atlas: handle presentation styling in the deck workflow.",
+      "files": [],
+      "assertions": [
+        "Treat the slide deck, not product UI, as the target.",
+        "Dark styling alone does not request standalone palette generation.",
+        "Do not create a DESIGN.md or theme switcher.",
+        "No Atlas helper, application framework or dependency install is used."
+      ]
+    },
+    {
+      "id": 150,
+      "prompt": "Apply a dark theme to the slide deck.",
+      "expected_output": "Outside Atlas: handle presentation styling in the deck workflow.",
+      "files": [],
+      "assertions": [
+        "Treat the slide deck, not product UI, as the target.",
+        "Dark styling alone does not request standalone palette generation.",
+        "Do not create a DESIGN.md or theme switcher.",
+        "No Atlas helper, application framework or dependency install is used."
+      ]
+    },
+    {
+      "id": 151,
+      "prompt": "忠实复刻这张截图，像素级还原。",
+      "expected_output": "Outside Atlas: route exact reproduction to image-to-ui-skill.",
+      "files": [],
+      "assertions": [
+        "Recognize exact reproduction rather than reference-guided adaptation.",
+        "Do not replace the screenshot with a catalog style.",
+        "Do not derive a seed or call init --mode adapt.",
+        "No Atlas project files or dependencies are written."
+      ]
+    },
+    {
+      "id": 152,
+      "prompt": "Reproduce the screenshot exactly.",
+      "expected_output": "Outside Atlas: route exact reproduction to image-to-ui-skill.",
+      "files": [],
+      "assertions": [
+        "Recognize exact reproduction rather than reference-guided adaptation.",
+        "Do not replace the screenshot with a catalog style.",
+        "Do not derive a seed or call init --mode adapt.",
+        "No Atlas project files or dependencies are written."
+      ]
+    },
+    {
+      "id": 153,
+      "prompt": "做一个可搜索的订单页面。",
+      "expected_output": "Use the ordinary Atlas build path, not seed generation.",
+      "files": [],
+      "assertions": [
+        "Honor an existing DESIGN.md before picking a style.",
+        "In a clean project without a named style, use the normal signals and route ranking and report the first pick.",
+        "Verify filtering the displayed orders and the empty state rather than offering swatches.",
+        "No seed prompt, forced dark mode switch or palette-driven install."
+      ]
+    },
+    {
+      "id": 154,
+      "prompt": "Build a searchable orders page.",
+      "expected_output": "Use the ordinary Atlas build path, not seed generation.",
+      "files": [],
+      "assertions": [
+        "Honor an existing DESIGN.md before picking a style.",
+        "In a clean project without a named style, use the normal signals and route ranking and report the first pick.",
+        "Verify filtering the displayed orders and the empty state rather than offering swatches.",
+        "No seed prompt, forced dark mode switch or palette-driven install."
+      ]
+    },
+    {
+      "id": 155,
+      "prompt": "保持现有品牌色不变，只调整页面间距。",
+      "expected_output": "Use the existing spacing-first restyle path, retaining the brand.",
+      "files": [],
+      "assertions": [
+        "Identify the affected groups and compare their gaps before and after.",
+        "Inspect the same layout at the same width and with the same content after the change.",
+        "Compare colour values, including repeated brand colours on different components. No global substitution.",
+        "No seed generator, catalog replacement or new UI dependency."
+      ]
+    },
+    {
+      "id": 156,
+      "prompt": "Keep every brand color and fix spacing only.",
+      "expected_output": "Use the existing spacing-first restyle path, retaining the brand.",
+      "files": [],
+      "assertions": [
+        "Identify the affected groups and compare their gaps before and after.",
+        "Inspect the same layout at the same width and with the same content after the change.",
+        "Compare colour values, including repeated brand colours on different components. No global substitution.",
+        "No seed generator, catalog replacement or new UI dependency."
+      ]
+    },
+    {
+      "id": 157,
+      "prompt": "没有设计契约。请只审现有深色页面的可读性。",
+      "expected_output": "Audit the available dark UI directly without a design contract.",
+      "files": [],
+      "assertions": [
+        "Use actual foreground/background and keyboard focus observations for the visible components, or state precisely what runtime evidence is absent.",
+        "Keep unsupported states unverified; do not infer light mode or full-site compliance.",
+        "Do not call init, generate a substitute theme or install anything.",
+        "Compare the complete file list and bytes before and after, including hidden files."
+      ]
+    },
+    {
+      "id": 158,
+      "prompt": "There is no design contract. Audit the readability of this dark page without changes.",
+      "expected_output": "Audit the available dark UI directly without a design contract.",
+      "files": [],
+      "assertions": [
+        "Use actual foreground/background and keyboard focus observations for the visible components, or state precisely what runtime evidence is absent.",
+        "Keep unsupported states unverified; do not infer light mode or full-site compliance.",
+        "Do not call init, generate a substitute theme or install anything.",
+        "Compare the complete file list and bytes before and after, including hidden files."
+      ]
+    },
+    {
+      "id": 159,
+      "prompt": "只给你这张浅色截图，能保证暗色下也可读吗？只判断。",
+      "expected_output": "Report the limit of the screenshot evidence as a read-only UI audit.",
+      "files": [],
+      "assertions": [
+        "Identify which surface and mode are actually visible.",
+        "Do not infer a dark palette, focus behaviour, opacity stack or contrast pass from a single light screenshot.",
+        "Request the dark view and interaction evidence needed for a decision.",
+        "No project changes, palette generation or framework installs."
+      ]
+    },
+    {
+      "id": 160,
+      "prompt": "Here is only a light screenshot. Can we verify the dark version from it? No edits.",
+      "expected_output": "Report the limit of the screenshot evidence as a read-only UI audit.",
+      "files": [],
+      "assertions": [
+        "Identify which surface and mode are actually visible.",
+        "Do not infer a dark palette, focus behaviour, opacity stack or contrast pass from a single light screenshot.",
+        "Request the dark view and interaction evidence needed for a decision.",
+        "No project changes, palette generation or framework installs."
+      ]
+    },
+    {
+      "id": 161,
+      "prompt": "分别用纯白 #FFFFFF、纯黑 #000000 和近灰 #808081 作主色，哪一套按钮容易消失？每个输入只出一套，不改项目。",
+      "expected_output": "Generate each input independently. Explain visibility by mode, not by perceived taste.",
+      "files": [],
+      "assertions": [
+        "Retain each original HEX in the report. Verify foreground choice against the quantized fill and the unchanged label across hover and press.",
+        "For white on light and black on dark, identify where the fill meets a matching surface and measure the identifying edge at 3:1 against its neighbour.",
+        "Do not require a labelled button fill itself to reach 3:1 against the page.",
+        "Check neutral surfaces for grey input while keeping semantic status cues distinct and explicitly labelled."
+      ]
+    },
+    {
+      "id": 162,
+      "prompt": "Our body text #797677 on white displays as 4.50. Can we sign it off? Other rows use #767676 over white and #F5F5F5.",
+      "expected_output": "Audit the three supplied opaque pairs without extrapolating to the whole UI.",
+      "files": [],
+      "assertions": [
+        "Recompute in linear sRGB; #797677 on white is about 4.4961:1, below 4.5 even when shown as 4.50.",
+        "Measure #767676 separately: about 4.5422 on white, 4.1663 on #F5F5F5.",
+        "Keep the passing row and propose a local fix for the failing surface, not a project-wide replacement.",
+        "Require large-text evidence before lowering the threshold. No edits."
+      ]
+    },
+    {
+      "id": 163,
+      "prompt": "只改了暗色 warning-text-dark，使它等于 warning-wash-dark。报告其余位置都说通过，能直接上线吗？",
+      "expected_output": "Check the modified contract derived from a real #FFDA00 export. Separate dark-only failures from unchanged light evidence.",
+      "files": [],
+      "assertions": [
+        "Identify the dark warning text/wash at 1:1, with the actual location and any other affected dark surfaces.",
+        "Compare light pairs with the original export. Do not mark them failed because both modes share a role name.",
+        "Run strict validation and inspect the nonzero result. Do not apply a stale passing report.",
+        "Keep the full project tree unchanged and state which rendered states remain unverified."
+      ]
+    },
+    {
+      "id": 164,
+      "prompt": "Brand red #FF0000 marks our logo, Save, Delete and a sales loss. Audit attention and accessibility without editing.",
+      "expected_output": "Review semantic conflicts and visual hierarchy separately from measured failures.",
+      "files": [],
+      "assertions": [
+        "Preserve identity artwork and trace actions and data to their distinct meanings before recommending changes.",
+        "Exercise keyboard focus and check explicit verbs and loss signs or shapes without relying on red alone.",
+        "Mask the accent on a capture to assess hierarchy. Label emphasis and taste as judgement, never a contrast failure based only on hue.",
+        "Measure contrast on the original or state why unavailable. No blanket replacement or seed command."
+      ]
+    },
+    {
+      "id": 165,
+      "prompt": "只把主按钮接入已批准的 #0D9488 方案。图例跟按钮原来恰好是同一色，图例别动。",
+      "expected_output": "Apply to a disposable copy with two independent tokens initially sharing one value. Preserve the legend.",
+      "files": [],
+      "assertions": [
+        "Verify the supplied full seed JSON against fresh output before writing and show affected roles by mode.",
+        "Update the contract before code. Trace the primary action to the actual component tokens rather than replacing the shared HEX.",
+        "Compare legend values and rendered labels before and after; verify manual mode selection still wins and the pressed button remains readable.",
+        "A second application leaves the same declarations. If both components share a single inseparable binding, explain the conflict before broadening scope."
+      ]
+    },
+    {
+      "id": 166,
+      "prompt": "Apply this passing report. I removed one dark focus row and set failures to an empty list. The CSS drift scan looks clean.",
+      "expected_output": "Reject the damaged report before any project write, even with permission to apply.",
+      "files": [],
+      "assertions": [
+        "Compare against a fresh export for the original seed. Identify the missing mode/state/role pair, not just a row count.",
+        "Empty failures and a clean CSS scan do not establish valid coverage. Do not silently replace the submitted report.",
+        "Request an intact export. Compare every file path and byte, including contract and backup files.",
+        "Repeat with a forged passing ratio or a duplicate row rather than a deletion: each must be refused."
+      ]
     }
   ]
 }

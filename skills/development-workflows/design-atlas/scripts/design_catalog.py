@@ -8,10 +8,11 @@ Commands:
   apply  ID [--root DIR] [--force] [--palette auto|PRESET|hue:N] [--prompt TEXT]
   palette ID [--root DIR] [--prompt TEXT] [--palette auto|PRESET|hue:N]
          [--format text|json|css]
+  palette --seed '#0D9488' [--format text|json|css]
   signals [--root DIR] [--prompt TEXT]
   route  --prompt TEXT [--root DIR] [--n 3] [--reroll N] [--kind K ...]
          [--include-brands] [--format text|json]
-  validate [--design PATH] [--root DIR] [--check-drift] [--strict]
+  validate [--design PATH] [--root DIR] [--check-drift] [--check-color-roles] [--strict]
          [--format text|json]
   init   --mode MODE [--root DIR] [--name TEXT] [--source ID_OR_DESC]
          [--modules LIST] [--force]
@@ -24,13 +25,21 @@ apply writes DIR/DESIGN.md (UTF-8, LF). An existing design.md in any letter
 case stops the command with exit 3 unless --force is given; --force first
 renames the old file to <name>.bak-YYYYMMDD-HHMMSS.
 
-An entry with data in overlays/palettes.json (style:airy-glass, style:ink-paper)
-has a colourway dial. A colourway has a light group and a dark group, and apply
-always writes both. apply picks the colourway from the project: a chromatic
-accent token first (a preset when its hue is close, or a derived colourway for
-airy-glass; curated-only semantic-ink falls through to keywords/default), then
-preset keywords in --prompt and the project text, then the default. --palette
-names a preset (or hue:N 0-359 for airy-glass; hue:N exits 2 on semantic-ink)
+palette --seed takes a quoted six-digit brand HEX instead of a catalog ID.
+It does not scan or edit the project. Omit --palette and --prompt. The default
+is text; use --format json for assets/palette-preview.html. Check exit status
+before using any output. Failed contrast gates block CSS export (exit 1).
+
+validate checks DESIGN.md without changing it. --check-color-roles tests
+pairs by mode, state and surface. A warning (exit 0; --strict: error, exit 1)
+can mean missing evidence or zero coverage, not just low contrast. Add
+--check-drift to compare declared tokens to CSS, not to verify rendered UI.
+
+Four styles have a colourway dial: airy-glass, ink-paper, native-glass and
+air-bloom. apply writes both light and dark groups. Auto-pick uses a chromatic
+accent first (a nearby preset, or a derived hue on airy-glass/native-glass),
+then keywords in --prompt and project text, then the default. --palette names
+a preset or hue:N (0-359; exit 2 on curated-only ink-paper and air-bloom)
 and skips the automatic choice. apply renders the entry with that colourway,
 adds a palette comment under the provenance comment, and prints a palette: line.
 palette prints the same choice with the colours and the contrast table of each
@@ -2147,6 +2156,7 @@ def run_validate(args: argparse.Namespace) -> int:
             design_path,
             root=root,
             check_drift=args.check_drift,
+            check_color_roles=args.check_color_roles,
             strict=args.strict,
             catalog_dir=CATALOG,
         )
@@ -2262,6 +2272,26 @@ def run_init(args: argparse.Namespace) -> int:
     return 0
 
 
+def show_seed(result: dict, fmt: str) -> int:
+    import seed_palette
+
+    failed = False
+    for mode, group in (("light", result), ("dark", result["dark"])):
+        group["contrast"] = seed_palette.contrast_rows(mode, group["colors"])
+        for row in group["contrast"]:
+            if row["status"] in ("fail", "unverified"):
+                failed = True
+                print(f"error: {seed_palette.format_row(row)}", file=sys.stderr)
+    if fmt == "json":
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif fmt == "css":
+        if not failed:
+            print(colourway.format_seed_css(result["colors"], result["dark"]["colors"]))
+    else:
+        print(seed_palette.format_text(result))
+    return 1 if failed else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -2306,9 +2336,15 @@ def main(argv: list[str] | None = None) -> int:
 
     palette_cmd = commands.add_parser(
         "palette",
-        help="print the colourway an entry would get, with the light and dark contrast tables",
+        help="preview a colourway or a standalone brand seed, with light and dark contrast tables",
+        epilog="Read-only example: python design_catalog.py palette --seed '#0D9488' --format json",
     )
-    palette_cmd.add_argument("id")
+    source = palette_cmd.add_mutually_exclusive_group(required=True)
+    source.add_argument("id", nargs="?")
+    source.add_argument(
+        "--seed", metavar="#RRGGBB",
+        help="use a brand HEX without scanning the project; omit --palette and --prompt",
+    )
     palette_cmd.add_argument("--root", type=Path, default=Path.cwd())
     palette_cmd.add_argument("--prompt")
     palette_cmd.add_argument("--palette")
@@ -2330,6 +2366,14 @@ def main(argv: list[str] | None = None) -> int:
     validate_cmd = commands.add_parser(
         "validate",
         help="validate a project DESIGN.md contract (read-only)",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Contract only:\n"
+            "  python design_catalog.py validate --root . --check-color-roles --format json\n"
+            "Include CSS drift and fail on warnings:\n"
+            "  python design_catalog.py validate --root . --check-color-roles --check-drift --strict --format json\n"
+            "Neither verifies the rendered UI."
+        ),
     )
     validate_cmd.add_argument("--design", type=Path, help="path to DESIGN.md")
     validate_cmd.add_argument("--root", type=Path, help="project root directory")
@@ -2337,6 +2381,11 @@ def main(argv: list[str] | None = None) -> int:
         "--check-drift",
         action="store_true",
         help="compare frontmatter tokens against project CSS custom properties",
+    )
+    validate_cmd.add_argument(
+        "--check-color-roles",
+        action="store_true",
+        help="report contrast and missing evidence by declared colour role, state and mode",
     )
     validate_cmd.add_argument(
         "--strict",
@@ -2371,6 +2420,14 @@ def main(argv: list[str] | None = None) -> int:
         return run_validate(args)
     if args.command == "init":
         return run_init(args)
+    if args.command == "palette" and args.seed is not None:
+        import seed_palette
+
+        if args.palette is not None or args.prompt is not None:
+            palette_cmd.error("--seed cannot be combined with --palette or --prompt")
+        if not re.fullmatch(r"#[0-9A-Fa-f]{6}", args.seed):
+            palette_cmd.error("--seed requires exactly #RRGGBB")
+        return show_seed(seed_palette.generate(args.seed.upper()), args.format)
 
     index = load_index()
     items = enrich(index)

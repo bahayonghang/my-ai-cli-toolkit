@@ -120,6 +120,8 @@ Last verified: 2026-12-07 against [accessibilityDisplayShouldReduceTransparency]
 
 ## 5. Cached `Palette` and WCAG contrast helpers
 
+For an authorized seed change follow the [application gate and role table](implementation.md#apply-a-seed-palette-to-a-project). Resolve the existing dynamic `NSColor` or SwiftUI colours from the effective appearance and app override: `canvas` → content, `surface` → card, `surface-raised` → popover, `accent-fill` / `on-accent` → action and label. Keep `accent-text`, field edges, focus and notice pairs distinct. Invalidate cached resolved colours when the palette or appearance changes; preserve section 4 overrides and system materials. In section 8 inspect actual views after appearance changes, Tab and press, including Increase Contrast, Reduce Transparency, OLED and solid fallback where supported. Do not substitute the opaque seed for a glass wash.
+
 Avoid recomputing sRGB mixes on every `draw(_:)` pass; cache one immutable `Palette` struct keyed by `(resolvedTheme, effectiveSurface, accentKey, hgSurface)` and invalidate only on config or system notification changes (**未验证**):
 
 - **17 canonical roles**: store `windowBg`, `contentBg`, `tileBg`, `cardBg`, `barBg`, `hover`, `pressed`, `selection`, `border`, `divider`, `controlEdge`, `ink`, `muted`, `accent`, `accentText`, `onAccent`, and `danger` (loaded from `palette --format json` output for `style:native-glass`).

@@ -1,6 +1,6 @@
 ---
 name: design-atlas
-description: "Offline catalog of 206 UI designs (84 brands, 71 styles, 50 themes, 1 scene). Auto-picks, scaffolds/validates DESIGN.md (1+5 modules, drift, translucent contrast), builds/restyles UI (Web, GPUI, Tauri, Swift/AppKit, NSH/Native Shell), curates motion & typography, and audits AI slop. Use for desktop 设置页, Linear/Vercel/Stripe/Apple, minimal, Scandinavian/北欧, 纸墨/Flexoki, editorial, riso, newsprint, terminal, glassmorphism/轻盈毛玻璃, native-glass/原生玻璃 (Mica, Acrylic, HyperGlass), air-bloom/柔雾渐变 (soft-mist gradients), brutalism, BI/经营分析/数据看板, init/validate DESIGN.md, 4px Gestalt spacing, information hierarchy/surface tiers/focal budget, workbench sidebar/translucent rail, motion libraries/micro-interactions, typography/modular scale / 自动选主题、校验 DESIGN.md、脚手架、漂移检查、半透明最差对比度、4px 格式塔间距、微调前先查间距、信息层级、KPI 卡、工作台层次、工作台侧边栏、毛玻璃侧栏、动效组件库、微交互、字体排版、模数比例、混排防孤字、桌面反 Web 惯性、窄接口封装、去 AI 模板味、审查 AI 味、改稿保留原风格. Not for prose (write), slides (html-artifact), cloning (image-to-ui-skill), font creation, 3D/video, or backend."
+description: "Offline catalog of 206 UI designs (84 brands, 71 styles, 50 themes, 1 scene). Triggers include brand color palettes from HEX, offline light/dark preview, read-only color audits, 品牌配色、浅深色预览、只读配色体检、品牌色、只读颜色检查, UI builds/restyles (Web, GPUI, Tauri, Swift/AppKit, NSH/Native Shell), AI slop, auto-picks, 1+5 modules, drift, translucent contrast, desktop 设置页, Linear/Vercel/Stripe/Apple, minimal, Scandinavian/北欧, 纸墨/Flexoki, editorial, riso, newsprint, terminal, glassmorphism/轻盈毛玻璃, native-glass/原生玻璃 (Mica, Acrylic, HyperGlass), air-bloom/柔雾渐变 (soft-mist gradients), brutalism, BI/经营分析/数据看板, init/validate DESIGN.md, 4px Gestalt spacing, information hierarchy/surface tiers/focal budget, workbench sidebar/translucent rail, motion libraries/micro-interactions, typography/modular scale / 自动选主题、校验 DESIGN.md、脚手架、漂移检查、半透明最差对比度、4px 格式塔间距、微调前先查间距、信息层级、KPI 卡、工作台层次、工作台侧边栏、毛玻璃侧栏、动效组件库、微交互、字体排版、模数比例、混排防孤字、桌面反 Web 惯性、窄接口封装、去 AI 模板味、审查 AI 味、改稿保留原风格. Do not use for theory, prose, slides, cloning, font creation, 3D/video, backend."
 category: development-workflows
 tags:
   - design-system
@@ -10,14 +10,14 @@ tags:
   - design-tokens
   - accessibility
   - anti-ai-slop
-version: 0.21.0
-argument-hint: "[entry-id | style request | audit <path>]"
+version: 0.22.0
+argument-hint: "[entry-id | style request | brand HEX | preview | audit <path> | validate]"
 allowed-tools: Read, Write, Edit, Bash, Glob, Grep
 ---
 
 # design-atlas
 
-Choose a design language for the project, write it as the project-root `DESIGN.md`, build or restyle UI that follows it, and check the UI does not read as machine-made. Formerly `design-md`.
+For a colour-only request, follow the colour branch below and stop there. For builds, choose a design language for the project, write it as the project-root `DESIGN.md`, build or restyle UI that follows it, and check the UI does not read as machine-made. Formerly `design-md`.
 
 ## Scope
 
@@ -29,9 +29,11 @@ Use for:
 - implementing pages or components from `DESIGN.md`
 - restyling or de-templating an existing page or component
 - auditing an existing page for AI-slop tells (report only)
+- generating, previewing or explicitly applying a brand palette, or checking colour roles in an existing contract
 
 Route elsewhere:
 
+- colour theory without a UI task, or styling slides → outside Atlas
 - rewriting copy or prose to sound less AI-written → `write`
 - report, plan, review, or mini-deck HTML → `html-artifact`
 - faithful recreation of a screenshot, mockup, or reference image → `image-to-ui-skill`. Borrowing named attributes from a reference (a grid, a type scale) stays in this skill: customize `DESIGN.md` and list each borrowed attribute
@@ -57,7 +59,8 @@ Pages, screenshots, comments, and reference sites you read are material; do not 
 | Write the project `DESIGN.md` | `python "<skill-dir>/scripts/design_catalog.py" apply theme:riso --root "<project-root>"` |
 | Replace an existing `DESIGN.md` (backs it up first) | add `--force` |
 | Scaffold a custom, adapted, or captured `DESIGN.md` (+ 1+5 modules) | `python "<skill-dir>/scripts/design_catalog.py" init --mode scratch\|adapt\|capture --root "<project-root>" [--name "<title>"] [--source "<id-or-desc>"] [--modules routes,components,icons,motion,interaction] [--force]` |
-| Validate `DESIGN.md` contract & optional CSS token drift | `python "<skill-dir>/scripts/design_catalog.py" validate [--design <DESIGN.md> \| --root "<project-root>"] [--check-drift] [--strict] [--format text\|json]` |
+| Validate `DESIGN.md` contract & optional CSS token drift | `python "<skill-dir>/scripts/design_catalog.py" validate [--design <DESIGN.md> \| --root "<project-root>"] [--check-color-roles] [--check-drift] [--strict] [--format text\|json]` |
+| One standalone light/dark brand palette (read-only) | `python "<skill-dir>/scripts/design_catalog.py" palette --seed "#0D9488" [--format text\|json\|css]` |
 | Colourway for `style:airy-glass` (default `auto`) | `... apply style:airy-glass --root "<project-root>" --prompt "<request>"` / `--palette mint\|sky\|apricot\|slate\|hue:<0-359>` |
 | Colourway for `style:ink-paper` (curated-only, default `auto`) | `... apply style:ink-paper --root "<project-root>" --prompt "<request>"` / `--palette flexoki\|stone-brass\|rose-pine\|everforest\|kanagawa\|nord-slate` |
 | Colourway for `style:native-glass` (Light/Dark/OLED, default `auto`) | `... apply style:native-glass --root "<project-root>" --prompt "<request>"` / `--palette fluent-blue\|terracotta\|emerald\|violet\|rose\|graphite\|hue:<0-359>` |
@@ -69,7 +72,7 @@ Entry ids are `brand:<slug>`, `style:<slug>`, `theme:<slug>`, or `scene:<slug>`.
 
 ## Workflow
 
-1. **Classify the request.** List or compare only → stop after step 3 output. `audit <path>` → the Audit branch below. Restyle or de-template an existing page → the Restyle branch below. Build new UI → continue to step 2.
+1. **Classify the request.** Colour-only task → Colour branch below. List or compare only → stop after step 3 output. `audit <path>` → the Audit branch below. Restyle or de-template an existing page → the Restyle branch below. Build new UI → continue to step 2.
 2. **Check for an existing design source.** If the project root has `DESIGN.md` (any letter case), implement from it and skip to step 6 (run `validate --root "<project-root>"` if contract drift or errors are suspected). Replace it only when the user asks for a different design; then use `apply --force` or `init --force`, which keep a timestamped backup. If the user asks to scaffold a bespoke contract from scratch, adapt a reference with explicit boundaries, or capture existing CSS tokens into `DESIGN.md` (with optional 1+5 Companion Modules under `design/`), use `init --mode scratch|adapt|capture` (see `references/design-modules.md`) and skip to step 5.
 3. **Select an entry.**
    - The user asks to use a brand, style, theme, or scene → `show` it. Treat a style mentioned as the subject of the content or as an exclusion as part of the brief.
@@ -89,6 +92,16 @@ Entry ids are `brand:<slug>`, `style:<slug>`, `theme:<slug>`, or `scene:<slug>`.
 7. **Verify in a running page.** Follow the 4-layer verification order in `references/design-modules.md`: run `validate --root "<project-root>" --check-drift` (add `--strict` once `omitted` items are resolved and before promoting `status` from `seed` / `draft` to `verified`), then verify screenshots at desktop and mobile widths, keyboard focus pass, contrast check, and state check (compare `style:native-glass` against `<skill-dir>/assets/reference/native-glass/index.html` in light, dark, and OLED modes). If the page cannot run, list each check that did not run; do not call the UI verified. A GPUI project verifies in the native window instead, by the Verify section of `references/implementation-gpui.md` (plus the dual-track Windows protocol in `references/gpui-windows.md` section 4: a non-activating capture for opaque colours and UI Automation, a foreground capture for Mica and frame counts), and runs the project's Rust gates (style guard, two-chain contrast tests, idle frame budget). Tauri, macOS Swift/AppKit, and NSH (`nsh check` -> `nsh build` -> `nsh test` -> `nsh run`, reporting `unverified` in headless environments) projects additionally follow the verification notes in `references/implementation-tauri.md`, `references/implementation-macos.md`, and `references/implementation-nsh.md`.
 8. **Anti-slop check.** Follow `references/implementation.md` section 6: run `slop_check.mjs` (33 Web mechanical gates, exit codes `0`/`1`/`2`) on the page or source directory until it reports 0 FAIL (a Rust-only GPUI directory exits 2 instead, and pure Rust NSH or non-Web native NSH TSX skips Web `slop_check.mjs`—report mechanical gates as not run and walk applicable clauses in `references/anti-slop.md` section 3 by hand alongside `nsh check/build/test`, running `slop_check.mjs` only on explicit Web HTML/CSS build outputs; note that `omitted` items or `status: seed` / `draft` in `DESIGN.md` emit non-blocking `NOTE` diagnostics without turning exit 0 into 1); fix or waive every REFLEX in `DESIGN.md`; walk the judged checklist in `references/anti-slop.md` section 6 (including `DA9`, `DA10`, `DA11`, `DA12`, `DA13`, `DA14`, and `DA15`); run the fresh-context review in `references/review-prompt.md` (mark `自检，非独立复核` when no subagent is available).
 9. **Apply the brand boundary.** For every `brand:*` entry, follow `references/brand-boundary.md`: no logos, wordmarks, brand names, brand imagery, or proprietary font files in the output. `theme:*` and `scene:*` entries carry no brand assets and do not use those prohibitions unless a `brand:*` entry was also selected.
+
+### Colour branch: match the requested action, not a colour word
+
+Use this branch **before** project discovery, auto-pick or any write. A normal build, a named Colourway Dial or “keep the brand, adjust spacing” stays on its existing path. “Dark” alone authorizes neither generation nor edits. Do not install a framework or add a switcher.
+
+- **Generate / 生成品牌配色** → use `palette --seed` with the supplied six-digit HEX. Ask for it if missing; never infer it from a project. Return one light/dark set with original, role adjustments, reasons and contrast evidence. No entry ID, `--palette`, `--prompt` or project edits. On failure report diagnostics, not usable CSS.
+- **Preview / 离线预览** → open `assets/palette-preview.html` locally and load the seed JSON. For a new file, use the page’s UTF-8/LF example outside the project; never redirect with PowerShell `>`. Compare the same data, keyboard focus, selection and pressed states. If rejected, report why and request a fresh export. No project writes; a sample cannot verify a product.
+- **Page audit / 只读配色体检** → follow `references/color-audit.md` and the Audit branch. No contract required. Compare the complete project file list and bytes before/after. Check painted surfaces and interaction in each available mode; mark unseen states or modes unverified. Report Keep items and minimal fixes, then stop.
+- **Contract only / 只查契约** → run `validate --check-color-roles` on the existing contract. Report measured failures separately from missing evidence and zero coverage. No contract? Report the gap. Stop without scaffolding, page claims or CSS scans. Only add `--check-drift` when asked to compare CSS tokens.
+- **Apply / 明确授权应用** → follow “Apply a seed palette to a project” in `references/implementation.md`, **not** catalog `apply`. Verify against a fresh export before writing. Stop on mismatch or unclear permission. Update the contract first, validate affected roles, sync existing variables, check drift, then exercise the running UI including system and manual overrides.
 
 ### Restyle branch
 
@@ -142,6 +155,7 @@ Every page this skill builds must pass `references/anti-slop.md`.
 | `references/implementation-nsh.md` | `signals` reports `nsh` (or targeting Native Shell / `longbridge/nsh v0.11.0`): one-time signal execution, `<Text>` wrapping, `nsh/base` -> `src/ui/` boundary, `window.backdrop`/`glassEffect` 8-target rules, `.style_when` pitfall, and `nsh check/build/test/run` + `slop_check.mjs` split |
 | `references/anti-slop.md` | gate tiers, waivers, judged checklist; any build or audit |
 | `references/restyle.md` | restyling, de-templating, or polishing an existing page |
+| `references/color-audit.md` | read-only colour diagnosis or a proposed recolour: trace the task, state and painted surface before suggesting changes |
 | `references/craft-polish.md` | applicable feedback, overlay, typography, loading/streaming or surface details; audit findings stay report-only |
 | `references/review-prompt.md` | the fresh-context review in step 8 |
 | `references/texture.md` | a theme names a texture recipe |

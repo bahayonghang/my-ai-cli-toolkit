@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="载入本地配色报告，对照浅色和暗色下的表单、任务清单与提示，核对品牌原色、调整记录和色对对比度。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>配色校样 · Design Atlas</title>
+<script defer src="palette-preview.js"></script>
+<style>
+:root {
+  --paper: #FFFFFF;
+  --type: #202120;
+  --secondary: #555754;
+  --line: #CBCDC9;
+  --quiet: #F4F5F3;
+  --alert: #922B1A;
+  --control: 6px;
+  --sheet: 8px;
+  --tight: 4px;
+  --related: 8px;
+  --row-gap: 12px;
+  --inset: 16px;
+  --gutter: 20px;
+  --group: 24px;
+  --outer: 32px;
+  --section: 64px;
+  --target: 44px;
+  --font: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --numeric: Consolas, 'SFMono-Regular', monospace;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--type); font: 16px/1.6 var(--font); overflow-wrap: anywhere; text-autospace: normal; }
+main { width: min(100% - 2 * var(--outer), 1280px); margin: var(--outer) auto var(--section); }
+h1, h2, h3, p, ul { margin: 0; }
+h1 { font-size: 26px; }
+h2 { font-size: 20px; }
+h3 { font-size: 18px; }
+small, .secondary, summary, #result, li, .evidence { font-size: 14px; }
+.secondary { color: var(--secondary); }
+code { font: 1em/1.6 var(--numeric); }
+button, input { font: inherit; color: inherit; }
+button, summary, label:has([type=radio]), .choose { cursor: pointer; }
+button:disabled, input:disabled { border-style: dashed; cursor: not-allowed; color: var(--muted, var(--secondary)); background: var(--surface, var(--quiet)); }
+summary, .choose, .choice label, .form-line input, .primary, .pick { min-height: var(--target); }
+summary { width: fit-content; padding-block: var(--related); font-weight: 600; }
+summary:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--focus, var(--type)); outline-offset: var(--tight); }
+.bar, .row, .heading, .choice, .form-line { display: flex; align-items: center; gap: var(--row-gap); }
+.bar, .row { justify-content: space-between; flex-wrap: wrap; }
+.bar { padding-bottom: var(--inset); border-bottom: 1px solid var(--line); }
+.heading svg { width: 32px; height: 32px; }
+.choose, .choice label { position: relative; display: flex; align-items: center; padding: var(--related) var(--inset); }
+.choose { background: var(--type); color: var(--paper); font-weight: 600; border-radius: var(--control); }
+.choose:hover { text-decoration: underline; }
+.choice { gap: 0; border: 1px solid var(--secondary); border-radius: var(--control); font-size: 14px; }
+.choice label:has(:checked) { text-decoration: underline; text-underline-offset: var(--tight); font-weight: 600; background: var(--quiet); border-radius: var(--control); }
+.choose input, .choice input, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+.choose:focus-within, .choice label:focus-within { outline: 2px solid var(--type); outline-offset: var(--tight); }
+.skip:focus { position: absolute; left: var(--row-gap); top: var(--tight); background: var(--paper); color: var(--type); }
+#start { max-width: 54rem; margin: var(--section) 0; }
+#start code { display: block; background: var(--quiet); padding: var(--inset); margin: var(--inset) 0; }
+#start p { margin-top: var(--row-gap); }
+#result:not(:empty) { padding-top: var(--row-gap); }
+#result:not([data-status=pass]), .problem { color: var(--alert); }
+#result p { margin-top: var(--tight); }
+#source { margin: var(--row-gap) 0 var(--inset); }
+#source code { font-weight: 600; }
+.chip { display: inline-block; height: 1em; width: 1em; vertical-align: -2px; margin-right: var(--related); border: 1px solid var(--secondary); border-radius: 3px; }
+#notes { margin-bottom: var(--row-gap); }
+ul { padding-left: var(--gutter); }
+#panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: var(--group); }
+article { min-width: 0; container-type: inline-size; }
+#panels:has(article[hidden]) { max-width: 800px; margin-inline: auto; }
+.sample {
+  --panel-inset: var(--gutter);
+  --card-inset: var(--inset);
+  background: var(--canvas);
+  color: var(--ink);
+  padding: var(--panel-inset);
+  border-radius: calc(var(--sheet) + var(--panel-inset));
+}
+.sample small, .sample summary { color: var(--muted); }
+.sample .row { gap: var(--tight); }
+.card, .tasks, .alerts { margin-top: var(--panel-inset); }
+.card, .tasks, .help p { padding: var(--card-inset); border-radius: var(--sheet); }
+.card, .help p { background: var(--surface-raised); }
+.card { border: 1px solid var(--border-subtle); }
+.form-line { margin-top: var(--related); }
+.form-line input, .primary, .pick { border: 1px solid var(--control-edge); border-radius: var(--control); }
+.form-line input { min-width: 0; flex: 1; padding-inline: var(--row-gap); background: var(--surface); }
+.form-line input[aria-invalid=true] { border-color: var(--danger-text); box-shadow: inset 0 0 0 1px var(--danger-text); }
+.primary { padding: var(--tight) var(--inset); font-weight: 600; background: var(--accent-fill); color: var(--on-accent); }
+@media (hover: hover) {
+  .primary:hover { background: var(--accent-hover); }
+  .pick:hover { box-shadow: inset 0 0 0 1px var(--control-edge); }
+}
+.primary:active { background: var(--accent-pressed); }
+.feedback:not(:empty) { padding-top: var(--related); color: var(--success-text); }
+.form-line:has([aria-invalid=true]) + .feedback { color: var(--danger-text); }
+.tasks { background: var(--surface); padding-block: var(--related); }
+.help { position: relative; }
+.help p { position: absolute; right: 0; margin: var(--tight) 0 0; width: min(270px, 72cqi); border: 1px solid var(--control-edge); }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th { font-weight: 400; color: var(--muted); font-size: 14px; padding-bottom: var(--related); }
+td { padding: var(--related); }
+td:first-child { width: calc(var(--target) + 2 * var(--related)); background: var(--surface); }
+th:first-child { text-align: center; }
+th:last-child, td:last-child { text-align: right; padding-inline: var(--related); width: 76px; }
+td:last-child { color: var(--muted); font-size: 14px; }
+tr:nth-child(even) { background: var(--canvas); }
+tr:has([aria-pressed=true]), tr:has([aria-pressed=true]) td:last-child { background: var(--accent-wash); color: var(--accent-text); font-weight: 600; }
+.pick { display: grid; place-items: center; width: var(--target); padding: 0; color: var(--ink); background: var(--surface); }
+.pick svg { width: 20px; }
+.pick[aria-pressed=false] svg { visibility: hidden; }
+.alerts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--inset); }
+.success { --wash: var(--success-wash); --label: var(--success-text); --fill: var(--success-fill); --on: var(--on-success); }
+.warning { --wash: var(--warning-wash); --label: var(--warning-text); --fill: var(--warning-fill); --on: var(--on-warning); }
+.danger { --wash: var(--danger-wash); --label: var(--danger-text); --fill: var(--danger-fill); --on: var(--on-danger); }
+.info { --wash: var(--info-wash); --label: var(--info-text); --fill: var(--info-fill); --on: var(--on-info); }
+.alerts p { background: var(--wash); color: var(--label); font-size: 14px; padding: var(--row-gap); border-radius: var(--control); }
+.alerts strong { padding: 2px var(--tight); border-radius: 3px; margin-right: var(--related); background: var(--fill); color: var(--on); }
+.evidence { margin-top: var(--group); font-variant-numeric: tabular-nums; }
+.evidence details { border-bottom: 1px solid var(--line); padding-block: var(--tight); }
+.evidence details[open] { padding-bottom: var(--row-gap); }
+.entry { margin-top: var(--related); padding: var(--related) var(--row-gap); background: var(--quiet); }
+.entry p { margin-top: var(--tight); }
+@container (width < 510px) {
+  .sample { --panel-inset: var(--inset); --card-inset: var(--row-gap); }
+  .tasks { padding-block: var(--card-inset); }
+  .alerts { grid-template-columns: 1fr; }
+  .primary { padding-inline: var(--related); }
+  td:not(:first-child) { padding-inline: var(--tight); }
+  th:last-child, td:last-child { width: 64px; padding-inline: var(--tight); }
+}
+@media (max-width: 640px) {
+  main { width: calc(100% - var(--group)); margin-block: var(--inset); }
+  h1 { font-size: 22px; }
+  .heading { gap: var(--related); }
+  .choice label { padding-inline: var(--row-gap); }
+  #start { margin-top: var(--outer); }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#result">跳到检查结果</a>
+<main>
+  <header class="bar">
+    <div class="heading">
+      <svg aria-hidden="true" viewBox="0 0 32 32" fill="currentColor"><path d="M0 2h14v28H0zM18 2h14v28H18zM20 4v24h10V4z" fill-rule="evenodd"/></svg>
+      <h1>配色校样</h1>
+    </div>
+    <label class="choose">选择JSON<input type="file" accept="application/json,.json"></label>
+  </header>
+  <div id="result" role="status" tabindex="-1"></div>
+  <section id="start">
+    <h2>用同一份清单对照浅色和暗色</h2>
+    <p>已有种子报告？点“选择JSON”打开文件。需要新报告时，在项目外的空目录运行下面的命令，把&lt;skill-dir&gt;换成design-atlas的完整路径，把#0D9488换成品牌原色。</p>
+    <code>python -X utf8 -c "import subprocess,sys; text=subprocess.check_output([sys.executable,'-B','-X','utf8',*sys.argv[1:]],encoding='utf-8'); f=open('palette.json','x',encoding='utf-8',newline='\n'); f.write(text); f.close()" "&lt;skill-dir&gt;/scripts/design_catalog.py" palette --seed "#0D9488" --format json</code>
+    <p>命令只在导出成功后新建<b>palette.json</b>（UTF-8、LF），不会覆盖同名文件。不要用PowerShell的<b>&gt;</b>重定向，5.1版会写成UTF-16LE。</p>
+    <p class="secondary">只读取本机文件，不上传、不保存，也不会更改项目配色。</p>
+  </section>
+  <div id="workspace" hidden>
+    <div id="source" class="row">
+      <div>品牌原色　<code id="seed"></code></div>
+      <div class="choice" role="group" aria-label="显示模式">
+        <label><input type="radio" name="mode" value="both" checked>对照</label>
+        <label><input type="radio" name="mode" value="light">浅色</label>
+        <label><input type="radio" name="mode" value="dark">暗色</label>
+      </div>
+    </div>
+    <details id="notes"><summary>生成说明</summary><ul lang="en"></ul></details>
+    <div id="panels"></div>
+  </div>
+</main>
+<template id="panel">
+  <article>
+    <div class="sample">
+      <div class="row"><h2></h2><small></small></div>
+      <form class="card" novalidate autocomplete="off">
+        <div class="row"><label>新任务</label><small>主按钮 · 默认</small></div>
+        <div class="form-line">
+          <input type="text" dir="auto" required maxlength="32" value="复查封底" spellcheck="false">
+          <button class="primary" type="submit">添加任务</button>
+        </div>
+        <p class="feedback" role="status"></p>
+      </form>
+      <div class="tasks">
+        <div class="row">
+          <h3>印前清单</h3>
+          <details class="help"><summary>操作说明</summary><p>按空格选中任务，再按一次取消。两份清单同步更新，换文件后重置。按Esc收起。</p></details>
+        </div>
+        <table aria-label="印前任务">
+          <thead><tr><th>选择</th><th>项目</th><th>工序</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="alerts">
+        <p class="success"><strong>成功</strong>字体已嵌入</p>
+        <p class="warning"><strong>警告</strong>出血不足3&nbsp;mm</p>
+        <p class="danger"><strong>危险</strong>删除后无法还原</p>
+        <p class="info"><strong>提示</strong>这是本地样张</p>
+      </div>
+    </div>
+    <section class="evidence" aria-label="证据">
+      <details class="measure"><summary>小样实测 · 当前计算样式</summary><div></div></details>
+      <details class="changes"><summary>角色与调整</summary><div></div></details>
+      <details class="required"><summary>必检色对 · 文件报告与复算</summary><div></div></details>
+      <details class="decorative"><summary>装饰线 · 只报告，不设阈值</summary><div></div></details>
+    </section>
+  </article>
+</template>
+<template id="task">
+  <tr>
+    <td><button type="button" class="pick"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m3 10 5 5 9-10" stroke="currentColor" stroke-width="2.5" fill="none"/></svg></button></td>
+    <td></td><td></td>
+  </tr>
+</template>
+</body>
+</html>

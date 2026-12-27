@@ -1569,6 +1569,14 @@ def _css_blocks(light_decls: list[tuple[str, str]], dark_decls: list[tuple[str, 
     return "\n".join(lines)
 
 
+def format_seed_css(light: dict, dark: dict) -> str:
+    """Export both semantic role maps with the same theme cascade as the dials."""
+    def declarations(colors: dict) -> list[tuple[str, str]]:
+        return [(f"--color-{role}", value) for role, value in colors.items()]
+
+    return _css_blocks(declarations(light), declarations(dark))
+
+
 def _semantic_ink_css_decls(colors: dict) -> list[tuple[str, str]]:
     return [(f"--color-{role}", colors[role]) for role in SEMANTIC_INK_ROLES]
 

@@ -607,6 +607,24 @@ Source: `design-atlas` 0.21.0 (`#176`–`#181`, `ADR-0013`).
 - **`DA15` judged-only parity, tightened checklist slicing, 4-stack review split, & full-deliverable `0.21.0` release locks**:
   register `DA15` (`Reflex` / `J`) strictly in `references/anti-slop.md` and `scripts/slop_check.mjs` `TIERS`/`CLASSES` (`IMPLEMENTED = 33`, exit codes `0`/`1`/`2` unchanged; `da15-waiver` fixture locking `DA15` + Floor `26a`/`40` rejection), split `references/review-prompt.md` Native Q7/Q9 across GPUI/Tauri/Swift/NSH, tighten `DA13`/`DA14`/`DA15` checklist slicing with negative deletion tests, smoothly relax `test_release_0150_contract.py` and `test_release_0200_contract.py`, and lock `(0, 21, 0)`, `description <= 1024`, `evals 1..126` digest + `127..136`, `qiaomu-meta` 6-precedent ledger, both in-skill and out-of-skill tracked-file hygiene, mechanical clean-room/anti-doxxing vs. source-review zero-copy boundaries, and `missing evidence` / `未验证` limits in `test_release_0210_contract.py`.
 
+### Standalone brand palettes and read-only colour audits (design-atlas 0.22.0)
+
+- #183–#189: classify the action before auto-pick. Generate from an explicit
+  seed or load the JSON into `assets/palette-preview.html` without changing
+  the project. A named Colourway Dial stays on its existing path. See the
+  [CLI contract](../backend/skill-helper-command-contracts.md) for role checks.
+- Page audit follows `references/color-audit.md` with or without a contract.
+  Compare the entire file tree and bytes, keep evidence outside the project,
+  and distinguish measured pairs from DA10/DA15 judgement and unobserved states.
+  A contract-only request stops at static evidence.
+- Only explicit approval to apply a seed allows project writes. Follow
+  `references/implementation.md`: verify the complete export first, update
+  the contract before the existing token layer and test system and manual
+  overrides in the running app. Keep layout, stack, switcher and unrelated
+  same-value roles intact. No new catalog entry or mechanical Web gate.
+- Preserve evals 1–136. Separate bilingual route trials (137–160) and
+  output probes (161–166) from schema checks, browser evidence and human
+  judgement. Mark unrun models, blind reviews and devices `missing evidence`.
 ### 6. Tests Required
 
 - Parse every bundled `.ps1` file with the PowerShell AST parser.
