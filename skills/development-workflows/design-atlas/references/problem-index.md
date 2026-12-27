@@ -6,7 +6,9 @@ For diagnosis or lookup, write nothing. Give evidence and impact, separate the s
 
 ## Motion
 
-**动效** · A transition jumps on reversal, drag cancellation or rapid input. Start with [state motion and interruption](craft-polish.md#state-motion-and-interruption). Check real state and the final focused item before changing timing. For frequency, reduced motion, dependency choice or GPUI translation use [motion libraries](motion-libraries.md).
+**动效** · 切换跳动 / [abrupt reversal or bounce](craft-polish.md#state-motion-and-interruption) · 返回丢位置 / [list to detail](craft-polish.md#returning-to-a-list) · 拖动取消错位 / [drag cancellation](craft-polish.md#drag-target-and-cancellation) · 删除失败 / [delete and restore](craft-polish.md#deleting-an-item) · 滚动被锁 / [scroll-driven stories](craft-polish.md#scroll-driven-stories) · 数字回跳 / [stale or duplicated digits](craft-polish.md#changing-numbers).
+
+Check the last valid state and focus first. Consult [motion libraries](motion-libraries.md) for frequency, dependencies, reduced motion and GPUI translation.
 
 ## Interaction
 
@@ -32,7 +34,11 @@ When cancelled work keeps updating the view, check [loading and streaming](craft
 
 ## Typography and layout
 
-**排版与布局** · Mixed-script filenames collide or prices clip → [typography](typography-system.md). Crowded groups → [spacing](spacing-gestalt.md). Competing metrics → [hierarchy](information-hierarchy.md). A collapsing workbench rail loses selection → [sidebar architecture](sidebar-architecture.md). If only contrast fails, continue to [visual effects](#visual-effects).
+**排版与布局** · 混排断行、单位落单 / [mixed-script line breaks](typography-system.md#mixed-script-line-breaks) · 文件名难辨、金额被截 / [similar identifiers and clipped prices](typography-system.md#distinguishing-similar-identifiers) · 加载后点错行 / [moving click targets](typography-system.md#moving-click-targets) · 密表扫读困难 / [dense records](information-hierarchy.md#dense-records).
+
+For group spacing use [spacing](spacing-gestalt.md). Competing metrics → [hierarchy](information-hierarchy.md).
+
+侧栏挤走目标 / collapse moves the active tool → [sidebar geometry](sidebar-architecture.md#sidebar-geometry). 窄屏丢失选择、目录或焦点 / lost selection, outline or focus → [narrow navigation](sidebar-architecture.md#narrow-navigation). If only contrast fails, continue to [visual effects](#visual-effects).
 
 ## Visual effects
 

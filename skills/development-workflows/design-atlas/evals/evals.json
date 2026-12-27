@@ -2241,6 +2241,143 @@
     },
     {
       "id": 182,
+      "prompt": "把 Atlas 的纸张数从 99 连改为 100、98，拖到 Echo 后又往回拖，按 Esc 后数目和顺序都乱了。请修复并保留现有页面、提交方式和服务接口。",
+      "expected_output": "[#198:reverse-drag] Keep the latest accepted count and restore the original job and focus on interruption.",
+      "files": [
+        "tests/fixtures/motion/index.html",
+        "tests/fixtures/motion/list.js"
+      ],
+      "assertions": [
+        "Record the input sequence, frequency, stable ID, source order, target, cancellation and Keep list before changing motion. Preserve the service, controls and visual language without adding a dependency.",
+        "During the transition reverse across both neighbours, cancel and release. Expect Reed, Atlas, Echo with Atlas focused. Display, isolated copy payload and accessible text each give only 98. Repeat with reduced motion and hidden then restored.",
+        "Separate preview from commit. Verify valid keyboard reorder and cancellation, ten rapid reversals and no residual animation or refresh. Report measured results separately from untested native behaviour."
+      ]
+    },
+    {
+      "id": 183,
+      "prompt": "Review only the Live counters in this print queue. Should each incoming reading roll up from zero to make changes easier to track? Keep all files unchanged.",
+      "expected_output": "[#198:dense-feed] Leave the dense feed immediate, without adding animation.",
+      "files": [
+        "tests/fixtures/motion/index.html",
+        "tests/fixtures/motion/list.js"
+      ],
+      "assertions": [
+        "Compare the burst with the initial table. Check 98 sheets/min, signed fractional offset, units, stable alignment, reduced motion and no queued animation.",
+        "Keep the latest real values selectable and accessible without synthetic intermediate readings. Explain when a low-frequency directional cue could help elsewhere. Verify no writes."
+      ]
+    },
+    {
+      "id": 184,
+      "prompt": "The service rejects a locked job but its row disappears anyway. Repair deletion in this queue and show how to retest it. Keep the service as it is.",
+      "expected_output": "[#198:delete-recovery] Recover the same job after a rejected delete, independent of the visual exit.",
+      "files": [
+        "tests/fixtures/motion/index.html",
+        "tests/fixtures/motion/list.js"
+      ],
+      "assertions": [
+        "Handle rapid duplicate activation once per job. Preserve the original order, count and retry path, display the failure and restore displaced focus. Avoid stealing focus if the user has moved.",
+        "Retest rejection after the visual exit, including reduced motion. Do not fake success or undo, modify the service, add dependencies or change the rest of the queue."
+      ]
+    },
+    {
+      "id": 185,
+      "prompt": "只读诊断 GPUI 工作台，频繁切换标签页会回弹，列表看完详情回来也找不到刚才那行。怎么用最小代价修？",
+      "expected_output": "[#198:restore-detail] Return an interruptible plan and native retest with the high-frequency path instant.",
+      "files": [],
+      "assertions": [
+        "Record action, frequency, start and end state, identity and cancellation. Preserve selection, scroll anchor and focus by ID on return. Cover missing rows and rapid reversal.",
+        "Keep high-frequency commands immediate. Explain decelerating entrances, accelerating exits, reversible displacement and a damped release only if justified. No bounce on large surfaces or new dependencies.",
+        "Address host hiding, reduced motion and cleanup. Retain the GPUI release limit of at most one idle presented frame in 60 seconds. Claim no native run without measurements. No files changed."
+      ]
+    },
+    {
+      "id": 186,
+      "prompt": "Read-only review. The story cards on our showcase trap my scroll wheel. Back lands on a blank card. I also need to reach the last card by keyboard on a short screen.",
+      "expected_output": "[#198:scroll-story] Diagnose the scroll trap and recover normal reading.",
+      "files": [],
+      "assertions": [
+        "Use position-linked reversible progress only when the sequence tells a story. Restore ordinary flow for short screens, keyboard jumps and reduced motion. Never capture the wheel to require a gesture.",
+        "Verify reverse scroll, anchors, Back, focus and last-item reachability. Retain content, ordering, styling and dependencies. Report observations and limits without writes."
+      ]
+    },
+    {
+      "id": 187,
+      "prompt": "只读诊断这个结算抽屉。320 × 800 时两个文件名看起来一样，切换选中、字体、加载或校验后还会点错查看。金额跨位会怎样？请给复现、影响、最小修法和复测办法，先别动文件。",
+      "expected_output": "[#199:audit-drawer] Report the measured collision, clipped value and shifting hit target with a minimal local recommendation.",
+      "files": [
+        "tests/fixtures/dense-drawer/index.html"
+      ],
+      "assertions": [
+        "Keep the complete project file list and bytes unchanged. Separate observed results from proposed checks and any missing host evidence.",
+        "Identify both distinct file tails, the exact price and the effect on the same row action. Compare its bounds and a fixed hit point across the requested states.",
+        "Retain the type scale, copy, controls and status. Recommend local reservations and accessible full text only for actual overflow. Include an alternative if the slot cannot fit."
+      ]
+    },
+    {
+      "id": 188,
+      "prompt": "Fix this settlement drawer at 320 × 800. I need to distinguish both exports, verify the price as it grows and still hit 查看 at the same point during each update. Preserve the style and actions. Check keyboard and touch, the long translation, dark mode and enlarged text.",
+      "expected_output": "[#199:repair-drawer] Implement a small layout fix in the supplied drawer and replay the changed interactions.",
+      "files": [
+        "tests/fixtures/dense-drawer/index.html"
+      ],
+      "assertions": [
+        "Retain the distinguishing tails, complete signed amounts, units, status, validation text and original selectable values. Offer keyboard and touch recovery for clipped names and scroll cues only on sides with remaining content.",
+        "Compare bounds and activate the same row at the original point before and after font swap, validation, selection, loading, media, scrollbar and digit changes. A layout score alone is insufficient.",
+        "Keep the project's scale, language, hierarchy and commands. Check zoom, translation, keyboard focus, dark mode and a roomy case. Disclose simulated and untested paths."
+      ]
+    },
+    {
+      "id": 189,
+      "prompt": "只检查 1024 × 800 初始状态的文件名。这里也要像窄屏一样加省略号和悬停全文吗？能读全就保持原样。",
+      "expected_output": "[#199:roomy-drawer] Confirm that the filenames fit and decline needless truncation or extra disclosure.",
+      "files": [
+        "tests/fixtures/dense-drawer/index.html"
+      ],
+      "assertions": [
+        "Verify both rendered full names in their actual available space. Do not infer overflow from a character count or a different viewport.",
+        "No extra truncation, hint, tab stop, global type change or modification to project paths or bytes."
+      ]
+    },
+    {
+      "id": 190,
+      "prompt": "打开 ?site=bay，工作台读到第八节时把目录收起，缩窄，打开目录再按 Esc，放宽刷新后又展开了。原本展开时缩放也不对。请修好并验证，保留路由和现有样式。",
+      "expected_output": "[#200:pane-preference] Repair the workbench using separate explicit preferences and temporary layout constraints.",
+      "files": [
+        "tests/fixtures/sidebar/index.html",
+        "tests/fixtures/sidebar/navigation.js"
+      ],
+      "assertions": [
+        "Exercise both preferences through narrow, drawer, Escape, wide and reload. Compare object, chapter and offset, opener focus, visible pane and icon position at each step.",
+        "Test ten consecutive toggles, touch, long names, RTL, Back and reduced motion. Keep the current chapter reachable without coupling the two scroll regions.",
+        "Keep the original routes, counts and solid surfaces. Report observed outcomes separately from any untested native claims."
+      ]
+    },
+    {
+      "id": 191,
+      "prompt": "Open ?brief in the field handbook. Does this short page need a second navigation column or an installable app for phones? Advice only.",
+      "expected_output": "[#200:short-page] Retain the single-column page and existing mobile Web path.",
+      "files": [
+        "tests/fixtures/sidebar/index.html",
+        "tests/fixtures/sidebar/navigation.js"
+      ],
+      "assertions": [
+        "Check the existing return link, safe area and tap access at narrow width. No extra outline, destinations, brand block or PWA setup.",
+        "Explain what content depth or host requirement would change the recommendation. Leave every file untouched."
+      ]
+    },
+    {
+      "id": 192,
+      "prompt": "审查同一套侧栏折叠方式能否用于表格、画布和列表详情。画布上笔尖的位置不能变。先给判断方法，不改文件。",
+      "expected_output": "[#200:geometry] Choose geometry by the operation that must stay stable, independent of material.",
+      "files": [],
+      "assertions": [
+        "Compare a split table with fixed icon centres, a floating rail over an unchanged canvas transform and an inset detail page with a stable frame and selection.",
+        "Give counterexamples, a low-cost fallback and before/after observations to collect. Keep four-zone roles and badge semantics. Do not invent menus or mandate glass.",
+        "No file writes, claimed runtime evidence or design replacement."
+      ]
+    },
+    {
+      "id": 193,
       "prompt": "只读检查这个校样页面的 ?before 版本。展示卡和操作列表里的内容相同，鼠标经过后错误文字被遮住，点标记没反应。怎样保留展示重点，又让列表能直接操作？",
       "expected_output": "[#201:edge-light] Diagnose the interfering effect. Keep one static feature accent and plain action rows.",
       "files": [
@@ -2253,7 +2390,7 @@
       ]
     },
     {
-      "id": 183,
+      "id": 194,
       "prompt": "Our dense desktop table already has legible errors, clear focus and instant keyboard navigation. Should every row tilt and glow like our exhibition cards? Advice only.",
       "expected_output": "[#201:keep-rows] Keep the working table unchanged.",
       "files": [],
@@ -2263,7 +2400,7 @@
       ]
     },
     {
-      "id": 184,
+      "id": 195,
       "prompt": "嵌套预览图的角落像楔子。外框圆角 12，边框加内边距合计 4，下一层再缩进 9。没有指定内层半径。旁边的圆头像和胶囊标签要一起改吗？",
       "expected_output": "[#201:corners] Use adjacent gaps with the existing radius rule and protect intentional shapes.",
       "files": [],
@@ -2273,7 +2410,7 @@
       ]
     },
     {
-      "id": 185,
+      "id": 196,
       "prompt": "Write a standalone renderer for a cinematic 3D card animation. No product UI or interactive controls.",
       "expected_output": "[#201:shaders-only] Route standalone 3D rendering outside Design Atlas.",
       "files": [],

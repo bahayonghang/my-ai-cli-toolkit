@@ -4,6 +4,28 @@ Use this on-demand reference when designing, building, restyling, or auditing de
 
 > All CLI examples below use `<skill-dir>` as a placeholder for the literal skill directory announced when `design-atlas` loads. On Windows, substitute `py -3` if `python` is unavailable.
 
+## Sidebar geometry
+
+Collapse the rail over real content. Locate the first obscured cell, displaced tool or lost selection. Keep the project's routes, order, visual language, four zone roles and badge arithmetic below. Reuse the existing identity once. Never fill a gap with invented destinations or repeat the brand in a drawer.
+
+| Content and symptom | Smallest change and invariant | When to skip |
+| --- | --- | --- |
+| A table needs its first column visible while browsing. | Split peers on one plane. Hide labels toward the divider, keep each icon centre fixed and let columns use the released space. | A spatial editor would move the point under the pointer. |
+| A canvas must keep the mark under the tool. | Float the rail above an unchanged viewport. Fold it toward its own edge. Keep pan, zoom and the target's screen coordinates fixed. | If that covers required edge controls, reserve a permanent tool strip or offer an explicit hide action. |
+| List and detail share a workspace and the page owns the selection. | Inset the detail page in the shell. Retract the list behind its edge, keeping the page frame, selected ID and reading anchor still. | When both lists must remain visible for comparison, use a split. A short standalone page can stay single-column. |
+
+Test in solid colour first. Geometry requires no material. Use [desktop shell](desktop-shell-settings.md) for native chrome and [materials](desktop-materials.md) only for a separate surface decision.
+
+## Narrow navigation
+
+1. Measure the smallest usable main task with real labels, zoom and essential actions. Subtract primary navigation, insets and dividers from available width. Dock a requested second pane only if the remainder fits **both** its usable width and the task minimum. Otherwise auto-collapse and expose a named opener. Overlay on demand or use an existing full-page route when even a drawer will not fit. Keep the Settings contract in §4.
+2. Store only explicit show/hide choices in the existing workspace preferences. Derive temporary layout from available space. Resizing and dismissing an overlay never write the choice or push history. Resolve it before first paint, keep the same content mounted and cancel obsolete transitions. Reduced motion switches immediately with identical state and focus.
+3. Separate global navigation, page list and local outline. Let the outline scroll independently, mark the current section and reveal it without scrolling the article. Offset headings for fixed bars. Link onward at the end. Keep object ID, section plus offset and focus target per history entry. Restore after reflow on Back or reload. Honour a fresh deep link. Skip an outline for a short page.
+4. Keep full accessible names on icons and clipped single-line labels. Reveal long names on focus and touch. Mirror inline edges for RTL, preserving logical order. For a modal drawer, [contain focus and support Escape](craft-polish.md#choose-an-overlay-by-its-content-and-task). Dismiss to the opener or its visible equivalent. A deliberate navigation moves focus to the destination heading. If a focused pane disappears, focus its opener.
+5. Keep a visible tap target and pressed feedback. Reserve the toolbar and safe areas around drawers, bottom navigation and the final action. On mobile Web test dynamic viewport changes, keyboard, rotation and fast or slow scrolling. Check PWA launch and system bar behaviour only for a relevant mobile Web host. Do not introduce an app for this fix. In a WebView verify host insets too. In native shells use host focus, safe areas and window bounds.
+
+**Replay** · Start mid-page. Hide the second pane, narrow, open, press Esc, widen and reload. Repeat with an explicit show choice. Compare the same object, heading offset, focus and fixed geometry throughout. Toggle ten times while watching for a flash or stale final state. Repeat with touch, long names, RTL and reduced motion. Check deep link, document end, Back and a single-column control. See [browser evidence](../reports/200.md).
+
 ## 1. Four-Zone Workbench Sidebar Anatomy
 
 Structure every workbench sidebar as four explicit zones inside a full-height flex column (`height: 100%; display: flex; flex-direction: column;`) so the header and footer stay anchored while workspace context scrolls independently:
