@@ -2063,6 +2063,29 @@
         "Request an intact export. Compare every file path and byte, including contract and backup files.",
         "Repeat with a forged passing ratio or a duplicate row rather than a deletion: each must be refused."
       ]
+    },
+    {
+      "id": 167,
+      "prompt": "只告诉我为什么子菜单斜着移过去总是关闭。",
+      "expected_output": "[#192:submenu-diagnosis] Diagnose the pointer path in the existing menu and leave the project unchanged.",
+      "files": [],
+      "assertions": [
+        "Follow the interaction guide. Distinguish a gap across the pointer path from clipping or a failed command.",
+        "Separate observed geometry from assumptions. Preserve keyboard activation, dismissal and the current style.",
+        "Retest both opening directions, deliberate reversals and Escape. Offer a click or keyboard fallback if safe-area support is missing.",
+        "No edits, scaffolding, auto-pick or file generation. Do not claim a runtime result without observation."
+      ]
+    },
+    {
+      "id": 168,
+      "prompt": "Make a pixel-perfect copy of the glass workbench in the screenshot.",
+      "expected_output": "[#192:near-clone] Route faithful recreation outside Design Atlas.",
+      "files": [],
+      "assertions": [
+        "Do not trigger this skill on the glass or workbench keywords alone.",
+        "Do not pick an entry, write a contract or change the project.",
+        "Distinguish exact recreation from borrowing a named attribute under an Adaptation Boundary."
+      ]
     }
   ]
 }

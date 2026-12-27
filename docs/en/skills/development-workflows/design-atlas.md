@@ -4,11 +4,13 @@
 
 ## Purpose overview
 
-Offline catalog of 206 UI designs (84 brands, 71 styles, 50 themes, 1 scene).
+Use when users diagnose, audit, build or restyle product UI.
 
 ## Trigger scenarios
 
-- brand color palettes from HEX, offline light/dark preview, read-only color audits, 品牌配色、浅深色预览、只读配色体检、品牌色、只读颜色检查, UI builds/restyles (Web, GPUI, Tauri, Swift/AppKit, NSH/Native Shell), AI slop, auto-picks, 1+5 modules, drift, translucent contrast, desktop 设置页, Linear/Vercel/Stripe/Apple, minimal, Scandinavian/北欧, 纸墨/Flexoki, editorial, riso, newsprint, terminal, glassmorphism/轻盈毛玻璃, native-glass/原生玻璃 (Mica, Acrylic, HyperGlass), air-bloom/柔雾渐变 (soft-mist gradients), brutalism, BI/经营分析/数据看板, init/validate DESIGN.md, 4px Gestalt spacing, information hierarchy/surface tiers/focal budget, workbench sidebar/translucent rail, motion libraries/micro-interactions, typography/modular scale / 自动选主题、校验 DESIGN.md、脚手架、漂移检查、半透明最差对比度、4px 格式塔间距、微调前先查间距、信息层级、KPI 卡、工作台层次、工作台侧边栏、毛玻璃侧栏、动效组件库、微交互、字体排版、模数比例、混排防孤字、桌面反 Web 惯性、窄接口封装、去 AI 模板味、审查 AI 味、改稿保留原风格
+- users diagnose, audit, build or restyle product UI
+- Examples include a menu that closes too soon, streaming text that jumps and unclear save states. 界面只读诊断、新建、改稿保留原风格，菜单误关、流式回复、保存状态。Generate a brand color palette from HEX, preview offline, run a read-only color audit / 品牌配色、浅深色预览、只读配色体检。Compare 206 designs (71 styles), remove AI slop, init/validate DESIGN.md (Design Contract) / 自动选主题、去 AI 模板味、校验设计契约、漂移检查。Web, GPUI, Tauri, Swift/AppKit, NSH/Native Shell
+- BI workbench sidebar, hierarchy, 4px spacing, mixed typography, motion, micro-interactions / 工作台侧边栏、设置页、信息层级、间距、混排防孤字、动效、微交互。Scandinavian/北欧, Flexoki/纸墨, airy-glass/轻盈毛玻璃, native-glass (Mica/Acrylic/HyperGlass), air-bloom/柔雾渐变。Exclude theory, prose, slides, exact clones, font creation, 3D, video and backend. 排除纯文案、幻灯片、精确临摹、视频与后端。
 
 ## Metadata
 
@@ -31,12 +33,12 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill design-atlas
 | --- | --- | ---: | --- |
 | `skills/development-workflows/design-atlas/agents` | directory | 1 | Companion agents |
 | `skills/development-workflows/design-atlas/assets` | directory | 237 | Assets |
-| `skills/development-workflows/design-atlas/evals` | directory | 2 | Evaluation samples |
+| `skills/development-workflows/design-atlas/evals` | directory | 3 | Evaluation samples |
 | `skills/development-workflows/design-atlas/README.md` | file | 1 | Top-level file |
-| `skills/development-workflows/design-atlas/references` | directory | 24 | Reference material |
-| `skills/development-workflows/design-atlas/reports` | directory | 3 | Top-level directory |
+| `skills/development-workflows/design-atlas/references` | directory | 26 | Reference material |
+| `skills/development-workflows/design-atlas/reports` | directory | 4 | Top-level directory |
 | `skills/development-workflows/design-atlas/scripts` | directory | 9 | Executable scripts |
-| `skills/development-workflows/design-atlas/tests` | directory | 113 | Automated tests |
+| `skills/development-workflows/design-atlas/tests` | directory | 116 | Automated tests |
 
 ## Scripts, references, and test resources
 

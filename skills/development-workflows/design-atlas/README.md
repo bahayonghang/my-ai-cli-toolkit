@@ -2,9 +2,9 @@
 
 > 原名 `design-md`，0.3.0 起改名为 `design-atlas`。项目里生成的文件仍叫 `DESIGN.md`。旧的 `--skill design-md` 安装命令已失效，请改用下面的命令。
 
-一个完整的 UI 设计 skill：从离线设计目录里为项目选定设计语言（项目没指定时自动选），写成项目根目录的 `DESIGN.md`，按它实施或改稿前端 UI，并用 anti-AI-slop 门禁检查结果，避免页面看起来像 AI 生成的模板。
+先说界面哪里不好用。例如「子菜单斜着移过去就关闭」「只查深色配色」「保留工作台原风格，修复混排截断」。沿[五类问题索引](references/problem-index.md)查动效、交互、组件、排版与布局、视觉效果，按需读对应指南。诊断、查找、审核、生成配色与预览都不改项目。报告给出依据、保留项、最小改法、回退与复测动作。
 
-A complete UI design skill: pick a design language from an offline catalog (automatically when the project has none), write it as the project-root `DESIGN.md`, build or restyle UI from it, and check the result against anti-AI-slop gates.
+For product UI, start with the [problem index](references/problem-index.md). Diagnosis, lookup, audit, palette generation and preview are read-only. For an authorized build or restyle, follow the existing Design Contract (`DESIGN.md`) and optional 1+5 modules. Keep the current style unless a change is requested. See [offline commands](references/commands.md) for catalog selection, validation and backups. Exclude prose, slides, exact clones, video and backend work.
 
 目录共 206 个可见条目：84 个受真实产品启发的品牌、71 个通用风格、50 个材质主题（来自 hallmark）、1 个业务场景。用 `list --all` 可查看含旧 `style:riso` 的全部 207 项，其中有 72 个通用风格。
 
@@ -21,7 +21,7 @@ A complete UI design skill: pick a design language from an offline catalog (auto
 - 审查已有页面的“AI 模板味”（只出报告，不改文件）
 - 在 GPUI 原生应用里按 `DESIGN.md` 实施界面：`signals` 报出 `gpui`（或对多层 Rust workspace 成员输出 `--root` 提示）时改走 `references/implementation-gpui.md`（Windows 目标按需加载 `references/gpui-windows.md`），支持不透明/双模 `semantic-ink`（如 `style:ink-paper`）、`style:airy-glass` 与 `gpui-kit` 单源主题，成品在原生窗口里验证
 
-不适用：纯色彩理论、幻灯片套主题；文案或段落的去 AI 味改写（用 `write`）；HTML 报告、计划、幻灯片式产出物（用 `html-artifact`）；截图或设计稿的忠实复刻（用 `image-to-ui-skill`；只借鉴点名的网格、字号比例等属性仍用本技能）；自定义造字/字形拟合管线（`make-font` 类）与单一创意文字动效模板（`kinetic-typography` 类）；3D 场景建模与灯光、独立 SVG 资产优化、代码动画或视频；非 UI 任务。
+不适用：纯色彩理论、幻灯片套主题；文案或段落的去 AI 味改写（用 `write`）；HTML 报告、计划、幻灯片式产出物（用 `html-artifact`）；截图或设计稿的忠实复刻（使用可用的专门流程，如 `image-to-ui-skill`。只借鉴点名的网格、字号比例等属性仍用本技能）；自定义造字/字形拟合管线（`make-font` 类）与单一创意文字动效模板（`kinetic-typography` 类）；3D 场景建模与灯光、独立 SVG 资产优化、代码动画或视频；非 UI 任务。
 
 ## 安装
 

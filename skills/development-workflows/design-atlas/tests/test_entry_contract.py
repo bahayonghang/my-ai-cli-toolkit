@@ -1,0 +1,177 @@
+"""Public entry, its task routes and the single current release pin."""
+
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+INTERFACE = (ROOT / "agents/interface.yaml").read_text(encoding="utf-8")
+
+
+class EntryContractTests(unittest.TestCase):
+    def test_current_release(self):
+        self.assertRegex(SKILL, r"(?m)^version: 0\.22\.0$")
+
+    def test_one_entry_routes_actions_without_loading_the_library(self):
+        self.assertEqual(list(ROOT.rglob("SKILL.md")), [ROOT / "SKILL.md"])
+        self.assertRegex(SKILL, r"(?m)^name: design-atlas$")
+        description = re.search(r'^description: "([^"<>]+)"$', SKILL, re.M)[1]
+        self.assertLess(len(description), 1020)
+        self.assertLess(len(SKILL.split("---\n", 2)[2]), 12000)
+        self.assertEqual(INTERFACE.splitlines()[0], "interface:")
+        self.assertEqual(len(INTERFACE.splitlines()), 4)
+        fields = re.findall(r'^  (\w+): "([^"\n]+)"$', INTERFACE, re.M)
+        self.assertEqual([key for key, _ in fields], ["display_name", "short_description", "default_prompt"])
+        self.assertEqual(fields[0][1], "Design Atlas")
+        self.assertIn("206 designs", fields[1][1])
+        self.assertIn("207 with superseded style:riso", SKILL)
+        prompt = fields[2][1]
+        self.assertLess(len(prompt), 1024)
+        self.assertIn("$design-atlas", prompt)
+        self.assertIn("references/problem-index.md", prompt)
+        self.assertNotRegex(INTERFACE, r"\b(?:203|204|205|v1\.0\.0|0\.20\.0)\b")
+        for text in (description, prompt):
+            for intent in ("product UI", "read-only", "audit", "build", "restyle",
+                           "design contract", "palette", "preview", "slides", "video", "backend"):
+                with self.subTest(intent=intent):
+                    self.assertIn(intent.lower(), text.lower())
+        for cue in ("menu", "states", "streaming", "mixed", "glass", "brand color",
+                    "read-only color audit", "菜单", "保存状态", "流式", "混排", "毛玻璃",
+                    "品牌配色", "只读配色体检", "新建", "改稿", "诊断"):
+            self.assertIn(cue, description)
+        self.assertNotIn("When signals reports tauri and native window backdrop is requested", prompt)
+
+    def test_historical_bilingual_intents_remain_reachable(self):
+        for old_intent in (
+            "206", "71 styles", "纸墨", "Flexoki", "GPUI", "Scandinavian", "北欧",
+            "轻盈毛玻璃", "BI", "DESIGN.md", "AI slop", "去 AI 模板味", "native-glass",
+            "Mica", "Acrylic", "HyperGlass", "Tauri", "Swift/AppKit", "设置页",
+            "init/validate DESIGN.md", "校验 DESIGN.md", "脚手架", "漂移检查",
+            "4px Gestalt spacing", "4px 格式塔间距", "微调前先查间距",
+            "information hierarchy", "surface tiers", "focal budget", "信息层级", "KPI 卡",
+            "工作台层次", "workbench sidebar", "translucent rail", "工作台侧边栏", "毛玻璃侧栏",
+            "motion libraries", "micro-interactions", "动效组件库", "微交互", "air-bloom",
+            "柔雾渐变", "soft-mist gradients", "typography", "modular scale", "字体排版",
+            "模数比例", "混排防孤字", "NSH", "Native Shell", "translucent contrast",
+            "半透明最差对比度", "桌面反 Web 惯性", "窄接口封装",
+        ):
+            with self.subTest(legacy=old_intent):
+                self.assertIn(old_intent.casefold(), SKILL.casefold())
+
+    def test_question_index_links_to_shipped_guides(self):
+        self.assertIn("`references/problem-index.md`", SKILL)
+        path = ROOT / "references/problem-index.md"
+        index = path.read_text(encoding="utf-8")
+        routes = {
+            "Motion": "motion-libraries.md",
+            "Interaction": "craft-polish.md",
+            "Components": "design-system-core.md",
+            "Typography and layout": "typography-system.md",
+            "Visual effects": "desktop-materials.md",
+        }
+        for heading, owner in routes.items():
+            with self.subTest(topic=heading):
+                section = index.split(f"\n## {heading}\n", 1)[1].split("\n## ", 1)[0]
+                self.assertIn(f"]({owner}", section)
+        for name in ("sidebar-architecture.md", "information-hierarchy.md", "spacing-gestalt.md"):
+            self.assertIn(f"]({name}", index)
+        for url in re.findall(r"\]\(([^)]+)\)", index):
+            target, _, anchor = url.partition("#")
+            doc = (path.parent / target).resolve() if target else path
+            self.assertTrue(doc.is_relative_to(ROOT) and doc.is_file(), url)
+            if anchor:
+                headings = re.findall(r"^#+ (.+)$", doc.read_text(encoding="utf-8"), re.M)
+                self.assertIn(anchor, {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-")
+                                       for h in headings}, url)
+
+    def test_evals_are_append_only_and_unique_by_ticket_and_scenario(self):
+        cases = json.loads((ROOT / "evals/evals.json").read_text(encoding="utf-8"))["evals"]
+        canonical = json.dumps(cases[:166], sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        self.assertEqual(hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
+                         "af28c5df87d2e22e48de8b24e9f48ad5f9bf275adedae288a88aaabd0a2a4c38")
+        self.assertEqual([c["id"] for c in cases], list(range(1, len(cases) + 1)))
+        scenarios = set()
+        for case in cases[166:]:
+            match = re.match(r"\[#([1-9]\d*):([a-z0-9]+(?:-[a-z0-9]+)*)\] \S", case["expected_output"])
+            self.assertIsNotNone(match, case["id"])
+            self.assertNotIn(match.groups(), scenarios, case["id"])
+            scenarios.add(match.groups())
+        self.assertIn(("192", "submenu-diagnosis"), scenarios)
+        self.assertIn(("192", "near-clone"), scenarios)
+
+    def test_each_route_has_a_bilingual_task_and_replay_state(self):
+        tasks = json.loads((ROOT / "tests/fixtures/entry-tasks.json").read_text(encoding="utf-8"))
+        triggers = json.loads((ROOT / "evals/trigger_cases.json").read_text(encoding="utf-8"))
+        pairs = {}
+        for bucket in ("should_trigger", "should_not_trigger", "near_neighbor"):
+            for item in triggers[bucket]:
+                family, language = item["family"], item["lang"]
+                with self.subTest(family=family, language=language):
+                    self.assertNotIn(language, pairs.setdefault(family, set()))
+                    pairs[family].add(language)
+                    self.assertTrue(item["text"].strip())
+                    self.assertEqual(bool(re.search("[一-龥]", item["text"])), language == "zh")
+                    task = tasks["routes"][family]
+                    self.assertIn(task["state"], tasks["states"])
+                    self.assertEqual(task["route"] == "outside", bucket != "should_trigger")
+                    for guide in task["after"]:
+                        self.assertTrue((ROOT / "references" / f"{guide}.md").is_file(), guide)
+        self.assertEqual(set(pairs), set(tasks["routes"]))
+        for family, languages in pairs.items():
+            self.assertEqual(languages, {"zh", "en"}, family)
+
+    def test_read_only_cli_preserves_non_glass_ranking_and_public_json(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            cli = [sys.executable, "-X", "utf8", "-B", str(ROOT / "scripts/design_catalog.py")]
+
+            def snapshot():
+                return {p.relative_to(root): p.read_bytes() if p.is_file() else None
+                        for p in root.rglob("*")}
+
+            def run(*args, code=0):
+                initial = snapshot()
+                result = subprocess.run([*cli, *args], cwd=root, capture_output=True, encoding="utf-8")
+                self.assertEqual(result.returncode, code, result.stderr)
+                self.assertEqual(snapshot(), initial)
+                return result.stdout
+
+            controls = (("经营分析 BI 看板", "0", ["scene:bi", "style:mono", "style:enterprise"]),
+                        ("BI dashboard", "1", ["style:ant", "theme:console", "style:shadcn"]))
+            for prompt, page, expected in controls:
+                route = json.loads(run("route", "--prompt", prompt, "--reroll", page, "--format", "json"))
+                self.assertEqual(set(route), {"confidence", "genre", "genre_hits", "reroll", "picks",
+                                              "signals_used", "design_md"})
+                self.assertEqual(route["reroll"], int(page))
+                self.assertEqual([pick["id"] for pick in route["picks"]], expected)
+                for pick in route["picks"]:
+                    self.assertEqual(set(pick), {"id", "kind", "name", "score", "parts", "hits",
+                                                 "cluster", "paper"})
+                    self.assertEqual(set(pick["parts"]), {"kw", "genre", "scene", "palette", "deps"})
+
+            (root / "design.md").write_bytes(b"# Keep this design\n")
+            self.assertEqual(run("show", "airy-glass"), run("show", "style:airy-glass"))
+            run("show", "style:riso")
+            run("search", "no-entry-with-this-long-id", code=1)
+            run("palette", "--seed", "#FFFFFF00", code=2)
+            run("apply", "style:airy-glass", code=3)
+            seed = json.loads(run("palette", "--seed", "#0D9488", "--format", "json"))
+            self.assertEqual(set(seed), {"kind", "schema_version", "seed", "colors", "dark",
+                                         "notes", "adjustments", "contrast"})
+            self.assertEqual((seed["kind"], seed["schema_version"], seed["seed"]), ("seed", 1, "#0D9488"))
+
+    def test_desktop_entry_uses_the_shared_material_and_version_owners(self):
+        index = (ROOT / "references/problem-index.md").read_text(encoding="utf-8")
+        self.assertIn("(desktop-materials.md#material-decision)", index)
+        self.assertIn("(references/desktop-materials.md#material-decision)", SKILL)
+        self.assertIn("scripts/materials.py", SKILL)
+        self.assertIn("references/implementation-nsh.md", SKILL)
+        for entry in (SKILL, INTERFACE):
+            self.assertNotRegex(entry, r"(?i)\bnsh[ @]+v?\d+\.\d+\.\d+")
