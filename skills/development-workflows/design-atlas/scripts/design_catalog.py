@@ -1965,12 +1965,13 @@ DESKTOP = re.compile(
     r"(?<![a-z0-9_])(?:gpui|tauri|appkit|nsh|windows|macos|desktop|native shell)(?![a-z0-9_])|桌面"
 )
 GLASS = re.compile(
-    r"(?<![a-z])(?:glass(?:morphism)?|frosted|mica|acrylic|hyperglass|vibrancy|system backdrop)(?![a-z])"
+    r"(?<![a-z])(?:glass(?:morphism)?|frosted|mica(?:[ _-]alt)?|acrylic|hyperglass|vibrancy|system backdrop)(?![a-z])"
     r"|毛玻璃|磨砂(?:玻璃)?|原生玻璃|合成玻璃|液态玻璃|玻璃|系统材质|云母|亚克力"
 )
 GLASS_SUBJECT = re.compile(
-    r"玻璃(?:制品|器皿|工艺|瓶|杯|厂|销售)|(?:彩绘|彩色)玻璃画"
-    r"|\b(?:stained glass|glass (?:bottles?|products?|factory|sales|art|manufacturing))\b"
+    r"玻璃(?:制品|器皿|工艺|瓶|杯|厂|销售|库存|商品|订单|批发|生产|加工|贸易)|(?:彩绘|彩色)玻璃画"
+    r"|\b(?:stained glass|(?:inventory|catalog(?:ue)?|sales|orders?|stock) of glass"
+    r"|glass (?:bottles?|cups?|jars?|vases?|beads?|products?|factory|sales|art|manufacturing|inventory))\b"
 )
 GLASS_PHRASE = (
     r"(?:(?:any|the|airy|native|frosted|liquid|synthesi[sz]ed|gpui|tauri|desktop)[ -]+|"
@@ -1978,9 +1979,11 @@ GLASS_PHRASE = (
     rf"(?:{GLASS.pattern})"
 )
 NO_GLASS = re.compile(
-    r"(?:\b(?:no|without|avoid|disable|remove|not|don't|instead of)\s+(?:(?:use|add|enable|using|adding)\s+)?"
-    r"|(?:不要|不想|不需要|不用|禁用|拒绝|去掉|关闭|避免|不使用|取消)\s*(?:使用|开启|添加|加入|启用|加|用)?\s*)"
-    rf"{GLASS_PHRASE}(?:\s*(?:或是?|和|、|\bor\b|\band\b)\s*{GLASS_PHRASE})*"
+    r"(?:\b(?:no|without|avoid|disable|remove|not|don['’]t|instead of)\s+"
+    r"(?:(?:use|add|enable|include|using|adding|want|want to use)\s+)?"
+    r"|(?:不(?:想要|想|要|需要|再|必)?|禁用|拒绝|去掉|关闭|避免|取消|别)\s*"
+    r"(?:使用|开启|添加|加入|启用|保留|采用|加|用)?\s*)"
+    rf"{GLASS_PHRASE}(?:\s*(?:[,，、]\s*(?:(?:and|or|nor)\b)?|或是?|和|与|\b(?:or|and|nor)\b)\s*{GLASS_PHRASE})*"
 )
 
 

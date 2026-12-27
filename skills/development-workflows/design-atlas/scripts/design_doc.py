@@ -1704,7 +1704,7 @@ class _CatalogSource(NamedTuple):
 
 
 def _catalog_color_source(
-    raw_text: str, catalog_dir: Path | None, *, unique: bool
+    raw_text: str, catalog_dir: Path | None, *, unique: bool, standalone: bool = False
 ) -> _CatalogSource | None:
     """Validate entry, source and optional palette against the offline catalog."""
     if "design-atlas:" not in raw_text:
@@ -1716,6 +1716,10 @@ def _catalog_color_source(
     scan_text = mask_markdown_code(body_text)
     m = PROVENANCE_RE.search(scan_text)
     if not m or (unique and PROVENANCE_RE.search(scan_text, m.end())):
+        return None
+    # Only the unindented, standalone marker emitted by apply can choose a
+    # material. A quoted example or indented code must not restyle a project.
+    if standalone and m.group(0) not in scan_text.splitlines():
         return None
     entry_id, declared_source = m.groups()
     cat = (catalog_dir or DEFAULT_CATALOG).resolve()
@@ -1759,7 +1763,7 @@ def _catalog_color_source(
 
 def verified_catalog_entry_id(raw_text: str) -> str | None:
     """Return the one verified Atlas entry in the document body, if any."""
-    source = _catalog_color_source(raw_text, None, unique=True)
+    source = _catalog_color_source(raw_text, None, unique=True, standalone=True)
     return source.entry["id"] if source else None
 
 

@@ -73,6 +73,11 @@ class MaterialDecisions(unittest.TestCase):
             design = Path(tmp) / "DESIGN.md"
             for body in (
                 f"```md\n{airy}\n```",
+                f"# Example\n\n    {airy}\n",
+                f"# Example\n\n\t{airy}\n",
+                f"> ~~~\n> {airy}\n> ~~~",
+                f"Example: {airy}",
+                f"<!-- {airy} -->",
                 airy.replace("first-party", "stale"),
                 airy + "\n" + airy.replace("airy-glass", "native-glass"),
             ):

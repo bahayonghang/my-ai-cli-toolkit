@@ -54,7 +54,7 @@ The reply `{"preference":"system"}` leaves support and effective pixels unverifi
 Send UTF-8 JSON (an initial BOM is optional). Invalid input exits with code 2, explains the problem on stderr and emits no decision. Successful calls exit with code 0.
 
 - `request.selection` accepts `auto`, `system`, `synthetic`, `solid`, `mica`, `mica_alt`, `acrylic`, `hyperglass`, `liquid_glass`, `vibrancy` or `web-filter`. Optional `request.prompt` is text. Supply a known contract ID as `contract` or use `null` for no contract.
-- `--design` takes precedence over `contract`. With `auto`, the resolver recognizes one verified catalog marker in the document body. Code examples are ignored. Missing, stale or conflicting provenance yields `preserve`.
+- `--design` takes precedence over `contract`. With `auto`, the resolver requires a unique, verified catalog marker on its own unindented line in the document body. Fenced, inline, indented and quoted examples do not establish a preference. Missing, stale or conflicting provenance yields `preserve`.
 - For a full decision, supply both `host` and `settings`. Use the [decision rows](../tests/fixtures/material-decisions.json) as complete inputs. The resolver ignores their expected outputs.
 
 | Required fields | Accepted values |
