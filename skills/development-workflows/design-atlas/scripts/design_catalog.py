@@ -1968,8 +1968,11 @@ GLASS = re.compile(
     r"(?<![a-z])(?:glass(?:morphism)?|frosted|mica(?:[ _-]alt)?|acrylic|hyperglass|vibrancy|system backdrop)(?![a-z])"
     r"|毛玻璃|磨砂(?:玻璃)?|原生玻璃|合成玻璃|液态玻璃|玻璃|系统材质|云母|亚克力"
 )
+AIRY_GLASS_ZH = r"(?:轻盈|合成)的?\s*(?:毛|磨砂)?玻璃"
 GLASS_SUBJECT = re.compile(
-    r"玻璃(?:制品|器皿|工艺|瓶|杯|厂|销售|库存|商品|订单|批发|生产|加工|贸易)|(?:彩绘|彩色)玻璃画"
+    r"玻璃(?:制品|器皿|工艺|瓶|杯|厂|批发|生产|加工|贸易)|(?:彩绘|彩色)玻璃画"
+    # 玻璃订单 is a business subject, but 毛玻璃订单卡片 requests a surface.
+    rf"|(?:(?P<surface>{AIRY_GLASS_ZH}|(?:毛|磨砂|原生|液态)玻璃)|玻璃)(?:销售|库存|商品|订单)"
     r"|\b(?:stained glass|(?:inventory|catalog(?:ue)?|sales|orders?|stock) of glass"
     r"|glass (?:bottles?|cups?|jars?|vases?|beads?|products?|factory|sales|art|manufacturing|inventory))\b"
 )
@@ -1999,7 +2002,7 @@ def prefer_desktop_glass(
         return scored
     if "style:airy-glass" in text and "style:native-glass" in text:
         return scored
-    if re.search(r"(?:轻盈|合成)的?\s*(?:毛|磨砂)?玻璃|\b(?:airy|synthesi[sz]ed)[ -](?:frosted )?glass\b", text):
+    if re.search(rf"{AIRY_GLASS_ZH}|\b(?:airy|synthesi[sz]ed)[ -](?:frosted )?glass\b", text):
         preferred = "style:airy-glass"
     elif re.search(r"(?<![a-z])(?:web|css|webview|html|browser)(?![a-z])|网页|浏览器", text):
         return scored
@@ -2089,7 +2092,7 @@ def route(
         if named_genre:
             genre, genre_hits = named_genre, [named_style.group()]
     df_en, df_zh = doc_frequencies(records)
-    glass_prompt, subjects = GLASS_SUBJECT.subn(" ", normalize_prompt(prompt))
+    glass_prompt, subjects = GLASS_SUBJECT.subn(r"\g<surface> ", normalize_prompt(prompt))
     glass_prompt, exclusions = NO_GLASS.subn(" ", glass_prompt)
     scored = [
         score_record(

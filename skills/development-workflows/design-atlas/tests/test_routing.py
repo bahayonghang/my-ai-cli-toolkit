@@ -91,6 +91,8 @@ class FixtureRoutingTests(RoutingBase):
             "桌面工作台不要使用 Mica Alt、Acrylic 和毛玻璃", "Windows 不要磨砂玻璃或亚克力",
             "Desktop inventory of glass cups", "GPUI catalog of glass vases",
             "GPUI inventory of glass jars", "Desktop sales of glass beads",
+            "GPUI 玻璃订单管理", "Windows 毛玻璃杯库存", "桌面玻璃商品卡片",
+            "GPUI 不使用毛玻璃订单卡片",
         ):
             with self.subTest(prompt=prompt):
                 result = self.route(prompt)
@@ -104,10 +106,15 @@ class FixtureRoutingTests(RoutingBase):
             "Windows without Mica Alt, use Acrylic", "GPUI 不想要合成玻璃，但保留原生毛玻璃",
             "Desktop inventory of glass cups with a frosted glass sidebar",
             "GPUI glass navigation", "Desktop frosted glass over the sales table",
+            "GPUI 使用毛玻璃订单卡片", "Tauri 使用磨砂玻璃库存面板",
         ):
             with self.subTest(prompt=prompt):
                 self.assertEqual(self.route(prompt)["picks"][0]["id"], "style:native-glass")
-        for prompt in ("GPUI 轻盈的毛玻璃", "Desktop airy frosted glass", "GPUI 不要 Mica，用轻盈玻璃"):
+        for prompt in (
+            "GPUI 轻盈的毛玻璃", "Desktop airy frosted glass", "GPUI 不要 Mica，用轻盈玻璃",
+            "Windows 使用轻盈毛玻璃商品卡片", "GPUI 使用合成玻璃订单面板",
+            "GPUI 使用轻盈的玻璃订单卡片", "GPUI 使用合成的 玻璃订单卡片",
+        ):
             with self.subTest(prompt=prompt):
                 self.assertEqual(self.route(prompt)["picks"][0]["id"], "style:airy-glass")
 
