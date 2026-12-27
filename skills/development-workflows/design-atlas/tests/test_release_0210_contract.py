@@ -225,6 +225,12 @@ class Release0210EntrypointContractTests(unittest.TestCase):
                 self.assertIn(token, limits_sec)
         self.assertNotIn("DA1`–`DA14", limits_sec)
 
+        # Keep the research receipt tied to its release. Current anchors live in the component baseline.
+        receipt = readme.split("## NSH ", 1)[1].split("\n## ", 1)[0]
+        for name in ("longbridge/nsh v0.11.0", "longbridge/gpui-kit", "v1.1.0",
+                     "tauri-apps/window-vibrancy", "v0.9.0"):
+            self.assertIn(name, receipt)
+
         for token in (
             "0.21.0",
             "ADR-0013",
@@ -235,13 +241,9 @@ class Release0210EntrypointContractTests(unittest.TestCase):
             "Context Economy",
             "translucent-contrast-below-aa",
             "ambiguous-hex-alpha",
-            "longbridge/nsh",
-            "v0.11.0",
             "5,538",
             "828",
             "794",
-            "longbridge/gpui-kit",
-            "v1.1.0",
             "23,855",
             "2.8K",
             "2.5K",
@@ -256,8 +258,6 @@ class Release0210EntrypointContractTests(unittest.TestCase):
             "ShintoKosei/nsh-miuix",
             "v0.2.1",
             "NOASSERTION",
-            "tauri-apps/window-vibrancy",
-            "v0.9.0",
             "1,048",
             "2026-12-24",
             "rating evidence unavailable",

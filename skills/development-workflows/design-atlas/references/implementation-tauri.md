@@ -10,6 +10,8 @@ Evidence grading follows the **Evidence Anchor** policy:
 
 `Last verified: <date> against <link>` marks when an OS, `window-vibrancy`, or Tauri API contract was checked.
 
+Check the Rust and JS locks independently against the [component baseline](../assets/upstream-versions.json). The v2 source example pairs `tauri 2.13.1` and `tauri-cli 2.13.1` (Rust 1.92+) with `@tauri-apps/api 2.13.0` and `@tauri-apps/cli 2.13.1`. Keep existing locks when an MSRV or plugin constraint blocks adoption. Check bridge calls, permissions and actual target WebViews before adopting a new combination. A driver or prerelease tag cannot establish core compatibility.
+
 Clean-room notice: no text, code, shaders, or configuration in this file comes from AGPL-3.0 repositories, `CC-BY-SA-4.0` repositories, or `NOASSERTION` third-party skill packages. Cross-platform desktop shell and **HyperGlass** architecture patterns are documented clean-room from MIT-licensed `rustyfiles` and `design-atlas` first-party contracts (`ADR-0001`, `ADR-0002`, `ADR-0013`); universal `WKWebView` / `WebView2` desktop host pitfalls in section 1 are clean-room rewritten with MIT attribution to `joeseesun/qiaomu-macos-dev` (MIT); upstream Rust backdrop APIs cite `tauri-apps/window-vibrancy` `v0.9.0` (Apache-2.0 OR MIT).
 
 ## 1. Scope and project layout
