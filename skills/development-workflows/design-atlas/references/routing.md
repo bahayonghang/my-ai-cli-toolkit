@@ -174,13 +174,15 @@ Picks
 
 - `kw`: sum of matched keywords. A keyword rare across routable entries is
   worth more (document frequency ≤ 2 → 3, ≤ 4 → 2, else 1). Matches only in
-  project text count half. For the glass clusters, ignore desktop project prose.
+  project text count half. For the glass clusters, ignore project prose.
   Combine an affirmative glass request with an explicit desktop target or a
   verified desktop framework signal. Explicit airy glass wins that comparison.
   A qualified match has a two-point margin over competing style and theme
   keywords (such as menu) or the genre-only baseline. This rule skips BI and leaves Web requests on Web routes.
-  Remove negated glass phrases before scoring those clusters. When only a
-  refusal remains, omit those candidates.
+  Ignore mentions of glass products and negated materials, including lists
+  such as “no Mica or Acrylic”. Use “airy” to select synthesized glass only
+  when it describes that material. Omit glass candidates when the only
+  mention is a product or refusal.
 - `genre`: +2 when the entry's genre matches the inferred genre, −1 otherwise.
   Genre comes from words such as SaaS / API / 后台 (modern-minimal), AI /
   video / 语音 (atmospheric), kids / game / 儿童 (playful); editorial is the

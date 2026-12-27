@@ -8,8 +8,6 @@ import json
 from pathlib import Path
 import sys
 
-from design_doc import PROVENANCE_RE
-
 
 def material_preference(request: dict, contract: str | None) -> str:
     """Selection is an explicit choice. No prompt or catalog hit authorizes capture."""
@@ -104,6 +102,33 @@ def resolve_material(preference: str, host: dict, settings: dict) -> dict:
     return state(surface, reason)
 
 
+def check_choice(field: str, value: object, choices: tuple[str, ...]) -> None:
+    if value not in choices:
+        raise ValueError(f"{field} must be one of {', '.join(choices)}")
+
+
+def validate_surface(host: dict, settings: dict) -> None:
+    if not isinstance(host, dict) or not isinstance(settings, dict):
+        raise ValueError("host and settings must be supplied together as objects")
+    check_choice("host.stack", host.get("stack"), ("gpui", "tauri", "tauri-webview", "web", "appkit", "nsh"))
+    check_choice("host.os", host.get("os"), ("windows", "macos", "linux"))
+    check_choice("host.surface", host.get("surface"), ("main", "popup", "secondary"))
+    check_choice("host.mount", host.get("mount"), ("none", "same-hwnd", "verified"))
+    check_choice("host.capture_result", host.get("capture_result"), ("inactive", "ok", "failed", "revoked"))
+    version = host.get("version")
+    if "version" not in host or (version is not None and (type(version) is not int or version <= 0)):
+        raise ValueError("host.version must be a positive integer or null")
+    materials = host.get("materials")
+    if not isinstance(materials, list) or not all(isinstance(name, str) and name.strip() for name in materials):
+        raise ValueError("host.materials must be an array of nonempty material names")
+    for key in ("backdrop_ok", "capture_permission", "contrast_black"):
+        if not isinstance(host.get(key), bool):
+            raise ValueError(f"host.{key} must be a boolean")
+    for key in ("high_contrast", "system_reduce", "app_reduce", "oled", "reduce_motion"):
+        if not isinstance(settings.get(key), bool):
+            raise ValueError(f"settings.{key} must be a boolean")
+
+
 def main() -> None:
     example = 'Pass one JSON object on stdin. For a preference only, use {"request":{"selection":"auto"}}'
     parser = argparse.ArgumentParser(
@@ -113,15 +138,28 @@ def main() -> None:
     parser.add_argument("--design", type=Path, help="read existing DESIGN.md provenance")
     args = parser.parse_args()
     try:
-        data = json.load(sys.stdin)
+        data = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
         if not isinstance(data, dict):
             raise ValueError("expected one JSON object")
+        request = data.get("request")
+        if not isinstance(request, dict):
+            raise ValueError("request must be an object")
+        check_choice("request.selection", request.get("selection"), (
+            "auto", "system", "synthetic", "solid", "mica", "mica_alt", "acrylic",
+            "hyperglass", "liquid_glass", "vibrancy", "web-filter",
+        ))
+        if "prompt" in request and not isinstance(request["prompt"], str):
+            raise ValueError("request.prompt must be a string")
         contract = data.get("contract")
+        if contract is not None and (not isinstance(contract, str) or not contract.strip()):
+            raise ValueError("contract must be a nonempty string or null")
         if args.design:
-            match = PROVENANCE_RE.search(args.design.read_text(encoding="utf-8"))
-            contract = match.group(1) if match else "custom"
-        preference = material_preference(data["request"], contract)
-        if "host" in data:
+            from design_doc import verified_catalog_entry_id
+
+            contract = verified_catalog_entry_id(args.design.read_text(encoding="utf-8-sig")) or "custom"
+        preference = material_preference(request, contract)
+        if "host" in data or "settings" in data:
+            validate_surface(data.get("host"), data.get("settings"))
             print(json.dumps(resolve_material(preference, data["host"], data["settings"])))
         else:
             print(json.dumps({"preference": preference}))
@@ -130,4 +168,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    sys.dont_write_bytecode = True
     main()

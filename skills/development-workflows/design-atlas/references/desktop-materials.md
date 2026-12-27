@@ -51,6 +51,21 @@ Open the [offline glass preview](../assets/reference/native-glass/index.html) di
 To check an ordinary preference only, send `{"request":{"selection":"auto"}}` on stdin.
 The reply `{"preference":"system"}` leaves support and effective pixels unverified.
 
+Send UTF-8 JSON (an initial BOM is optional). Invalid input exits with code 2, explains the problem on stderr and emits no decision. Successful calls exit with code 0.
+
+- `request.selection` accepts `auto`, `system`, `synthetic`, `solid`, `mica`, `mica_alt`, `acrylic`, `hyperglass`, `liquid_glass`, `vibrancy` or `web-filter`. Optional `request.prompt` is text. Supply a known contract ID as `contract` or use `null` for no contract.
+- `--design` takes precedence over `contract`. With `auto`, the resolver recognizes one verified catalog marker in the document body. Code examples are ignored. Missing, stale or conflicting provenance yields `preserve`.
+- For a full decision, supply both `host` and `settings`. Use the [decision rows](../tests/fixtures/material-decisions.json) as complete inputs. The resolver ignores their expected outputs.
+
+| Required fields | Accepted values |
+| --- | --- |
+| `host.stack`, `host.os` | Stack is `gpui`, `tauri`, `tauri-webview`, `web`, `appkit` or `nsh`. OS is `windows`, `macos` or `linux`. |
+| `host.version`, `host.surface` | Positive integer Windows build or OS major version, or `null` if unknown. Surface is `main`, `popup` or `secondary`. |
+| `host.materials` | Array of nonempty strings naming supported materials. Use `[]` for none. Only exact names match. |
+| `host.mount`, `host.capture_result` | Mount is `none`, `same-hwnd` or `verified`. Capture result is `inactive`, `ok`, `failed` or `revoked`. |
+| `host.backdrop_ok`, `host.capture_permission`, `host.contrast_black` | JSON booleans |
+| `settings.high_contrast`, `settings.system_reduce`, `settings.app_reduce`, `settings.oled`, `settings.reduce_motion` | JSON booleans |
+
 ### Unconditional override precedence (evaluated first)
 
 Each match forces opaque `Solid` (`alpha == 1.0`) across the main window, toolbars, popups and dialogs, disabling **System Backdrop**, **HyperGlass**, **Optical Lens** and **Liquid Control**.
