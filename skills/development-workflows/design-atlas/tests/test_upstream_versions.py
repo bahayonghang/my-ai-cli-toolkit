@@ -66,6 +66,54 @@ class UpstreamVersionTests(unittest.TestCase):
                         load_manifest(sample)
         self.assertEqual(load_manifest(), original)
 
+    def test_sources_and_aliases_must_match_their_component_and_workspace(self):
+        baseline = BASELINE.read_text(encoding="utf-8")
+        tauri = "https://github.com/tauri-apps/tauri/blob"
+        gpui = "https://github.com/zed-industries/gpui/blob"
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "sample.json"
+            for key, changes in (
+                ("animate-ui", {"source": "https://github.com/imskyleen/animate-ui/releases/tag/v2.4.5"}),
+                ("animate-ui", {"head_at_check": 42}),
+                ("motion-primitives", {"path": "other"}),
+                ("tauri-cli", {"source": f"{tauri}/tauri-v2.13.1/crates/tauri/Cargo.toml"}),
+                ("tauri-js-api", {"identity": f"{tauri}/tauri-driver-v3/packages/api/package.json"}),
+                ("gpui", {"identity": f"{gpui}/v0.2.2/crates/gpui/Cargo.toml"}),
+                ("gpui", {"identity": f"{gpui}/{'a' * 40}/crates/gpui/Cargo.toml"}),
+                ("gpui-fast-web", {"source_package": "gpui_platform"}),
+                ("gpui-fast", {"source_version": 42}),
+                ("gpui-fast", {"packaging": "https://github.com/longbridge/gpui-fast/blob/v0.1.23/script/prepare-release.ts"}),
+                ("gpui-pre-macros", {"source": "https://github.com/longbridge/gpui-kit/blob/v1.0.0/Cargo.toml"}),
+                ("gpui-pre-macros", {"path": "crates/macros",
+                                     "identity": "https://github.com/zed-industries/zed/blob/HEAD/crates/macros/Cargo.toml"}),
+                ("img-fx", {"published_repository": "Jakubantalik/Libraries.dev"}),
+                ("img-fx", {"identity": "https://github.com/Jakubantalik/Libraries.dev/blob/HEAD/packages/img-fx/package.json"}),
+                ("motion", {"source_id": "libraries-dev"}),
+                ("motion", {"published_repository": "motiondivision/motion-extra"}),
+                ("motion", {"path": None, "path_reason": "n/a", "identity": "https://crates.io/crates/motion/15.0.3"}),
+            ):
+                with self.subTest(component=key, changes=changes):
+                    data = json.loads(baseline)
+                    next(r for r in data["components"] if r["id"] == key).update(changes)
+                    path.write_text(json.dumps(data), encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        load_manifest(path)
+
+    def test_substituting_a_sibling_package_in_every_path_is_not_a_valid_identity(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "sample.json"
+            for key, sibling in (("gpui", "crates/shaders"), ("tauri", "crates/tauri-cli"),
+                                 ("tauri-js-api", "packages/cli"), ("motion", "packages/framer-motion")):
+                with self.subTest(component=key):
+                    data = json.loads(BASELINE.read_text(encoding="utf-8"))
+                    row = next(r for r in data["components"] if r["id"] == key)
+                    for field in ("identity", "source"):
+                        row[field] = row[field].replace(row["path"], sibling)
+                    row["path"] = sibling
+                    path.write_text(json.dumps(data), encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        load_manifest(path)
+
     def test_native_shell_patch_keeps_the_registry_and_cli_identities_separate(self):
         baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
         components = {c["id"]: c for c in baseline["components"]}
@@ -78,6 +126,9 @@ class UpstreamVersionTests(unittest.TestCase):
             self.assertIn(f'Last verified: {row["verified_at"][:10]} against', guide)
         self.assertNotIn("nsh", [row.get("package") for row in components.values()])
         self.assertIn("Rust 1.97", guide)
+        motion = (ROOT / "references/motion-libraries.md").read_text(encoding="utf-8")
+        self.assertIn("[implementation-nsh.md](implementation-nsh.md)", motion)
+        self.assertNotRegex(motion, r"longbridge/nsh v[0-9]")
 
     def test_engine_constraints_and_runs_do_not_follow_unrelated_releases(self):
         baseline = json.loads(BASELINE.read_text(encoding="utf-8"))

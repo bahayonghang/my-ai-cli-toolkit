@@ -16,6 +16,7 @@ BLOCK_NETWORK = """
 import runpy, sys
 def deny(event, args):
     if event.startswith("socket."):
+        print("socket attempted", file=sys.stderr)
         raise OSError("blocked for offline verification")
 sys.addaudithook(deny)
 sys.argv = sys.argv[1:]
@@ -136,6 +137,24 @@ class UpstreamCheckTests(unittest.TestCase):
         result = self.invoke("--live", code=2)
         self.assertFalse(result.stdout)
         self.assertIn(b"manifest", result.stderr)
+
+    def test_source_drift_stops_live_checks_before_any_query(self):
+        path = self.pack / MANIFEST
+        original = path.read_text(encoding="utf-8")
+        for key, changes in (
+            ("tauri", {"source": "https://github.com/tauri-apps/tauri/releases/tag/tauri-driver-v3.0.0-alpha.1"}),
+            ("gpui", {"source": "https://github.com/zed-industries/gpui/blob/v0.2.2/Cargo.toml"}),
+            ("motion-primitives", {"reference": "a" * 40, "upstream": "a" * 40}),
+            ("img-fx", {"published_repository": 42}),
+        ):
+            with self.subTest(component=key):
+                data = json.loads(original)
+                next(r for r in data["components"] if r["id"] == key).update(changes)
+                path.write_text(json.dumps(data), encoding="utf-8")
+                result = self.invoke("--live", code=2)
+                self.assertFalse(result.stdout)
+                self.assertIn(b"manifest", result.stderr)
+                self.assertNotIn(b"socket attempted", result.stderr)
 
     def test_live_never_uses_offline_responses_when_disconnected(self):
         result = self.invoke("--live", code=1)

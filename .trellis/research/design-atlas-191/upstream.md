@@ -2,19 +2,19 @@
 
 [研究结论](prior-art-research.md) · [刷新基线 #202](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/202) · [只读追踪 #203](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/203)
 
-## 当前结论
+## 研究时点与当前依据
 
-2026-12-27 查询官方发布、Git 标签、包注册表与项目源码，核对 0.22.0 当前引用。以下属于上游元数据或源码证据，没有安装这些候选版本或实跑它们。**应优先复核 Native Shell 0.11.1**。其余项目须按组件判断。正式版本、主分支代码、用户项目实际锁定的依赖与历史实测是四种不同的事实。
+以下记录 2026-12-27 对 `53fc6145`（0.22.0）的核查。该提交引用的 Native Shell 0.11.0 是历史值。#202 已在 [Native Shell 指南](../../../skills/development-workflows/design-atlas/references/implementation-nsh.md) 更新至 0.11.1。各组件的现行引用与核查时间以[版本清单](../../../skills/development-workflows/design-atlas/assets/upstream-versions.json)为准。上游元数据和源码核查不能替代用户项目锁定值或宿主实测。
 
-用户确认的 1.0 规划支持手动刷新和每月一次只读查新。大版本先评估，普通使用和常规 CI 不依赖查新网络。本轮未开启定时任务，也未改技能版本或依赖。
+手动与月度只读查新的配置、实查记录与上线状态见 [#203 报告](../../../skills/development-workflows/design-atlas/reports/203.md)。普通使用和常规 CI 不依赖查新网络。
 
 ## 原生桌面
 
-| 对象 | Atlas 当前引用 | 核查日的稳定来源 | 具体判断 |
+| 对象 | `53fc6145` 历史引用 | 核查日的稳定来源 | 具体判断 |
 | --- | --- | --- | --- |
 | GPUI | 0.3.0，531fd5df | [v0.3.0 Git 标签](https://github.com/zed-industries/gpui/tree/v0.3.0) · [gpui 0.3.0](https://crates.io/crates/gpui/0.3.0) | 12 月 9 日。平台、Windows、Apple、Web、D3D11 等拆分组件需配套确认。仓库最新发布可能是着色器。[主分支样本](https://github.com/zed-industries/gpui/commit/dae5f99965b8da7f845223060411f6ad9058de72) 版本文字相同但提交不同，不能继承实跑证据。 |
 | gpui-kit | 1.1.0 | [v1.1.0](https://github.com/longbridge/gpui-kit/releases/tag/v1.1.0) · [约束](https://github.com/longbridge/gpui-kit/blob/v1.1.0/Cargo.toml) | 12 月 21 日。gpui-component、gpui-base 与套件同版。核对精确 GPUI 0.3.0、可选 gpui-fast 0.1.24 和宏别名 gpui-pre-macros 0.3.16。后两者为组合的依赖约束。 |
-| Native Shell | 0.11.0 | [v0.11.1](https://github.com/longbridge/nsh/releases/tag/v0.11.1) · [nsh-core](https://crates.io/crates/nsh-core/0.11.1) · [nsh-cli](https://crates.io/crates/nsh-cli/0.11.1) | 12 月 26 日修复版。上游称未增删 API，实施时复查桥接、示例和最低兼容条件。[同名 nsh](https://crates.io/crates/nsh/0.4.2) 属于其他项目。 |
+| Native Shell | 0.11.0 | [v0.11.1](https://github.com/longbridge/nsh/releases/tag/v0.11.1) · [nsh-core](https://crates.io/crates/nsh-core/0.11.1) · [nsh-cli](https://crates.io/crates/nsh-cli/0.11.1) | 12 月 26 日修复版。上游称未增删 API。适配约束与回退见 [Native Shell 指南](../../../skills/development-workflows/design-atlas/references/implementation-nsh.md)。[同名 nsh](https://crates.io/crates/nsh/0.4.2) 属于其他项目。 |
 | Tauri | v2 系列 | [核心 2.13.1](https://github.com/tauri-apps/tauri/releases/tag/tauri-v2.13.1) · [JS API 2.13.0](https://github.com/tauri-apps/tauri/releases/tag/%40tauri-apps/api-v2.13.0) · [CLI 2.13.1](https://registry.npmjs.org/@tauri-apps%2fcli/2.13.1) | 核心与 CLI 发布于 12 月 12 日，JS API 为 11 月 28 日。跟踪包级发布，排除 driver alpha。WebView 的滤镜能力还取决于宿主。 |
 | window-vibrancy | 0.9.0 | [正式版](https://github.com/tauri-apps/window-vibrancy/releases/tag/window-vibrancy-v0.9.0) · [crate](https://crates.io/crates/window-vibrancy/0.9.0) | 12 月 22 日。旧地址重定向时确认归属。一次调用成功不保证目标系统能显示预期材质。 |
 
@@ -51,4 +51,4 @@
 4. **验证后再采纳。** 复查相关 API、许可证与项目锁定范围，重跑受影响的示例和测试，再更新引用。无兼容路径时列出原因、保留版和回退方法。默认不自动写库、不改用户项目、不发外部消息。
 5. **证据分开。** 固定响应做离线回归，联网只核查公开元数据。手动实跑、定时配置校验和真正发生过的月度执行分别记录。常规使用和 CI 都不等待外部服务。
 
-实施时用以上反例验收。手动查询能正确区分 GPUI 着色器、Tauri driver、Native Shell 同名包和 Libraries.dev 未发布版本，且在断网时保留不确定性，才有资格据此刷新引用。
+用以上反例验收。手动查询能正确区分 GPUI 着色器、Tauri driver、Native Shell 同名包和 Libraries.dev 未发布版本，且在断网时保留不确定性，才有资格据此刷新引用。

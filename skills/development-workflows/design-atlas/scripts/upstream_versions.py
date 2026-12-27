@@ -10,6 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "assets/upstream-versions.json"
 VERSION = r"(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}"
+COMMIT = r"[0-9a-f]{40}"
+FAST_PACKAGES = {"gpui-fast": "gpui", "gpui-fast-platform": "gpui_platform", "gpui-fast-web": "gpui_platform_web"}
 DOCUMENTS = {"aceternity": "ui.aceternity.com/changelog", "shadcn-theming": "ui.shadcn.com/docs/theming"}
 
 
@@ -32,8 +34,10 @@ def _query(row: dict) -> dict:
     _require(re.fullmatch(r"[\w-]+/[\w.-]+", repo, re.ASCII), key)
     if kind in ("tag", "commit"):
         _require(row["ecosystem"] == "github", key)
+        _require(row["path"] == ("packages" if key == "libraries-dev" else "."), key)
         base = f"https://api.github.com/repos/{repo}"
         if kind == "tag":
+            _require(re.fullmatch(COMMIT, row["head_at_check"]), f"{key}: invalid branch head")
             return {"kind": kind, "url": base + "/releases?per_page=100", "prefix": "v"}
         return {"kind": kind, "url": base + "/commits?per_page=1"}
 
@@ -55,6 +59,75 @@ def _query(row: dict) -> dict:
     return query
 
 
+def _source(row: dict, rows: dict) -> str:
+    """Derive the evidence URL from the component and the owning release."""
+    key, query, reference = row["id"], row["query"], row["reference"]
+    kind = query["kind"]
+    if kind == "document":
+        return query["url"]
+    if kind == "npm":
+        return query["url"] + "/" + reference
+    base = "https://github.com/" + row["repository"]
+    if kind == "commit":
+        return f"{base}/commit/{reference}"
+    if kind == "tag":
+        return f'{base}/releases/tag/{query["prefix"]}{reference}'
+    # The Kit workspace owns the exact macro alias and optional Fast constraints.
+    if key == "gpui-pre-macros" or key in FAST_PACKAGES:
+        return rows["gpui-kit"]["source"]
+    if key in ("tauri", "tauri-cli"):
+        return f'{base}/blob/tauri-v{rows["tauri"]["reference"]}/{row["path"]}/Cargo.toml'
+    prefix = "window-vibrancy-" if key == "window-vibrancy" else ""
+    return f"{base}/blob/{prefix}v{reference}/Cargo.toml"
+
+
+def _npm_revision(row: dict, rows: dict) -> str:
+    key, repo = row["id"], row["repository"]
+    if "source_id" in row or repo == rows.get("libraries-dev", {}).get("repository"):
+        owner = rows[row["source_id"]]
+        _require(owner["query"]["kind"] == "commit" and owner["repository"] == repo, key)
+        _require(row["path"] == owner["path"] + "/" + row["package"], key)
+        _require(re.fullmatch(VERSION, row["source_version"]), key)
+        published = repo.split("/")[0] + "/" + key if key in ("img-fx", "metal-fx") else repo
+        _require(row["published_repository"] == published, f"{key}: wrong publication repository")
+        return owner["reference"]
+    _require(row.get("published_repository", repo) == repo, f"{key}: wrong publication repository")
+    if key in ("tauri-js-api", "tauri-js-cli"):
+        return "tauri-v" + rows["tauri"]["reference"]
+    return "v" + row["reference"] if key == "tailwind-v3" else "HEAD"
+
+
+def _validate_identity(row: dict, rows: dict, commits: dict) -> None:
+    key, repo, path = row["id"], row["repository"], row["path"]
+    name, version = row["package"], row["reference"]
+    if key == "gpui-pre-macros":
+        _require(path is None and row["identity"] == f"https://crates.io/crates/{name}/{version}", key)
+        return
+
+    base = f"https://github.com/{repo}/blob/"
+    filename = "Cargo.toml"
+    if row["ecosystem"] == "npm":
+        filename = "package.json"
+        revision = _npm_revision(row, rows)
+        expected_path = "." if key in ("gsap", "three", "tailwind-v3") else "packages/" + name.split("/")[-1]
+    elif key in FAST_PACKAGES:
+        revision = "v" + version
+        _require(row["source_package"] == FAST_PACKAGES[key], key)
+        expected_path = "crates/" + row["source_package"]
+        _require(re.fullmatch(VERSION, row["source_version"]), key)
+        _require(row["packaging"] == f"{base}{revision}/script/prepare-release.ts", key)
+    else:
+        # Cargo packages from the same workspace release share a pinned commit.
+        revision = row["identity"].removeprefix(base).partition("/")[0]
+        _require(re.fullmatch(COMMIT, revision), f"{key}: invalid commit")
+        _require(commits.setdefault((repo, version), revision) == revision, f"{key}: mixed workspace revisions")
+        directory = {"gpui_sum_tree": "sum_tree", "gpui-kit-assets": "assets"}.get(name, name.removeprefix("gpui-"))
+        expected_path = "." if key == "window-vibrancy" else "crates/" + directory
+    _require(path == expected_path, f"{key}: wrong package directory")
+    folder = "" if path == "." else path + "/"
+    _require(row["identity"] == f"{base}{revision}/{folder}{filename}", f"{key}: wrong manifest")
+
+
 def _validate_row(row: dict, checked_on: date, rows: dict, runs: dict) -> None:
     key = row["id"]
     _require(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key), "invalid component ID")
@@ -65,7 +138,7 @@ def _validate_row(row: dict, checked_on: date, rows: dict, runs: dict) -> None:
     _require(all(run in runs for run in row["runs"]), f"{key}: unknown historical run")
 
     kind, reference, upstream = row["query"]["kind"], row["reference"], row["upstream"]
-    pattern = {"commit": r"[0-9a-f]{40}", "document": r"[0-9a-f]{64}"}.get(kind, VERSION)
+    pattern = {"commit": COMMIT, "document": r"[0-9a-f]{64}"}.get(kind, VERSION)
     _require(re.fullmatch(pattern, reference) and re.fullmatch(pattern, upstream), f"{key}: invalid value")
     expected = {"review"} if pattern != VERSION else {"^" + reference, "=" + reference}
     _require(row["compatibility"] in expected, f"{key}: invalid constraint")
@@ -76,29 +149,7 @@ def _validate_row(row: dict, checked_on: date, rows: dict, runs: dict) -> None:
     _require(verified <= checked_on, f"{key}: future timestamp")
     _require(verified == checked_on or _text(row.get("pending_reason")), f"{key}: stale verification")
 
-    source, repo = row["source"], row["repository"]
-    if kind in ("npm", "cargo"):
-        if row["path"] is None:
-            _require(row["identity"] == f'https://crates.io/crates/{row["package"]}/{reference}', key)
-        else:
-            folder = "" if row["path"] == "." else row["path"] + "/"
-            filename = "Cargo.toml" if kind == "cargo" else "package.json"
-            prefix = re.escape(f"https://github.com/{repo}/blob/")
-            manifest = re.escape("/" + folder + filename)
-            _require(re.fullmatch(prefix + r"[\w.-]+" + manifest, row["identity"]), f"{key}: wrong manifest")
-    if kind == "npm":
-        _require(source == row["query"]["url"] + "/" + reference, f"{key}: wrong publication")
-        if "source_id" in row:
-            owner = rows[row["source_id"]]
-            _require(owner["repository"] == repo and row["path"] == owner["path"] + "/" + row["package"], key)
-            _require(re.fullmatch(VERSION, row["source_version"]), key)
-    elif kind == "document":
-        _require(source == row["query"]["url"], key)
-    else:
-        # The Kit workspace owns the exact macro alias and optional Fast constraints.
-        if key in ("gpui-pre-macros", "gpui-fast", "gpui-fast-platform", "gpui-fast-web"):
-            repo = rows["gpui-kit"]["repository"]
-        _require(source.startswith(f"https://github.com/{repo}/"), f"{key}: wrong source")
+    _require(row["source"] == _source(row, rows), f"{key}: wrong source")
 
     _require(isinstance(row["references"], list) and row["references"], f"{key}: no references")
     for ref in row["references"]:
@@ -125,8 +176,11 @@ def load_manifest(path: Path = MANIFEST) -> dict:
             history = (ROOT / run["reference"]).read_text(encoding="utf-8")
             _require(run["date"] in history and all(v in history for v in run["versions"].values()),
                      "missing historical evidence")
+        commits = {}
         for row in components:
             _validate_row(row, checked_on, rows, data["runs"])
+            if row["ecosystem"] in ("npm", "cargo"):
+                _validate_identity(row, rows, commits)
         _require(isinstance(data["signals"], list) and data["signals"], "missing signal groups")
         for group in data["signals"]:
             _require(group["query"] is False and group["names"] and _text(group["reason"]), "invalid signal")
