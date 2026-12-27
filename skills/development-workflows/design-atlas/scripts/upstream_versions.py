@@ -60,25 +60,30 @@ def _query(row: dict) -> dict:
 
 
 def _source(row: dict, rows: dict) -> str:
-    """Derive the evidence URL from the component and the owning release."""
-    key, query, reference = row["id"], row["query"], row["reference"]
+    """Derive evidence for the last observed release independently of the adopted identity."""
+    key, query, upstream = row["id"], row["query"], row["upstream"]
     kind = query["kind"]
     if kind == "document":
         return query["url"]
     if kind == "npm":
-        return query["url"] + "/" + reference
+        return query["url"] + "/" + upstream
     base = "https://github.com/" + row["repository"]
     if kind == "commit":
-        return f"{base}/commit/{reference}"
+        return f"{base}/commit/{upstream}"
     if kind == "tag":
-        return f'{base}/releases/tag/{query["prefix"]}{reference}'
-    # The Kit workspace owns the exact macro alias and optional Fast constraints.
-    if key == "gpui-pre-macros" or key in FAST_PACKAGES:
-        return rows["gpui-kit"]["source"]
+        return f'{base}/releases/tag/{query["prefix"]}{upstream}'
+    # An adopted workspace constraint cannot establish a separately verified crate update.
+    kit_dependency = key == "gpui-pre-macros" or key in FAST_PACKAGES
+    if (kit_dependency or key == "tauri-cli") and upstream != row["reference"]:
+        return f'https://crates.io/crates/{row["package"]}/{upstream}'
+    if kit_dependency:
+        kit = rows["gpui-kit"]
+        return f'https://github.com/{kit["repository"]}/blob/v{kit["reference"]}/Cargo.toml'
     if key in ("tauri", "tauri-cli"):
-        return f'{base}/blob/tauri-v{rows["tauri"]["reference"]}/{row["path"]}/Cargo.toml'
+        tag = upstream if key == "tauri" else rows["tauri"]["reference"]
+        return f'{base}/blob/tauri-v{tag}/{row["path"]}/Cargo.toml'
     prefix = "window-vibrancy-" if key == "window-vibrancy" else ""
-    return f"{base}/blob/{prefix}v{reference}/Cargo.toml"
+    return f"{base}/blob/{prefix}v{upstream}/Cargo.toml"
 
 
 def _npm_revision(row: dict, rows: dict) -> str:
@@ -144,7 +149,8 @@ def _validate_row(row: dict, checked_on: date, rows: dict, runs: dict) -> None:
     _require(row["compatibility"] in expected, f"{key}: invalid constraint")
     _require(reference == upstream or _text(row.get("deferred_reason")), f"{key}: stale reference")
     if "major" in row["query"]:
-        _require(reference.startswith(str(row["query"]["major"]) + "."), f"{key}: wrong major")
+        prefix = str(row["query"]["major"]) + "."
+        _require(reference.startswith(prefix) and upstream.startswith(prefix), f"{key}: wrong major")
     verified = datetime.strptime(row["verified_at"], "%Y-%m-%dT%H:%M:%SZ").date()
     _require(verified <= checked_on, f"{key}: future timestamp")
     _require(verified == checked_on or _text(row.get("pending_reason")), f"{key}: stale verification")

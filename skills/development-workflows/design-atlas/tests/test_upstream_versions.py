@@ -66,6 +66,43 @@ class UpstreamVersionTests(unittest.TestCase):
                         load_manifest(sample)
         self.assertEqual(load_manifest(), original)
 
+    def test_deferred_upgrade_requires_new_evidence_but_keeps_the_adopted_identity(self):
+        baseline = BASELINE.read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "sample.json"
+            for key, upstream, source in (
+                ("gpui", "0.4.0", "https://github.com/zed-industries/gpui/blob/v0.4.0/Cargo.toml"),
+                ("tauri", "2.14.0", "https://github.com/tauri-apps/tauri/blob/tauri-v2.14.0/crates/tauri/Cargo.toml"),
+                ("gpui-kit", "1.2.0", "https://github.com/longbridge/gpui-kit/blob/v1.2.0/Cargo.toml"),
+                ("gpui-fast", "0.1.25", "https://crates.io/crates/gpui-fast/0.1.25"),
+                ("gpui-pre-macros", "0.3.17", "https://crates.io/crates/gpui-pre-macros/0.3.17"),
+                ("tauri-cli", "2.13.2", "https://crates.io/crates/tauri-cli/2.13.2"),
+                ("tailwind-v3", "3.4.20", "https://registry.npmjs.org/tailwindcss/3.4.20"),
+                ("animate-ui", "2.5.0", "https://github.com/imskyleen/animate-ui/releases/tag/v2.5.0"),
+                ("libraries-dev", "a" * 40, "https://github.com/Jakubantalik/Libraries.dev/commit/" + "a" * 40),
+            ):
+                with self.subTest(component=key):
+                    data = json.loads(baseline)
+                    row = next(r for r in data["components"] if r["id"] == key)
+                    row.update(upstream=upstream, deferred_reason="Await compatibility review.")
+                    path.write_text(json.dumps(data), encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        load_manifest(path)
+                    row["source"] = source
+                    path.write_text(json.dumps(data), encoding="utf-8")
+                    self.assertEqual(load_manifest(path), data)
+
+    def test_deferred_version_cannot_cross_the_queried_tailwind_release_line(self):
+        data = load_manifest()
+        row = next(r for r in data["components"] if r["id"] == "tailwind-v3")
+        row.update(upstream="4.0.0", source="https://registry.npmjs.org/tailwindcss/4.0.0",
+                   deferred_reason="Await migration.")
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "sample.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_manifest(path)
+
     def test_sources_and_aliases_must_match_their_component_and_workspace(self):
         baseline = BASELINE.read_text(encoding="utf-8")
         tauri = "https://github.com/tauri-apps/tauri/blob"
