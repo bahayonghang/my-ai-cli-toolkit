@@ -93,6 +93,28 @@ When narrow containers cause text overflow, respect the priority chain in [desig
 - **Do:** Skip directly to parent column reduction for Keep-list copy, floor-bound text, or whole-component tightness; apply shorten → one-step-down → reflow only on non-protected slots with headroom; confine ellipsis + `min-inline-size: 0` to recoverable identifiers; separate stacked labels and descriptions via weight and ink contrast.
 - **Don't:** Truncate error messages, pricing disclaimers, or status explanations with `text-overflow: ellipsis`, shorten legal/Keep-list text to squeeze a 4-column card row, or drop stacked card descriptions to `11px` grey text.
 
+### Distinguishing similar identifiers
+
+When two rows look identical, compare the original strings and the rendered slots. Keep the full amount, sign, currency, unit and decision status visible. Give them a separate row if necessary. Let the identifier track shrink before sacrificing an action or its focus ring.
+
+- Measure the **full** label in the space available without a disclosure control. On Web compare its intrinsic width with the usable inline size after fonts settle. Recheck on resize, zoom, data or language changes. Measuring an already shortened label or reserving a permanent button can make the result oscillate or stick. If everything fits, show it unchanged and remove redundant hints and tab stops.
+- On real overflow, preserve the distinguishing **tail** of same-prefix filenames, including the part before a shared extension. For a serial, retain the head and check digits at the end. Elide only a shared middle at grapheme boundaries. If the remaining values still collide, widen or reflow. Use one accessible name from the full source. Offer selectable, exact text via keyboard and touch, e.g. a labelled disclosure with focus return. Hover alone leaves both paths stranded. Respect existing masking and copy permissions.
+- For an indivisible value wider than its own row, allow local keyboard and touch scrolling. Hint only at a side with more content. Compare the two content edges against the clip after scrolling, resizing and changing direction, including RTL. At the start show only the far cue, in the middle both, at the end only the near cue, and when it fits neither. Keep cues outside text and hit areas. Native scrolling without decoration is a safe fallback.
+
+### Moving click targets
+
+When the next action slides away during an update, fix the viewport, scroll offset, locale and row identity. Record its rectangle and a point just inside the vulnerable edge. Change **one state at a time**, then combine them. Compare the bounds during and after each change. Hit-test and activate at the original point with a safe sample action, verify the same command on the same row and check keyboard focus. A page-wide layout score can miss a wrong click.
+
+| Trigger | Smallest local reservation |
+| --- | --- |
+| Media decodes or async data arrives | Match placeholder and final image aspect ratio, text tracks and insets. Preserve the slot on error. |
+| Busy label or bold selection pushes a neighbour | Size for the wider translated state including spinner and real weight. Keep one accessible label. An existing selection tint can avoid changing metrics. |
+| Inline validation moves the actions | Reserve room for the expected wrapped message. Longer errors must still grow in flow. Move the action group above unpredictable detail if needed. |
+| Font swaps or a scrollbar appears | Compare actual fallback and loaded line boxes. Match metrics or reserve the larger extent. Use a stable gutter for classic scrollbars where supported, skip extra padding for overlays. |
+| A price crosses a digit boundary | Measure the widest formatted sample including sign, separators and decimals. Tabular figures equalize individual digits only. Align the value to the end of a reserved track. |
+
+Avoid freezing every row to the tallest possible translation. If the targets already hold, keep the fluid layout. Test the smallest supported width, text zoom, light and dark. For Web and Tauri WebView inspect client rectangles and hit targets within the document. Verify window changes separately in Tauri. For GPUI use shaped text and hit bounds, for AppKit use the control's fitting size and hit test, and for Native Shell check the active renderer's layout and input path. Without reliable measurement prefer natural flow, full rows and native scrolling. Record untested hosts separately.
+
 ## 5. CJK Mixed-Script Typography & Orphan-Unit Binding
 
 Mixed Chinese/English product UI fails most visibly at narrow widths when a numeral detaches from its currency or unit—for example, `"蓝牙耳机 Pro X2 限时 299 元"` narrowing from `390px` to `320px` and dropping `"元"` alone onto the next line.
@@ -117,6 +139,12 @@ Mixed Chinese/English product UI fails most visibly at narrow widths when a nume
 
 - **Do:** Bind numerals with short units/currencies locally (`299 元`, `10 kg`) via **Orphan-Unit Binding**, use `28–40` full-width characters and `1.6–1.8` line-height for Chinese long-form reading, declare `lang`/`dir` and wrap mixed inserts in `<bdi>`, and test `390px` → `320px` line breaks.
 - **Don't:** Set global `word-break: keep-all`, type manual spaces around Latin tokens in Chinese copy, insert hardcoded `<br>` tags to patch orphans, or apply `text-wrap: balance` to long multi-line paragraphs.
+
+### Mixed-script line breaks
+
+Narrow a short heading and a paragraph using the actual locale, fonts and type scale. Check that a closing mark such as `，` does not start a line and that `《` does not end one. Try language-aware line breaking (e.g. `line-break: strict` for Chinese when needed). Keep ordinary native wrapping when optional balancing or punctuation controls are unavailable. Recheck the long translation at text zoom.
+
+Compare the baseline of Latin digits, Han text and the unit after fallback and final fonts load. Prefer a shared text baseline over centring separate boxes. Use tabular figures for changing values if the face supplies them. Otherwise reserve the measured width and retain the project's face. Keep `INV-27-A9`, `−¥1,000.00` and `sum(x)` intact. Wrap around each token, never force breaks inside it. For exact copy, bind visually with a local nonwrapping span and leave source characters, spacing and direction intact. Verify the selectable value against the original.
 
 ## 6. Typeface Selection, Pairing, `<= 200 KB` Web Font Budget & Commercial Licensing
 

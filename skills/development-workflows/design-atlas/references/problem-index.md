@@ -26,7 +26,9 @@ Replay at x=164 toward the last row. The predicted result is an open parent and 
 
 ## Typography and layout
 
-**排版与布局** · Mixed-script filenames collide or prices clip → [typography](typography-system.md). Crowded groups → [spacing](spacing-gestalt.md). Competing metrics → [hierarchy](information-hierarchy.md). A collapsing workbench rail loses selection → [sidebar architecture](sidebar-architecture.md). If only contrast fails, continue to [visual effects](#visual-effects).
+**排版与布局** · 混排断行、单位落单 / [mixed-script line breaks](typography-system.md#mixed-script-line-breaks) · 文件名难辨、金额被截 / [similar identifiers and clipped prices](typography-system.md#distinguishing-similar-identifiers) · 加载后点错行 / [moving click targets](typography-system.md#moving-click-targets) · 密表扫读困难 / [dense records](information-hierarchy.md#dense-records).
+
+For group spacing use [spacing](spacing-gestalt.md). Competing metrics → [hierarchy](information-hierarchy.md). A collapsing workbench rail loses selection → [sidebar architecture](sidebar-architecture.md). If only contrast fails, continue to [visual effects](#visual-effects).
 
 ## Visual effects
 

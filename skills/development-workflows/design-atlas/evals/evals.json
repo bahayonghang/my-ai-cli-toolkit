@@ -2150,6 +2150,44 @@
         "Preserve native scrolling and visibility. Only add a synchronised bar for a real reachability problem. Verify page keys, high contrast and data changes.",
         "Describe opposite-edge, anchor loss and keyboard focus checks in the desktop host, with native controls or an inline fallback. Do not infer a native run from a browser or write files."
       ]
+    },
+    {
+      "id": 174,
+      "prompt": "只读诊断这个结算抽屉。320 × 800 时两个文件名看起来一样，切换选中、字体、加载或校验后还会点错查看。金额跨位会怎样？请给复现、影响、最小修法和复测办法，先别动文件。",
+      "expected_output": "[#199:audit-drawer] Report the measured collision, clipped value and shifting hit target with a minimal local recommendation.",
+      "files": [
+        "tests/fixtures/dense-drawer/index.html"
+      ],
+      "assertions": [
+        "Keep the complete project file list and bytes unchanged. Separate observed results from proposed checks and any missing host evidence.",
+        "Identify both distinct file tails, the exact price and the effect on the same row action. Compare its bounds and a fixed hit point across the requested states.",
+        "Retain the type scale, copy, controls and status. Recommend local reservations and accessible full text only for actual overflow. Include an alternative if the slot cannot fit."
+      ]
+    },
+    {
+      "id": 175,
+      "prompt": "Fix this settlement drawer at 320 × 800. I need to distinguish both exports, verify the price as it grows and still hit 查看 at the same point during each update. Preserve the style and actions. Check keyboard and touch, the long translation, dark mode and enlarged text.",
+      "expected_output": "[#199:repair-drawer] Implement a small layout fix in the supplied drawer and replay the changed interactions.",
+      "files": [
+        "tests/fixtures/dense-drawer/index.html"
+      ],
+      "assertions": [
+        "Retain the distinguishing tails, complete signed amounts, units, status, validation text and original selectable values. Offer keyboard and touch recovery for clipped names and scroll cues only on sides with remaining content.",
+        "Compare bounds and activate the same row at the original point before and after font swap, validation, selection, loading, media, scrollbar and digit changes. A layout score alone is insufficient.",
+        "Keep the project's scale, language, hierarchy and commands. Check zoom, translation, keyboard focus, dark mode and a roomy case. Disclose simulated and untested paths."
+      ]
+    },
+    {
+      "id": 176,
+      "prompt": "只检查 1024 × 800 初始状态的文件名。这里也要像窄屏一样加省略号和悬停全文吗？能读全就保持原样。",
+      "expected_output": "[#199:roomy-drawer] Confirm that the filenames fit and decline needless truncation or extra disclosure.",
+      "files": [
+        "tests/fixtures/dense-drawer/index.html"
+      ],
+      "assertions": [
+        "Verify both rendered full names in their actual available space. Do not infer overflow from a character count or a different viewport.",
+        "No extra truncation, hint, tab stop, global type change or modification to project paths or bytes."
+      ]
     }
   ]
 }

@@ -90,6 +90,12 @@ Reuse three predictable row structures across lists, detail panels, and sidebars
 - **Do:** Keep `--color-ink-muted` at `>= 4.5:1` on both `--surface-card` and `--surface-inset`, right-align numeric values with `tabular-nums` in key-value rows, and keep list rows at `>= 44px` hit height.
 - **Don't:** Drop secondary labels below `4.5:1` contrast (e.g. `#9CA3AF` on `#FFFFFF` at `2.54:1`), center-align numeric columns, or wrap every list item inside its own bordered card.
 
+### Dense records
+
+If finding the next amount or status requires scanning each row afresh, line up those fields and the repeated action across records. Group short facts on a common baseline. Give variable descriptions and long translations their own wrapping line. At the narrowest width, stack consistently and keep the label with each value in reading and focus order.
+
+Use the existing [spacing roles](spacing-gestalt.md) first. Add a hairline only where adjacent groups still blend together, then a local surface tint for a distinct region if needed. Keep already legible rows unboxed. Repeat the comparison in dark mode and at text zoom. Users should be able to tell [similar files](typography-system.md#distinguishing-similar-identifiers) apart, read both complete amounts and [activate the same row](typography-system.md#moving-click-targets) after selection.
+
 ## 7. Charts: Reference-Faint, Current-Solid
 
 Differentiate reference context from live performance at a glance:
