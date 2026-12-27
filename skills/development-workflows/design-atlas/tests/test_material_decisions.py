@@ -29,6 +29,21 @@ class MaterialDecisions(unittest.TestCase):
     def setUpClass(cls):
         cls.rows = json.loads(MATRIX.read_text(encoding="utf-8"))
 
+    def test_offline_resolver_teaches_the_preference_input(self):
+        command = [sys.executable, "-B", str(SCRIPTS / "materials.py")]
+        help_text = subprocess.check_output([*command, "--help"], text=True)
+        example = '{"request":{"selection":"auto"}}'
+        self.assertIn(example, help_text)
+        self.assertIn("stdin", help_text)
+        for malformed in ("", "{}", '{"request":"frosted glass"}'):
+            with self.subTest(malformed=malformed):
+                result = subprocess.run(command, text=True, input=malformed, capture_output=True)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, "")
+                self.assertIn(example, result.stderr)
+        preference = subprocess.check_output(command, input=example, text=True)
+        self.assertEqual(json.loads(preference), {"preference": "system"})
+
     def test_material_adapters_share_decision_and_final_opacity(self):
         refs = SCRIPTS.parent / "references"
         owner = (refs / "desktop-materials.md").read_text(encoding="utf-8")

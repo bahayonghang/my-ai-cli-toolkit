@@ -48,6 +48,9 @@ The offline [resolver](../scripts/materials.py) implements this decision. Pass o
 
 Open the [offline glass preview](../assets/reference/native-glass/index.html) directly to compare the saved preference with the material and reason on screen. Select HyperGlass explicitly to try the optical controls. Switch on Reduce Transparency, then release it and check the retained values. The [browser replay](../reports/194.md) covers the same decision rows and contrast samples. It models a hypothetical host with a local illustration and cannot verify native composition, capture or permissions.
 
+To check an ordinary preference only, send `{"request":{"selection":"auto"}}` on stdin.
+The reply `{"preference":"system"}` leaves support and effective pixels unverified.
+
 ### Unconditional override precedence (evaluated first)
 
 Each match forces opaque `Solid` (`alpha == 1.0`) across the main window, toolbars, popups and dialogs, disabling **System Backdrop**, **HyperGlass**, **Optical Lens** and **Liquid Control**.

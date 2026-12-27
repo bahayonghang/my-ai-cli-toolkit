@@ -105,7 +105,11 @@ def resolve_material(preference: str, host: dict, settings: dict) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    example = 'Pass one JSON object on stdin. For a preference only, use {"request":{"selection":"auto"}}'
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog=example + ". See references/desktop-materials.md for host and settings inputs.",
+    )
     parser.add_argument("--design", type=Path, help="read existing DESIGN.md provenance")
     args = parser.parse_args()
     try:
@@ -122,7 +126,7 @@ def main() -> None:
         else:
             print(json.dumps({"preference": preference}))
     except (ValueError, TypeError, KeyError, OSError) as error:
-        parser.error(str(error))
+        parser.error(f"{error}. {example}")
 
 
 if __name__ == "__main__":
