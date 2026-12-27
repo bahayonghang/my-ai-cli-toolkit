@@ -1,0 +1,27 @@
+name: Design Atlas upstreams
+
+"on":
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 1 * *'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Report public metadata
+        working-directory: skills/development-workflows/design-atlas
+        shell: bash
+        run: |
+          status=0
+          printf '```json\n' >> "$GITHUB_STEP_SUMMARY"
+          python scripts/check_upstreams.py --live >> "$GITHUB_STEP_SUMMARY" || status=$?
+          printf '```\n' >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
