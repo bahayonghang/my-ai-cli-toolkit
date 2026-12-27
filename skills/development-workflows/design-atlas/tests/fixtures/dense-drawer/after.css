@@ -1,0 +1,44 @@
+main { scrollbar-gutter: stable; container-type: inline-size }
+article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7em;
+  gap: 8px;
+  align-items: center;
+}
+.name, .error { grid-column: 1 / -1 }
+.row { display: contents }
+.facts { margin: 0; align-items: center; flex-wrap: wrap }
+.facts img, article + article .facts::before { width: 32px; height: 32px }
+.facts img:not([src]) { visibility: hidden }
+article + article .facts::before { content: "" }
+.price { text-align: end; max-width: none; overflow: visible }
+.view { justify-self: end; min-width: 4em }
+.export { justify-self: start; min-width: min(100%, 8em) }
+.error { order: 1; min-height: 1.5em }
+.name { display: flex; align-items: center; gap: 8px; overflow: visible }
+.name bdi { display: flex; min-width: 0 }
+.name .prefix { overflow: hidden; text-overflow: ellipsis }
+.name .tail, .name button { flex: none }
+dialog {
+  width: min(32rem, 92vw);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+dialog::backdrop { background: rgb(0 0 0 / 45%) }
+dialog bdi { display: block; overflow-wrap: anywhere; margin-block-end: 16px }
+.serial { position: relative }
+.serial::before, .serial::after {
+  position: absolute;
+  color: var(--accent);
+  font: bold 18px/1 Arial, sans-serif;
+  top: 8px;
+  pointer-events: none;
+}
+.serial.left::before { content: "‹"; left: -12px }
+.serial.right::after { content: "›"; right: -12px }
+@container (inline-size < 16em) {
+  article { grid-template-columns: minmax(0, 1fr) }
+  .view, .export { justify-self: stretch }
+}
