@@ -6,7 +6,9 @@ For diagnosis or lookup, write nothing. Give evidence and impact, separate the s
 
 ## Motion
 
-**动效** · A transition jumps on reversal, drag cancellation or rapid input. Start with [state motion and interruption](craft-polish.md#state-motion-and-interruption). Check real state and the final focused item before changing timing. For frequency, reduced motion, dependency choice or GPUI translation use [motion libraries](motion-libraries.md).
+**动效** · 切换跳动 / [abrupt reversal or bounce](craft-polish.md#state-motion-and-interruption) · 返回丢位置 / [list to detail](craft-polish.md#returning-to-a-list) · 拖动取消错位 / [drag cancellation](craft-polish.md#drag-target-and-cancellation) · 删除失败 / [delete and restore](craft-polish.md#deleting-an-item) · 滚动被锁 / [scroll-driven stories](craft-polish.md#scroll-driven-stories) · 数字回跳 / [stale or duplicated digits](craft-polish.md#changing-numbers).
+
+Check the last valid state and focus first. Consult [motion libraries](motion-libraries.md) for frequency, dependencies, reduced motion and GPUI translation.
 
 ## Interaction
 

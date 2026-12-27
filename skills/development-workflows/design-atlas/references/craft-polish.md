@@ -26,10 +26,33 @@ Record unselected mechanisms as `n/a — <reason>`; do not fill every recipe by 
 
 ### State motion and interruption
 
-- **Use / exclude:** Use motion to explain a real entry, exit, replacement, or repositioning. Keep static/immediate feedback when motion adds no information; no idle halo or repeated card choreography. DA6 owns restraint; gate 12 still requires an allowed waiver for bounce/overshoot.
-- **Tokens / states:** Map entry, exit, and reposition roles to existing duration/easing tokens. Record each trigger and end state. Animate only `transform` and `opacity`; layout and state changes may happen immediately. Never transition `all`. For a material change, crossfade existing decorative layers instead of animating blur or shadow values.
-- **Interruption / access:** Reverse or retarget from the current presentation rather than replay from zero. Cancel stale timers/listeners; rapid open-close-open must end open with one active layer. Keep semantic state and focus in step with the actual usable control. Do not animate focus-ring appearance or trap keyboard input until an animation ends. Hover feedback needs a focus/touch equivalent.
-- **Fallback / verify:** Reduced motion reaches the same functional end state immediately, without a travel path or overshoot. Test interrupted transitions, cancellation, keyboard activation, touch, narrow layout and reduced motion; screenshots alone cannot prove any of these.
+Before changing a curve, trace one failing action. Record trigger and input, frequency, start → target, which object persists, cancellation and the expected last valid state. Use the existing [Motion Inventory](design-modules.md) when mounted. Apply the [Motion Frequency Gate](motion-libraries.md#3-motion-frequency-gate-frequency--purpose-filter) first. Keep frequent commands direct, with zero motion at `100+/day`. Leave a working instant change alone unless users lose track of an object.
+
+| Purpose | Smallest change within the budget |
+| --- | --- |
+| Explain an arrival or departure | Decelerate into the destination (ease-out). Ease in on exit as the object clears the view. Keep the trigger, distance and endpoint when tuning rhythm. Large surfaces settle without bounce. |
+| Show the same object moving between two visible positions | Ease in and out in either direction. Reverse from the current presentation, with only the remaining distance to cover. Skip the path when identity is uncertain. |
+| Settle after direct manipulation | Follow the pointer directly. Only on release, a short critically damped spring can carry velocity into a valid target. Use an instant marker if velocity is unreliable. Gate 12 still requires an allowed waiver for bounce or overshoot. |
+
+Use existing duration and easing tokens. Animate only `transform` and `opacity`, never `all`. For material changes crossfade decorative layers. Keep focus rings immediate and provide keyboard and touch equivalents. DA6 still owns restraint. Avoid idle loops and staggered waits across a list.
+
+Update state, accessibility, hit testing and focus with the action. An exiting visual copy must be inert, inaccessible and unselectable. On reversal, cancel the old animation and discard stale completions by object and operation. Never make a command wait for an end event. On hide, unmount or a switch to reduced motion, cancel pending gestures, timers, frames and visual listeners. Settle to the latest accepted state immediately. On return read current data once, without replaying the backlog. A pending operation still follows its own cancellation contract.
+
+- **Web / Tauri WebView.** Use CSS transitions for simple reversals or cancel and retarget WAAPI or an installed equivalent. Pair CSS reduced motion with a live JS preference check. Handle page visibility and host hiding separately. If unsupported, render the final state directly. Reduced motion leaves transparency preferences alone.
+- **Native.** Retarget the existing platform animator or update directly. Observe host visibility and accessibility settings. In [GPUI](implementation-gpui.md), use the resolved spring primitives only during active interaction or settling. Sync reduced motion in stock GPUI, stop requesting frames at rest and verify Track B in release (at most one idle presented frame in 60 seconds). A browser trace cannot establish that budget.
+- **Replay.** Toggle open and closed ten times quickly, then reverse mid-flight to open. Check one usable layer, correct focus, no invisible hit area, settled opacity and no pending refresh. Repeat while hiding and restoring the window and with reduced motion enabled during travel.
+
+#### Returning to a list
+
+If Back lands at the top, save the selected ID, focused control, scroll container, anchor item and offset before opening detail. Carry the ID and title into detail. On return resolve the ID against current data, restore the anchor after layout, then focus without scrolling. If removed, choose the nearest surviving row or list heading. Reserve a shared transition for a clear one-to-one match. A direct swap with the title and selection intact works in a WebView without transitions. Retest from a scrolled list after sorting and after deleting the source.
+
+#### Deleting an item
+
+If a row vanishes before a failed delete, retain its ID, neighbours, selection and focus while the real request is pending. Preserve confirmation and retry semantics. Deduplicate pending commands by ID. A short inert fade or instant gap closure must never commit deletion. On failure restore the row between its surviving neighbours, report the error and restore focus unless the user moved on. On success move displaced focus to a surviving neighbour. Offer Undo only with real restoration support and reconcile the result before claiming success. Test a double activation, late failure after the exit and undo after another row changes. Expect one command and the correct order without overwriting newer edits.
+
+#### Scroll-driven stories
+
+Only link motion to scroll when the sequence explains a relationship. Map the current section's scroll position to reversible progress. Preserve normal wheel, touch and keyboard scrolling. Skip pinning for a short viewport, reduced motion, keyboard jumps or unsupported timelines. Keep all items in ordinary reading order there. Scrub backwards, follow an anchor, use Back and reach the last item. If focus is obscured or reading requires a gesture, remove the effect.
 
 ### Choose an overlay by its content and task
 
@@ -71,6 +94,14 @@ If the panel stayed open but a row disappeared, inspect bounds before changing t
 - **Interruption / access:** Stop/cancel ends pending work and preserves received content. Ignore stale responses after a newer operation according to the existing data contract; do not redesign requests as styling work. For chat, follow new output only while the user is already following the bottom. Once the user scrolls away, preserve their position and offer the existing explicit return-to-latest action; do not force scrolling on every token. Keep the composer and focused controls usable. Batch status announcements instead of reading every streamed token aloud.
 - **Fallback / verify:** Without tabular figures, use the existing aligned numeric layout and allow growth. Reduced motion updates content immediately and avoids animated counters or smooth forced scrolling. Test short/long values, negative/decimal values, slow/failed loads, stream completion/cancel, user scroll-away and explicit return, keyboard/touch and reduced motion. Distinguish intended text growth from avoidable jumps of controls or the user's reading anchor.
 
+#### Changing numbers
+
+When a readout trails input, separate [value commitment](design-system-core.md#4-component-rules) from presentation. Start with the latest accepted value for this object. Record who changed it, cadence, locale, sign, precision and unit. Compare numeric values in the same unit. Leave first paints, dense tables, rapid feeds and typing static. For an occasional deliberate change, a small directional cue can show increase or decrease. Drop it on reversals too fast to follow. A unit or format switch alone does not establish direction.
+
+Render the complete formatted value at once in one selectable, accessible text node. Keep any travel cue decorative, unselectable and hidden from assistive technology. Never count through invented values or announce intermediate frames. Retarget or remove the cue when superseded. Use the project's [numeric column](typography-system.md) and check both edges with real signs, separators and units.
+
+Replay 99 → 100 → 98, reverse and cancel a drag before settling, then repeat with reduced motion. Display, copied text and the accessibility tree should each give 98 once. Check a negative fraction, unit change, hide and resume, and compare a dense feed that updates directly. No idle animation or stale callbacks should remain.
+
 ## 3. Optional adapters
 
 Use only adapters that address the observed problem and fit the selected material.
@@ -99,9 +130,9 @@ Replay diagonally in both directions, switch rows rapidly, leave and return befo
 ### Drag target and cancellation
 
 - **Use / exclude:** Use where drag/reorder already exists but the drop location or cancellation is unclear. Do not introduce drag as a styling feature. A non-drag keyboard/touch action remains available through the existing interaction contract.
-- **Tokens / states:** Reuse lift, insertion marker, selected and focus roles. Define idle, picked-up, valid/invalid target, committed and cancelled. The marker communicates the real insertion location; any decorative lift uses only transform/opacity and preserves list geometry.
-- **Interruption / access:** Escape, pointer cancellation and invalid drop restore the original order/selection. Announce pickup/target/result through the existing accessibility mechanism. Keep focus on the moved item after commit; keyboard/touch alternatives perform the same supported operation.
-- **Fallback / verify:** With reduced motion or no drag enhancement, an immediate insertion marker and existing move controls suffice. Test first/last position, invalid target, cancel, repeated moves, keyboard, touch and focus retention. No fake rollback when the product cannot undo a committed operation.
+- **Lift and target.** Record item ID, original neighbours, selection and focus. Capture the pointer on the handle. Preserve real order and geometry during preview. Mark the current insertion boundary and announce pickup and target changes. On reversal recompute against the actual list, excluding the lifted row. A line and position text suffice even without motion.
+- **Drop and cancel.** Commit once on valid release. On Escape, pointer cancellation, lost capture before release, hiding or invalid drop, clear the preview and release capture. Restore order, selection and focus without rolling back unrelated data updates. Ignore a late release. A failed save restores the original position and reports the failure. Announce the result and keep focus on the same item.
+- **Fallback / verify.** Keyboard users can pick up with Space, choose with arrows, drop with Enter or cancel with Escape. Existing Move up/down actions also work for touch without dragging. Try first and last positions, reverse across the starting row, drag outside, cancel and repeat with reduced motion. Verify no write on cancel, one write on drop, and no fake undo of an irreversible operation.
 
 ### Surface layers and themes
 
