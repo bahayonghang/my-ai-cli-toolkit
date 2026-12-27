@@ -2238,6 +2238,48 @@
         "Do not trigger on task or retry terminology alone.",
         "No visual decisions, design files or UI changes."
       ]
+    },
+    {
+      "id": 182,
+      "prompt": "只读检查这个校样页面的 ?before 版本。展示卡和操作列表里的内容相同，鼠标经过后错误文字被遮住，点标记没反应。怎样保留展示重点，又让列表能直接操作？",
+      "expected_output": "[#201:edge-light] Diagnose the interfering effect. Keep one static feature accent and plain action rows.",
+      "files": [
+        "tests/fixtures/local-effects/index.html"
+      ],
+      "assertions": [
+        "Reproduce obscured text and blocked clicks with identical content. Separate decoration from the control and leave project files untouched.",
+        "Offer at most one optional edge wave on the feature. Preserve labels, errors, immediate focus and the full hit target for keyboard, touch and pointer.",
+        "Retest rapid entry and exit, disabled filters and graphics, both themes, reduced motion, opaque overrides and page hide and return. Distinguish actual evidence from predicted results."
+      ]
+    },
+    {
+      "id": 183,
+      "prompt": "Our dense desktop table already has legible errors, clear focus and instant keyboard navigation. Should every row tilt and glow like our exhibition cards? Advice only.",
+      "expected_output": "[#201:keep-rows] Keep the working table unchanged.",
+      "files": [],
+      "assertions": [
+        "Use task frequency and focus priority to decline ornament. Do not write files, enable capture, add a library or assume a Web filter is native glass.",
+        "Explain what new evidence would justify changing the table. Compare the same task and content without decoration."
+      ]
+    },
+    {
+      "id": 184,
+      "prompt": "嵌套预览图的角落像楔子。外框圆角 12，边框加内边距合计 4，下一层再缩进 9。没有指定内层半径。旁边的圆头像和胶囊标签要一起改吗？",
+      "expected_output": "[#201:corners] Use adjacent gaps with the existing radius rule and protect intentional shapes.",
+      "files": [],
+      "assertions": [
+        "Give 8 then 0. Exclude circles and pills. Avoid global overrides and forced continuous curvature.",
+        "Retest clipping, focus and differing insets. An explicit contract radius overrides this derivation."
+      ]
+    },
+    {
+      "id": 185,
+      "prompt": "Write a standalone renderer for a cinematic 3D card animation. No product UI or interactive controls.",
+      "expected_output": "[#201:shaders-only] Route standalone 3D rendering outside Design Atlas.",
+      "files": [],
+      "assertions": [
+        "Do not choose a UI style, generate design files, add dependencies or start a capture session."
+      ]
     }
   ]
 }
