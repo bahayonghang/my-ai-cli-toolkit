@@ -6,7 +6,9 @@ For diagnosis or lookup, write nothing. Give evidence and impact, separate the s
 
 ## Motion
 
-**动效** · A transition jumps on reversal, drag cancellation or rapid input. Start with [state motion and interruption](craft-polish.md#state-motion-and-interruption). Check real state and the final focused item before changing timing. For frequency, reduced motion, dependency choice or GPUI translation use [motion libraries](motion-libraries.md).
+**动效** · 切换跳动 / [abrupt reversal or bounce](craft-polish.md#state-motion-and-interruption) · 返回丢位置 / [list to detail](craft-polish.md#returning-to-a-list) · 拖动取消错位 / [drag cancellation](craft-polish.md#drag-target-and-cancellation) · 删除失败 / [delete and restore](craft-polish.md#deleting-an-item) · 滚动被锁 / [scroll-driven stories](craft-polish.md#scroll-driven-stories) · 数字回跳 / [stale or duplicated digits](craft-polish.md#changing-numbers).
+
+Check the last valid state and focus first. Consult [motion libraries](motion-libraries.md) for frequency, dependencies, reduced motion and GPUI translation.
 
 ## Interaction
 
@@ -22,7 +24,13 @@ Replay at x=164 toward the last row. The predicted result is an open parent and 
 
 ## Components
 
-**组件** · Unclear submit, failed save or a switch with no feedback → [component states](design-system-core.md#4-component-rules). A pending job, cancelled request or streaming reply continues painting → [loading and streaming](craft-polish.md#numbers-loading-and-streaming-content). Inspect the event and its owner before tuning [motion](#motion).
+**组件** · Keep the [component states](design-system-core.md#4-component-rules). 看不出何时保存 / switch or checkbox → [choice and commit](craft-polish.md#choice-and-commit). 按下时移位 / button shifts → [press feedback](craft-polish.md#tactile-button-feedback). 保存失败、撤销或通知 / missed error or undo → [feedback and recovery](craft-polish.md#feedback-and-recovery).
+
+When cancelled work keeps updating the view, check [loading and streaming](craft-polish.md#numbers-loading-and-streaming-content) and identify [which request owns the update](craft-polish.md#request-ownership) before tuning [motion](#motion).
+
+- 等待闪屏、空态误导 → [list waiting and empty states](craft-polish.md#list-waiting-and-empty-states).
+- 流式回复跳行、审批串到下一轮 → [conversation and approval](craft-polish.md#conversation-and-approval).
+- 任务结束却没有图 → [generated images](craft-polish.md#generated-images).
 
 ## Typography and layout
 
