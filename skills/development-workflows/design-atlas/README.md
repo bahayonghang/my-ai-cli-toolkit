@@ -8,6 +8,8 @@ For product UI, start with the [problem index](references/problem-index.md). Dia
 
 目录共 206 个可见条目：84 个受真实产品启发的品牌、71 个通用风格、50 个材质主题（来自 hallmark）、1 个业务场景。用 `list --all` 可查看含旧 `style:riso` 的全部 207 项，其中有 72 个通用风格。
 
+本地打开[录音工作台](assets/reference/field-studio/workbench.html)或[复核对话](assets/reference/field-studio/conversation.html)，在 Simulation 里对比故障与修复，按 Reset 复位。保存、回复和复制仅在页面内模拟。见[组合复测与证据范围](reports/204.md)。
+
 ## 适用场景
 
 - 用品牌 HEX 生成浅深配色，在离线小样里比较，或只读检查现有界面与设计契约

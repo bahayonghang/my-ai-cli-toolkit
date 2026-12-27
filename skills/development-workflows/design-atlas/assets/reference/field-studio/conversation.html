@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Conversation · Soundings</title>
+<link rel="stylesheet" href="studio.css">
+<script defer src="studio.js"></script>
+<script defer src="conversation.js"></script>
+<body class="conversation">
+<header></header>
+<div class="workspace">
+  <aside id="library" aria-label="Source recording">
+    <div class="rail">
+      <h2>Source recording</h2>
+      <figure class="feature" id="cover">
+        <div id="scene"></div>
+        <figcaption class="line">
+          <b>North Jetty</b>
+          <button id="photo">Reload image</button>
+        </figcaption>
+      </figure>
+      <p id="imageState" role="status"></p>
+      <div class="facts">
+        <h3>Field log</h3>
+        <dl>
+          <dt>Station</dt><dd>North Jetty</dd>
+          <dt>File</dt><dd>潮汐记录 · A7.wav</dd>
+          <dt>Recorded</dt><dd>14 May · 06:04 UTC</dd>
+          <dt>Duration</dt><dd>01:30</dd>
+          <dt>Interval</dt><dd>00:33–00:54</dd>
+        </dl>
+      </div>
+      <small>Local simulation<br>No audio, files or model calls.</small>
+    </div>
+  </aside>
+  <main>
+    <div class="toolbar">
+      <button id="toggle" aria-controls="library"><i data-icon="pane"></i>Source</button>
+      <strong class="title">North Jetty · A7.wav</strong>
+      <button id="new"><i data-icon="plus"></i>New conversation</button>
+    </div>
+    <section id="thread" tabindex="0" aria-label="Message history">
+      <div id="messages"></div>
+    </section>
+    <div id="deck">
+      <div class="line">
+        <strong role="status" aria-label="Request" id="status"></strong>
+        <button id="latest" hidden>Latest ↓</button>
+        <button id="copy" hidden>Copy reply</button>
+      </div>
+      <p id="context"></p>
+      <div id="events">
+        <button class="primary" id="advance">Start review</button>
+        <button id="cancel" hidden>Cancel</button>
+        <button id="fail" hidden>Disconnect</button>
+        <button id="late" hidden>Late packet</button>
+      </div>
+    </div>
+  </main>
+</div>
+<dialog id="scratch" aria-label="Reply preview">
+  <div class="line">
+    <label for="buffer"><strong>Local copy</strong></label>
+    <button class="icon" aria-label="Close preview"><i data-icon="close"></i></button>
+  </div>
+  <textarea id="buffer" readonly rows="7"></textarea>
+  <small>Simulation only. Your clipboard has not changed.</small>
+</dialog>
+</body>
+</html>

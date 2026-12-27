@@ -4,6 +4,8 @@ Use the user's words to pick the **first failing step** below. Start with one gu
 
 For diagnosis or lookup, write nothing. Give evidence and impact, separate the suspected cause from observed facts, name what stays, the smallest intervention, when to skip it, a cheaper fallback and a reproducible check with expected and actual outcomes. Label any missing observation. For edits return to [Restyle](../SKILL.md#restyle-branch) or [Build](../SKILL.md#build-and-contract).
 
+For multiple symptoms in the same task, compare the offline [workbench](../assets/reference/field-studio/workbench.html) or [conversation](../assets/reference/field-studio/conversation.html). Use [the replay steps](../reports/204.md) to isolate layout shifts and stale replies. These Web examples simulate requests and use local data.
+
 ## Motion
 
 **动效** · 切换跳动 / [abrupt reversal or bounce](craft-polish.md#state-motion-and-interruption) · 返回丢位置 / [list to detail](craft-polish.md#returning-to-a-list) · 拖动取消错位 / [drag cancellation](craft-polish.md#drag-target-and-cancellation) · 删除失败 / [delete and restore](craft-polish.md#deleting-an-item) · 滚动被锁 / [scroll-driven stories](craft-polish.md#scroll-driven-stories) · 数字回跳 / [stale or duplicated digits](craft-polish.md#changing-numbers).

@@ -2417,6 +2417,42 @@
       "assertions": [
         "Do not choose a UI style, generate design files, add dependencies or start a capture session."
       ]
+    },
+    {
+      "id": 197,
+      "prompt": "只读检查 workbench.html。对比 Simulation 里复现布局偏移开关的两种状态。选 East Channel 的 B9，重载波形、缩窄再放宽，关掉长菜单后继续键盘重排。再换暗色并模拟一次保存失败。告诉我哪里该修、哪些交互保持原样。不要修改文件。",
+      "expected_output": "[#204:workbench] Compare the offline workbench with and without the layout fault, keeping independent controls intact.",
+      "files": [
+        "assets/reference/field-studio/workbench.html",
+        "assets/reference/field-studio/conversation.html",
+        "assets/reference/field-studio/studio.css",
+        "assets/reference/field-studio/studio.js",
+        "assets/reference/field-studio/workbench.js",
+        "assets/reference/field-studio/conversation.js"
+      ],
+      "assertions": [
+        "Observe the adjacent save target during reload and whether a temporary collapse overwrites wide layout intent. Keep B9, distinguish the mixed filename and report the dimensions checked.",
+        "Reach the last menu item and use Escape, then Alt+ArrowDown. Check draft, retry, updated marker count and focus after the theme change. Preserve working interactions.",
+        "Do not write files, use a service, enable capture or claim native evidence. Distinguish measured and proposed checks."
+      ]
+    },
+    {
+      "id": 198,
+      "prompt": "Audit conversation.html without edits. Toggle Reproduce stale replies and compare the same cancelled review followed by a new conversation and a late packet. Check reading earlier messages, retry after a disconnect, and the copied reply. Does the lighthouse effect belong in the field log too?",
+      "expected_output": "[#204:conversation] Compare interrupted offline conversations while protecting reader position, original text and the dense log.",
+      "files": [
+        "assets/reference/field-studio/workbench.html",
+        "assets/reference/field-studio/conversation.html",
+        "assets/reference/field-studio/studio.css",
+        "assets/reference/field-studio/studio.js",
+        "assets/reference/field-studio/workbench.js",
+        "assets/reference/field-studio/conversation.js"
+      ],
+      "assertions": [
+        "Compare against the same steps without the fault. Identify stale text, approval or completion as an ownership problem. Check scroll retention and a single status update per meaningful change.",
+        "Preserve the approved request and recovery controls. Verify the raw reply including code fences, spacing, combining accents and the final newline using the local copy only.",
+        "Keep the log readable without the effect. Test reduced motion, missing filters, image failure and terminal cleanup. Distinguish browser evidence from device or model claims. Do not write files."
+      ]
     }
   ]
 }
