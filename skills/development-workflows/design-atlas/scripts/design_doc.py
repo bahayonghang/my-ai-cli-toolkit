@@ -1757,6 +1757,12 @@ def _catalog_color_source(
     return _CatalogSource(cat, entry, spec, pal_name)
 
 
+def verified_catalog_entry_id(raw_text: str) -> str | None:
+    """Return the one verified Atlas entry in the document body, if any."""
+    source = _catalog_color_source(raw_text, None, unique=True)
+    return source.entry["id"] if source else None
+
+
 def _catalog_baseline_translucent_pairs(
     raw_text: str, source: _CatalogSource | None
 ) -> _TranslucentPairs:

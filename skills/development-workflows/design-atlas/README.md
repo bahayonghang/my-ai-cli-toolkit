@@ -25,7 +25,7 @@ For product UI, start with the [problem index](references/problem-index.md). Dia
 - 审查已有页面的“AI 模板味”（只出报告，不改文件）
 - 在 GPUI 原生应用里按 `DESIGN.md` 实施界面：`signals` 报出 `gpui`（或对多层 Rust workspace 成员输出 `--root` 提示）时改走 `references/implementation-gpui.md`（Windows 目标按需加载 `references/gpui-windows.md`），支持不透明/双模 `semantic-ink`（如 `style:ink-paper`）、`style:airy-glass` 与 `gpui-kit` 单源主题，成品在原生窗口里验证
 
-不适用：纯色彩理论、幻灯片套主题；文案或段落的去 AI 味改写（用 `write`）；HTML 报告、计划、幻灯片式产出物（用 `html-artifact`）；截图或设计稿的忠实复刻（使用可用的专门流程，如 `image-to-ui-skill`。只借鉴点名的网格、字号比例等属性仍用本技能）；自定义造字/字形拟合管线（`make-font` 类）与单一创意文字动效模板（`kinetic-typography` 类）；3D 场景建模与灯光、独立 SVG 资产优化、代码动画或视频；非 UI 任务。
+不适用：纯色彩理论、幻灯片套主题；文案或段落的去 AI 味改写（使用当前环境可用的写作流程）；HTML 报告、计划、幻灯片式产出物（用 `html-artifact`）；截图或设计稿的忠实复刻（使用可用的专门流程，如 `image-to-ui-skill`。只借鉴点名的网格、字号比例等属性仍用本技能）；自定义造字/字形拟合管线（`make-font` 类）与单一创意文字动效模板（`kinetic-typography` 类）；3D 场景建模与灯光、独立 SVG 资产优化、代码动画或视频；非 UI 任务。
 
 ## 安装
 

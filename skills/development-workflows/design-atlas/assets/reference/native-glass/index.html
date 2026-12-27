@@ -2615,7 +2615,10 @@ function resolvePreview({request, contract, host, settings}) {
   if (['solid', 'preserve'].includes(preference)) return state(preference);
   if (host.os === 'linux') return state('solid', 'linux');
 
-  const supports = material => host.materials.includes(material);
+  const materials = Array.isArray(host.materials)
+    && host.materials.every(name => typeof name === 'string' && name.trim())
+    ? host.materials : [];
+  const supports = material => materials.includes(material);
   if (['web', 'tauri-webview'].includes(host.stack)) {
     if (preference === 'synthetic') return state(preference);
     if (preference !== 'web-filter') return state('solid', 'host-only');
@@ -2803,7 +2806,7 @@ function resolvePreview({request, contract, host, settings}) {
     backdropSelect.disabled = locked;
     captureState.value = host.mount !== 'verified' ? 'mount'
       : host.capture_result === 'revoked' ? 'revoked'
-      : !host.capture_permission ? 'permission' : host.capture_result === 'ok' ? 'ok' : 'failed';
+      : host.capture_permission !== true ? 'permission' : host.capture_result === 'ok' ? 'ok' : 'failed';
 
     const message = (REASONS[reason] || DESCRIPTIONS[effective] || '模拟宿主支持该系统底材。')
       + (locked ? '材质选择已锁定，解除限制后重新检查。' : '');

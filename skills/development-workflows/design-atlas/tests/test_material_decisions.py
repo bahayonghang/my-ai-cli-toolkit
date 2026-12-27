@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -16,6 +18,7 @@ import design_catalog as catalog  # noqa: E402
 import materials  # noqa: E402
 
 MATRIX = Path(__file__).with_name("fixtures") / "material-decisions.json"
+RESOLVER = [sys.executable, "-B", str(SCRIPTS / "materials.py")]
 
 
 def cli(*args):
@@ -30,7 +33,7 @@ class MaterialDecisions(unittest.TestCase):
         cls.rows = json.loads(MATRIX.read_text(encoding="utf-8"))
 
     def test_offline_resolver_teaches_the_preference_input(self):
-        command = [sys.executable, "-B", str(SCRIPTS / "materials.py")]
+        command = RESOLVER
         help_text = subprocess.check_output([*command, "--help"], text=True)
         example = '{"request":{"selection":"auto"}}'
         self.assertIn(example, help_text)
@@ -43,6 +46,97 @@ class MaterialDecisions(unittest.TestCase):
                 self.assertIn(example, result.stderr)
         preference = subprocess.check_output(command, input=example, text=True)
         self.assertEqual(json.loads(preference), {"preference": "system"})
+
+    def test_desktop_commands_leave_installed_scripts_read_only_without_dash_b(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scripts = Path(tmp) / "scripts"
+            scripts.mkdir()
+            for script in SCRIPTS.glob("*.py"):
+                shutil.copyfile(script, scripts / script.name)
+            design = Path(tmp) / "DESIGN.md"
+            design.write_text("# Custom", encoding="utf-8")
+            original = set(scripts.iterdir())
+            subprocess.check_call(
+                [sys.executable, "-E", str(scripts / "design_catalog.py"), "--help"],
+                stdout=subprocess.DEVNULL,
+            )
+            result = subprocess.check_output(
+                [sys.executable, "-E", str(scripts / "materials.py"), "--design", str(design)],
+                input=b'{"request":{"selection":"auto"}}',
+            )
+            self.assertEqual(json.loads(result), {"preference": "preserve"})
+            self.assertEqual(set(scripts.iterdir()), original)
+
+    def test_resolver_preserves_custom_design_without_unique_verified_provenance(self):
+        airy = "<!-- design-atlas: entry=style:airy-glass; source=first-party; -->"
+        with tempfile.TemporaryDirectory() as tmp:
+            design = Path(tmp) / "DESIGN.md"
+            for body in (
+                f"```md\n{airy}\n```",
+                airy.replace("first-party", "stale"),
+                airy + "\n" + airy.replace("airy-glass", "native-glass"),
+            ):
+                with self.subTest(body=body):
+                    design.write_text(body, encoding="utf-8-sig")
+                    result = subprocess.check_output(
+                        [*RESOLVER, "--design", str(design)], input=b'{"request":{"selection":"auto"}}',
+                    )
+                    self.assertEqual(json.loads(result), {"preference": "preserve"})
+
+    def test_resolver_accepts_utf8_bom_even_with_legacy_stdio(self):
+        data = {"request": {"selection": "auto", "prompt": "毛玻璃"}}
+        result = subprocess.run(
+            RESOLVER, input=json.dumps(data, ensure_ascii=False).encode("utf-8-sig"),
+            capture_output=True, env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), {"preference": "system"})
+
+    def test_resolver_rejects_malformed_preferences(self):
+        for selection in (42, [], "unconfirmed"):
+            with self.subTest(selection=selection):
+                self.assert_invalid_input({"request": {"selection": selection}}, "request.selection")
+        request = {"selection": "auto"}
+        self.assert_invalid_input({"request": {**request, "prompt": 1}}, "request.prompt")
+        self.assert_invalid_input({"request": request, "contract": False}, "contract")
+        self.assert_invalid_input({"request": request, "settings": {}}, "host")
+
+    def test_resolver_rejects_invalid_capabilities_before_reporting_capture(self):
+        row = next(row for row in self.rows if row["id"] == "explicit-hyperglass")
+        for field, value in (
+            ("host.materials", "no-hyperglass"),
+            ("host.materials", {"hyperglass": False}),
+            ("host.materials", ["hyperglass", None]),
+            ("host.version", True),
+            ("host.version", -1),
+            ("host.stack", "desktop"),
+            ("host.os", "win"),
+            ("host.surface", "unknown"),
+            ("host.mount", "probably"),
+            ("host.capture_permission", 1),
+            ("host.capture_result", "success"),
+            ("host.backdrop_ok", "true"),
+            ("host.contrast_black", 0),
+            ("settings.high_contrast", None),
+            ("settings.system_reduce", 0),
+            ("settings.app_reduce", ""),
+            ("settings.oled", []),
+            ("settings.reduce_motion", "false"),
+        ):
+            with self.subTest(field=field, value=value):
+                section, name = field.split(".")
+                data = {**row, section: {**row[section], name: value}}
+                self.assert_invalid_input(data, field)
+        host = dict(row["host"])
+        del host["capture_permission"]
+        self.assert_invalid_input({**row, "host": host}, "host.capture_permission")
+
+    def assert_invalid_input(self, data, field):
+        result = subprocess.run(RESOLVER, text=True, input=json.dumps(data), capture_output=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertEqual(result.stdout, "")
+        self.assertIn(field, result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
 
     def test_material_adapters_share_decision_and_final_opacity(self):
         refs = SCRIPTS.parent / "references"

@@ -108,6 +108,8 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
 
 import palette as colourway  # noqa: E402
 
@@ -1966,12 +1968,19 @@ GLASS = re.compile(
     r"(?<![a-z])(?:glass(?:morphism)?|frosted|mica|acrylic|hyperglass|vibrancy|system backdrop)(?![a-z])"
     r"|毛玻璃|磨砂(?:玻璃)?|原生玻璃|合成玻璃|液态玻璃|玻璃|系统材质|云母|亚克力"
 )
-NO_GLASS = re.compile(
-    r"(?:\b(?:no|without|avoid|disable|remove|not|don't use|do not use|instead of)\s+"
-    r"|(?:不要|不用|禁用|拒绝|去掉|关闭|避免|不使用|取消)(?:使用|开启|用)?\s*)"
+GLASS_SUBJECT = re.compile(
+    r"玻璃(?:制品|器皿|工艺|瓶|杯|厂|销售)|(?:彩绘|彩色)玻璃画"
+    r"|\b(?:stained glass|glass (?:bottles?|products?|factory|sales|art|manufacturing))\b"
+)
+GLASS_PHRASE = (
     r"(?:(?:any|the|airy|native|frosted|liquid|synthesi[sz]ed|gpui|tauri|desktop)[ -]+|"
-    r"(?:任何|轻盈|桌面|原生|合成)\s*)*"
+    r"(?:任何|轻盈|桌面|原生|合成)的?\s*)*"
     rf"(?:{GLASS.pattern})"
+)
+NO_GLASS = re.compile(
+    r"(?:\b(?:no|without|avoid|disable|remove|not|don't|instead of)\s+(?:(?:use|add|enable|using|adding)\s+)?"
+    r"|(?:不要|不想|不需要|不用|禁用|拒绝|去掉|关闭|避免|不使用|取消)\s*(?:使用|开启|添加|加入|启用|加|用)?\s*)"
+    rf"{GLASS_PHRASE}(?:\s*(?:或是?|和|、|\bor\b|\band\b)\s*{GLASS_PHRASE})*"
 )
 
 
@@ -1987,7 +1996,7 @@ def prefer_desktop_glass(
         return scored
     if "style:airy-glass" in text and "style:native-glass" in text:
         return scored
-    if re.search(r"轻盈|合成(?:毛|磨砂)?玻璃|\b(?:airy|synthesi[sz]ed)[ -](?:frosted )?glass\b", text):
+    if re.search(r"(?:轻盈|合成)的?\s*(?:毛|磨砂)?玻璃|\b(?:airy|synthesi[sz]ed)[ -](?:frosted )?glass\b", text):
         preferred = "style:airy-glass"
     elif re.search(r"(?<![a-z])(?:web|css|webview|html|browser)(?![a-z])|网页|浏览器", text):
         return scored
@@ -2077,14 +2086,14 @@ def route(
         if named_genre:
             genre, genre_hits = named_genre, [named_style.group()]
     df_en, df_zh = doc_frequencies(records)
-    glass_project = "" if DESKTOP.search(project.lower()) else project
-    glass_prompt, exclusions = NO_GLASS.subn(" ", normalize_prompt(prompt))
+    glass_prompt, subjects = GLASS_SUBJECT.subn(" ", normalize_prompt(prompt))
+    glass_prompt, exclusions = NO_GLASS.subn(" ", glass_prompt)
     scored = [
         score_record(
             r,
             prompt=glass_prompt if r["cluster"] in GLASS_CLUSTERS else prompt,
             # Project prose about desktop products cannot select a window material.
-            project=glass_project if r["cluster"] in GLASS_CLUSTERS else project,
+            project="" if r["cluster"] in GLASS_CLUSTERS else project,
             genre=genre,
             palette_band=palette.get("band"),
             hint_words=hint_words,
@@ -2093,7 +2102,7 @@ def route(
         )
         for r in records
     ]
-    scored = prefer_desktop_glass(scored, glass_prompt, exclusions, (signals or {}).get("frameworks", []))
+    scored = prefer_desktop_glass(scored, glass_prompt, exclusions + subjects, (signals or {}).get("frameworks", []))
     root_name = Path(signals["root"]).name if signals and signals.get("root") else ""
     pool = rank(scored, prompt, root_name)
     previous: set[str] = set()

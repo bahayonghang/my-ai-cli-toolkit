@@ -34,3 +34,23 @@ test('mentioning advanced glass cannot activate it / 提到 HyperGlass 不等于
     assert.equal(simulate({request, host, settings, contract: 'custom'}).effective, 'preserve');
   }
 });
+
+test('malformed material lists cannot grant capture or a system backdrop', () => {
+  const row = rows.find(row => row.id === 'explicit-hyperglass');
+  for (const materials of ['no-hyperglass', 'mica', null, {}, undefined, ['hyperglass', 1], ['mica', ' ']]) {
+    const actual = simulate({...row, host: {...row.host, materials}});
+    assert.deepEqual({...actual}, {
+      preference: 'hyperglass', effective: 'solid', reason: 'unsupported', capture: false, ground: 'theme',
+    }, JSON.stringify(materials));
+  }
+});
+
+test('only boolean true grants capture permission', () => {
+  const row = rows.find(row => row.id === 'explicit-hyperglass');
+  for (const capture_permission of ['true', 'false', 1, null, undefined]) {
+    const actual = simulate({...row, host: {...row.host, capture_permission}});
+    assert.deepEqual({...actual}, {
+      preference: 'hyperglass', effective: 'mica', reason: 'permission', capture: false, ground: 'theme',
+    }, JSON.stringify(capture_permission));
+  }
+});
