@@ -19,6 +19,10 @@ class EntryContractTests(unittest.TestCase):
     def test_current_release(self):
         self.assertRegex(SKILL, r"(?m)^version: 0\.22\.0$")
 
+    def test_prose_exclusion_does_not_require_an_external_skill(self):
+        for page in (SKILL, (ROOT / "README.md").read_text(encoding="utf-8")):
+            self.assertNotIn("`write`", page)
+
     def test_one_entry_routes_actions_without_loading_the_library(self):
         self.assertEqual(list(ROOT.rglob("SKILL.md")), [ROOT / "SKILL.md"])
         self.assertRegex(SKILL, r"(?m)^name: design-atlas$")
