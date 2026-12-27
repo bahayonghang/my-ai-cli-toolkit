@@ -24,6 +24,34 @@ Record unselected mechanisms as `n/a — <reason>`; do not fill every recipe by 
 
 ## 2. Core decisions
 
+### Choice and commit
+
+When a setting looks live but changes disappear, trace one edit through the real write boundary. Identify the last confirmed value, draft, trigger, validation and available reversal. Preserve IDs, empty values, permissions, submission timing and existing undo history when changing presentation. If a labelled native control already matches, keep it. A scope label such as “Save delivery settings” may resolve the ambiguity alone.
+
+| On one settings page | Smallest fit | Replay and expected result |
+| --- | --- | --- |
+| Immediate binary effect | Labelled switch with a stable name, checked state and local status, outside the draft's Save scope | Space or tap changes only this setting. Saving stays provisional. On current failure follow [recovery](#feedback-and-recovery). |
+| Batch of independent choices | Group checkboxes under one legend and show the pending scope | Toggle several, cancel and reopen. Zero writes and the original set returns. Save once submits the validated draft together, excluding the live switch. |
+| One stored value | Named radio group for short comparable choices, native select for compact lists. Preserve a real “none” option when allowed. | Arrow between choices. The selected value remains visible and changes only the draft where Save is required. |
+| Many hard-to-scan values | Existing accessible search picker, or a labelled filter beside a native list | Distinguish query from selected ID. Try no matches, clear and reselect by keyboard. Filtering alone never resets the choice or submits. |
+| Command | Use an action verb on a button or menu item. A split button needs distinct names and targets for the default action and the alternatives. | Opening alternatives executes nothing. After execution keep the command name. A value picker instead displays its selection. |
+
+Apply [component rules](design-system-core.md#4-component-rules) across themes. Use labelled form controls on Web and in a Tauri WebView. Verify host persistence separately. On GPUI, AppKit and Native Shell, reuse the project's native or wrapped controls and check role, name, value, focus order and activation in the host. If custom search or depth lacks accessible support, keep the standard picker or button.
+
+### Feedback and recovery
+
+Pick the least interruption that leaves the next action reachable. Follow the existing [request lifecycle](#numbers-loading-and-streaming-content) for ownership, cancellation and stale completions. Map only accepted events to feedback.
+
+| Consequence | Where it belongs | Check |
+| --- | --- | --- |
+| Invalid field | Associate corrective text with that field, expose invalid state and keep the input | Submit by keyboard. Reach the first error and correct it without retyping other fields. |
+| Immediate save | Update one local status. On a definitive current failure restore the last confirmed value and offer a labelled retry of the intended value. Reconcile uncertain outcomes before claiming rollback. | Fail, retry, then if concurrency is supported return the newer success before the older failure. Keep the new value and focus, with no stale error, rollback or second announcement. |
+| Low-cost success with no visible result | Brief status or toast, without moving focus. Skip it when the result already speaks for itself. | Missing the message must cost no information or action. |
+| Recoverable change | Offer Undo only while the inverse operation really works. Keep it keyboard reachable for the actual window and explain expiry. | Activate, verify restored data, then test expiry. Preserve confirmation for irreversible actions and never promise Undo there. |
+| Background completion or important failure | Update the task record with outcome and destination or remedy. Use a persistent notification when attention is needed away from the task. | Leave and return. Find the result or retry without relying on a disappearing toast. |
+
+Use one announcement source per event. Coalesce repeated updates by operation and state, including rerenders, while allowing a new attempt to report its outcome. Prefer polite status for routine updates. Reserve interrupts for urgent action. Inside a modal keep its error, retry and undo within the active focus scope. Defer unrelated actions until dismissal. Test Tab, activation, dismissal and focus return. Report the decision, reason, preserved behavior and observed versus expected result per action.
+
 ### State motion and interruption
 
 Before changing a curve, trace one failing action. Record trigger and input, frequency, start → target, which object persists, cancellation and the expected last valid state. Use the existing [Motion Inventory](design-modules.md) when mounted. Apply the [Motion Frequency Gate](motion-libraries.md#3-motion-frequency-gate-frequency--purpose-filter) first. Keep frequent commands direct, with zero motion at `100+/day`. Leave a working instant change alone unless users lose track of an object.
@@ -91,22 +119,64 @@ If the panel stayed open but a row disappeared, inspect bounds before changing t
 
 - **Use / exclude:** Stabilise changing metrics, action labels and the input area. Do not freeze meaningful content growth or hide longer real values to preserve a screenshot. Do not animate a number merely because it updates.
 - **Tokens / states:** Reuse numeric/body type and spacing. `font-variant-numeric: tabular-nums` can align digit widths when the selected font supports it; separators, signs and digit count can still change width. Allow realistic values with a suitable column/reserved space. Keep loading controls the same box size; distinguish idle, pending, partial, error and complete, and announce updates proportionally using the existing accessible status pattern.
-- **Interruption / access:** Stop/cancel ends pending work and preserves received content. Ignore stale responses after a newer operation according to the existing data contract; do not redesign requests as styling work. For chat, follow new output only while the user is already following the bottom. Once the user scrolls away, preserve their position and offer the existing explicit return-to-latest action; do not force scrolling on every token. Keep the composer and focused controls usable. Batch status announcements instead of reading every streamed token aloud.
+- **Interruption / access:** For a pending task, trace [request ownership](#request-ownership) through cancellation and retry. For a jumping chat, check [reading position and announcements](#conversation-and-approval).
 - **Fallback / verify:** Without tabular figures, use the existing aligned numeric layout and allow growth. Reduced motion updates content immediately and avoids animated counters or smooth forced scrolling. Test short/long values, negative/decimal values, slow/failed loads, stream completion/cancel, user scroll-away and explicit return, keyboard/touch and reduced motion. Distinguish intended text growth from avoidable jumps of controls or the user's reading anchor.
 
 #### Changing numbers
 
-When a readout trails input, separate [value commitment](design-system-core.md#4-component-rules) from presentation. Start with the latest accepted value for this object. Record who changed it, cadence, locale, sign, precision and unit. Compare numeric values in the same unit. Leave first paints, dense tables, rapid feeds and typing static. For an occasional deliberate change, a small directional cue can show increase or decrease. Drop it on reversals too fast to follow. A unit or format switch alone does not establish direction.
+When a readout trails input, separate [value commitment](#choice-and-commit) from presentation. Start with the latest accepted value for this object. Record who changed it, cadence, locale, sign, precision and unit. Compare numeric values in the same unit. Leave first paints, dense tables, rapid feeds and typing static. For an occasional deliberate change, a small directional cue can show increase or decrease. Drop it on reversals too fast to follow. A unit or format switch alone does not establish direction.
 
 Render the complete formatted value at once in one selectable, accessible text node. Keep any travel cue decorative, unselectable and hidden from assistive technology. Never count through invented values or announce intermediate frames. Retarget or remove the cue when superseded. Use the project's [numeric column](typography-system.md) and check both edges with real signs, separators and units.
 
 Replay 99 → 100 → 98, reverse and cancel a drag before settling, then repeat with reduced motion. Display, copied text and the accessibility tree should each give 98 once. Check a negative fraction, unit change, hide and resume, and compare a dense feed that updates directly. No idle animation or stale callbacks should remain.
+
+#### Request ownership
+
+When a cancelled job keeps updating the view, trace one event from the existing request to its destination. Match the view, item or message ID **and attempt** before applying a chunk, progress, approval, error, completion or delayed callback. A local generation captured at dispatch suffices if the protocol lacks attempt IDs. Invalidate it on replacement or disposal. Scope this to the affected slot so independent jobs can finish. Keep the data and event protocols intact.
+
+On Stop, detach the old stream and cancel pending visual work immediately. Preserve accepted content, retire decisions and request cancellation where supported. Say “Stopping” until confirmed, or “Stopped displaying · job may continue” for local detachment. Reconcile any committed writes with the actual job. Only offer undo or a retry when safe. A retry gets a fresh attempt with the original input.
+
+Use the existing accessible status channel for meaningful changes. Plain text and immediate updates suffice. [State motion](#state-motion-and-interruption) owns pacing. On hide or reduced motion, stop decorative frames, timers and reveal queues without cancelling a valid task. Resume from current data. On exit release view listeners and resources. On every terminal path verify no pending refresh. For Web or Tauri WebView, test visibility and live status separately from host jobs. For GPUI, AppKit or Native Shell check native lifecycle, accessibility and idle drawing on the target build.
+
+#### List waiting and empty states
+
+If a loader flashes or displaces an action, compare cached and slow paths. Keep the toolbar, input, scroll container and row geometry stable. Choose the least feedback that explains what is pending.
+
+| Evidence | Response |
+| --- | --- |
+| Usually immediate | Skip extra waiting UI. Cancel any deferred indicator on settlement. Calibrate against actual latency. |
+| Uncertain duration or shape | Keep valid rows visible, mark the affected region busy and identify the action locally. |
+| Slow initial fill with known geometry | Use a same-size skeleton, hidden from assistive technology. Skip it when refreshing usable content. |
+| Measured work and known total | Show real counts or progress. With no denominator use an indeterminate state. |
+| Reversible local edit | Optimistic display can preserve flow. Mark pending, retain the prior value and roll back only that attempt on rejection. For irreversible work wait for confirmation. |
+
+Interpret the confirmed result before choosing an action. First use can offer creation if allowed. No matches → clear filters. All done → show history if available. Access denied → explain access or request it through an existing path. Load failed → retain input and offer in-place retry. Use one line in a small panel, room for context on a full page. Drop illustration first. Replay no matches → clear → results and failure → retry at narrow width with long labels. The adjacent action and keyboard focus should stay in place.
+
+#### Conversation and approval
+
+If a reply jumps, repeats or inherits a previous decision, keep each message ID, role, props, menu, composer and selection. Reuse the thread's surfaces. Check these boundaries with decoration off.
+
+1. **Waiting → working.** Name the wait before the first packet. Show activity only from a real event. Never infer reasoning, progress or success from time. A request for approval pauses work. Name the action and target, expose keyboard and touch choices, retire them on decision or cancellation, and wait for confirmed resumption.
+2. **Streaming → complete or interrupted.** Decode incrementally. Retain the exact source, including mixed scripts, whitespace and split fences. Append complete graphemes in batches or show plain text immediately. Skip the reveal queue on bursts. Never replay the growing prefix. Copy from the correct message or code source, with partial output identified. Keep unfinished text outside live announcements. Announce phase changes once, including confirmed success or failure. Keep interrupted output marked partial with a safe retry.
+3. **Following → reading history.** Follow output only if already at the bottom before insertion. After scrolling up, preserve the visible message and offset even on reflow. Offer an explicit return to latest. Keep the composer and focused controls usable without forced scrolling.
+
+Cancel A during approval, start B, then deliver A’s late chunk and finish. B must retain its own controls, status, announcements and copy target. Scroll up through a bilingual code burst, return, disconnect, retry and finish. Check the exact copied text and a quiet transcript after completion.
+
+#### Generated images
+
+When a finished job leaves a blank frame, separate job completion from display readiness. Reserve the image slot and keep an accessible waiting label until that result decodes successfully (Web `img.decode()` or the host’s ready signal). Recheck [ownership](#request-ownership) after the await, per image. Skip the transition for cached results or reduced motion. On missing or corrupt data show a text fallback and retry retrieval where supported. Keep other results usable. Release obsolete decoders and object URLs when safe. Test slow decode, a broken image, cancellation and an old result arriving beside a new one. Only the current decoded image should appear.
+
+For the list, conversation and preview traces, see the [offline replay and case sources](../reports/197.md).
 
 ## 3. Optional adapters
 
 Use only adapters that address the observed problem and fit the selected material.
 
 ### Tactile button feedback
+
+Distinguish Save from Cancel by grouping, label weight and the existing primary variant. Keep frequent toolbar commands quiet and immediate under the [Motion Frequency Gate](motion-libraries.md). If the design already uses elevation, drop the primary's contact shadow on press and restore it on release. Leave the secondary flatter. Change the inner face only. Keep an independent focus ring on the stationary hit target.
+
+Measure that target and its neighbor at rest, pressed, busy, disabled, failed and ready to retry in light and dark. Press, drag outside and release for zero actions. Retry by keyboard and tap. For single-submit work, guard the submit path as well as the button during loading. A second activation must produce no extra write. Keep the accessible name and space for the longest state, announce progress separately and restore retry on failure. Preserve intentionally concurrent edits.
 
 - **Use / exclude:** Use for an unclear press/release on a real action. Flat and terminal variants may use only existing active contrast/border feedback; do not add bevels to make them look expensive.
 - **Tokens / states:** Reuse the button variant's surface, border, focus and press tokens. Preserve box geometry through default/hover/focus/pressed/loading/disabled. If a material needs contact/ambient layers, reuse its surface roles and crossfade opacity; do not animate shadows.

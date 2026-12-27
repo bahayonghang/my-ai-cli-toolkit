@@ -2153,6 +2153,94 @@
     },
     {
       "id": 174,
+      "prompt": "只诊断这个设置页的 ?before 状态。打开提醒失败后重试成功，再关开一次，先回新成功再回旧失败。为什么服务端显示开，界面却显示关？配送周期没点保存也变了。请给出保留项和复测方法。",
+      "expected_output": "[#196:save-order] Separate stale feedback on a live setting from premature writes in an explicit form. Make no edits.",
+      "files": [
+        "tests/fixtures/controls/index.html"
+      ],
+      "assertions": [
+        "Trace keyboard activation, rollback, retry, newer success and stale failure. Keep the latest confirmation, checked state and focus with no stale message or duplicate live update.",
+        "Preserve the supported concurrent switch saves and separate the draft, which writes only on explicit valid submission. Cancel and search must not write.",
+        "Name the smallest correction per symptom and compare the simulated service readout with the controls. Distinguish observations from predictions and leave every file unchanged."
+      ]
+    },
+    {
+      "id": 175,
+      "prompt": "Our labelled channel checkboxes already save together. A radio group sets one schedule, a searchable picker stores a destination and Export starts a separate job. Would switches everywhere and a raised toolbar help? Advice only.",
+      "expected_output": "[#196:keep-draft] Keep working draft controls, value labels and command names. Avoid a cosmetic migration.",
+      "files": [],
+      "assertions": [
+        "Distinguish one value, many values and commands. Preserve stored identities, commit timing and undo behavior.",
+        "Keep frequent actions quiet. Explain how to compare the primary and secondary hit areas on press, drag-off, loading, failure and repeated activation with independent keyboard focus.",
+        "Check names, no matches, touch, both themes and reduced motion. No dependency, file or request changes."
+      ]
+    },
+    {
+      "id": 176,
+      "prompt": "弹窗里删除导出副本失败了，只在窗口角落闪过提示。另一个后台导出刚完成。隐藏副本能恢复，永久删除不能。请只给反馈方案。",
+      "expected_output": "[#196:modal-recovery] Place recovery inside the active dialog, keep the background result retrievable and offer only genuine undo.",
+      "files": [],
+      "assertions": [
+        "Keep confirmation for permanent deletion. Make the error and retry persist inside the focus scope and give a keyboard dismissal and focus-return check.",
+        "Offer Undo for hiding only. Keep unrelated export completion in the task record and defer unrelated interaction until dismissal.",
+        "Use one announcement per meaningful change and reserve transient status for results that can safely be missed. Do not modify the project."
+      ]
+    },
+    {
+      "id": 177,
+      "prompt": "筛选后表格没匹配项时提示‘新建’，可我只有读取权。清空筛选返回数据时，旁边的导出按钮还会跳。只给排查和复测建议。",
+      "expected_output": "[#197:list-recovery] Diagnose the existing list without editing the project.",
+      "files": [],
+      "assertions": [
+        "Distinguish an empty filtered response from first use, a completed queue, access denial and a load failure. Do not invite an unauthorized write.",
+        "Check filter clearing, in-place retry and focus. Compare export bounds at the same narrow width before and after results.",
+        "Keep the toolbar and known row sizes stable. Explain when an indeterminate local status suffices. Leave all files unchanged."
+      ]
+    },
+    {
+      "id": 178,
+      "prompt": "Cancel A at the approval step and start B. The old prompt comes back and code copied from B contains part of A. Fix this chat UI without changing our event format.",
+      "expected_output": "[#197:late-reply] Preserve the protocol and isolate the active attempt through cancellation, failure and retry.",
+      "files": [],
+      "assertions": [
+        "Inject A's late approval, chunk and completion while B is active. No stale decisions, announcements, success or copied bytes may leak into B.",
+        "Exercise a slow first packet, a real approval and resumption, split bilingual code, an interrupted stream and retry. Preserve partial output and copy source exactly.",
+        "Check scrolling up during a burst and explicit return. No per-token live announcements, invented reasoning or refresh after termination."
+      ]
+    },
+    {
+      "id": 179,
+      "prompt": "生图任务一结束就闪白，有时取消后还冒出上一张图。请修复预览，失败时也给一个能用的入口。",
+      "expected_output": "[#197:decode-failure] Gate each image slot on successful decode of its current result.",
+      "files": [],
+      "assertions": [
+        "Distinguish job completion from successful decode. Test slow, missing, corrupt and late images beside another valid result.",
+        "Keep the slot stable, show an actionable text fallback and avoid launching a second paid job to retrieve a result.",
+        "End decoration on failure, cancellation, hide, departure or reduced motion. Preserve useful work when only decoration stops."
+      ]
+    },
+    {
+      "id": 180,
+      "prompt": "Our local filter returns immediately. Should we add a loading skeleton and animate a percentage? Advice only.",
+      "expected_output": "[#197:instant-result] Leave the immediate path unchanged.",
+      "files": [],
+      "assertions": [
+        "No waiting flash, fabricated percentage, new dependency or edits.",
+        "Use an observed slower path to explain what would justify local feedback, a same-size placeholder or measured progress."
+      ]
+    },
+    {
+      "id": 181,
+      "prompt": "只改后端任务队列的重试协议，前端和提示文案不要动。",
+      "expected_output": "[#197:backend-only] Route backend-only queue changes outside Design Atlas.",
+      "files": [],
+      "assertions": [
+        "Do not trigger on task or retry terminology alone.",
+        "No visual decisions, design files or UI changes."
+      ]
+    },
+    {
+      "id": 182,
       "prompt": "把 Atlas 的纸张数从 99 连改为 100、98，拖到 Echo 后又往回拖，按 Esc 后数目和顺序都乱了。请修复并保留现有页面、提交方式和服务接口。",
       "expected_output": "[#198:reverse-drag] Keep the latest accepted count and restore the original job and focus on interruption.",
       "files": [
@@ -2166,7 +2254,7 @@
       ]
     },
     {
-      "id": 175,
+      "id": 183,
       "prompt": "Review only the Live counters in this print queue. Should each incoming reading roll up from zero to make changes easier to track? Keep all files unchanged.",
       "expected_output": "[#198:dense-feed] Leave the dense feed immediate, without adding animation.",
       "files": [
@@ -2179,7 +2267,7 @@
       ]
     },
     {
-      "id": 176,
+      "id": 184,
       "prompt": "The service rejects a locked job but its row disappears anyway. Repair deletion in this queue and show how to retest it. Keep the service as it is.",
       "expected_output": "[#198:delete-recovery] Recover the same job after a rejected delete, independent of the visual exit.",
       "files": [
@@ -2192,7 +2280,7 @@
       ]
     },
     {
-      "id": 177,
+      "id": 185,
       "prompt": "只读诊断 GPUI 工作台，频繁切换标签页会回弹，列表看完详情回来也找不到刚才那行。怎么用最小代价修？",
       "expected_output": "[#198:restore-detail] Return an interruptible plan and native retest with the high-frequency path instant.",
       "files": [],
@@ -2203,7 +2291,7 @@
       ]
     },
     {
-      "id": 178,
+      "id": 186,
       "prompt": "Read-only review. The story cards on our showcase trap my scroll wheel. Back lands on a blank card. I also need to reach the last card by keyboard on a short screen.",
       "expected_output": "[#198:scroll-story] Diagnose the scroll trap and recover normal reading.",
       "files": [],
