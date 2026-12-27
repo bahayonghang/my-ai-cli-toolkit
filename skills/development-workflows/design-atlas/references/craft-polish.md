@@ -24,6 +24,34 @@ Record unselected mechanisms as `n/a — <reason>`; do not fill every recipe by 
 
 ## 2. Core decisions
 
+### Choice and commit
+
+When a setting looks live but changes disappear, trace one edit through the real write boundary. Identify the last confirmed value, draft, trigger, validation and available reversal. Preserve IDs, empty values, permissions, submission timing and existing undo history when changing presentation. If a labelled native control already matches, keep it. A scope label such as “Save delivery settings” may resolve the ambiguity alone.
+
+| On one settings page | Smallest fit | Replay and expected result |
+| --- | --- | --- |
+| Immediate binary effect | Labelled switch with a stable name, checked state and local status, outside the draft's Save scope | Space or tap changes only this setting. Saving stays provisional. On current failure follow [recovery](#feedback-and-recovery). |
+| Batch of independent choices | Group checkboxes under one legend and show the pending scope | Toggle several, cancel and reopen. Zero writes and the original set returns. Save once submits the validated draft together, excluding the live switch. |
+| One stored value | Named radio group for short comparable choices, native select for compact lists. Preserve a real “none” option when allowed. | Arrow between choices. The selected value remains visible and changes only the draft where Save is required. |
+| Many hard-to-scan values | Existing accessible search picker, or a labelled filter beside a native list | Distinguish query from selected ID. Try no matches, clear and reselect by keyboard. Filtering alone never resets the choice or submits. |
+| Command | Use an action verb on a button or menu item. A split button needs distinct names and targets for the default action and the alternatives. | Opening alternatives executes nothing. After execution keep the command name. A value picker instead displays its selection. |
+
+Apply [component rules](design-system-core.md#4-component-rules) across themes. Use labelled form controls on Web and in a Tauri WebView. Verify host persistence separately. On GPUI, AppKit and Native Shell, reuse the project's native or wrapped controls and check role, name, value, focus order and activation in the host. If custom search or depth lacks accessible support, keep the standard picker or button.
+
+### Feedback and recovery
+
+Pick the least interruption that leaves the next action reachable. Follow the existing [request lifecycle](#numbers-loading-and-streaming-content) for ownership, cancellation and stale completions. Map only accepted events to feedback.
+
+| Consequence | Where it belongs | Check |
+| --- | --- | --- |
+| Invalid field | Associate corrective text with that field, expose invalid state and keep the input | Submit by keyboard. Reach the first error and correct it without retyping other fields. |
+| Immediate save | Update one local status. On a definitive current failure restore the last confirmed value and offer a labelled retry of the intended value. Reconcile uncertain outcomes before claiming rollback. | Fail, retry, then if concurrency is supported return the newer success before the older failure. Keep the new value and focus, with no stale error, rollback or second announcement. |
+| Low-cost success with no visible result | Brief status or toast, without moving focus. Skip it when the result already speaks for itself. | Missing the message must cost no information or action. |
+| Recoverable change | Offer Undo only while the inverse operation really works. Keep it keyboard reachable for the actual window and explain expiry. | Activate, verify restored data, then test expiry. Preserve confirmation for irreversible actions and never promise Undo there. |
+| Background completion or important failure | Update the task record with outcome and destination or remedy. Use a persistent notification when attention is needed away from the task. | Leave and return. Find the result or retry without relying on a disappearing toast. |
+
+Use one announcement source per event. Coalesce repeated updates by operation and state, including rerenders, while allowing a new attempt to report its outcome. Prefer polite status for routine updates. Reserve interrupts for urgent action. Inside a modal keep its error, retry and undo within the active focus scope. Defer unrelated actions until dismissal. Test Tab, activation, dismissal and focus return. Report the decision, reason, preserved behavior and observed versus expected result per action.
+
 ### State motion and interruption
 
 - **Use / exclude:** Use motion to explain a real entry, exit, replacement, or repositioning. Keep static/immediate feedback when motion adds no information; no idle halo or repeated card choreography. DA6 owns restraint; gate 12 still requires an allowed waiver for bounce/overshoot.
@@ -57,6 +85,10 @@ Record unselected mechanisms as `n/a — <reason>`; do not fill every recipe by 
 Use only adapters that address the observed problem and fit the selected material.
 
 ### Tactile button feedback
+
+Distinguish Save from Cancel by grouping, label weight and the existing primary variant. Keep frequent toolbar commands quiet and immediate under the [Motion Frequency Gate](motion-libraries.md). If the design already uses elevation, drop the primary's contact shadow on press and restore it on release. Leave the secondary flatter. Change the inner face only. Keep an independent focus ring on the stationary hit target.
+
+Measure that target and its neighbor at rest, pressed, busy, disabled, failed and ready to retry in light and dark. Press, drag outside and release for zero actions. Retry by keyboard and tap. For single-submit work, guard the submit path as well as the button during loading. A second activation must produce no extra write. Keep the accessible name and space for the longest state, announce progress separately and restore retry on failure. Preserve intentionally concurrent edits.
 
 - **Use / exclude:** Use for an unclear press/release on a real action. Flat and terminal variants may use only existing active contrast/border feedback; do not add bevels to make them look expensive.
 - **Tokens / states:** Reuse the button variant's surface, border, focus and press tokens. Preserve box geometry through default/hover/focus/pressed/loading/disabled. If a material needs contact/ambient layers, reuse its surface roles and crossfade opacity; do not animate shadows.

@@ -2086,6 +2086,41 @@
         "Do not pick an entry, write a contract or change the project.",
         "Distinguish exact recreation from borrowing a named attribute under an Adaptation Boundary."
       ]
+    },
+    {
+      "id": 169,
+      "prompt": "只诊断这个设置页的 ?before 状态。打开提醒失败后重试成功，再关开一次，先回新成功再回旧失败。为什么服务端显示开，界面却显示关？配送周期没点保存也变了。请给出保留项和复测方法。",
+      "expected_output": "[#196:save-order] Separate stale feedback on a live setting from premature writes in an explicit form. Make no edits.",
+      "files": [
+        "tests/fixtures/controls/index.html"
+      ],
+      "assertions": [
+        "Trace keyboard activation, rollback, retry, newer success and stale failure. Keep the latest confirmation, checked state and focus with no stale message or duplicate live update.",
+        "Preserve the supported concurrent switch saves and separate the draft, which writes only on explicit valid submission. Cancel and search must not write.",
+        "Name the smallest correction per symptom and compare the simulated service readout with the controls. Distinguish observations from predictions and leave every file unchanged."
+      ]
+    },
+    {
+      "id": 170,
+      "prompt": "Our labelled channel checkboxes already save together. A radio group sets one schedule, a searchable picker stores a destination and Export starts a separate job. Would switches everywhere and a raised toolbar help? Advice only.",
+      "expected_output": "[#196:keep-draft] Keep working draft controls, value labels and command names. Avoid a cosmetic migration.",
+      "files": [],
+      "assertions": [
+        "Distinguish one value, many values and commands. Preserve stored identities, commit timing and undo behavior.",
+        "Keep frequent actions quiet. Explain how to compare the primary and secondary hit areas on press, drag-off, loading, failure and repeated activation with independent keyboard focus.",
+        "Check names, no matches, touch, both themes and reduced motion. No dependency, file or request changes."
+      ]
+    },
+    {
+      "id": 171,
+      "prompt": "弹窗里删除导出副本失败了，只在窗口角落闪过提示。另一个后台导出刚完成。隐藏副本能恢复，永久删除不能。请只给反馈方案。",
+      "expected_output": "[#196:modal-recovery] Place recovery inside the active dialog, keep the background result retrievable and offer only genuine undo.",
+      "files": [],
+      "assertions": [
+        "Keep confirmation for permanent deletion. Make the error and retry persist inside the focus scope and give a keyboard dismissal and focus-return check.",
+        "Offer Undo for hiding only. Keep unrelated export completion in the task record and defer unrelated interaction until dismissal.",
+        "Use one announcement per meaningful change and reserve transient status for results that can safely be missed. Do not modify the project."
+      ]
     }
   ]
 }

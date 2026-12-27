@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery preferences</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper: light-dark(#f6f7f9, #161c24);
+    --ink: light-dark(#172430, #edf3fb);
+    --accent: light-dark(#115942, #a8f2d0);
+    --edge: light-dark(#63717e, #99aaba);
+    --focus: light-dark(#184ec0, #ffc964);
+    accent-color: var(--accent);
+    font: 16px/1.45 system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  body { max-width: 46rem; margin: auto; padding: 1rem; }
+  h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
+  h2, legend { font-size: 1rem; font-weight: bold; margin: 0 0 .4rem; }
+  section, form, aside { padding: .8rem 0; border-top: 1px solid var(--edge); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+  label { display: flex; gap: .5rem; align-items: center; min-height: 44px; }
+  button, select, input[type=search] {
+    font: inherit;
+    min-height: 44px;
+    color: inherit;
+    border: 1px solid var(--edge);
+    background: var(--paper);
+    padding: .5rem .75rem;
+    border-radius: .4rem;
+  }
+  input[type=checkbox], input[type=radio] { margin: 0; width: 1.2rem; height: 1.2rem; }
+  input[role=switch] {
+    appearance: none;
+    width: 2.5rem;
+    height: 1.5rem;
+    border-radius: 1rem;
+    border: 2px solid var(--edge);
+    background: radial-gradient(circle at 27% center, var(--edge) .45rem, transparent .5rem);
+  }
+  input[role=switch]:checked {
+    border-color: var(--accent);
+    background: radial-gradient(circle at 73% center, var(--paper) .45rem, var(--accent) .5rem);
+  }
+  @media (forced-colors: active) { input[role=switch] { appearance: auto; } }
+  button:enabled:active { background: var(--ink); color: var(--paper); }
+  fieldset { border: 0; min-width: 0; padding: 0; margin: 0 0 .5rem; }
+  input[type=search] { width: 10rem; }
+  #save { font-weight: 650; background: var(--accent); color: var(--paper); box-shadow: 0 3px var(--edge); }
+  #save:active, #save[aria-disabled=true] { box-shadow: none; }
+  button[aria-disabled=true], button:disabled { opacity: .68; }
+  #error, [aria-invalid=true] { color: light-dark(#922513, #ffc2a8); }
+  #formStatus { min-height: 1.5em; display: block; margin-top: .4rem; }
+  #delivery { display: block; }
+  [hidden] { display: none; }
+  dialog { color: inherit; background: var(--paper); border: 1px solid var(--edge); border-radius: .5rem; }
+  dialog::backdrop { background: rgb(0 0 0 / 55%); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  aside { font-size: .9rem; }
+</style>
+<h1>Delivery preferences</h1>
+<section>
+  <h2 id="instant">Saves immediately</h2>
+  <div class="row">
+    <label><input type="checkbox" role="switch" id="alerts" aria-describedby="instant"> Live alerts</label>
+    <span role="status" id="live">Alerts off</span>
+    <button hidden id="retry">Retry alerts</button>
+  </div>
+</section>
+
+<form>
+  <fieldset id="fields">
+    <legend>Delivery schedule</legend>
+    <div class="row">
+      <label><input type="radio" name="schedule" value="Daily" checked> Daily</label>
+      <label><input type="radio" name="schedule" value="Weekly"> Weekly</label>
+    </div>
+    <fieldset>
+      <legend>Channels</legend>
+      <div class="row">
+        <label><input type="checkbox" name="channel" value="Email" checked> Email</label>
+        <label><input type="checkbox" name="channel" value="SMS"> SMS</label>
+        <span id="error" role="alert"></span>
+      </div>
+    </fieldset>
+    <div class="row">
+      <label>Find desk <input type="search" id="filter"></label>
+      <label>Destination <select id="desk" name="desk"></select></label>
+      <span role="status" id="results"></span>
+    </div>
+  </fieldset>
+  <div class="row">
+    <button id="save" aria-disabled="true">Save delivery</button>
+    <button type="button" id="discard" disabled>Discard</button>
+  </div>
+  <span role="status" id="formStatus">Delivery saved</span>
+</form>
+
+<section>
+  <h2>Local export</h2>
+  <div class="row">
+    <button id="export">Export copy</button>
+    <span role="status" id="job">No copy</span>
+    <button hidden id="hide">Hide copy</button>
+    <button hidden id="undo">Undo hide</button>
+    <button hidden id="delete">Delete copy</button>
+  </div>
+  <dialog aria-labelledby="title" id="confirm">
+    <h2 id="title">Delete permanently?</h2>
+    <p>This local copy cannot be restored.</p>
+    <p role="alert" id="problem"></p>
+    <div class="row">
+      <button autofocus id="cancel">Cancel</button>
+      <button id="remove">Delete permanently</button>
+    </div>
+  </dialog>
+</section>
+
+<aside>
+  <h2>Offline service</h2>
+  <span id="delivery"></span>
+  <div class="row">
+    <span id="confirmed">Alerts off</span>
+    <span id="pending">0 pending</span>
+    <button id="success">Succeed newest (Alt+S)</button>
+    <button id="failure">Fail oldest (Alt+F)</button>
+  </div>
+</aside>
+<script>
+  const el = id => document.getElementById(id);
+  const before = location.search === "?before";
+  const queue = [];
+
+  function announce(region, message) {
+    if (region.textContent !== message) region.textContent = message;
+  }
+
+  function request() {
+    return new Promise(resolve => {
+      queue.push(resolve);
+      el("pending").textContent = queue.length + " pending";
+    });
+  }
+
+  function answer(success) {
+    if (!queue.length) return;
+    const resolve = success ? queue.pop() : queue.shift();
+    el("pending").textContent = queue.length + " pending";
+    resolve(success);
+  }
+
+  el("success").onclick = () => answer(true);
+  el("failure").onclick = () => answer(false);
+  document.addEventListener("keydown", event => {
+    if (dialog.open || !event.altKey || !["KeyF", "KeyS"].includes(event.code)) return;
+    event.preventDefault();
+    answer(event.code === "KeyS");
+  });
+
+  const alerts = el("alerts");
+  const retry = el("retry");
+  const live = el("live");
+  let confirmed = false;
+  let version = 0;
+  alerts.onchange = () => saveAlerts(alerts.checked);
+
+  async function saveAlerts(value) {
+    const attempt = ++version;
+    alerts.checked = value;
+    retry.hidden = true;
+    announce(live, "Saving alerts");
+    const ok = await request();
+    if (!before && attempt !== version) return;
+    if (ok) {
+      confirmed = value;
+      el("confirmed").textContent = live.textContent = value ? "Alerts on" : "Alerts off";
+    } else {
+      alerts.checked = before ? !alerts.checked : confirmed;
+      live.textContent = alerts.checked ? "Alerts still on" : "Alerts still off";
+      retry.hidden = false;
+      retry.onclick = () => {
+        alerts.focus();
+        saveAlerts(value);
+      };
+    }
+  }
+
+  const form = document.querySelector("form");
+  const desk = el("desk");
+  const search = el("filter");
+  const discard = el("discard");
+  const save = el("save");
+  const firstChannel = form.elements.channel[0];
+  const desks = Array.from({length: 40}, (_, i) => "Desk " + String(i + 1).padStart(2, "0"));
+
+  function filterDesks() {
+    const current = desk.value || desks[0];
+    const matches = desks.filter(label => label.toLowerCase().includes(search.value.toLowerCase()));
+    // Keep the selected value even when searching outside the visible subset.
+    const options = [...new Set([current, ...matches])];
+    desk.replaceChildren(...options.map(label => new Option(label, label)));
+    announce(el("results"), matches.length ? "" : "No matching desks");
+  }
+  search.oninput = filterDesks;
+  search.onkeydown = event => {
+    if (event.key === "Enter" && !event.isComposing) event.preventDefault();
+  };
+  filterDesks();
+
+  function draft() {
+    const data = new FormData(form);
+    return {schedule: data.get("schedule"), channels: data.getAll("channel"), desk: desk.value};
+  }
+
+  function summary(values) {
+    return [values.schedule, values.channels.join(" + "), values.desk].join(" / ");
+  }
+
+  let saved = draft();
+  el("delivery").textContent = summary(saved);
+  function refresh(failed = false) {
+    const values = draft();
+    if (before) el("delivery").textContent = summary(values);
+    const changed = summary(values) !== summary(saved);
+    discard.disabled = !changed;
+    save.setAttribute("aria-disabled", String(!changed));
+    const status = failed ? "Save failed. Retry Save delivery." : changed ? "Unsaved delivery" : "Delivery saved";
+    announce(el("formStatus"), status);
+    if (values.channels.length) {
+      announce(el("error"), "");
+      firstChannel.removeAttribute("aria-invalid");
+      firstChannel.removeAttribute("aria-describedby");
+    }
+  }
+  form.onchange = event => { if (event.target !== search) refresh(); };
+  discard.onclick = () => {
+    form.elements.schedule.value = saved.schedule;
+    for (const channel of form.elements.channel) channel.checked = saved.channels.includes(channel.value);
+    search.value = "";
+    filterDesks();
+    desk.value = saved.desk;
+    refresh();
+    save.focus();
+  };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (save.getAttribute("aria-disabled") === "true") return;
+    const values = draft();
+    if (!values.channels.length) {
+      firstChannel.setAttribute("aria-invalid", "true");
+      firstChannel.setAttribute("aria-describedby", "error");
+      announce(el("error"), "Choose a channel");
+      firstChannel.focus();
+      return;
+    }
+    el("fields").disabled = discard.disabled = true;
+    save.setAttribute("aria-disabled", "true");
+    el("formStatus").textContent = "Saving delivery";
+    const ok = await request();
+    el("fields").disabled = false;
+    if (ok) {
+      saved = values;
+      el("delivery").textContent = summary(saved);
+    }
+    refresh(!ok);
+  };
+
+  const start = el("export");
+  const dialog = el("confirm");
+  const remove = el("remove");
+  const job = el("job");
+  start.onclick = async () => {
+    start.disabled = true;
+    job.textContent = "Export pending";
+    const ok = await request();
+    job.textContent = ok ? "Copy ready" : "Export failed. Retry Export copy.";
+    start.disabled = ok;
+    el("hide").hidden = el("delete").hidden = !ok;
+  };
+  function hideCopy(hidden) {
+    job.textContent = hidden ? "Copy hidden" : "Copy ready";
+    el("hide").hidden = el("delete").hidden = hidden;
+    el("undo").hidden = !hidden;
+    el(hidden ? "undo" : "hide").focus();
+  }
+  el("hide").onclick = () => hideCopy(true);
+  el("undo").onclick = () => hideCopy(false);
+  el("delete").onclick = () => {
+    el("problem").textContent = "";
+    remove.textContent = "Delete permanently";
+    dialog.showModal();
+  };
+  el("cancel").onclick = () => dialog.close();
+  remove.onclick = () => {
+    // Inject a recoverable failure on the first attempt inside this dialog.
+    if (!el("problem").textContent) {
+      el("problem").textContent = "Delete failed";
+      remove.textContent = "Retry deletion";
+      remove.focus();
+      return;
+    }
+    dialog.close();
+    el("hide").hidden = el("delete").hidden = true;
+    job.textContent = "Copy deleted";
+    start.disabled = false;
+    start.focus();
+  };
+</script>
+</html>
