@@ -44,7 +44,7 @@ Enforce the cross-engine **UI Layer Boundary** ([design-system-core.md](design-s
 
 ## 5. `window.backdrop` & `glassEffect` Eight-Target Stratification
 
-Keep window-level backing (`window.backdrop`) distinct from surface-level `glassEffect` (`"regular" | "clear" | "regular interactive"`, **source**, runtime `未验证`):
+Apply the [material decision](desktop-materials.md#material-decision) per target. A surface shader alone grants neither desktop backing nor capture capability. Keep window-level backing (`window.backdrop`) distinct from surface-level `glassEffect` (`"regular" | "clear" | "regular interactive"`, **source**, runtime `未验证`).
 
 | Target platform | `window.backdrop` / `glassEffect` capability | Mandatory fallback & optical budget |
 | --- | --- | --- |

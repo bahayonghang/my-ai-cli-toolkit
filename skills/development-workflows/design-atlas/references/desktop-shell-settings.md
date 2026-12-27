@@ -113,7 +113,7 @@ All desktop stacks sharing `style:native-glass` map their Appearance panel to on
 
 | Group | Canonical Key | Control Type & Options | Conditional / Platform Rules |
 | --- | --- | --- | --- |
-| Theme mode | `theme` | Segmented / dropdown: `system`, `light`, `dark`, `black` (OLED Pure Black) | `black` forces `window-bg: #000000` and all 17 tokens to `alpha == 1.0` unconditionally. |
+| Theme mode | `theme` | Segmented / dropdown: `system`, `light`, `dark`, `black` (OLED Pure Black) | `black` forces all 17 tokens to `alpha == 1.0`. Preserve `window-bg: #000000` where the High Contrast palette allows it. |
 | Icon theme | `icon_theme` | Dropdown: `system`, `fluent`, `monochrome` | Keep one uniform stroke width per active set. |
 | Window material | `backdrop` | Dropdown stratified by OS: Win11 (`mica`, `mica_alt`, `acrylic`, `solid`, `hyperglass`); Win10 (`solid`, `acrylic`, `hyperglass`); macOS 26+ (`liquid_glass`, `vibrancy`, `solid`); macOS 13–15 (`vibrancy`, `solid`); Linux (`solid`) | Display inline capability/failure notes directly inside the backdrop expander (e.g., Win10 popups forced opaque; DXGI `WDA_EXCLUDEFROMCAPTURE` disclosure; High Contrast / Reduce Transparency / OLED override active). |
 | Solid ClearType | `solid_cleartype` | Child toggle (`48 px` indented sub-row under `backdrop`) | Conditional: visible only when `backdrop == "solid"` (or effective opaque mode on Windows) to enable ClearType subpixel text rendering on solid surfaces. |
@@ -125,7 +125,7 @@ All desktop stacks sharing `style:native-glass` map their Appearance panel to on
 
 ### Conditional HyperGlass Optical Parameters Card
 
-Displayed **only** when `backdrop == "hyperglass"` and the current host supports **HyperGlass** (`ADR 0002`). On macOS 26+ / 13–15, replace the 5-slider cluster with a single native **Surface Wash** slider (`ADR 0001`).
+Displayed **only** when `backdrop == "hyperglass"` and the effective material is **HyperGlass** (`ADR 0002`). On macOS 26+ / 13–15, replace the 5-slider cluster with a single native **Surface Wash** slider (`ADR 0001`).
 
 | Canonical Key | Default | Range | Optical Effect |
 | --- | --- | --- | --- |
@@ -163,7 +163,7 @@ Displayed **only** when `backdrop == "hyperglass"` and the current host supports
   - **Expanders**: Whole-row `<button aria-expanded>` toggles on `Enter` / `Space`; child rows sit immediately after the header in DOM and Tab order when open and are `hidden` when closed.
   - **Liquid Controls**: Switches expose `role="switch"` and `aria-checked`; sliders expose native `<input type="range">` semantics (`min`, `max`, `value`, `aria-valuetext`); disabled states set both `disabled` and `cursor: not-allowed` with lowered emphasis.
 - **Reduced Motion**: Under `@media (prefers-reduced-motion: reduce)` (or Windows `SPI_GETCLIENTAREAANIMATION == FALSE` / macOS Reduce Motion), disable **Optical Lens** glide transitions, **Liquid Control** capsule morph animations, chevron rotation, and smooth scrolling — jumping immediately to the target state.
-- **Override Precedence (`ADR 0001`)**: High Contrast, system or in-app Reduce Transparency, OLED Pure Black (`theme = "black"`), Linux hosts, and any backdrop/capture failure unconditionally override translucent glass to opaque `Solid` (`alpha == 1.0`).
+- **Override Precedence** follows the [material decision](desktop-materials.md#material-decision). Show saved preference, actual material and reason together. A capture-only failure may leave a permitted system backing. A system backing failure requires opaque `Solid` (`alpha == 1.0`). Restore from the saved choice after rechecking constraints.
 - **Motion Discipline**: Transition only GPU-friendly properties (`transform`, `opacity`, `background-color`, `border-color`, `color`, `box-shadow`). Never use `transition: all` or animate layout properties (`width`, `height`, `top`, `left`), and never use overshoot spring curves on UI controls.
 - **Desktop Anti-Web-Inertia & Optical Surface Discipline**:
   - **Cursor & control semantics**: in-app desktop command actions use `Button` with the default arrow cursor (`cursor: default`); reserve `cursor: pointer` strictly for external `Link` URLs and `mailto:` triggers.

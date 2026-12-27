@@ -1,0 +1,462 @@
+[
+  {
+    "id": "ordinary",
+    "request": {"prompt":"GPUI 毛玻璃工作台","selection":"auto"},
+    "contract": null,
+    "host": {"stack":"gpui","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"verified","capture_permission":true,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"system","effective":"mica","reason":null,"capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"mica","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "keep-airy",
+    "request": {"prompt":"GPUI 毛玻璃工作台","selection":"auto"},
+    "contract": "style:airy-glass",
+    "host": {"stack":"gpui","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"same-hwnd","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"synthetic","effective":"synthetic","reason":null,"capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"synthetic","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "explicit-airy",
+    "request": {"prompt":"GPUI airy glass desktop","selection":"synthetic"},
+    "contract": "style:native-glass",
+    "host": {"stack":"gpui","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"same-hwnd","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:airy-glass",
+    "expected": {"preference":"synthetic","effective":"synthetic","reason":null,"capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"synthetic","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "explicit-mica",
+    "request": {"prompt":"Windows 11 Mica 工作台","selection":"mica"},
+    "contract": "style:airy-glass",
+    "host": {"stack":"gpui","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"same-hwnd","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"mica","effective":"mica","reason":null,"capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"mica","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "motion-only",
+    "request": {"prompt":"GPUI 毛玻璃工作台","selection":"auto"},
+    "contract": null,
+    "host": {"stack":"gpui","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"same-hwnd","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":true},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"system","effective":"mica","reason":null,"capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"mica","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "oled",
+    "request": {"prompt":"GPUI 毛玻璃工作台","selection":"auto"},
+    "contract": null,
+    "host": {"stack":"gpui","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"same-hwnd","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":true,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"system","effective":"solid","reason":"oled","capture":false,"ground":"black"},
+    "restore": {"host":{},"effective":"mica","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "reduce-system",
+    "request": {"prompt":"GPUI 毛玻璃工作台","selection":"auto"},
+    "contract": null,
+    "host": {"stack":"gpui","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"same-hwnd","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":true,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"system","effective":"solid","reason":"system-reduce","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"mica","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "reduce-app",
+    "request": {"prompt":"GPUI 毛玻璃工作台","selection":"auto"},
+    "contract": "style:airy-glass",
+    "host": {"stack":"gpui","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"same-hwnd","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":true,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"synthetic","effective":"solid","reason":"app-reduce","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"synthetic","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "reduce-with-oled",
+    "request": {"prompt":"GPUI 毛玻璃工作台","selection":"auto"},
+    "contract": "style:native-glass",
+    "host": {"stack":"gpui","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"same-hwnd","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":true,"app_reduce":true,"oled":true,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"system","effective":"solid","reason":"system-reduce","capture":false,"ground":"black"},
+    "restore": {"host":{},"effective":"mica","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "contrast-with-oled",
+    "request": {"prompt":"GPUI 毛玻璃工作台","selection":"auto"},
+    "contract": "style:native-glass",
+    "host": {"stack":"gpui","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"same-hwnd","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":true,"system_reduce":true,"app_reduce":false,"oled":true,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"system","effective":"solid","reason":"high-contrast","capture":false,"ground":"contrast"},
+    "restore": {"host":{},"effective":"mica","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "compatible-black",
+    "request": {"prompt":"GPUI 毛玻璃工作台","selection":"auto"},
+    "contract": "style:native-glass",
+    "host": {"stack":"gpui","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"same-hwnd","capture_permission":false,"capture_result":"inactive","contrast_black":true},
+    "settings": {"high_contrast":true,"system_reduce":false,"app_reduce":true,"oled":true,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"system","effective":"solid","reason":"high-contrast","capture":false,"ground":"black"},
+    "restore": {"host":{},"effective":"mica","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "explicit-hyperglass",
+    "request": {"prompt":"Tauri HyperGlass","selection":"hyperglass"},
+    "contract": null,
+    "host": {"stack":"tauri","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"verified","capture_permission":true,"capture_result":"ok","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"hyperglass","effective":"hyperglass","reason":null,"capture":true,"ground":"theme"},
+    "restore": {"host":{},"effective":"hyperglass","reason":null,"capture":true,"ground":"theme"}
+  },
+  {
+    "id": "no-consent",
+    "request": {"prompt":"Tauri HyperGlass","selection":"hyperglass"},
+    "contract": null,
+    "host": {"stack":"tauri","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"verified","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"hyperglass","effective":"mica","reason":"permission","capture":false,"ground":"theme"},
+    "restore": {"host":{"mount":"verified","capture_permission":true,"capture_result":"ok"},"effective":"hyperglass","reason":null,"capture":true,"ground":"theme"}
+  },
+  {
+    "id": "gpui-slot-conflict",
+    "request": {"prompt":"GPUI HyperGlass","selection":"hyperglass"},
+    "contract": null,
+    "host": {"stack":"gpui","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"same-hwnd","capture_permission":true,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"hyperglass","effective":"mica","reason":"mount","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"mica","reason":"mount","capture":false,"ground":"theme"}
+  },
+  {
+    "id": "unsupported-hyperglass",
+    "request": {"prompt":"GPUI HyperGlass","selection":"hyperglass"},
+    "contract": null,
+    "host": {"stack":"gpui","os":"windows","version":26100,"surface":"main","materials":["mica"],"backdrop_ok":true,"mount":"verified","capture_permission":true,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"hyperglass","effective":"mica","reason":"unsupported","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"mica","reason":"unsupported","capture":false,"ground":"theme"}
+  },
+  {
+    "id": "capture-revoked",
+    "request": {"prompt":"Tauri HyperGlass","selection":"hyperglass"},
+    "contract": "style:native-glass",
+    "host": {"stack":"tauri","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"verified","capture_permission":false,"capture_result":"revoked","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"hyperglass","effective":"mica","reason":"revoked","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"mica","reason":"revoked","capture":false,"ground":"theme"}
+  },
+  {
+    "id": "capture-failed",
+    "request": {"prompt":"Tauri HyperGlass","selection":"hyperglass"},
+    "contract": "style:native-glass",
+    "host": {"stack":"tauri","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"verified","capture_permission":true,"capture_result":"failed","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"hyperglass","effective":"mica","reason":"capture-failed","capture":false,"ground":"theme"},
+    "restore": {"host":{"capture_result":"ok"},"effective":"hyperglass","reason":null,"capture":true,"ground":"theme"}
+  },
+  {
+    "id": "capture-and-backdrop-failed",
+    "request": {"prompt":"Tauri HyperGlass","selection":"hyperglass"},
+    "contract": "style:native-glass",
+    "host": {"stack":"tauri","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":false,"mount":"verified","capture_permission":true,"capture_result":"failed","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"hyperglass","effective":"solid","reason":"backdrop-failed","capture":false,"ground":"theme"},
+    "restore": {"host":{"backdrop_ok":true,"capture_result":"ok"},"effective":"hyperglass","reason":null,"capture":true,"ground":"theme"}
+  },
+  {
+    "id": "backdrop-failed",
+    "request": {"prompt":"GPUI 毛玻璃工作台","selection":"auto"},
+    "contract": "style:native-glass",
+    "host": {"stack":"gpui","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":false,"mount":"same-hwnd","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"system","effective":"solid","reason":"backdrop-failed","capture":false,"ground":"theme"},
+    "restore": {"host":{"backdrop_ok":true},"effective":"mica","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "capture-suspended",
+    "request": {"prompt":"Tauri HyperGlass","selection":"hyperglass"},
+    "contract": "style:native-glass",
+    "host": {"stack":"tauri","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"verified","capture_permission":true,"capture_result":"ok","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":true,"app_reduce":false,"oled":true,"reduce_motion":true},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"hyperglass","effective":"solid","reason":"system-reduce","capture":false,"ground":"black"},
+    "restore": {"host":{},"effective":"hyperglass","reason":null,"capture":true,"ground":"theme"}
+  },
+  {
+    "id": "motion-with-capture",
+    "request": {"prompt":"Tauri HyperGlass","selection":"hyperglass"},
+    "contract": "style:native-glass",
+    "host": {"stack":"tauri","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"verified","capture_permission":true,"capture_result":"ok","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":true},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"hyperglass","effective":"hyperglass","reason":null,"capture":true,"ground":"theme"},
+    "restore": {"host":{},"effective":"hyperglass","reason":null,"capture":true,"ground":"theme"}
+  },
+  {
+    "id": "explicit-opt-out",
+    "request": {"prompt":"GPUI 毛玻璃工作台","selection":"solid"},
+    "contract": "style:native-glass",
+    "host": {"stack":"gpui","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"verified","capture_permission":true,"capture_result":"ok","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"solid","effective":"solid","reason":null,"capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"solid","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "windows-old-main",
+    "request": {"prompt":"GPUI 毛玻璃工作台","selection":"auto"},
+    "contract": null,
+    "host": {"stack":"gpui","os":"windows","version":19045,"surface":"main","materials":["acrylic"],"backdrop_ok":true,"mount":"same-hwnd","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"system","effective":"solid","reason":"legacy","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"solid","reason":"legacy","capture":false,"ground":"theme"}
+  },
+  {
+    "id": "windows-unknown",
+    "request": {"prompt":"GPUI 毛玻璃工作台","selection":"auto"},
+    "contract": null,
+    "host": {"stack":"gpui","os":"windows","version":null,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"same-hwnd","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"system","effective":"solid","reason":"unknown-version","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"solid","reason":"unknown-version","capture":false,"ground":"theme"}
+  },
+  {
+    "id": "windows-legacy-acrylic",
+    "request": {"prompt":"GPUI Acrylic","selection":"acrylic"},
+    "contract": null,
+    "host": {"stack":"gpui","os":"windows","version":19045,"surface":"main","materials":["acrylic"],"backdrop_ok":true,"mount":"same-hwnd","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"acrylic","effective":"acrylic","reason":null,"capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"acrylic","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "legacy-popup",
+    "request": {"prompt":"Tauri HyperGlass","selection":"hyperglass"},
+    "contract": null,
+    "host": {"stack":"tauri","os":"windows","version":19045,"surface":"popup","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"verified","capture_permission":true,"capture_result":"ok","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"hyperglass","effective":"solid","reason":"legacy-auxiliary","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"solid","reason":"legacy-auxiliary","capture":false,"ground":"theme"}
+  },
+  {
+    "id": "main-only",
+    "request": {"prompt":"GPUI Acrylic","selection":"acrylic"},
+    "contract": null,
+    "host": {"stack":"gpui","os":"windows","version":22000,"surface":"secondary","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"same-hwnd","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"acrylic","effective":"solid","reason":"legacy-auxiliary","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"solid","reason":"legacy-auxiliary","capture":false,"ground":"theme"}
+  },
+  {
+    "id": "popup-auto",
+    "request": {"prompt":"GPUI 毛玻璃工作台","selection":"auto"},
+    "contract": null,
+    "host": {"stack":"gpui","os":"windows","version":26100,"surface":"popup","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"same-hwnd","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"system","effective":"solid","reason":"popup","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"solid","reason":"popup","capture":false,"ground":"theme"}
+  },
+  {
+    "id": "popup-acrylic",
+    "request": {"prompt":"Windows 11 Acrylic","selection":"acrylic"},
+    "contract": null,
+    "host": {"stack":"gpui","os":"windows","version":22621,"surface":"popup","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"same-hwnd","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"acrylic","effective":"acrylic","reason":null,"capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"acrylic","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "windows-mica-alt",
+    "request": {"prompt":"Windows 11 Mica Alt","selection":"mica_alt"},
+    "contract": null,
+    "host": {"stack":"gpui","os":"windows","version":22621,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"same-hwnd","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"mica_alt","effective":"mica_alt","reason":null,"capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"mica_alt","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "appkit-liquid",
+    "request": {"prompt":"AppKit 毛玻璃工作台","selection":"auto"},
+    "contract": "style:native-glass",
+    "host": {"stack":"appkit","os":"macos","version":26,"surface":"main","materials":["liquid_glass","vibrancy"],"backdrop_ok":true,"mount":"none","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"system","effective":"liquid_glass","reason":null,"capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"liquid_glass","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "appkit-vibrancy",
+    "request": {"prompt":"AppKit 毛玻璃工作台","selection":"auto"},
+    "contract": "style:native-glass",
+    "host": {"stack":"appkit","os":"macos","version":15,"surface":"main","materials":["liquid_glass","vibrancy"],"backdrop_ok":true,"mount":"none","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"system","effective":"vibrancy","reason":null,"capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"vibrancy","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "appkit-no-capture",
+    "request": {"prompt":"AppKit HyperGlass","selection":"hyperglass"},
+    "contract": null,
+    "host": {"stack":"appkit","os":"macos","version":26,"surface":"main","materials":["liquid_glass","vibrancy"],"backdrop_ok":true,"mount":"verified","capture_permission":true,"capture_result":"ok","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"hyperglass","effective":"liquid_glass","reason":"unsupported","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"liquid_glass","reason":"unsupported","capture":false,"ground":"theme"}
+  },
+  {
+    "id": "nsh-native",
+    "request": {"prompt":"NSH 毛玻璃工作台","selection":"auto"},
+    "contract": null,
+    "host": {"stack":"nsh","os":"macos","version":26,"surface":"main","materials":["liquid_glass","vibrancy"],"backdrop_ok":true,"mount":"none","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"system","effective":"liquid_glass","reason":null,"capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"liquid_glass","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "nsh-no-backing",
+    "request": {"prompt":"NSH 毛玻璃工作台","selection":"auto"},
+    "contract": null,
+    "host": {"stack":"nsh","os":"windows","version":26100,"surface":"main","materials":["glassEffect"],"backdrop_ok":true,"mount":"none","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"system","effective":"solid","reason":"unsupported","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"solid","reason":"unsupported","capture":false,"ground":"theme"}
+  },
+  {
+    "id": "nsh-no-capture",
+    "request": {"prompt":"NSH HyperGlass","selection":"hyperglass"},
+    "contract": "style:native-glass",
+    "host": {"stack":"nsh","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"verified","capture_permission":true,"capture_result":"ok","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"hyperglass","effective":"mica","reason":"unsupported","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"mica","reason":"unsupported","capture":false,"ground":"theme"}
+  },
+  {
+    "id": "linux",
+    "request": {"prompt":"GPUI 毛玻璃工作台","selection":"auto"},
+    "contract": "style:native-glass",
+    "host": {"stack":"gpui","os":"linux","version":6,"surface":"main","materials":[],"backdrop_ok":true,"mount":"none","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"system","effective":"solid","reason":"linux","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"solid","reason":"linux","capture":false,"ground":"theme"}
+  },
+  {
+    "id": "linux-synthetic",
+    "request": {"prompt":"GPUI 毛玻璃工作台","selection":"auto"},
+    "contract": "style:airy-glass",
+    "host": {"stack":"gpui","os":"linux","version":6,"surface":"main","materials":[],"backdrop_ok":true,"mount":"none","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"synthetic","effective":"solid","reason":"linux","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"solid","reason":"linux","capture":false,"ground":"theme"}
+  },
+  {
+    "id": "wayland-extension",
+    "request": {"prompt":"Tauri 毛玻璃工作台","selection":"auto"},
+    "contract": "style:native-glass",
+    "host": {"stack":"tauri","os":"linux","version":6,"surface":"main","materials":["wayland-blur"],"backdrop_ok":true,"mount":"none","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"system","effective":"solid","reason":"linux","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"solid","reason":"linux","capture":false,"ground":"theme"}
+  },
+  {
+    "id": "webview-local",
+    "request": {"prompt":"Web frosted glass workbench","selection":"web-filter"},
+    "contract": null,
+    "host": {"stack":"tauri-webview","os":"windows","version":26100,"surface":"main","materials":["web-filter"],"backdrop_ok":true,"mount":"none","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:airy-glass",
+    "expected": {"preference":"web-filter","effective":"web-filter","reason":null,"capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"web-filter","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "webview-no-capture",
+    "request": {"prompt":"Tauri HyperGlass","selection":"hyperglass"},
+    "contract": null,
+    "host": {"stack":"tauri-webview","os":"windows","version":26100,"surface":"main","materials":["mica","hyperglass"],"backdrop_ok":true,"mount":"verified","capture_permission":true,"capture_result":"ok","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"hyperglass","effective":"solid","reason":"host-only","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"solid","reason":"host-only","capture":false,"ground":"theme"}
+  },
+  {
+    "id": "web-filter-unavailable",
+    "request": {"prompt":"Web frosted glass workbench","selection":"web-filter"},
+    "contract": null,
+    "host": {"stack":"web","os":"windows","version":26100,"surface":"main","materials":[],"backdrop_ok":true,"mount":"none","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:airy-glass",
+    "expected": {"preference":"web-filter","effective":"solid","reason":"unsupported","capture":false,"ground":"theme"},
+    "restore": {"host":{"materials":["web-filter"]},"effective":"web-filter","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "web-filter-reduced",
+    "request": {"prompt":"Web frosted glass workbench","selection":"web-filter"},
+    "contract": null,
+    "host": {"stack":"web","os":"windows","version":26100,"surface":"main","materials":["web-filter"],"backdrop_ok":true,"mount":"none","capture_permission":false,"capture_result":"inactive","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":true,"oled":false,"reduce_motion":false},
+    "candidate": "style:airy-glass",
+    "expected": {"preference":"web-filter","effective":"solid","reason":"app-reduce","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"web-filter","reason":null,"capture":false,"ground":"theme"}
+  },
+  {
+    "id": "windows-old-no-mica",
+    "request": {"prompt":"Tauri HyperGlass","selection":"hyperglass"},
+    "contract": "style:native-glass",
+    "host": {"stack":"tauri","os":"windows","version":19045,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"verified","capture_permission":true,"capture_result":"failed","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"hyperglass","effective":"solid","reason":"capture-failed","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"solid","reason":"capture-failed","capture":false,"ground":"theme"}
+  },
+  {
+    "id": "capture-without-backing",
+    "request": {"prompt":"Tauri HyperGlass","selection":"hyperglass"},
+    "contract": "style:native-glass",
+    "host": {"stack":"tauri","os":"windows","version":26100,"surface":"main","materials":["hyperglass"],"backdrop_ok":true,"mount":"verified","capture_permission":true,"capture_result":"failed","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"hyperglass","effective":"solid","reason":"capture-failed","capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"solid","reason":"capture-failed","capture":false,"ground":"theme"}
+  },
+  {
+    "id": "no-advanced-by-prompt",
+    "request": {"prompt":"Tauri HyperGlass","selection":"auto"},
+    "contract": null,
+    "host": {"stack":"tauri","os":"windows","version":26100,"surface":"main","materials":["mica","mica_alt","acrylic","hyperglass"],"backdrop_ok":true,"mount":"verified","capture_permission":true,"capture_result":"ok","contrast_black":false},
+    "settings": {"high_contrast":false,"system_reduce":false,"app_reduce":false,"oled":false,"reduce_motion":false},
+    "candidate": "style:native-glass",
+    "expected": {"preference":"system","effective":"mica","reason":null,"capture":false,"ground":"theme"},
+    "restore": {"host":{},"effective":"mica","reason":null,"capture":false,"ground":"theme"}
+  }
+]

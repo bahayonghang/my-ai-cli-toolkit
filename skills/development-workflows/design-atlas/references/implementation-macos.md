@@ -22,7 +22,7 @@ Clean-room notice: no text, code, or configuration in this file comes from AGPL-
 
 ## 2. Stratified material wiring (macOS 26+ -> macOS 13–15 -> Solid)
 
-Evaluate the unconditional override precedence from [desktop-materials.md](desktop-materials.md) before constructing or updating any backing view (Increase Contrast -> Reduce Transparency -> `theme == "black"` OLED Pure Black -> unsupported/failure -> opaque `Solid`).
+Apply the [material decision](desktop-materials.md#material-decision) before constructing or updating a backing view. Increase Contrast controls the foreground and ground. Retain OLED pure black under Reduce Transparency when compatible. AppKit uses native materials without capture.
 
 ### Tier 1 — macOS 26+ (`@available(macOS 26, *)`): `NSGlassEffectView`
 

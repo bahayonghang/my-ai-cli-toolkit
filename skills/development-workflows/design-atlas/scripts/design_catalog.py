@@ -1958,6 +1958,55 @@ def normalize_prompt(prompt: str) -> str:
     return " ".join(prompt.casefold().split())
 
 
+GLASS_CLUSTERS = {"glass", "native-desktop-glass"}
+DESKTOP = re.compile(
+    r"(?<![a-z0-9_])(?:gpui|tauri|appkit|nsh|windows|macos|desktop|native shell)(?![a-z0-9_])|桌面"
+)
+GLASS = re.compile(
+    r"(?<![a-z])(?:glass(?:morphism)?|frosted|mica|acrylic|hyperglass|vibrancy|system backdrop)(?![a-z])"
+    r"|毛玻璃|磨砂(?:玻璃)?|原生玻璃|合成玻璃|液态玻璃|玻璃|系统材质|云母|亚克力"
+)
+NO_GLASS = re.compile(
+    r"(?:\b(?:no|without|avoid|disable|remove|not|don't use|do not use|instead of)\s+"
+    r"|(?:不要|不用|禁用|拒绝|去掉|关闭|避免|不使用|取消)(?:使用|开启|用)?\s*)"
+    r"(?:(?:any|the|airy|native|frosted|liquid|synthesi[sz]ed|gpui|tauri|desktop)[ -]+|"
+    r"(?:任何|轻盈|桌面|原生|合成)\s*)*"
+    rf"(?:{GLASS.pattern})"
+)
+
+
+def prefer_desktop_glass(
+    scored: list[dict], text: str, exclusions: int, frameworks: list[str],
+) -> list[dict]:
+    """Disambiguate compound material requests without reordering unrelated candidates."""
+    if not GLASS.search(text):
+        if exclusions:
+            return [r for r in scored if r["cluster"] not in GLASS_CLUSTERS]
+        return scored
+    if re.search(r"(?<![a-z])(?:bi|business intelligence)(?![a-z])|经营分析|数据看板", text):
+        return scored
+    if "style:airy-glass" in text and "style:native-glass" in text:
+        return scored
+    if re.search(r"轻盈|合成(?:毛|磨砂)?玻璃|\b(?:airy|synthesi[sz]ed)[ -](?:frosted )?glass\b", text):
+        preferred = "style:airy-glass"
+    elif re.search(r"(?<![a-z])(?:web|css|webview|html|browser)(?![a-z])|网页|浏览器", text):
+        return scored
+    elif DESKTOP.search(text) or {"gpui", "tauri", "swift-appkit", "nsh"}.intersection(frameworks):
+        preferred = "style:native-glass"
+    else:
+        return scored
+    target = next((r for r in scored if r["id"] == preferred), None)
+    if target:
+        # "Context menu" can otherwise outweigh a window request as a café keyword.
+        others = (r["score"] for r in scored if r is not target and r["kind"] in {"style", "theme"})
+        floor = max(2, max(others, default=0)) + 2
+        if target["score"] < floor:
+            target["parts"]["kw"] += floor - target["score"]
+            target["score"] = floor
+            target["hits"].append("airy glass" if preferred == "style:airy-glass" else "desktop glass")
+    return scored
+
+
 def rank(scored: list[dict], prompt: str, root_name: str) -> list[dict]:
     salt = normalize_prompt(prompt)
 
@@ -2028,11 +2077,14 @@ def route(
         if named_genre:
             genre, genre_hits = named_genre, [named_style.group()]
     df_en, df_zh = doc_frequencies(records)
+    glass_project = "" if DESKTOP.search(project.lower()) else project
+    glass_prompt, exclusions = NO_GLASS.subn(" ", normalize_prompt(prompt))
     scored = [
         score_record(
             r,
-            prompt=prompt,
-            project=project,
+            prompt=glass_prompt if r["cluster"] in GLASS_CLUSTERS else prompt,
+            # Project prose about desktop products cannot select a window material.
+            project=glass_project if r["cluster"] in GLASS_CLUSTERS else project,
             genre=genre,
             palette_band=palette.get("band"),
             hint_words=hint_words,
@@ -2041,6 +2093,7 @@ def route(
         )
         for r in records
     ]
+    scored = prefer_desktop_glass(scored, glass_prompt, exclusions, (signals or {}).get("frameworks", []))
     root_name = Path(signals["root"]).name if signals and signals.get("root") else ""
     pool = rank(scored, prompt, root_name)
     previous: set[str] = set()
