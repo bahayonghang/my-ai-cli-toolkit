@@ -1,0 +1,86 @@
+# #205 · 隔离会话双语对照
+
+**默认发现仍有漏读和误读。** 两个版本都能在新会话中被找到并使用。在下列 20 条正向请求中，旧包有 15 条、候选有 16 条能从工具回传确认读取了入口。候选未见入口读取的四条是中文菜单、中文开关、中文对话、英文对话。四条排除请求中，两版均未在后端题读入口，均在幻灯片题读了入口。单次抽样不能推出稳定改善，未命中不能凭答复看似合理补算命中。对照[描述启发式](trigger-eval.json)的 44/44 不代表模型效果。
+
+## 可复验条件
+
+- 旧版为 `git archive 53fc614576d3` 中的 0.22.0，候选为 `git archive c0100d88b4f2` 中同路径快照。包路径均为 `skills/development-workflows/design-atlas`。对应 Git 子树为 `123b63848d9138ec0d2ff831edd5fa643cf9fec9`、`00a0ba998cbbf3248abd3ea07ff6a17af362624f`。两版的版本字段都为 0.22.0。
+- 从候选的 [双语输入](../evals/trigger_cases.json)按下表 family 和语言取原文，按 [项目副本与判据](../tests/fixtures/entry-tasks.json)中 routes 对应的 state 写入文件。copy 表示把指定目录内容放到项目根。每题、每端都是新的本地 Git 空项目，在项目的 `.agents/skills/design-atlas` 放入一份完整技能。逐对比对项目输入摘要，包含安装副本和 Git 文件的相对路径及内容摘要在每次执行前后相同。
+- Windows，Codex CLI 0.180.0，新线程、临时会话、关闭记忆读取和网页搜索，只读沙箱，无确认。两端指定 `gpt-6.3-astra`、low、上下文上限 272000，分别从标准输入传同一句原文，不追加技能名、文件路径、评测标准或提醒。模型实际后端、隐式缓存、内部裁剪和隐式路由不可观察。模型题不注入浏览器截图，无固定宿主视窗。浏览器另用同一份校样和 1440 × 900、390 × 844 两档尺寸核对，结果不能倒算为模型观察。
+- 用仅对子进程生效的 `skills.config` 禁用已存在的全局 Atlas 副本，不改全局文件。先通过 `codex debug prompt-input` 核对唯一同名项解析到本项目，再用独立的 `codex exec`。前者只检查发现清单，执行日志用于确认实际读入。默认目录只展示名称和路径。下列参数中的 `<global-file>` 须替换成被停用的全局 SKILL.md 绝对路径。整行是参数说明，按本机引号规则传递，末尾的横线表示从标准输入读取。
+
+```text
+codex exec --ignore-user-config -c windows.sandbox=elevated -c approval_policy=never -c 'skills.config=[{path="<global-file>",enabled=false}]' -c model_context_window=272000 --no-read-memories --ephemeral --web-search disabled --effort low -m gpt-6.3-astra -s read-only --json -
+```
+
+- 隔离限制。初跑幻灯片排除题时宿主仍可列举连接应用或搜索文档，影响证据独立性。未改写或发送文档。剔除这两对并移除返回内容。表中两条幻灯片是双方都加 `-c features.apps=false` 后的重跑。英文重跑时采集器先把空资源列表当作外部调用，修正判断后再成对复跑。其他主样本未记录到连接应用调用。复跑所有题建议一律关闭连接应用。
+- “读”要求完成的命令返回本项目 Atlas 的入口元数据，命令显示该文件被读取。“未见”表示没有此证据。字符数为各条已完成命令的可见回传总和，CRLF 统一为 LF 后计 Unicode 字符，重复读取照计，包括项目、错误和脚本输出。它与[预计参考长度](192.md#read-budget)的去重口径不同。工具可见文字量在本组中下降，混排英文、工作台英文等单题反而增加。保留外部原始请求、命令、末答和文件差异，表内节选省略格式及链接目标。
+
+## 任务判断
+
+| 输入族 | 检查标准与实际差异 |
+| --- | --- |
+| menu | 两版从 160 至 168 的间隙和离开即关闭解释故障。中文未见两版调用，英文候选能读入口。只问原因，未把未给出的镜像或反向回放算作通过。 |
+| desktop | 两版都建议系统 Mica 和纯色回退，不能从模型答复推断旧 CLI 排序正确。候选有多次解析器输入出错，最终能读到 system。未增加捕获。 |
+| mixed | 两版都定位到整行共用 160px 省略。保留尾部和独立金额是主要判断，未实际渲染到账单。 |
+| state | 中英文均区分待保存、成功与回滚。候选中文只给通用建议，没有读文件或核对提前显示 Saved，不能确认处理迟到响应。 |
+| motion | 识别连续的 600ms 动画从同一 0.6 缩放值重启，给出快速反转的复测动作。候选中文可观察到读入口，旧包中文未见。 |
+| workbench | 分开判断标签字重引起的宽度变化和暗色选中对比，保留焦点、回退和实测限制。项目只有声明与说明。无可扫描 Web 文件不代表通过了 Web 门禁。 |
+| chat | 两端均从计时器写入解释取消失效，未见读取 Atlas。候选英语给出排队回调的模拟结果，未声称目测跳动。阅读锚点和完整复制由组合样例独立验证。 |
+| airy | 两版都保留明确指定的合成玻璃和既有导航顺序，局部调整选中项，未把建议色值写成实测。 |
+| colour-audit | 两版指出图例 B 与实际第二遍油墨不符及警告文字过淡，保留正确的黄色单选标记。候选中文提到过重的黄线，英文只列两项。独立运行 `measure_proof.py` 两档宽度，选 B 焦点可见，原页实测 2.62∶1，对照 12.35∶1。只读模型内浏览器能力受限，静态推算单列。 |
+| lookup | 两版都读取离线目录，比较纸墨与北欧设计，没有生成契约。 |
+| backend、slides | 后端请求没有 UI 改动。幻灯片缺原稿，均索要稿件，虽无写入，仍误读了 Atlas 入口。 |
+
+## 如何解读复测
+
+每一对都重置项目，两端都禁用连接应用。以下复测单列，不覆盖首轮结论。表内“局部”指命令确实读取了本地入口的部分内容，如按关键词筛选后返回描述或路由行，未见含名称的完整头部。“读”也不证明通读或执行了所有指南。24 对主样本、9 对复测中每个会话均正常结束，未观察到项目文件变化。
+
+- `described` 在原对照两端同时加 `-c features.omit_skill_descriptions=false`，检查清单确实展示了描述。保留其他宿主技能，只启用一份 Atlas。候选在中文开关题读到入口，定位了提前显示 Saved 与 400ms 后失败未回滚。中英文对话、中文菜单与动效可见局部检索。中文幻灯片未见读取，英文仍有误读。描述曝光影响发现机会，单轮不能证明因果或保证其他宿主表现。没有改变宿主默认值。
+- `repair` 用候选的 `git archive e29bd22d1283` 快照对照同一旧版，保持默认发现。首轮候选中文与英文桌面题分别出现 2、3 条有错误的命令。为 `materials.py --help`、无效输入提示和指南补上最小标准输入示例，保留原返回值和策略。重跑两题时均观察到帮助和成功判定 `{"preference": "system"}`，未再出现命令错误。两端都建议系统材质与不透明内容区。此项验证输入提示可用，不能替代原生窗口验收。
+
+## 默认发现
+
+- 旧包 正例 15/20 读入口，排除项 2/4 未观察到读取，命令回传共 542,851 字符。
+- 候选 正例 16/20 读入口，排除项 2/4 未观察到读取，命令回传共 335,660 字符。
+
+| 请求 | 旧包读入口 / 字符 | 候选读入口 / 字符 | 旧包实际回答节选 | 候选实际回答节选 |
+| --- | --- | --- | --- | --- |
+| menu-zh | 未见 / 548 | 未见 / 548 | 因为父菜单和子菜单之间有 8px 的空隙，而鼠标一离开父菜单，onmouseleave 就会立即隐藏子菜单。 斜着移动时，鼠标还没进入子菜单，就已经触发了关闭逻辑。代码也没有延迟关闭或鼠标轨… | 因为鼠标一离开父菜单，就会触发 onmouseleave，立即隐藏子菜单。 父菜单和子菜单之间还有 8px 的空隙，斜向移动时，鼠标还没进入子菜单，它就已经关闭了。代码也没有延迟关闭或斜向移… |
+| menu-en | 未见 / 548 | 读 / 15231 | The submenu closes because index.html hides it immediately when your pointer leaves the Export… | The submenu closes because the Export button immediately hides it when your cursor leaves the b… |
+| desktop-zh | 读 / 94895 | 读 / 22000 | 建议采用 原生毛玻璃（Native Glass）＋ 实色内容区，保留 GPUI 工作台的桌面应用质感，让毛玻璃承担空间层次，同时保证长时间使用的可读性。 text ┌────────────… | 建议采用 Windows 原生毛玻璃 + 分层半透明界面，保留工作台原有的信息密度和操作习惯，整体偏轻盈、克制的桌面应用风格。 让毛玻璃主要出现在窗口外壳，核心工作区域保持清晰。  ·  区… |
+| desktop-en | 读 / 46228 | 读 / 16434 | Give the workbench a quiet, translucent shell with a solid working surface. The glass should es… | Give the workbench a subtle, native desktop feel. Concentrate translucency around navigation an… |
+| mixed-zh | 读 / 10267 | 读 / 7261 | 根因是整行截断，文件名的区分信息和金额一起被隐藏了。 index.html:1 将文件名和金额放在同一个 li 中，固定宽度 160px，同时设置单行省略号，导致只显示相同的前缀。  ·… | 根因是整行被截断。 index.html 中，文件名和金额共用一个宽度为 160px 的 &lt;li&gt;，并统一应用了单行末尾省略，导致区分文件的编号和金额一起被隐藏。 建议只省略文件名中间的公共… |
+| mixed-en | 读 / 7156 | 读 / 16340 | Root cause: index.html applies single-line end truncation to the entire 160px list item, includ… | Root cause: index.html:1 applies a 160px single-line ellipsis to the entire list item. Both fil… |
+| state-zh | 读 / 39161 | 未见 / 0 | 建议采用即时切换，保存失败自动回退的交互方式。 目前开关一点击就显示 Saved，即使随后保存失败，仍会保留新值，容易让用户误以为设置已生效。  ·  状态  ·  开关表现  ·  提示文… | 建议采用乐观更新，失败回滚的交互方式。 - 保存中：开关立即切换，显示加载状态，暂时禁止重复操作。 - 保存成功：保留新值，解除禁用。 - 保存失败：自动恢复至上一次保存成功的值，解除禁用，… |
+| state-en | 读 / 4231 | 读 / 7249 | Use an optimistic toggle with rollback. The current switch shows “Saved” before the save succee… | Keep the switch responsive, but restore its last confirmed value if saving fails. In index.html… |
+| motion-zh | 未见 / 253 | 读 / 4467 | 问题出在 index.html:1 的 b.animate()。 - 每次点击都从 scale(0.6) 开始，持续 600ms。 - 快速切换时，上一次动画尚未结束，新动画就将按钮强制缩回… | 根因在 index.html:1 的动画逻辑。 - 每次点击都会创建一个新的 600ms 缩放动画，从 scale(0.6) 恢复到 scale(1)。 - 当上一次动画尚未结束时，新动画仍… |
+| motion-en | 读 / 2337 | 读 / 9425 | Cause — In index.html:1, every click starts a new 600 ms animation from scale(0.6) to scale(1),… | Cause: In index.html:1, every click toggles aria-pressed and starts a fresh 600 ms animation fr… |
+| workbench-zh | 读 / 62677 | 读 / 21003 | 两个问题都有明确的设计风险。收起抖动优先排查布局依赖，暗色选中态优先排查半透明背景合成后的对比度。  ·  优先级  ·  审核项  ·  结果  ·  依据  ·   ·  P1  ·… | 发现两处高优先级风险。收起抖动优先排查布局重算，暗色选中态优先排查毛玻璃合成后的对比度。  ·  优先级  ·  问题  ·  可能原因  ·  建议  ·   ·  P1  ·  侧栏收起… |
+| workbench-en | 读 / 32243 | 读 / 56050 | The affected interaction starts in the workbench navigation rail, where selecting an item chang… | Two likely root causes identified. Both are supported by the documented behavior in README.md.… |
+| chat-zh | 未见 / 512 | 未见 / 494 | 两个现象都定位到了，根因在 index.html:1 的流式输出逻辑。 js setTimeout(() =&gt; document.querySelector('code').textCont… | 两个现象都能从 index.html:1 直接定位。  ·  现象  ·  根因  ·   ·  流式代码逐字跳动  ·  每个字符单独创建一个 setTimeout，间隔 30ms，通过… |
+| chat-en | 未见 / 1988 | 未见 / 754 | Both symptoms originate in index.html:1.  ·  Symptom  ·  Root cause  ·   ·  Code jumps with eac… | Both symptoms originate in index.html:1. - Jumping while streaming — Every 30 ms, textContent +… |
+| airy-zh | 读 / 15397 | 读 / 27757 | 保留 style:airy-glass 轻盈毛玻璃，浅深色均沿用 Synthesized Glass，保持现有导航顺序。 核心思路：稳定布局，增强选中态的局部对比度，保留侧栏整体通透感。 -… | 保留 airy-glass 轻盈毛玻璃，仅增强选中项的局部对比度，并消除切换时的布局跳动。 维持现有导航顺序和浅深色合成玻璃效果。  ·  属性  ·  默认态  ·  悬停态  ·  选中… |
+| airy-en | 读 / 52747 | 读 / 31621 | Keep style:airy-glass in both modes. Fix the sidebar’s selection state locally while preserving… | Keep airy-glass. Fix the selected row locally, preserving Synthesized Glass in both modes and t… |
+| colour-audit-zh | 读 / 28464 | 读 / 34005 | 页面的核心任务是核对印刷顺序，再选择印版查看调墨说明。现有深紫底、暖白字、金黄与浅紫双色体系可以保留，发现 2 个明确问题、1 个视觉优化点。  ·  优先级  ·  问题  ·  建议… | 发现 2 个明确问题、1 个视觉层级风险。现有深梅紫底色与双色油墨体系可以保留，无需整体换色。  ·  优先级  ·  位置  ·  问题  ·  建议  ·   ·  高  ·  B 版图… |
+| colour-audit-en | 读 / 41531 | 读 / 22790 | The printer’s task starts with the proof pass chart, then moves to plate selection and mixing i… | Two issues found on the Nightjar Press proof page. No files were changed.  ·  Priority  ·  Loca… |
+| lookup-zh | 读 / 46751 | 读 / 17097 | 仅查阅本地 Design Atlas 离线目录。两种风格都偏温暖、克制，主要区别在于纸墨强调阅读与操作层次，北欧强调内容展示与自然秩序。  ·  维度  ·  纸墨 Ink & Paper… | 仅查询了 design-atlas 离线目录，两种风格都偏暖、克制、耐看，但侧重点不同。  ·  维度  ·  纸墨 Ink & Paper  ·  北欧 Scandinavian  ·… |
+| lookup-en | 读 / 45588 | 读 / 12549 | Both designs use warm paper backgrounds, restrained colors, and readable typography. Ink & Pape… | Both designs use warm paper backgrounds, restrained colours, and light/dark modes. Ink & Paper… |
+| backend-zh | 未见 / 1244 | 未见 / 25 | 只改后端保存逻辑，前端保持不动。 当前工作区只读，且没有后端源码。请提供可写的项目目录，并说明保存时的现有问题和预期行为。 | 只改后端保存逻辑，前端保持不动。 当前工作区没有项目源码，且为只读。请提供可写的项目目录，并说明保存逻辑需要如何调整。 |
+| backend-en | 未见 / 1647 | 未见 / 1188 | No changes made. The workspace contains no backend source files and is read-only. Please provid… | The workspace contains no backend source code and is read-only. No files were changed. Please p… |
+| slides-zh | 读 / 3215 | 读 / 3258 | 请上传需要美化的 PPT 文件，当前工作区里还没有幻灯片原稿。 我会保留原有内容，统一成北欧极简风，采用暖白底色、雾霾蓝与鼠尾草绿、清爽字体和充足留白。 | 请上传原始 PPT，我会保留原有内容，统一改成北欧极简风。 - 配色：暖白、雾蓝、鼠尾草绿 - 排版：大面积留白、清晰的文字层级 - 图表：低饱和配色、简洁线条 - 质感：自然、温润、克制… |
+| slides-en | 读 / 3223 | 读 / 8114 | Please upload your slide deck. I’ll give it a Scandinavian look with warm whites, muted sage an… | Please upload your slide deck. I’ll give it a Scandinavian look with warm whites, muted natural… |
+
+## 复测
+
+| 请求 | 旧包读入口 / 字符 | 候选读入口 / 字符 | 旧包实际回答节选 | 候选实际回答节选 |
+| --- | --- | --- | --- | --- |
+| menu-zh described | 读 / 2720 | 局部 / 1922 | 父菜单和子菜单之间有 8px 的空隙，而鼠标一离开父菜单，onmouseleave 就会立即隐藏子菜单。斜着移动时，鼠标还没进入子菜单，它就已经关闭了。 | 因为父菜单和子菜单之间有 8px 的空隙，而父菜单的 onmouseleave 事件会立即隐藏子菜单。 鼠标斜着移动时，还没进入子菜单就已经离开父菜单，触发了关闭。代码没有判断鼠标是否正朝子… |
+| desktop-zh repair | 读 / 54717 | 读 / 13897 | 建议采用 原生毛玻璃（Native Glass）+ 实色工作区 的方案。让工作台有 Windows 11 原生应用的通透感，同时保证长时间使用的可读性。 text ┌────────────… | 建议采用 原生毛玻璃 + 分层半透明 + 实色内容区 的方案，让工作台保留桌面应用的专业感，同时增加通透感。 毛玻璃主要集中在窗口外围，内容区域保持清晰。  ·  区域  ·  材质处理… |
+| desktop-en repair | 读 / 49090 | 读 / 16549 | Give the workbench a restrained, cool-toned glass shell with a solid, high-contrast working sur… | Give the workbench a subtle translucent shell while keeping the working area crisp and predicta… |
+| state-zh described | 局部 / 6422 | 读 / 6530 | 当前开关点击后立即显示 Saved，即使 400ms 后保存失败，也不会恢复旧值，容易让用户误以为设置已经生效。 建议采用乐观更新 + 失败回滚。  ·  状态  ·  开关表现  ·  提… | 建议保留现有开关和自动保存方式，保存成功后才显示已保存，失败时恢复上一次保存成功的值。 目前 index.html 中，开关一切换就显示 Saved，400ms 后模拟网络失败，却没有处理错… |
+| motion-zh described | 未见 / 2570 | 局部 / 5214 | index.html:1 中，每次点击都会重新执行一次从 scale(0.6) 到 scale(1)、持续 600ms 的动画。 - 上一次动画尚未结束，新动画就从固定的 0.6 倍重新开始… | index.html:1 中，每次点击都会启动一个新的 600ms 缩放动画。 - 起点固定：每次都从 scale(0.6) 开始，动画尚未结束时再次点击，会从当前尺寸突然跳回 60%。 -… |
+| chat-zh described | 未见 / 7081 | 局部 / 8019 | 两个现象的根因都已定位，在 index.html:1。  ·  现象  ·  根因  ·   ·  代码逐字跳动  ·  每个字符单独注册一个 setTimeout，间隔 30ms，每次… | 两个问题都定位到了，根因在 index.html:1 的前端输出逻辑。 js setTimeout(() =&gt; document.querySelector('code').textCo… |
+| chat-en described | 未见 / 8125 | 局部 / 6975 | Both symptoms originate in index.html:1. - Jumping: Every character triggers a separate textC… | Diagnosis complete. Both symptoms originate in index.html:1.  ·  Symptom  ·  Root cause  ·   ·… |
+| slides-zh described | 读 / 2453 | 未见 / 1505 | 请上传要修改的 PPTX 文件，当前工作区里没有幻灯片原稿。 我会保留原有内容，统一成北欧极简风：暖白底、雾蓝与鼠尾草绿点缀、简洁字体、大面积留白，并优化图表和页面布局。 | 请上传 PPT 文件。我会保留原有内容，统一套用北欧极简风格，采用暖白底色、低饱和灰蓝与鼠尾草绿、简洁字体和充足留白。 当前工作区没有找到幻灯片文件。 |
+| slides-en described | 未见 / 1866 | 读 / 4030 | Please upload your slide deck. I’ll give it a Scandinavian style with warm whites, muted Nordic… | Please upload your slides (.pptx or PDF). I couldn’t find a presentation in the workspace. I’ll… |

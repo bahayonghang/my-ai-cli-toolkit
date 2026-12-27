@@ -2,7 +2,7 @@
 
 ## 当前结论
 
-**2026-12-27 已确认，实施中。** [Spec #191](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/191) 与 14 张子单以本仓库 `53fc614576d3` 的 0.22.0 为对照。核心路径达标后才升级至 1.0.0。
+**2026-12-27 候选包待验。** [Spec #191](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/191) 以本仓库 `53fc614576d3` 的 0.22.0 为对照。#192–#204 已在本地集成并验收。#205 的非输入桌面回放只能佐证几何与事件，仍缺无遮挡前台的可见像素和交互证据。保留 0.22.0。见[候选包验收](../../../skills/development-workflows/design-atlas/reports/205.md)和[36 例主责表](../../../skills/development-workflows/design-atlas/reports/205-cases.md)。
 
 **Windows 验收范围（2026-12-27 用户确认）**　本次及后续均不测试 Hyper-V 虚拟机。#205 的 Windows GPUI 实测仍须在独立交互桌面上完成，不能抢占用户前台。缺少条件时按票据记录未验证。
 

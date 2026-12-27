@@ -625,6 +625,45 @@ Source: `design-atlas` 0.21.0 (`#176`–`#181`, `ADR-0013`).
 - Preserve evals 1–136. Separate bilingual route trials (137–160) and
   output probes (161–166) from schema checks, browser evidence and human
   judgement. Mark unrun models, blind reviews and devices `missing evidence`.
+
+### Problem-led entry, desktop glass and upstream checks (Spec #191 candidate)
+
+The implementation is under evaluation at 0.22.0. A successful browser
+replay or a source-level GPUI check cannot approve 1.0.0.
+
+- Use one discoverable `design-atlas`. Route through
+  `references/problem-index.md` to the smallest relevant section. Keep
+  examples out of the design catalog. The current entry test owns the
+  version and interface assertions. Earlier release suites cover their
+  historical behaviors and digests. Preserve cases 1–166. Append continuous
+  numeric IDs, unique by ticket and scenario, after that frozen prefix.
+- Check existing Design Contract and user choice first. An ordinary desktop
+  glass request prefers a supported system backdrop. Explicit or contracted
+  airy glass retains the synthesized route. HyperGlass needs affirmative
+  choice and compatible host, permission and capture state. Apply the same
+  `tests/fixtures/material-decisions.json` rows to the resolver and offline
+  preview. High contrast and reduced transparency override transmission.
+  Preserve OLED black where compatible. Reduced motion alone is independent.
+- ADR-0005 retains the same-window composition restriction. For Windows
+  follow both tracks in `references/gpui-windows.md`. Hidden event replay
+  can demonstrate geometry and state. Visible pixels and actual fallback
+  require a separate unobstructed interactive desktop. Preserve the idle
+  budget when native motion applies. ADR-0008, 0010 and 0013 retain the
+  sidebar, motion, adapter and contrast owners. The 33 mechanical checks
+  and DA1–DA15 keep separate evidence.
+- `assets/upstream-versions.json` identifies packages, releases, source
+  revisions and documents. Check stable compatibility and license before
+  recommending a change. Only explicit `scripts/check_upstreams.py --live`
+  and the separate maintenance workflow use live upstream queries. A
+  partial report keeps trusted values and returns 1. Invalid arguments or
+  manifest return 2. Ordinary Atlas use and CI remain offline.
+- Keep raw screenshots and session logs outside the package. Record
+  independent reproductions, the two combined tasks, paired natural
+  sessions and platform gaps separately in `reports/`. Verify the exported
+  IR against installed resources and the trigger samples. Retain the raw
+  exporter defaults where a package manifest is absent. Verify release
+  metadata and ownership against their repository sources.
+
 ### 6. Tests Required
 
 - Parse every bundled `.ps1` file with the PowerShell AST parser.

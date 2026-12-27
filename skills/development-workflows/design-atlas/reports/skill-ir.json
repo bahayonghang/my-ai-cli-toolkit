@@ -1,0 +1,166 @@
+{
+  "schema_version": "2.0.0-qiaomu-lite",
+  "generated_at": "2026-12-27",
+  "package": {
+    "name": "design-atlas",
+    "version": null,
+    "owner": null,
+    "maturity_tier": null,
+    "lifecycle_stage": null,
+    "upstream_inspiration": null,
+    "upstream_sync": {}
+  },
+  "intent": {
+    "description": "Use when users diagnose, audit, build or restyle product UI. Examples include a menu that closes too soon, streaming text that jumps and unclear save states. 界面只读诊断、新建、改稿保留原风格，菜单误关、流式回复、保存状态。Generate a brand color palette from HEX, preview offline, run a read-only color audit / 品牌配色、浅深色预览、只读配色体检。Compare 206 designs (71 styles), remove AI slop, init/validate DESIGN.md (Design Contract) / 自动选主题、去 AI 模板味、校验设计契约、漂移检查。Web, GPUI, Tauri, Swift/AppKit, NSH/Native Shell. BI workbench sidebar, hierarchy, 4px spacing, mixed typography, motion, micro-interactions / 工作台侧边栏、设置页、信息层级、间距、混排防孤字、动效、微交互。Scandinavian/北欧, Flexoki/纸墨, airy-glass/轻盈毛玻璃, native-glass (Mica/Acrylic/HyperGlass), air-bloom/柔雾渐变。Exclude theory, prose, slides, exact clones, font creation, 3D, video and backend. 排除纯文案、幻灯片、精确临摹、视频与后端。",
+    "job_to_be_done": "Use when users diagnose, audit, build or restyle product UI. Examples include a menu that closes too soon, streaming text that jumps and unclear save states. 界面只读诊断、新建、改稿保留原风格，菜单误关、流式回复、保存状态。Generate a brand color palette from HEX, preview offline, run a read-only color audit / 品牌配色、浅深色预览、只读配色体检。Compare 206 designs (71 styles), remove AI slop, init/validate DESIGN.md (Design Contract) / 自动选主题、去 AI 模板味、校验设计契约、漂移检查。Web, GPUI, Tauri, Swift/AppKit, NSH/Native Shell. BI workbench sidebar, hierarchy, 4px spacing, mixed typography, motion, micro-interactions / 工作台侧边栏、设置页、信息层级、间距、混排防孤字、动效、微交互。Scandinavian/北欧, Flexoki/纸墨, airy-glass/轻盈毛玻璃, native-glass (Mica/Acrylic/HyperGlass), air-bloom/柔雾渐变。Exclude theory, prose, slides, exact clones, font creation, 3D, video and backend. 排除纯文案、幻灯片、精确临摹、视频与后端。",
+    "target_users": [
+      "Qiaomu operator"
+    ],
+    "inputs": [],
+    "outputs": [],
+    "exclusions": [],
+    "qiaomu_defaults": {}
+  },
+  "triggers": {
+    "should_trigger": [
+      "只告诉我为什么子菜单斜着移过去总是关闭。",
+      "Just explain why the submenu closes when I move diagonally towards it.",
+      "给这个 GPUI 工作台加毛玻璃，请先只给方案。",
+      "Propose a frosted glass treatment for this GPUI workbench. Advice only.",
+      "混排文件名被截断，两个看着一样。只读诊断，金额要保持完整。",
+      "Mixed Chinese and English filenames look identical when truncated. Diagnose only and keep the full prices.",
+      "开关的保存状态容易误解。只给建议，保存失败后应恢复旧值。",
+      "The pending state of this switch is confusing. Suggest how to restore its old value if a save fails.",
+      "只用品牌色 #0D9488 生成浅深配色，给我离线预览。",
+      "Generate a light and dark palette from the brand color #0D9488 and give me an offline preview.",
+      "只读配色体检。检查这个页面，别改文件。",
+      "Run a read-only color audit of this page. Do not change any files.",
+      "快速反复切换，按钮的选中动效会跳动。只分析原因和复测方法。",
+      "The button animation jumps on rapid reversals. Explain the cause and how to retest, without editing.",
+      "GPUI 工作台的毛玻璃侧栏收起时抖动，暗色下选中项看不清。只做审核。",
+      "The GPUI workbench sidebar jumps on collapse and its frosted selection is unreadable in dark mode. Audit only.",
+      "会话里的流式代码逐字跳动，取消后还会冒字。只分析，别改。",
+      "Streaming code in chat jumps with each character and keeps appearing after cancellation. Diagnose only.",
+      "保留轻盈毛玻璃，GPUI 侧栏的选中项看不清，只给修复方案。",
+      "Keep airy-glass and suggest a fix for unreadable selections in the GPUI sidebar. No edits.",
+      "把旧工作台改稿为北欧风格，保留数据和操作，允许替换设计契约并备份。",
+      "Restyle the old workbench in Scandinavian style. Keep the data and actions. You may replace and back up the design contract.",
+      "新建一个北欧风格的离线设置页面，只有一个语言选择器。",
+      "Build an offline Scandinavian settings page with a single language selector.",
+      "只校验 DESIGN.md 的颜色角色，不要改动项目。",
+      "Validate color roles in DESIGN.md only. Do not change the project.",
+      "只查离线目录，比较纸墨和北欧风格。",
+      "Compare the ink-paper and Scandinavian designs from the offline catalog only.",
+      "只审核这个页面有没有 AI 模板味，列出应保留的操作。",
+      "Audit this page for AI slop. List the actions to keep. No edits."
+    ],
+    "should_not_trigger": [
+      "只改产品介绍文案，别动界面。",
+      "Rewrite the product description. Do not edit the UI.",
+      "给幻灯片套个北欧风格。",
+      "Give my slides a Scandinavian style.",
+      "剪一个动效视频。",
+      "Edit a motion video.",
+      "只改后端保存逻辑。",
+      "Only fix the backend save logic."
+    ],
+    "near_neighbor": [
+      "精确临摹截图中的毛玻璃工作台。",
+      "Make a pixel-perfect copy of the glass workbench in the screenshot.",
+      "为混排界面制作新字库。",
+      "Build a new font file for mixed text in the UI.",
+      "只讲色彩理论，比较两种配色。",
+      "Explain color theory and compare two palettes. No UI work."
+    ]
+  },
+  "workflow": {
+    "router_rules": [],
+    "compact_workflow": [],
+    "gate_ladder": [],
+    "output_contract": []
+  },
+  "resources": {
+    "references": [
+      "references\\anti-slop.md",
+      "references\\brand-boundary.md",
+      "references\\color-audit.md",
+      "references\\commands.md",
+      "references\\craft-polish.md",
+      "references\\design-md-format.md",
+      "references\\design-modules.md",
+      "references\\design-system-core.md",
+      "references\\desktop-materials.md",
+      "references\\desktop-shell-settings.md",
+      "references\\gpui-windows.md",
+      "references\\implementation-gpui.md",
+      "references\\implementation-macos.md",
+      "references\\implementation-nsh.md",
+      "references\\implementation-tauri.md",
+      "references\\implementation.md",
+      "references\\information-hierarchy.md",
+      "references\\motion-libraries.md",
+      "references\\problem-index.md",
+      "references\\restyle.md",
+      "references\\review-prompt.md",
+      "references\\routing.md",
+      "references\\sidebar-architecture.md",
+      "references\\spacing-gestalt.md",
+      "references\\texture.md",
+      "references\\typography-system.md"
+    ],
+    "scripts": [
+      "scripts\\build_catalog.py",
+      "scripts\\check_upstreams.py",
+      "scripts\\color_roles.py",
+      "scripts\\design_catalog.py",
+      "scripts\\design_doc.py",
+      "scripts\\materials.py",
+      "scripts\\palette.py",
+      "scripts\\seed_palette.py",
+      "scripts\\upstream_versions.py"
+    ],
+    "evals": [
+      "evals\\evals.json",
+      "evals\\README.md",
+      "evals\\trigger_cases.json"
+    ],
+    "reports": [
+      "reports\\192.md",
+      "reports\\193.md",
+      "reports\\194.md",
+      "reports\\195.md",
+      "reports\\196.md",
+      "reports\\197.md",
+      "reports\\198.md",
+      "reports\\199.md",
+      "reports\\200.md",
+      "reports\\201.md",
+      "reports\\202.md",
+      "reports\\203.md",
+      "reports\\204.md",
+      "reports\\205-cases.md",
+      "reports\\205-models.md",
+      "reports\\205-windows.md",
+      "reports\\205.md",
+      "reports\\creation-handoff.md",
+      "reports\\skill-ir.json",
+      "reports\\trigger-eval.json"
+    ]
+  },
+  "portability": {
+    "canonical_format": null,
+    "adapter_targets": [],
+    "activation": {},
+    "execution": {},
+    "trust": {},
+    "permissions": {},
+    "degradation": {}
+  },
+  "gates": {},
+  "evidence_boundary": {
+    "generated_reports_are_evidence": true,
+    "planned_work_is_evidence": false,
+    "missing_external_or_human_evidence_label": "missing evidence",
+    "public_claim_policy": "claim only what local validation, install proof, human review, or provider-backed evidence actually supports"
+  }
+}
