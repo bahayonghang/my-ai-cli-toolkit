@@ -49,8 +49,46 @@ Record unselected mechanisms as `n/a — <reason>`; do not fill every recipe by 
 
 - **Use / exclude:** Stabilise changing metrics, action labels and the input area. Do not freeze meaningful content growth or hide longer real values to preserve a screenshot. Do not animate a number merely because it updates.
 - **Tokens / states:** Reuse numeric/body type and spacing. `font-variant-numeric: tabular-nums` can align digit widths when the selected font supports it; separators, signs and digit count can still change width. Allow realistic values with a suitable column/reserved space. Keep loading controls the same box size; distinguish idle, pending, partial, error and complete, and announce updates proportionally using the existing accessible status pattern.
-- **Interruption / access:** Stop/cancel ends pending work and preserves received content. Ignore stale responses after a newer operation according to the existing data contract; do not redesign requests as styling work. For chat, follow new output only while the user is already following the bottom. Once the user scrolls away, preserve their position and offer the existing explicit return-to-latest action; do not force scrolling on every token. Keep the composer and focused controls usable. Batch status announcements instead of reading every streamed token aloud.
+- **Interruption / access:** For a pending task, trace [request ownership](#request-ownership) through cancellation and retry. For a jumping chat, check [reading position and announcements](#conversation-and-approval).
 - **Fallback / verify:** Without tabular figures, use the existing aligned numeric layout and allow growth. Reduced motion updates content immediately and avoids animated counters or smooth forced scrolling. Test short/long values, negative/decimal values, slow/failed loads, stream completion/cancel, user scroll-away and explicit return, keyboard/touch and reduced motion. Distinguish intended text growth from avoidable jumps of controls or the user's reading anchor.
+
+#### Request ownership
+
+When a cancelled job keeps updating the view, trace one event from the existing request to its destination. Match the view, item or message ID **and attempt** before applying a chunk, progress, approval, error, completion or delayed callback. A local generation captured at dispatch suffices if the protocol lacks attempt IDs. Invalidate it on replacement or disposal. Scope this to the affected slot so independent jobs can finish. Keep the data and event protocols intact.
+
+On Stop, detach the old stream and cancel pending visual work immediately. Preserve accepted content, retire decisions and request cancellation where supported. Say “Stopping” until confirmed, or “Stopped displaying · job may continue” for local detachment. Reconcile any committed writes with the actual job. Only offer undo or a retry when safe. A retry gets a fresh attempt with the original input.
+
+Use the existing accessible status channel for meaningful changes. Plain text and immediate updates suffice. [State motion](#state-motion-and-interruption) owns pacing. On hide or reduced motion, stop decorative frames, timers and reveal queues without cancelling a valid task. Resume from current data. On exit release view listeners and resources. On every terminal path verify no pending refresh. For Web or Tauri WebView, test visibility and live status separately from host jobs. For GPUI, AppKit or Native Shell check native lifecycle, accessibility and idle drawing on the target build.
+
+#### List waiting and empty states
+
+If a loader flashes or displaces an action, compare cached and slow paths. Keep the toolbar, input, scroll container and row geometry stable. Choose the least feedback that explains what is pending.
+
+| Evidence | Response |
+| --- | --- |
+| Usually immediate | Skip extra waiting UI. Cancel any deferred indicator on settlement. Calibrate against actual latency. |
+| Uncertain duration or shape | Keep valid rows visible, mark the affected region busy and identify the action locally. |
+| Slow initial fill with known geometry | Use a same-size skeleton, hidden from assistive technology. Skip it when refreshing usable content. |
+| Measured work and known total | Show real counts or progress. With no denominator use an indeterminate state. |
+| Reversible local edit | Optimistic display can preserve flow. Mark pending, retain the prior value and roll back only that attempt on rejection. For irreversible work wait for confirmation. |
+
+Interpret the confirmed result before choosing an action. First use can offer creation if allowed. No matches → clear filters. All done → show history if available. Access denied → explain access or request it through an existing path. Load failed → retain input and offer in-place retry. Use one line in a small panel, room for context on a full page. Drop illustration first. Replay no matches → clear → results and failure → retry at narrow width with long labels. The adjacent action and keyboard focus should stay in place.
+
+#### Conversation and approval
+
+If a reply jumps, repeats or inherits a previous decision, keep each message ID, role, props, menu, composer and selection. Reuse the thread's surfaces. Check these boundaries with decoration off.
+
+1. **Waiting → working.** Name the wait before the first packet. Show activity only from a real event. Never infer reasoning, progress or success from time. A request for approval pauses work. Name the action and target, expose keyboard and touch choices, retire them on decision or cancellation, and wait for confirmed resumption.
+2. **Streaming → complete or interrupted.** Decode incrementally. Retain the exact source, including mixed scripts, whitespace and split fences. Append complete graphemes in batches or show plain text immediately. Skip the reveal queue on bursts. Never replay the growing prefix. Copy from the correct message or code source, with partial output identified. Keep unfinished text outside live announcements. Announce phase changes once, including confirmed success or failure. Keep interrupted output marked partial with a safe retry.
+3. **Following → reading history.** Follow output only if already at the bottom before insertion. After scrolling up, preserve the visible message and offset even on reflow. Offer an explicit return to latest. Keep the composer and focused controls usable without forced scrolling.
+
+Cancel A during approval, start B, then deliver A’s late chunk and finish. B must retain its own controls, status, announcements and copy target. Scroll up through a bilingual code burst, return, disconnect, retry and finish. Check the exact copied text and a quiet transcript after completion.
+
+#### Generated images
+
+When a finished job leaves a blank frame, separate job completion from display readiness. Reserve the image slot and keep an accessible waiting label until that result decodes successfully (Web `img.decode()` or the host’s ready signal). Recheck [ownership](#request-ownership) after the await, per image. Skip the transition for cached results or reduced motion. On missing or corrupt data show a text fallback and retry retrieval where supported. Keep other results usable. Release obsolete decoders and object URLs when safe. Test slow decode, a broken image, cancellation and an old result arriving beside a new one. Only the current decoded image should appear.
+
+For the list, conversation and preview traces, see the [offline replay and case sources](../reports/197.md).
 
 ## 3. Optional adapters
 

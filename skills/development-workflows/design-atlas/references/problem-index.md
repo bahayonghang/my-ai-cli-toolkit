@@ -22,7 +22,13 @@ Replay at x=164 toward the last row. The predicted result is an open parent and 
 
 ## Components
 
-**组件** · Unclear submit, failed save or a switch with no feedback → [component states](design-system-core.md#4-component-rules). A pending job, cancelled request or streaming reply continues painting → [loading and streaming](craft-polish.md#numbers-loading-and-streaming-content). Inspect the event and its owner before tuning [motion](#motion).
+**组件** · Unclear submit, failed save or a switch with no feedback → [component states](design-system-core.md#4-component-rules).
+
+For pending or cancelled work, identify [which request owns the update](craft-polish.md#request-ownership) before tuning [motion](#motion).
+
+- 等待闪屏、空态误导 → [list waiting and empty states](craft-polish.md#list-waiting-and-empty-states).
+- 流式回复跳行、审批串到下一轮 → [conversation and approval](craft-polish.md#conversation-and-approval).
+- 任务结束却没有图 → [generated images](craft-polish.md#generated-images).
 
 ## Typography and layout
 

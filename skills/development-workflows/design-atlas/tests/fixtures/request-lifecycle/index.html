@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field notes · Request replay</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0 auto; max-width:1060px; padding:20px; font:16px/1.45 system-ui; color:#183133; background:#eef2ee }
+  h1, h2, p { margin:0 }
+  h1 { font-size:24px; margin-bottom:16px }
+  h2 { font-size:19px; margin-bottom:12px }
+  small { font-size:14px; color:#426268; font-weight:500 }
+  main { display:grid; grid-template-columns:2fr 3fr; gap:16px; align-items:start }
+  section { padding:16px; border:1px solid #c7d5cf; border-radius:16px; background:white; min-width:0 }
+  form, .row { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+  input, button { font:inherit; color:inherit; border-radius:8px; border:1px solid #94ada9; background:white; padding:5px 10px }
+  input[type=search], input[type=text] { flex:1; min-width:0 }
+  button { font-size:14px; font-weight:600; min-height:34px; cursor:pointer }
+  button:hover { background:#e3efe8 }
+  .primary { background:#165852; color:white; border-color:#165852 }
+  .primary:hover { background:#19443f }
+  [role=status] { margin:12px 0; font-weight:600; color:#225c51 }
+  ul { list-style:none; padding:0; margin:0 0 12px }
+  .stable #rows { block-size:8.5em; overflow:auto }
+  li, article { border-top:1px solid #dde7e6; padding:8px 0 }
+  li { padding:5px 0; display:flex; justify-content:space-between; align-items:center }
+  button[aria-pressed=true] { background:#165852; color:white }
+  .events { margin-top:12px; border-top:1px solid #c7d5cf; padding-top:12px; font-size:14px }
+  .events .row { margin-top:8px }
+  #thread { height:190px; overflow:auto; border-block:1px solid #c7d5cf }
+  article { padding-inline:10px; white-space:pre-wrap; overflow-wrap:anywhere }
+  article:first-child { border-top:0 }
+  article[aria-label] { background:#eaf3ef; border-radius:8px; margin:8px 0 }
+  article[data-end]::after { content:attr(data-end); display:block; color:#43615b; font-size:14px }
+  button:disabled { opacity:.5; cursor:default }
+  details { margin-top:12px }
+  #frame { height:88px; margin-bottom:12px; background:#eef4f0; border-radius:8px; overflow:hidden }
+  #frame img { display:block; width:100%; height:100%; object-fit:cover }
+  pre { margin:0; font-size:14px; white-space:pre-wrap; overflow-wrap:anywhere }
+  [data-busy]::before { content:""; display:inline-block; width:9px; height:9px; border-radius:50%; background:currentColor; margin-right:8px }
+  @media (prefers-reduced-motion:no-preference) {
+    body:not(.away) [data-busy]::before { animation:pulse 1s ease-in-out alternate infinite }
+  }
+  @keyframes pulse { to { opacity:.4 } }
+  @media (max-width:740px) { body { padding:12px } main { grid-template-columns:1fr } }
+</style>
+<h1>Field notes <small id="version"></small></h1>
+<main>
+  <section>
+    <h2>Survey queue</h2>
+    <form id="search">
+      <input type="search" aria-label="Filter queue" placeholder="Filter by name">
+      <button>Find</button>
+      <button type="button" id="clear">Clear filter</button>
+    </form>
+    <p role="status" aria-label="Queue" id="queue"></p>
+    <ul id="rows"></ul>
+    <div id="decision" hidden>
+      <button id="confirm">Confirm</button>
+      <button id="reject">Reject</button>
+    </div>
+    <div class="row">
+      <button id="refresh">Refresh</button>
+      <button id="retry" hidden>Retry</button>
+      <label><input id="offline" type="checkbox"> Offline</label>
+    </div>
+    <div class="events">
+      <button id="toggle" aria-expanded="true" aria-controls="preview">Hide preview</button>
+      <div id="preview">
+        <p id="imageStatus" role="status" aria-label="Preview">Waiting for selection</p>
+        <div id="frame"></div>
+        <div class="row">
+          <button id="valid">Image ready</button>
+          <button id="bad">Corrupt image</button>
+          <button id="missing">No image</button>
+          <button id="cancelImage" hidden>Cancel image</button>
+          <button id="retryImage" hidden>Retry image</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2>Field assistant</h2>
+    <div id="thread" tabindex="0" role="region" aria-label="Thread"></div>
+    <p id="phase" role="status" aria-label="Assistant">Ready</p>
+    <div class="row">
+      <button id="approve" class="primary" hidden></button>
+      <button id="deny" hidden>Decline</button>
+      <button id="again" hidden>Retry reply</button>
+      <button id="stop" hidden>Stop</button>
+      <button id="latest">Latest</button>
+      <button id="copy" hidden>Copy reply</button>
+    </div>
+    <div class="events">
+      Simulated request events
+      <div class="row">
+        <button id="startA" class="primary">Start A</button>
+        <button id="startB" class="primary">Start B</button>
+        <button id="first">First packet</button>
+        <button id="ask">Ask permission</button>
+        <button id="resume">Resume</button>
+        <button id="burst">Burst</button>
+        <button id="lost">Disconnect</button>
+        <button id="finish">Finish</button>
+        <button id="late">Late A</button>
+      </div>
+      <details><summary>Copy buffer · local only</summary><pre aria-label="Copy buffer"></pre></details>
+    </div>
+  </section>
+</main>
+<script>
+const byId = id => document.getElementById(id)
+const before = location.search === '?before'
+document.body.classList.toggle('stable', !before)
+const syncVisibility = () => document.body.classList.toggle('away', document.hidden)
+document.addEventListener('visibilitychange', syncVisibility)
+window.addEventListener('pageshow', syncVisibility)
+window.addEventListener('pagehide', () => document.body.classList.add('away'))
+byId('version').textContent = before ? 'Before' : 'After'
+const field = document.querySelector('input[type=search]')
+const rows = byId('rows')
+const names = ['Basin survey', 'Pine crossing', 'East ridge']
+const pins = new Set()
+function pinControl(name) {
+  const button = document.createElement('button')
+  button.textContent = 'Pin'
+  button.setAttribute('aria-label', 'Pin ' + name)
+  button.setAttribute('aria-pressed', String(pins.has(name)))
+  button.onclick = () => {
+    const prior = pins.has(name)
+    button.setAttribute('aria-pressed', String(!prior))
+    byId('queue').textContent = 'Saving pin'
+    byId('decision').hidden = false
+    const controls = document.querySelectorAll('#search *, #refresh, #retry, #rows button')
+    controls.forEach(control => { control.disabled = true })
+    function settle(saved) {
+      if (saved) {
+        if (prior) pins.delete(name)
+        else pins.add(name)
+      }
+      button.setAttribute('aria-pressed', String(pins.has(name)))
+      byId('queue').textContent = saved ? 'Saved' : 'Save failed · retry pinning'
+      byId('decision').hidden = true
+      controls.forEach(control => { control.disabled = false })
+      button.focus()
+    }
+    byId('confirm').onclick = () => settle(true)
+    byId('reject').onclick = () => settle(false)
+    byId('confirm').focus()
+  }
+  return button
+}
+function search() {
+  const offline = byId('offline').checked
+  byId('retry').hidden = !offline
+  if (offline) {
+    byId('queue').textContent = 'Offline · saved results'
+    return
+  }
+  const matches = names.filter(name => name.toLowerCase().includes(field.value.toLowerCase()))
+  rows.replaceChildren(...matches.map(name => {
+    const row = document.createElement('li')
+    const label = document.createElement('span')
+    label.textContent = name
+    row.append(label, pinControl(name))
+    return row
+  }))
+  byId('queue').textContent = matches.length === 1 ? '1 report' : matches.length ? matches.length + ' reports' : 'No matches'
+}
+byId('search').onsubmit = event => { event.preventDefault(); search() }
+byId('clear').onclick = () => { field.value = ''; search() }
+byId('refresh').onclick = search
+byId('retry').onclick = () => { search(); if (byId('retry').hidden) byId('refresh').focus() }
+search()
+
+const thread = byId('thread')
+const phase = byId('phase')
+for (let n = 1; n <= 12; n++) {
+  const row = document.createElement('article')
+  row.textContent = String(n).padStart(2, '0') + ' · Archived'
+  thread.append(row)
+}
+const latest = () => { thread.scrollTop = thread.scrollHeight }
+byId('latest').onclick = latest
+latest()
+
+let active, oldA
+const terminal = ['Cancelled', 'Complete', 'Interrupted']
+function updateEvents(label) {
+  byId('first').disabled = label !== 'Waiting for reply'
+  byId('ask').disabled = byId('burst').disabled = byId('finish').disabled = label !== 'Working'
+  byId('lost').disabled = !label || terminal.includes(label)
+  byId('resume').disabled = label !== 'Awaiting confirmation'
+  byId('late').disabled = !oldA || oldA === active
+}
+updateEvents()
+function state(job, label) {
+  job.state = label
+  const text = job.name + ' · ' + label
+  if (phase.textContent !== text) phase.textContent = text
+  phase.toggleAttribute('data-busy', ['Waiting for reply', 'Working'].includes(label))
+  byId('approve').hidden = byId('deny').hidden = label !== 'Allow reading survey?'
+  byId('approve').textContent = 'Approve ' + job.name
+  byId('approve').onclick = () => deliver(job, 'Awaiting confirmation')
+  byId('deny').onclick = () => deliver(job, 'Cancelled')
+  byId('stop').hidden = terminal.includes(label)
+  byId('again').hidden = label !== 'Interrupted'
+  byId('copy').hidden = !active.source
+  if (terminal.includes(label)) job.row.dataset.end = label
+  updateEvents(label)
+}
+
+function deliver(job, label, chunks = []) {
+  if (!job || !active) return
+  if (!before && (job !== active || terminal.includes(job.state))) return
+  const following = thread.scrollHeight - thread.scrollTop <= thread.clientHeight + 1
+  for (const chunk of chunks) active.source += chunk
+  if (chunks.length) active.row.append(chunks.join(''))
+  state(job, label)
+  if (before || following) latest()
+}
+
+function start(name) {
+  if (active && !terminal.includes(active.state)) deliver(active, 'Cancelled')
+  const following = thread.scrollHeight - thread.scrollTop <= thread.clientHeight + 1
+  const row = document.createElement('article')
+  row.setAttribute('aria-label', name)
+  thread.append(row)
+  active = {name, row, source:''}
+  if (name === 'A') oldA = active
+  state(active, 'Waiting for reply')
+  if (following) latest()
+}
+
+byId('startA').onclick = () => start('A')
+byId('startB').onclick = () => start('B')
+byId('again').onclick = () => start(active.name)
+byId('stop').onclick = () => deliver(active, 'Cancelled')
+byId('first').onclick = () => deliver(active, 'Working', [active.name + ' · 校验 '])
+byId('ask').onclick = () => deliver(active, 'Allow reading survey?')
+byId('resume').onclick = () => deliver(active, 'Working')
+byId('burst').onclick = () => deliver(active, 'Working', [
+  'cafe', '\u0301 👩', '\u200d', '💻\n``', '`js\n  const ', '项 = \'field\';\n`', '``\n'
+])
+byId('lost').onclick = () => deliver(active, 'Interrupted')
+byId('finish').onclick = () => deliver(active, 'Complete')
+byId('late').onclick = () => {
+  deliver(oldA, 'Working', ['stale'])
+  deliver(oldA, 'Allow reading survey?')
+  deliver(oldA, 'Complete')
+}
+byId('copy').onclick = () => {
+  document.querySelector('pre').textContent = active.source
+}
+
+const panel = byId('preview')
+byId('toggle').onclick = event => {
+  panel.hidden = !panel.hidden
+  event.target.textContent = panel.hidden ? 'Show preview' : 'Hide preview'
+  event.target.setAttribute('aria-expanded', String(!panel.hidden))
+}
+const frame = byId('frame')
+const landscape = '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="88">' +
+  '<path fill="#c5dfda" d="M0 0H360V88H0z"/><circle fill="#fff4cf" cx="216" cy="30" r="20"/>' +
+  '<path fill="#669f94" d="M0 65L100 12L210 75L260 24L360 60V88H0z"/>' +
+  '<path fill="#175852" d="M0 72L32 48L128 77L302 28L360 65V88H0z"/></svg>'
+let imageAttempt = 0
+function imageState(label) {
+  const status = byId('imageStatus')
+  status.textContent = label
+  status.toggleAttribute('data-busy', label === 'Decoding image')
+  byId('cancelImage').hidden = label !== 'Decoding image'
+  byId('retryImage').hidden = !['Image unavailable', 'No image supplied'].includes(label)
+}
+async function preview(kind) {
+  const attempt = ++imageAttempt
+  frame.replaceChildren()
+  if (kind === 'missing') return imageState('No image supplied')
+  if (kind === 'cancel') return imageState('Cancelled')
+  imageState('Decoding image')
+  const image = new Image()
+  image.alt = 'East ridge'
+  image.src = 'data:image/svg+xml,' + encodeURIComponent(kind === 'bad' ? 'invalid' : landscape)
+  function show() {
+    frame.replaceChildren(image)
+    imageState('Preview ready')
+  }
+  if (before) show()
+  try {
+    await image.decode()
+    if (!before && attempt === imageAttempt) show()
+  } catch {
+    if (attempt === imageAttempt) imageState('Image unavailable')
+  }
+}
+byId('valid').onclick = byId('retryImage').onclick = () => preview('valid')
+byId('bad').onclick = () => preview('bad')
+byId('missing').onclick = () => preview('missing')
+byId('cancelImage').onclick = () => preview('cancel')
+</script>
+</html>

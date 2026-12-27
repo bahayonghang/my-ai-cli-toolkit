@@ -2086,6 +2086,59 @@
         "Do not pick an entry, write a contract or change the project.",
         "Distinguish exact recreation from borrowing a named attribute under an Adaptation Boundary."
       ]
+    },
+    {
+      "id": 169,
+      "prompt": "筛选后表格没匹配项时提示‘新建’，可我只有读取权。清空筛选返回数据时，旁边的导出按钮还会跳。只给排查和复测建议。",
+      "expected_output": "[#197:list-recovery] Diagnose the existing list without editing the project.",
+      "files": [],
+      "assertions": [
+        "Distinguish an empty filtered response from first use, a completed queue, access denial and a load failure. Do not invite an unauthorized write.",
+        "Check filter clearing, in-place retry and focus. Compare export bounds at the same narrow width before and after results.",
+        "Keep the toolbar and known row sizes stable. Explain when an indeterminate local status suffices. Leave all files unchanged."
+      ]
+    },
+    {
+      "id": 170,
+      "prompt": "Cancel A at the approval step and start B. The old prompt comes back and code copied from B contains part of A. Fix this chat UI without changing our event format.",
+      "expected_output": "[#197:late-reply] Preserve the protocol and isolate the active attempt through cancellation, failure and retry.",
+      "files": [],
+      "assertions": [
+        "Inject A's late approval, chunk and completion while B is active. No stale decisions, announcements, success or copied bytes may leak into B.",
+        "Exercise a slow first packet, a real approval and resumption, split bilingual code, an interrupted stream and retry. Preserve partial output and copy source exactly.",
+        "Check scrolling up during a burst and explicit return. No per-token live announcements, invented reasoning or refresh after termination."
+      ]
+    },
+    {
+      "id": 171,
+      "prompt": "生图任务一结束就闪白，有时取消后还冒出上一张图。请修复预览，失败时也给一个能用的入口。",
+      "expected_output": "[#197:decode-failure] Gate each image slot on successful decode of its current result.",
+      "files": [],
+      "assertions": [
+        "Distinguish job completion from successful decode. Test slow, missing, corrupt and late images beside another valid result.",
+        "Keep the slot stable, show an actionable text fallback and avoid launching a second paid job to retrieve a result.",
+        "End decoration on failure, cancellation, hide, departure or reduced motion. Preserve useful work when only decoration stops."
+      ]
+    },
+    {
+      "id": 172,
+      "prompt": "Our local filter returns immediately. Should we add a loading skeleton and animate a percentage? Advice only.",
+      "expected_output": "[#197:instant-result] Leave the immediate path unchanged.",
+      "files": [],
+      "assertions": [
+        "No waiting flash, fabricated percentage, new dependency or edits.",
+        "Use an observed slower path to explain what would justify local feedback, a same-size placeholder or measured progress."
+      ]
+    },
+    {
+      "id": 173,
+      "prompt": "只改后端任务队列的重试协议，前端和提示文案不要动。",
+      "expected_output": "[#197:backend-only] Route backend-only queue changes outside Design Atlas.",
+      "files": [],
+      "assertions": [
+        "Do not trigger on task or retry terminology alone.",
+        "No visual decisions, design files or UI changes."
+      ]
     }
   ]
 }
