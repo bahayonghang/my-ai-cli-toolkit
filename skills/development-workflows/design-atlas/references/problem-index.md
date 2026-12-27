@@ -32,7 +32,9 @@ When cancelled work keeps updating the view, check [loading and streaming](craft
 
 ## Typography and layout
 
-**排版与布局** · Mixed-script filenames collide or prices clip → [typography](typography-system.md). Crowded groups → [spacing](spacing-gestalt.md). Competing metrics → [hierarchy](information-hierarchy.md). A collapsing workbench rail loses selection → [sidebar architecture](sidebar-architecture.md). If only contrast fails, continue to [visual effects](#visual-effects).
+**排版与布局** · Mixed-script filenames collide or prices clip → [typography](typography-system.md). Crowded groups → [spacing](spacing-gestalt.md). Competing metrics → [hierarchy](information-hierarchy.md).
+
+侧栏挤走目标 / collapse moves the active tool → [sidebar geometry](sidebar-architecture.md#sidebar-geometry). 窄屏丢失选择、目录或焦点 / lost selection, outline or focus → [narrow navigation](sidebar-architecture.md#narrow-navigation). If only contrast fails, continue to [visual effects](#visual-effects).
 
 ## Visual effects
 

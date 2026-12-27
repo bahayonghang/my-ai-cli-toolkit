@@ -2238,6 +2238,44 @@
         "Do not trigger on task or retry terminology alone.",
         "No visual decisions, design files or UI changes."
       ]
+    },
+    {
+      "id": 182,
+      "prompt": "打开 ?site=bay，工作台读到第八节时把目录收起，缩窄，打开目录再按 Esc，放宽刷新后又展开了。原本展开时缩放也不对。请修好并验证，保留路由和现有样式。",
+      "expected_output": "[#200:pane-preference] Repair the workbench using separate explicit preferences and temporary layout constraints.",
+      "files": [
+        "tests/fixtures/sidebar/index.html",
+        "tests/fixtures/sidebar/navigation.js"
+      ],
+      "assertions": [
+        "Exercise both preferences through narrow, drawer, Escape, wide and reload. Compare object, chapter and offset, opener focus, visible pane and icon position at each step.",
+        "Test ten consecutive toggles, touch, long names, RTL, Back and reduced motion. Keep the current chapter reachable without coupling the two scroll regions.",
+        "Keep the original routes, counts and solid surfaces. Report observed outcomes separately from any untested native claims."
+      ]
+    },
+    {
+      "id": 183,
+      "prompt": "Open ?brief in the field handbook. Does this short page need a second navigation column or an installable app for phones? Advice only.",
+      "expected_output": "[#200:short-page] Retain the single-column page and existing mobile Web path.",
+      "files": [
+        "tests/fixtures/sidebar/index.html",
+        "tests/fixtures/sidebar/navigation.js"
+      ],
+      "assertions": [
+        "Check the existing return link, safe area and tap access at narrow width. No extra outline, destinations, brand block or PWA setup.",
+        "Explain what content depth or host requirement would change the recommendation. Leave every file untouched."
+      ]
+    },
+    {
+      "id": 184,
+      "prompt": "审查同一套侧栏折叠方式能否用于表格、画布和列表详情。画布上笔尖的位置不能变。先给判断方法，不改文件。",
+      "expected_output": "[#200:geometry] Choose geometry by the operation that must stay stable, independent of material.",
+      "files": [],
+      "assertions": [
+        "Compare a split table with fixed icon centres, a floating rail over an unchanged canvas transform and an inset detail page with a stable frame and selection.",
+        "Give counterexamples, a low-cost fallback and before/after observations to collect. Keep four-zone roles and badge semantics. Do not invent menus or mandate glass.",
+        "No file writes, claimed runtime evidence or design replacement."
+      ]
     }
   ]
 }
