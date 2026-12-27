@@ -10,7 +10,7 @@ For diagnosis or lookup, write nothing. Give evidence and impact, separate the s
 
 ## Interaction
 
-**交互** · A submenu closes across a gap → [pointer travel](craft-polish.md#pointer-safe-submenu-travel). A drawer hides the last action or loses focus → [overlays](craft-polish.md#choose-an-overlay-by-its-content-and-task). A drag changes the wrong order → [drop targets](craft-polish.md#drag-target-and-cancellation).
+**交互** · 悬停误切 / submenu closes across a gap → [pointer travel](craft-polish.md#pointer-safe-submenu-travel). 提示不能操作、键盘失焦 / inaccessible help or lost focus → [overlay choice and focus](craft-polish.md#choose-an-overlay-by-its-content-and-task). 末项被挡 / clipped menu, drawer or dialog → [available space and scrolling](craft-polish.md#available-space-and-scrolling). A drag changes the wrong order → [drop targets](craft-polish.md#drag-target-and-cancellation).
 
 ### Worked example / 子菜单跨缝误关
 
