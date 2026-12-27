@@ -46,6 +46,8 @@ Keep the **preference**, **effective material** and **reason** visible separatel
 
 The offline [resolver](../scripts/materials.py) implements this decision. Pass one JSON object on stdin to `python "<skill-dir>/scripts/materials.py"` (`py -3` also works). Use the skill directory shown at load time for `<skill-dir>`. For existing Atlas provenance add `--design <project-root>/DESIGN.md`. Review custom contracts manually (`preserve`). Use `request.selection` for a **confirmed** choice (`auto` for ordinary requests), never infer permission from `request.prompt`. Without host facts the command returns only preference. With `host` and `settings` it models a single surface, without I/O to the host. See the [decision rows](../tests/fixtures/material-decisions.json) and [replay](../reports/193.md). The result's `capture` flag describes an authorized, already functioning **simulation**, never a permission grant.
 
+Open the [offline glass preview](../assets/reference/native-glass/index.html) directly to compare the saved preference with the material and reason on screen. Select HyperGlass explicitly to try the optical controls. Switch on Reduce Transparency, then release it and check the retained values. The [browser replay](../reports/194.md) covers the same decision rows and contrast samples. It models a hypothetical host with a local illustration and cannot verify native composition, capture or permissions.
+
 ### Unconditional override precedence (evaluated first)
 
 Each match forces opaque `Solid` (`alpha == 1.0`) across the main window, toolbars, popups and dialogs, disabling **System Backdrop**, **HyperGlass**, **Optical Lens** and **Liquid Control**.
