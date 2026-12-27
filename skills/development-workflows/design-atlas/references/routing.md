@@ -61,7 +61,8 @@ python "<skill-dir>/scripts/design_catalog.py" route --prompt "<the user's reque
   dependencies matching the exact four-package whitelist `nsh`, `nsh-core`,
   `nsh-base`, `nsh-longbridge` with explicit `package` field precedence), emitting
   a single note pointing to `references/implementation-nsh.md` without perturbing
-  shared CSS scanning or `route()` scoring.
+  shared CSS scanning. In `route()`, a desktop framework can disambiguate
+  a glass request only. It cannot supply glass intent.
 - `route` prints the top 3 with a score breakdown
   (`kw`, `genre`, `scene`, `palette`, `deps`), the matched keywords, and
   `confidence: high|low`. Options: `--n N`, `--reroll K` (skip the entries
@@ -153,7 +154,7 @@ Picks
   `palette style:air-bloom --palette <preset> --format css` to export dual-mode
   CSS custom properties and `--bg-air-bloom` radial gradient tokens (fail-closed
   empty stdout on any gate failure).
-- Glass & workbench disambiguation:
+- Glass & workbench disambiguation follows the [material decision](desktop-materials.md#material-decision). A generic desktop request ranks System Backdrop first. Preserve a current airy contract or an explicit airy selection. An explicit change requires normal change authorization. A ranking proves neither capability nor capture permission.
   - `style:native-glass` (`native-desktop-glass` cluster): native desktop glass
     workbenches and Settings UI using OS System Backdrops (Mica/Mica Alt/Acrylic,
     macOS Liquid Glass/Vibrancy) and opt-in HyperGlass with OLED Pure Black and
@@ -173,7 +174,13 @@ Picks
 
 - `kw`: sum of matched keywords. A keyword rare across routable entries is
   worth more (document frequency ≤ 2 → 3, ≤ 4 → 2, else 1). Matches only in
-  project text count half.
+  project text count half. For the glass clusters, ignore desktop project prose.
+  Combine an affirmative glass request with an explicit desktop target or a
+  verified desktop framework signal. Explicit airy glass wins that comparison.
+  A qualified match has a two-point margin over competing style and theme
+  keywords (such as menu) or the genre-only baseline. This rule skips BI and leaves Web requests on Web routes.
+  Remove negated glass phrases before scoring those clusters. When only a
+  refusal remains, omit those candidates.
 - `genre`: +2 when the entry's genre matches the inferred genre, −1 otherwise.
   Genre comes from words such as SaaS / API / 后台 (modern-minimal), AI /
   video / 语音 (atmospheric), kids / game / 儿童 (playful); editorial is the

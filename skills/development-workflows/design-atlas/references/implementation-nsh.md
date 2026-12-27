@@ -1,19 +1,21 @@
-# Implement UI from DESIGN.md in a Native Shell (`nsh v0.11.0`) Project
+# Implement UI from DESIGN.md in a Native Shell (`nsh v0.11.1`) Project
 
 Read this on-demand adapter **only** when `python "<skill-dir>/scripts/design_catalog.py" signals --root "<project-root>"` reports `"nsh"` in `frameworks` (or the user explicitly targets Native Shell / `longbridge/nsh`). Never load NSH-specific reactivity or `glassEffect` rules into React, GPUI, Tauri, or Swift/AppKit sessions.
 
 > All CLI examples use `<skill-dir>` as a placeholder for the literal skill directory announced when `design-atlas` loads. On Windows, substitute `py -3` if `python` is unavailable.
-> Clean-room note: original engineering synthesis anchored strictly to public Apache-2.0 source facts of `longbridge/nsh@v0.11.0` (**source**); zero text, templates, fonts, or code are copied from upstream `skills/` directories or `NOASSERTION` third-party component kits. All runtime rendering behaviors remain `未验证` until executed on target devices.
+> Clean-room note: original engineering synthesis anchored strictly to public Apache-2.0 source facts of `longbridge/nsh@v0.11.1` (**source**); zero text, templates, fonts, or code are copied from upstream `skills/` directories or `NOASSERTION` third-party component kits. All runtime rendering behaviors remain `未验证` until executed on target devices.
 
 ## 1. Scope, Project Root & Three Development Modes
 
-`longbridge/nsh` (`v0.11.0`, Apache-2.0, **source**) compiles one UI model across eight targets (iOS, Android, macOS, Windows, Linux, Web, TUI, and GPUI embed) through three supported authoring modes:
+`longbridge/nsh` (`v0.11.1`, Apache-2.0, **source**) compiles one UI model across eight targets (iOS, Android, macOS, Windows, Linux, Web, TUI, and GPUI embed) through three supported authoring modes:
 
 | Authoring mode | Typical root signals | Token & UI implementation surface |
 | --- | --- | --- |
 | **TSX mode** | Valid JSON object `nsh.json` at project root | TypeScript/TSX views over `nsh/base` + app-owned `src/ui/` wrapper layer |
 | **Hybrid `nshm` mode** | Valid JSON object `nsh.json` paired with Rust `Cargo.toml` (`nsh`, `nsh-core`, `nsh-base`, `nsh-longbridge`) | Shared Rust domain/state crate with declarative UI modules and app-owned `src/ui/` |
 | **Pure Rust mode** | Root `Cargo.toml` declaring exact whitelist packages (`nsh`, `nsh-core`, `nsh-base`, `nsh-longbridge`) | Pure Rust component/view tree backed by a single semantic token module |
+
+**Check identity before using this adapter.** The four legacy names above are detection hints. A registry dependency on `nsh` alone can resolve to the unrelated shell `nuta/nsh`. Check the package behind each alias in `Cargo.lock`, its repository and the project’s own wrappers. Use [the component baseline](../assets/upstream-versions.json) for the [workspace](https://github.com/longbridge/nsh/blob/v0.11.1/Cargo.toml) packages `nsh-core`, `nsh-base` and `nsh-cli` (binary `nsh`). Keep their patch versions together. The release keeps the public API and Rust 1.97 minimum. Respect existing locks. After an approved patch, rebuild and replay section 7, including reactive props, bridge teardown and the [window backdrop test](https://github.com/longbridge/nsh/blob/v0.11.1/crates/nsh-platform-macos/tests/native/window_backdrop.rs). On regression restore the previous manifests, lock and CLI together.
 
 Set `--root` to the directory holding `nsh.json` or the crate `Cargo.toml` declaring the NSH dependency. Keep a single semantic token source mapped directly from `DESIGN.md` frontmatter—never maintain parallel hardcoded palettes.
 
@@ -44,7 +46,7 @@ Enforce the cross-engine **UI Layer Boundary** ([design-system-core.md](design-s
 
 ## 5. `window.backdrop` & `glassEffect` Eight-Target Stratification
 
-Keep window-level backing (`window.backdrop`) distinct from surface-level `glassEffect` (`"regular" | "clear" | "regular interactive"`, **source**, runtime `未验证`):
+Apply the [material decision](desktop-materials.md#material-decision) per target. A surface shader alone grants neither desktop backing nor capture capability. Keep window-level backing (`window.backdrop`) distinct from surface-level `glassEffect` (`"regular" | "clear" | "regular interactive"`, **source**, runtime `未验证`).
 
 | Target platform | `window.backdrop` / `glassEffect` capability | Mandatory fallback & optical budget |
 | --- | --- | --- |
@@ -83,12 +85,14 @@ In headless or no-display-server environments where GUI launch cannot run, **nev
 
 ## 8. Evidence Ledger & Primary Sources
 
+The [TSX compatibility example](https://github.com/longbridge/nsh/blob/v0.11.1/tests/compat/cases/windows/backdrop.tsx) exercises platform-specific backdrop options and clearing. Check them alongside [core window attributes](https://github.com/longbridge/nsh/blob/v0.11.1/crates/nsh-core/src/desktop/window.rs) on the resolved build. The [reactivity design](https://github.com/longbridge/nsh/blob/v0.11.1/docs/dev/reactive-components.md) explains why these switches need live bindings.
+
 | Area | Claim scope | Grade | Anchor / provenance |
 | --- | --- | --- | --- |
-| Upstream repository & license | `longbridge/nsh` `v0.11.0`, eight-target architecture, TSX / `nshm` / Rust modes, one-time signal execution, `<Text>` wrapping, `nsh/base`, `window.backdrop` / `glassEffect`, `nsh-core` `.style_when` `PointerEvents::None` pitfall, `nsh check/build/test/run` | **source** | [longbridge/nsh v0.11.0][src-nsh-v0110] (Apache-2.0 per [LICENSE-APACHE][src-nsh-license]) |
+| Upstream repository & license | `longbridge/nsh` `v0.11.1`, eight-target architecture, TSX / `nshm` / Rust modes, one-time signal execution, `<Text>` wrapping, `nsh/base`, `window.backdrop` / `glassEffect`, `nsh-core` `.style_when` `PointerEvents::None` pitfall, `nsh check/build/test/run` | **source** | [longbridge/nsh v0.11.1][src-nsh-release] (Apache-2.0 per [LICENSE-APACHE][src-nsh-license]) |
 | Real-device eight-target rendering & Android 13+ shader performance | Live visual quality, Liquid Glass legibility on macOS/iOS 26+, Android 13+ ~128-sample frame budgets, and interactive overlay focus restoration on target hosts | **未验证** | No local multi-device execution run recorded; verify on target hosts and record `unverified` in headless environments |
 
-Last verified: 2026-12-24 against [longbridge/nsh v0.11.0][src-nsh-v0110] and [longbridge/nsh LICENSE-APACHE][src-nsh-license].
+Last verified: 2026-12-27 against [longbridge/nsh v0.11.1][src-nsh-release] and [longbridge/nsh LICENSE-APACHE][src-nsh-license].
 
-[src-nsh-v0110]: https://github.com/longbridge/nsh/releases/tag/v0.11.0
-[src-nsh-license]: https://github.com/longbridge/nsh/blob/v0.11.0/LICENSE-APACHE
+[src-nsh-release]: https://github.com/longbridge/nsh/releases/tag/v0.11.1
+[src-nsh-license]: https://github.com/longbridge/nsh/blob/v0.11.1/LICENSE-APACHE

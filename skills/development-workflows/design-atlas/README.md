@@ -116,6 +116,12 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 - `route` 结果确定可复现：同一需求、同一项目得到同一结果；`--reroll 1` 换下一组。中英文需求都能路由；brand 条目只在点名或 `--include-brands` 时参与。
 - `slop_check.mjs` 退出码 0 表示没有未处理的 FAIL/REFLEX，1 表示有，2 表示参数错误，或路径下没有脚本会读的文件（见「限制」）。豁免写在 `DESIGN.md` 的 `## Anti-slop Waivers` 章节；当 `DESIGN.md` 声明非空 `omitted` 或 `status: seed` / `draft` 时，脚本会输出非阻塞的 `NOTE`（`design-omitted` / `design-status`），不改变退出码 0/1/2。
 
+## 组件版本与兼容范围
+
+接手项目先看锁文件、实际包名、功能开关和宿主版本。再按 [组件清单](assets/upstream-versions.json) 的稳定 ID 查对应指南、上游来源与核查日期。普通设计命令离线工作。只有确认需要引入依赖或升级时才评估迁移，保留原锁文件和可回退版本。
+
+本轮将 [Native Shell](references/implementation-nsh.md) 的源码参考更新到 0.11.1。下方发布记录中的 0.11.0 仍是当时的研究样本。GPUI 默认引擎、可选 Fast 和历史实跑组合分开记录。Web 动效按 [实际发布的 npm 包](references/motion-libraries.md) 核对。参见 [字段说明、读取示例与核查记录](reports/202.md)。
+
 ## 自动路由
 
 以下针对要实施的界面，生成配色、预览和只读检查到上面的对应步骤就停止。项目没有 `DESIGN.md`、用户也没点名条目时，skill 读取项目信号（package.json、README、已有 CSS token、依赖）和用户原话，按关键词（中英文）、流派、场景、配色兼容和依赖线索打分，同一视觉家族不会同时进入前三。默认直接取第 1 名继续实施，并在回复开头给出 Picks 块：选中理由、两个备选、怎么切换。用户要求比较时才停下来等选择。规则见 `references/routing.md`。

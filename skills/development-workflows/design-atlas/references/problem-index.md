@@ -30,4 +30,4 @@ Replay at x=164 toward the last row. The predicted result is an open parent and 
 
 ## Visual effects
 
-**视觉效果** · Desktop glass or an unreadable selection → [desktop materials](desktop-materials.md), then only the affected adapter. Windows GPUI has a [native verification protocol](gpui-windows.md). For a local Web effect use [surface layers](craft-polish.md#surface-layers-and-themes). For colour-only requests go straight to [the colour branch](../SKILL.md#colour-branch). Check readability without enhancement and with complex content before adding effects.
+**视觉效果** · Desktop glass or an unreadable selection → [desktop material decision](desktop-materials.md#material-decision), then only the affected adapter. Windows GPUI has a [native verification protocol](gpui-windows.md). For a local Web effect use [surface layers](craft-polish.md#surface-layers-and-themes). For colour-only requests go straight to [the colour branch](../SKILL.md#colour-branch). Check readability without enhancement and with complex content before adding effects.

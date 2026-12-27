@@ -4,6 +4,8 @@ Implement from the project’s `DESIGN.md`. Follow **Spec-First**: update the co
 
 ## Apply a seed palette to a project
 
+Use the existing package lock and token conventions. The [component baseline](../assets/upstream-versions.json) records separate Tailwind v3 and v4 lines, the shadcn CLI and its theming documentation. A tooling update alone gives no reason to rewrite an existing theme. For a requested migration, preserve the old lock and CSS entry point, check generated tokens and interaction states in both modes, and restore both on regression.
+
 Only an explicit request to **apply** the colours authorizes edits. For generation, comparison, preview or audit, leave the project unchanged. For a colour-only change follow this gate, section 1, the applicable token mapping and verification; do not rebuild the page.
 
 1. **Verify before any project write**, even `init`. Run `python "<skill-dir>/scripts/design_catalog.py" palette --seed "#0D9488" --format json` with the requested original HEX. Require exit 0 and use the fresh JSON as the reference. For a supplied report, reject duplicate JSON keys and compare the complete parsed values and types with that export, including `kind: seed`, `schema_version`, `seed`, `notes` and `adjustments`. Never trust an empty failures list or silently substitute a different report.

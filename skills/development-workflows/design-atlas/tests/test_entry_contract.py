@@ -166,3 +166,12 @@ class EntryContractTests(unittest.TestCase):
             self.assertEqual(set(seed), {"kind", "schema_version", "seed", "colors", "dark",
                                          "notes", "adjustments", "contrast"})
             self.assertEqual((seed["kind"], seed["schema_version"], seed["seed"]), ("seed", 1, "#0D9488"))
+
+    def test_desktop_entry_uses_the_shared_material_and_version_owners(self):
+        index = (ROOT / "references/problem-index.md").read_text(encoding="utf-8")
+        self.assertIn("(desktop-materials.md#material-decision)", index)
+        self.assertIn("(references/desktop-materials.md#material-decision)", SKILL)
+        self.assertIn("scripts/materials.py", SKILL)
+        self.assertIn("references/implementation-nsh.md", SKILL)
+        for entry in (SKILL, INTERFACE):
+            self.assertNotRegex(entry, r"(?i)\bnsh[ @]+v?\d+\.\d+\.\d+")
