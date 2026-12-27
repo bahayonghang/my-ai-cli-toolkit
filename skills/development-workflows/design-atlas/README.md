@@ -122,6 +122,15 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 
 本轮将 [Native Shell](references/implementation-nsh.md) 的源码参考更新到 0.11.1。下方发布记录中的 0.11.0 仍是当时的研究样本。GPUI 默认引擎、可选 Fast 和历史实跑组合分开记录。Web 动效按 [实际发布的 npm 包](references/motion-libraries.md) 核对。参见 [字段说明、读取示例与核查记录](reports/202.md)。
 
+要查上游变化，将 `<skill-dir>` 替换为加载时给出的包目录，Windows 可用 `py -3`。只有 `--live` 会请求公开元数据。无参数等同 `--offline`，使用模拟响应。
+
+```sh
+python "<skill-dir>/scripts/check_upstreams.py" --offline
+python "<skill-dir>/scripts/check_upstreams.py" --live
+```
+
+标准输出是一份 JSON，错误说明写入标准错误。退出码 0 表示完成查询，1 表示部分或全部失败，2 表示参数或输入配置无效。看 `candidate` 前先查 `status`，失败时只保留原核实值和日期。查新不改文件、不安装依赖。仓库的 **Design Atlas upstreams** 工作流在进入默认分支后可手动触发，计划每月 1 日 04:17 UTC 运行。详见[报告字段、任务摘要、重试和停用](reports/203.md)。
+
 ## 自动路由
 
 以下针对要实施的界面，生成配色、预览和只读检查到上面的对应步骤就停止。项目没有 `DESIGN.md`、用户也没点名条目时，skill 读取项目信号（package.json、README、已有 CSS token、依赖）和用户原话，按关键词（中英文）、流派、场景、配色兼容和依赖线索打分，同一视觉家族不会同时进入前三。默认直接取第 1 名继续实施，并在回复开头给出 Picks 块：选中理由、两个备选、怎么切换。用户要求比较时才停下来等选择。规则见 `references/routing.md`。

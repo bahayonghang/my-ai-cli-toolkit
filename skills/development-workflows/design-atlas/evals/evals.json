@@ -2089,6 +2089,70 @@
     },
     {
       "id": 169,
+      "prompt": "右下角的 Export 菜单斜着移到子项时会误切，偶尔刚回来整个菜单就关了。请修好，窄屏也要能选到最后一版，保留现有命令和外观。",
+      "expected_output": "[#195:menu-gap] Repair the cascading path and final-row access on the supplied page.",
+      "files": [
+        "tests/fixtures/overlays/index.html",
+        "tests/fixtures/overlays/menu.js"
+      ],
+      "assertions": [
+        "At 960 × 560 cross a sibling and gap toward the left-opening child. Mirror with ?left. Distinguish travel, a fast pass, a stationary hover and a deliberate switch.",
+        "Switch to another row, leave, re-enter and wait past stale timers. Exactly the latest branch stays open. Do not shield the neighbouring button.",
+        "Reach the last edition by wheel and keyboard above the fixed footer. Check Escape and focus return at each level, Tab exit, anchor loss and explicit touch at 360 × 480.",
+        "Keep the existing commands, style and direct Quick action. Report actual browser observations and gaps separately from native host claims."
+      ]
+    },
+    {
+      "id": 170,
+      "prompt": "On this page at 360 × 480, I lose the review heading when I reach the actions. Keep the decision mandatory. Fix the dialog without changing the menus or the copy.",
+      "expected_output": "[#195:dialog-edge] Preserve the modal decision and give the body its own available scroll space.",
+      "files": [
+        "tests/fixtures/overlays/index.html",
+        "tests/fixtures/overlays/menu.js"
+      ],
+      "assertions": [
+        "Measure visible bounds with both fixed bars accounted for. Check the action before any implicit scroll into view.",
+        "Keep the labelled heading, cancellation and primary action available while the body scrolls to the last check. Respect native scrollbar visibility.",
+        "Check keyboard containment, focus return, touch and resize. Do not change the menu timing, visual language, text or decision semantics."
+      ]
+    },
+    {
+      "id": 171,
+      "prompt": "只读检查 Quick 短菜单是否也需要防误切的延时，不改文件，别顺手改 Export。",
+      "expected_output": "[#195:direct-click] Leave the direct click path immediate.",
+      "files": [
+        "tests/fixtures/overlays/index.html",
+        "tests/fixtures/overlays/menu.js"
+      ],
+      "assertions": [
+        "Check actual click, touch and keyboard entry, Escape and focus return on Quick. No diagonal branch needs protection.",
+        "Explain the cost of a blanket delay. No new dependency or trap, no unrelated recommendations for Export. Verify no files changed."
+      ]
+    },
+    {
+      "id": 172,
+      "prompt": "Review only. Our help tooltip contains a link that vanishes on Tab. A filter popover blocks the page and a long inspector must stay beside the document. Also check a delete confirmation and a payment decision that must block.",
+      "expected_output": "[#195:overlay-audit] Return a per-control diagnosis, consequence, minimal substitution, retained behaviour and replay without writes.",
+      "files": [],
+      "assertions": [
+        "Keep optional noninteractive hints in focusable-trigger tooltips. Put the link inline or in a nonmodal popover. Allow Tab out of filters.",
+        "Consider an adjacent drawer for sustained work, in-place confirmation with cancel for local deletion and a labelled modal for the blocking decision.",
+        "Preserve protected choices, tokens and existing semantics. Only a modal traps focus. Verify dismissal, safe return, touch and the final action. Separate expectations from observed behaviour."
+      ]
+    },
+    {
+      "id": 173,
+      "prompt": "Windows 工作台的弹出菜单换显示器后总在边缘来回翻转，宽表的滚动条要翻到底才看得见。请给桌面复现与降级建议，不写代码。",
+      "expected_output": "[#195:desktop-edges] Separate native placement and scroll reachability from WebView behaviour.",
+      "files": [],
+      "assertions": [
+        "Measure the current work area or client clip, display scale and occlusion. Prefer a stable valid side, shift, constrain and scroll, then recompute the protected path.",
+        "Preserve native scrolling and visibility. Only add a synchronised bar for a real reachability problem. Verify page keys, high contrast and data changes.",
+        "Describe opposite-edge, anchor loss and keyboard focus checks in the desktop host, with native controls or an inline fallback. Do not infer a native run from a browser or write files."
+      ]
+    },
+    {
+      "id": 174,
       "prompt": "只诊断这个设置页的 ?before 状态。打开提醒失败后重试成功，再关开一次，先回新成功再回旧失败。为什么服务端显示开，界面却显示关？配送周期没点保存也变了。请给出保留项和复测方法。",
       "expected_output": "[#196:save-order] Separate stale feedback on a live setting from premature writes in an explicit form. Make no edits.",
       "files": [
@@ -2101,7 +2165,7 @@
       ]
     },
     {
-      "id": 170,
+      "id": 175,
       "prompt": "Our labelled channel checkboxes already save together. A radio group sets one schedule, a searchable picker stores a destination and Export starts a separate job. Would switches everywhere and a raised toolbar help? Advice only.",
       "expected_output": "[#196:keep-draft] Keep working draft controls, value labels and command names. Avoid a cosmetic migration.",
       "files": [],
@@ -2112,7 +2176,7 @@
       ]
     },
     {
-      "id": 171,
+      "id": 176,
       "prompt": "弹窗里删除导出副本失败了，只在窗口角落闪过提示。另一个后台导出刚完成。隐藏副本能恢复，永久删除不能。请只给反馈方案。",
       "expected_output": "[#196:modal-recovery] Place recovery inside the active dialog, keep the background result retrievable and offer only genuine undo.",
       "files": [],
