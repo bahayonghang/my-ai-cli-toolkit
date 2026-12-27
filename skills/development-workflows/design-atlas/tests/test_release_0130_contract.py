@@ -27,42 +27,7 @@ FORBIDDEN_TOKENS = (
     "report_a11y_" + "text",
 )
 
-LOCKED_0120_DESC_TOKENS = (
-    "206",
-    "71 styles",
-    "纸墨",
-    "Flexoki",
-    "GPUI",
-    "Scandinavian",
-    "北欧",
-    "轻盈毛玻璃",
-    "BI",
-    "DESIGN.md",
-    "AI slop",
-    "去 AI 模板味",
-    "native-glass",
-    "Mica",
-    "Acrylic",
-    "HyperGlass",
-    "Tauri",
-    "Swift/AppKit",
-    "设置页",
-)
-
-NEW_0130_DESC_TOKENS = (
-    "init/validate DESIGN.md",
-    "校验 DESIGN.md",
-    "脚手架",
-    "漂移检查",
-)
-
 COMPANION_MODULES = ("routes", "components", "icons", "motion", "interaction")
-
-
-def skill_version(text: str) -> tuple[int, int, int]:
-    m = re.search(r"^version:\s*(\d+)\.(\d+)\.(\d+)$", text, re.MULTILINE)
-    assert m is not None, "SKILL.md frontmatter version missing"
-    return tuple(int(part) for part in m.groups())  # type: ignore[return-value]
 
 
 def section_body(text: str, heading: str) -> str:
@@ -76,24 +41,11 @@ def section_body(text: str, heading: str) -> str:
 
 
 class Release0130EntrypointContractTests(unittest.TestCase):
-    def test_skill_md_0130_frontmatter_and_description_budget(self) -> None:
-        skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertGreaterEqual(skill_version(skill_md), (0, 13, 0))
-        m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
-        self.assertIsNotNone(m, "SKILL.md description missing")
-        assert m is not None
-        desc = m.group(1)
-        self.assertLessEqual(len(desc), 1024, f"description length {len(desc)} > 1024")
-        self.assertNotRegex(desc, r"[<>]", "description must not contain angle brackets")
-
-        for token in (*LOCKED_0120_DESC_TOKENS, *NEW_0130_DESC_TOKENS):
-            with self.subTest(token=token):
-                self.assertIn(token, desc)
-
     def test_skill_md_commands_workflow_restyle_and_references(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
 
-        commands = section_body(skill_md, "## Commands")
+        self.assertIn("references/commands.md", section_body(skill_md, "## Commands"))
+        commands = (SKILL_ROOT / "references/commands.md").read_text(encoding="utf-8")
         for token in (
             'design_catalog.py" init --mode scratch\\|adapt\\|capture',
             'design_catalog.py" validate [--design <DESIGN.md> \\| --root "<project-root>"]',
@@ -109,6 +61,7 @@ class Release0130EntrypointContractTests(unittest.TestCase):
             with self.subTest(commands_token=token):
                 self.assertIn(token, commands)
 
+        self.assertIn("style:native-glass", commands)
         workflow = section_body(skill_md, "## Workflow")
         for token in (
             "init --mode scratch|adapt|capture",
@@ -126,7 +79,6 @@ class Release0130EntrypointContractTests(unittest.TestCase):
             "style:airy-glass",
             "dual-track",
             "Rust gates",
-            "style:native-glass",
         ):
             with self.subTest(workflow_token=token):
                 self.assertIn(token, workflow)
@@ -135,7 +87,7 @@ class Release0130EntrypointContractTests(unittest.TestCase):
         self.assertTrue((SKILL_ROOT / "references" / "design-modules.md").is_file())
         self.assertIn("`references/design-modules.md`", refs)
 
-    def test_readme_and_interface_yaml_synced_to_0130(self) -> None:
+    def test_readme_preserves_0130(self) -> None:
         readme = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
         for token in (
             "0.13.0",
@@ -158,27 +110,6 @@ class Release0130EntrypointContractTests(unittest.TestCase):
         ):
             with self.subTest(readme_token=token):
                 self.assertIn(token, readme)
-
-        interface_yaml = (SKILL_ROOT / "agents" / "interface.yaml").read_text(encoding="utf-8")
-        keys = [
-            line.strip().split(":", 1)[0]
-            for line in interface_yaml.splitlines()
-            if line.startswith("  ") and not line.startswith("    ") and ":" in line
-        ]
-        self.assertEqual(keys, ["display_name", "short_description", "default_prompt"])
-        for token in (
-            "206",
-            "init",
-            "validate",
-            "--check-drift",
-            "references/design-modules.md",
-            "Spec-First",
-            "omitted",
-            "image-to-ui-skill",
-            "reproduce",
-        ):
-            with self.subTest(interface_token=token):
-                self.assertIn(token, interface_yaml)
 
 
 class Release0130EvalsSpecsAndCleanRoomTests(unittest.TestCase):

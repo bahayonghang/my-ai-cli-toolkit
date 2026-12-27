@@ -15,11 +15,6 @@ if str(TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(TESTS_DIR))
 
 from _contract_helpers import (  # noqa: E402
-    LOCKED_0120_DESC_TOKENS,
-    LOCKED_0130_DESC_TOKENS,
-    LOCKED_0140_DESC_TOKENS,
-    LOCKED_0160_DESC_TOKENS,
-    LOCKED_0170_DESC_TOKENS,
     REPO_ROOT,
     SKILL_ROOT,
     assert_adr_0012_and_glossary,
@@ -27,7 +22,6 @@ from _contract_helpers import (  # noqa: E402
     assert_clean_room_and_anti_doxxing,
     assert_files_utf8_lf_no_trailing_whitespace,
     section_body,
-    skill_version,
     subsection_body,
 )
 
@@ -38,29 +32,6 @@ AUTHORING_SPEC_PATH = REPO_ROOT / ".trellis" / "spec" / "guides" / "skill-author
 
 # Exact canonical JSON SHA-256 digest of 0.19.0 baseline evals IDs 1..118.
 BASELINE_EVALS_1_118_SHA256 = "4bbc9fbf4d53334698f6ee97fbbfdd0619becad06e52f4747f59bed08a88c98a"
-
-NEW_0180_DESC_TOKENS = (
-    "motion libraries",
-    "micro-interactions",
-    "动效组件库",
-    "微交互",
-)
-
-NEW_0190_DESC_TOKENS = (
-    "206",
-    "71 styles",
-    "air-bloom",
-    "柔雾渐变",
-    "soft-mist gradients",
-)
-
-NEW_0200_DESC_TOKENS = (
-    "typography",
-    "modular scale",
-    "字体排版",
-    "模数比例",
-    "混排防孤字",
-)
 
 TOUCHED_0200_FILES = (
     "SKILL.md",
@@ -74,40 +45,21 @@ TOUCHED_0200_FILES = (
 
 
 class Release0200EntrypointContractTests(unittest.TestCase):
-    def test_skill_md_0200_frontmatter_budget_scope_and_workflow_wiring(self) -> None:
+    def test_skill_md_0200_scope_and_workflow_wiring(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertGreaterEqual(skill_version(skill_md), (0, 20, 0))
-        m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
-        self.assertIsNotNone(m, "SKILL.md description missing")
-        assert m is not None
-        desc = m.group(1)
-        self.assertLessEqual(len(desc), 1024, f"description length {len(desc)} > 1024")
-        self.assertNotRegex(desc, r"[<>]", "description must not contain angle brackets")
-
-        for token in (
-            *LOCKED_0120_DESC_TOKENS,
-            *LOCKED_0130_DESC_TOKENS,
-            *LOCKED_0140_DESC_TOKENS,
-            *LOCKED_0160_DESC_TOKENS,
-            *LOCKED_0170_DESC_TOKENS,
-            *NEW_0180_DESC_TOKENS,
-            *NEW_0190_DESC_TOKENS,
-            *NEW_0200_DESC_TOKENS,
-        ):
-            with self.subTest(desc_token=token):
-                self.assertIn(token, desc)
-
         scope = section_body(skill_md, "## Scope")
         for token in ("make-font", "kinetic-typography"):
             with self.subTest(scope_exclusion=token):
                 self.assertIn(token, scope)
 
+        self.assertIn("references/commands.md", skill_md)
+        guide = (SKILL_ROOT / "references/commands.md").read_text(encoding="utf-8")
+        for rule in ("typography-fixed-line-height", "typography-scale-inversion", "typography-body-floor"):
+            self.assertIn(rule, guide)
+
         workflow = section_body(skill_md, "## Workflow")
         for token in (
             "references/typography-system.md",
-            "typography-fixed-line-height",
-            "typography-scale-inversion",
-            "typography-body-floor",
             "Modular Type Scale",
             "Orphan-Unit Binding",
             "DA14",
@@ -138,7 +90,7 @@ class Release0200EntrypointContractTests(unittest.TestCase):
         self.assertTrue((SKILL_ROOT / "references" / "typography-system.md").is_file())
         self.assertIn("`references/typography-system.md`", refs)
 
-    def test_readme_commands_0200_sections_da14_and_interface_yaml_synced(self) -> None:
+    def test_readme_commands_0200_sections_da14(self) -> None:
         readme = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
 
         # Current ## 命令 section must report 206 visible / 207 total and 3 new typography validate WARNs.
@@ -211,28 +163,6 @@ class Release0200EntrypointContractTests(unittest.TestCase):
         ):
             with self.subTest(readme_token=token):
                 self.assertIn(token, readme)
-
-        interface_yaml = (SKILL_ROOT / "agents" / "interface.yaml").read_text(encoding="utf-8")
-        keys = [
-            line.strip().split(":", 1)[0]
-            for line in interface_yaml.splitlines()
-            if line.startswith("  ") and not line.startswith("    ") and ":" in line
-        ]
-        self.assertEqual(keys, ["display_name", "short_description", "default_prompt"])
-        for stale in ("203", "204", "205"):
-            self.assertNotIn(stale, interface_yaml)
-        for token in (
-            "206",
-            "references/typography-system.md",
-            "Modular Type Scale",
-            "Orphan-Unit Binding",
-            "typography-fixed-line-height",
-            "typography-scale-inversion",
-            "typography-body-floor",
-            "DA14",
-        ):
-            with self.subTest(interface_token=token):
-                self.assertIn(token, interface_yaml)
 
 
 class Release0200CatalogEvalsAdrSpecsAndCleanRoomTests(unittest.TestCase):

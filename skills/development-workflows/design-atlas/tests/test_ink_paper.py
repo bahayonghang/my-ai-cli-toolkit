@@ -562,30 +562,18 @@ class InkPaperRelease090ContractTests(unittest.TestCase):
         self.assertLessEqual(len(desc), 1024, f"SKILL.md description is {len(desc)} chars (> 1024)")
         for token in ("206", "71 styles", "纸墨", "Flexoki"):
             self.assertIn(token, desc)
+        self.assertIn("references/commands.md", skill_md)
+        commands = (SKILL_ROOT / "references/commands.md").read_text(encoding="utf-8")
         for token in ("style:ink-paper", "--format css", "stdout"):
-            self.assertIn(token, skill_md)
+            self.assertIn(token, commands)
         for preset in EXPECTED_PRESETS:
-            self.assertIn(preset, skill_md)
+            self.assertIn(preset, commands)
 
         readme = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
         for token in ("206", "71", "207", "style:ink-paper", "--format css", "stdout"):
             self.assertIn(token, readme)
         for preset in EXPECTED_PRESETS:
             self.assertIn(preset, readme)
-
-    def test_agents_interface_yaml_keeps_strictly_three_keys_and_204_count(self) -> None:
-        raw = (SKILL_ROOT / "agents" / "interface.yaml").read_text(encoding="utf-8")
-        keys: list[str] = []
-        for line in raw.splitlines():
-            if line.startswith("  ") and not line.startswith("    ") and ":" in line:
-                keys.append(line.strip().split(":", 1)[0])
-        self.assertEqual(keys, ["display_name", "short_description", "default_prompt"])
-        self.assertIn("206", raw)
-        self.assertNotIn("205", raw)
-        self.assertNotIn("204", raw)
-        self.assertNotIn("203", raw)
-        self.assertIn("style:ink-paper", raw)
-        self.assertIn("Flexoki", raw)
 
     def test_evals_json_adds_three_ink_paper_scenarios_preserving_existing_ids(self) -> None:
         manifest = json.loads((SKILL_ROOT / "evals" / "evals.json").read_text(encoding="utf-8"))

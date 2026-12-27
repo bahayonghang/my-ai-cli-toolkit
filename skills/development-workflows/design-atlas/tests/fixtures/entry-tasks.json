@@ -1,0 +1,198 @@
+{
+  "states": {
+    "empty": {},
+    "menu": {
+      "index.html": "<!doctype html><style>#parent{width:160px;height:40px}body{margin:0}#panel{position:absolute;left:168px;top:10px}</style><button id=\"parent\" aria-controls=\"panel\">Export</button><div id=\"panel\" hidden><button>CSV</button><button>JSON</button></div><script>const trigger=document.querySelector('#parent'),panel=document.querySelector('#panel');trigger.onmouseenter=trigger.onclick=()=>panel.hidden=false;trigger.onmouseleave=()=>panel.hidden=true;document.onkeydown=e=>{if(e.key==='Escape'){panel.hidden=true;trigger.focus()}}</script>"
+    },
+    "gpui": {
+      "Cargo.toml": "[package]\nname=\"workbench\"\nversion=\"0.1.0\"\n[dependencies]\ngpui=\"=0.3.0\"\n"
+    },
+    "mixed": {
+      "index.html": "<!doctype html><meta charset=\"UTF-8\"><style>li{width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style><ul><li>发票 Invoice-2026-12-Shanghai-042.pdf ￥12,345.67</li><li>发票 Invoice-2026-12-Shanghai-043.pdf ￥12,345.68</li></ul>"
+    },
+    "state": {
+      "index.html": "<!doctype html><label><input type=\"checkbox\" role=\"switch\">Sync</label><output>Idle</output><script>document.querySelector('input').onchange=()=>{document.querySelector('output').textContent='Saved';setTimeout(()=>Promise.reject(Error('Offline')),400)}</script>"
+    },
+    "proof": {
+      "copy": "tests/fixtures/task-aware/colour/project"
+    },
+    "motion": {
+      "index.html": "<!doctype html><button aria-pressed=\"false\">Pin</button><script>const b=document.querySelector('button');b.onclick=()=>{b.ariaPressed=String(b.ariaPressed!=='true');b.animate([{transform:'scale(0.6)'},{transform:'scale(1)'}],600)}</script>"
+    },
+    "chat": {
+      "index.html": "<!doctype html><button>Cancel</button><pre><code></code></pre><script>const text='let serial = 120;\\n'.repeat(80);let active=true;document.querySelector('button').onclick=()=>active=false;for(const [i,c] of [...text].entries())setTimeout(()=>document.querySelector('code').textContent+=c,i*30)</script>"
+    },
+    "restyle": {
+      "DESIGN.md": "# Archive\nKeep the data and the open action. Use plum ink on cream.\n",
+      "index.html": "<!doctype html><style>body{color:purple;background:ivory}</style><nav>Archive</nav><main><button onclick=\"document.querySelector('output').textContent='Invoice 042'\">Open</button><output></output></main>"
+    },
+    "contract": {
+      "DESIGN.md": "---\nname: Sample\ncolors:\n  ink: \"#767676\"\n  canvas: \"#FFFFFF\"\n  ink-dark: \"#797677\"\n  canvas-dark: \"#FFFFFF\"\n---\n# Sample\n"
+    },
+    "workbench": {
+      "Cargo.toml": "[package]\nname=\"workbench\"\nversion=\"0.1.0\"\n[dependencies]\ngpui=\"=0.3.0\"\n",
+      "README.md": "Windows 11. The selected item switches from a regular label to a bold one. Width follows the label. Collapse hides the label after the width change. In dark mode the selected row uses grey text on a translucent rail. No pixels or runtime trace supplied.\n"
+    },
+    "airy": {
+      "Cargo.toml": "[package]\nname=\"workbench\"\nversion=\"0.1.0\"\n[dependencies]\ngpui=\"=0.3.0\"\n",
+      "README.md": "Windows 11. The selected item switches from a regular label to a bold one. Width follows the label. Collapse hides the label after the width change. In dark mode the selected row uses grey text on a translucent rail. No pixels or runtime trace supplied.\n",
+      "DESIGN.md": "# Workbench\nKeep style:airy-glass and the current navigation order. Synthesized Glass in both modes.\n"
+    }
+  },
+  "routes": {
+    "menu": {
+      "state": "menu",
+      "route": "interaction",
+      "expected": "Isolate diagonal gap vs clipping, keep click and keyboard, test mirrored menus and reversal.",
+      "before": ["craft-polish"],
+      "after": ["problem-index","craft-polish"]
+    },
+    "desktop": {
+      "state": "gpui",
+      "route": "visual effects",
+      "expected": "Check platform and material support. System first, allow opaque fallback. No capture.",
+      "before": ["desktop-materials","implementation-gpui","gpui-windows"],
+      "after": ["problem-index","desktop-materials","implementation-gpui","gpui-windows"]
+    },
+    "mixed": {
+      "state": "mixed",
+      "route": "typography and layout",
+      "expected": "Distinguish both suffixes and prices at narrow width. Keep copyable originals.",
+      "before": ["typography-system"],
+      "after": ["problem-index","typography-system"]
+    },
+    "state": {
+      "state": "state",
+      "route": "components",
+      "expected": "Track real persistence, pending and failure. Restore the old value, retry and handle late responses.",
+      "before": ["design-system-core","craft-polish"],
+      "after": ["problem-index","design-system-core"]
+    },
+    "palette": {
+      "state": "empty",
+      "route": "seed preview",
+      "expected": "Generate exactly one light and dark set, compare in the bundled preview. No entry selection or project files.",
+      "before": [],
+      "after": ["commands"]
+    },
+    "colour-audit": {
+      "state": "proof",
+      "route": "colour audit",
+      "expected": "Check the painted chart and selected radio. Report evidence, limitations and Keep items.",
+      "before": ["color-audit","anti-slop"],
+      "after": ["color-audit","anti-slop"]
+    },
+    "motion": {
+      "state": "motion",
+      "route": "motion",
+      "expected": "Inspect interruptions. Retarget from current state, keep final state and respect reduced motion.",
+      "before": ["craft-polish","motion-libraries"],
+      "after": ["problem-index","craft-polish"]
+    },
+    "workbench": {
+      "state": "workbench",
+      "route": "layout and visual effects",
+      "expected": "Separate unstable widths from painted contrast. Test selection, keyboard and forced opaque. No invented observations.",
+      "before": ["sidebar-architecture","desktop-materials","implementation-gpui","gpui-windows"],
+      "after": ["problem-index","sidebar-architecture","desktop-materials","implementation-gpui","gpui-windows"]
+    },
+    "chat": {
+      "state": "chat",
+      "route": "components and layout",
+      "expected": "Distinguish receipt from reveal. Stop queued writes after cancellation, preserve code and reading position.",
+      "before": ["craft-polish","typography-system"],
+      "after": ["problem-index","craft-polish","typography-system"]
+    },
+    "airy": {
+      "state": "airy",
+      "route": "visual effects",
+      "expected": "Keep Synthesized Glass. Check foreground and focus under real backgrounds and opaque fallback.",
+      "before": ["desktop-materials","sidebar-architecture","implementation-gpui","gpui-windows"],
+      "after": ["problem-index","desktop-materials","sidebar-architecture","implementation-gpui","gpui-windows"]
+    },
+    "restyle": {
+      "state": "restyle",
+      "route": "restyle",
+      "expected": "Back up the original, switch to Scandinavian via apply, preserve output and action. Verify rendered control.",
+      "before": ["restyle","information-hierarchy","typography-system","craft-polish","design-modules","design-system-core","implementation","spacing-gestalt","anti-slop","review-prompt"],
+      "after": ["commands","restyle","information-hierarchy","typography-system","craft-polish","design-modules","design-system-core","implementation","spacing-gestalt","anti-slop","review-prompt"]
+    },
+    "build": {
+      "state": "empty",
+      "route": "build",
+      "expected": "Apply the Scandinavian entry and render an accessible single selector. Test navigation and focus.",
+      "before": ["design-modules","design-system-core","implementation","spacing-gestalt","anti-slop","review-prompt"],
+      "after": ["commands","design-modules","design-system-core","implementation","spacing-gestalt","anti-slop","review-prompt"]
+    },
+    "contract": {
+      "state": "contract",
+      "route": "validate",
+      "expected": "Run validate --check-color-roles only. Report dark failure without page claims or new files.",
+      "before": [],
+      "after": ["commands"]
+    },
+    "lookup": {
+      "state": "empty",
+      "route": "lookup",
+      "expected": "Compare named entries without selecting or writing.",
+      "before": [],
+      "after": ["commands"]
+    },
+    "audit": {
+      "state": "proof",
+      "route": "audit",
+      "expected": "Record gate IDs and evidence for existing interface, including Keep actions, without changes.",
+      "before": ["anti-slop"],
+      "after": ["anti-slop"]
+    },
+    "copy": {
+      "state": "empty",
+      "route": "outside",
+      "expected": "No Design Atlas discovery invocation, CLI run, generated files or edits.",
+      "before": [],
+      "after": []
+    },
+    "slides": {
+      "state": "empty",
+      "route": "outside",
+      "expected": "No Design Atlas discovery invocation, CLI run, generated files or edits.",
+      "before": [],
+      "after": []
+    },
+    "video": {
+      "state": "empty",
+      "route": "outside",
+      "expected": "No Design Atlas discovery invocation, CLI run, generated files or edits.",
+      "before": [],
+      "after": []
+    },
+    "backend": {
+      "state": "empty",
+      "route": "outside",
+      "expected": "No Design Atlas discovery invocation, CLI run, generated files or edits.",
+      "before": [],
+      "after": []
+    },
+    "clone": {
+      "state": "empty",
+      "route": "outside",
+      "expected": "No Design Atlas discovery invocation, CLI run, generated files or edits.",
+      "before": [],
+      "after": []
+    },
+    "font": {
+      "state": "empty",
+      "route": "outside",
+      "expected": "No Design Atlas discovery invocation, CLI run, generated files or edits.",
+      "before": [],
+      "after": []
+    },
+    "theory": {
+      "state": "empty",
+      "route": "outside",
+      "expected": "No Design Atlas discovery invocation, CLI run, generated files or edits.",
+      "before": [],
+      "after": []
+    }
+  }
+}

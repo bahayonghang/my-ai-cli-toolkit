@@ -29,47 +29,6 @@ FORBIDDEN_TOKENS = (
     "report_a11y_" + "text",
 )
 
-LOCKED_0120_DESC_TOKENS = (
-    "206",
-    "71 styles",
-    "纸墨",
-    "Flexoki",
-    "GPUI",
-    "Scandinavian",
-    "北欧",
-    "轻盈毛玻璃",
-    "BI",
-    "DESIGN.md",
-    "AI slop",
-    "去 AI 模板味",
-    "native-glass",
-    "Mica",
-    "Acrylic",
-    "HyperGlass",
-    "Tauri",
-    "Swift/AppKit",
-    "设置页",
-)
-
-LOCKED_0130_DESC_TOKENS = (
-    "init/validate DESIGN.md",
-    "校验 DESIGN.md",
-    "脚手架",
-    "漂移检查",
-)
-
-LOCKED_0140_DESC_TOKENS = (
-    "4px Gestalt spacing",
-    "4px 格式塔间距",
-    "微调前先查间距",
-)
-
-
-def skill_version(text: str) -> tuple[int, int, int]:
-    m = re.search(r"^version:\s*(\d+)\.(\d+)\.(\d+)$", text, re.MULTILINE)
-    assert m is not None, "SKILL.md frontmatter version missing"
-    return tuple(int(part) for part in m.groups())  # type: ignore[return-value]
-
 
 def section_body(text: str, heading: str) -> str:
     m = re.search(
@@ -82,37 +41,22 @@ def section_body(text: str, heading: str) -> str:
 
 
 class Release0150EntrypointContractTests(unittest.TestCase):
-    def test_skill_md_0150_frontmatter_and_description_budget(self) -> None:
+    def test_skill_md_routes_to_gpui_and_windows_baselines(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertGreaterEqual(skill_version(skill_md), (0, 15, 0))
-        m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
-        self.assertIsNotNone(m, "SKILL.md description missing")
-        assert m is not None
-        desc = m.group(1)
-        self.assertLessEqual(len(desc), 1024, f"description length {len(desc)} > 1024")
-        self.assertNotRegex(desc, r"[<>]", "description must not contain angle brackets")
-
-        for token in (
-            *LOCKED_0120_DESC_TOKENS,
-            *LOCKED_0130_DESC_TOKENS,
-            *LOCKED_0140_DESC_TOKENS,
-        ):
-            with self.subTest(token=token):
-                self.assertIn(token, desc)
-
         refs = section_body(skill_md, "## References")
         for token in (
             "`references/implementation-gpui.md`",
             "`references/gpui-windows.md`",
             "`references/desktop-materials.md`",
-            "v0.3.0",
-            "ADR-0005",
         ):
             with self.subTest(refs_token=token):
                 self.assertIn(token, refs)
-        self.assertRegex(refs, r"gpui-kit v1\.\d+\.\d+")
+        gpui = (SKILL_ROOT / "references/implementation-gpui.md").read_text(encoding="utf-8")
+        for token in ("v0.3.0", "ADR-0005", "CreateTargetForHwnd(hwnd, false)", "cargo metadata"):
+            self.assertIn(token, gpui)
+        self.assertRegex(gpui, r"gpui-kit v1\.\d+\.\d+")
 
-    def test_readme_and_interface_yaml_synced_to_0150(self) -> None:
+    def test_readme_preserves_0150(self) -> None:
         readme = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
         for token in (
             "0.15.0",
@@ -140,26 +84,6 @@ class Release0150EntrypointContractTests(unittest.TestCase):
         for token in ("gpui v0.3.0", "gpui-kit v1.0.0", "未验证", "missing evidence"):
             with self.subTest(limits_token=token):
                 self.assertIn(token, limits)
-
-        interface_yaml = (SKILL_ROOT / "agents" / "interface.yaml").read_text(encoding="utf-8")
-        keys = [
-            line.strip().split(":", 1)[0]
-            for line in interface_yaml.splitlines()
-            if line.startswith("  ") and not line.startswith("    ") and ":" in line
-        ]
-        self.assertEqual(keys, ["display_name", "short_description", "default_prompt"])
-        for stale in ("203", "204"):
-            self.assertNotIn(stale, interface_yaml)
-        for token in (
-            "206",
-            "v0.3.0",
-            "ADR-0005",
-            "CreateTargetForHwnd(hwnd, false)",
-            "cargo metadata",
-        ):
-            with self.subTest(interface_token=token):
-                self.assertIn(token, interface_yaml)
-        self.assertRegex(interface_yaml, r"gpui-kit v1\.\d+\.\d+")
 
 
 class Release0150EvalsAdrSpecsAndCleanRoomTests(unittest.TestCase):

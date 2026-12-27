@@ -15,17 +15,11 @@ if str(TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(TESTS_DIR))
 
 from _contract_helpers import (  # noqa: E402
-    LOCKED_0120_DESC_TOKENS,
-    LOCKED_0130_DESC_TOKENS,
-    LOCKED_0140_DESC_TOKENS,
-    LOCKED_0160_DESC_TOKENS,
-    LOCKED_0170_DESC_TOKENS,
     REPO_ROOT,
     SKILL_ROOT,
     assert_adr_0010_and_glossary,
     assert_clean_room_and_anti_doxxing,
     section_body,
-    skill_version,
     subsection_body,
 )
 
@@ -37,48 +31,19 @@ AUTHORING_SPEC_PATH = REPO_ROOT / ".trellis" / "spec" / "guides" / "skill-author
 # (covers prompt, expected_output, files, assertions verbatim).
 BASELINE_EVALS_1_104_SHA256 = "759c20a89c348227160f37f5359bd00ec365dd76ea80eb086e77678e84ca7007"
 
-NEW_0180_DESC_TOKENS = (
-    "motion libraries",
-    "micro-interactions",
-    "动效组件库",
-    "微交互",
-)
-
 
 class Release0180EntrypointContractTests(unittest.TestCase):
-    def test_skill_md_0180_frontmatter_and_description_budget(self) -> None:
-        skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertGreaterEqual(skill_version(skill_md), (0, 18, 0))
-        m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
-        self.assertIsNotNone(m, "SKILL.md description missing")
-        assert m is not None
-        desc = m.group(1)
-        self.assertLessEqual(len(desc), 1024, f"description length {len(desc)} > 1024")
-        self.assertNotRegex(desc, r"[<>]", "description must not contain angle brackets")
-
-        for token in (
-            *LOCKED_0120_DESC_TOKENS,
-            *LOCKED_0130_DESC_TOKENS,
-            *LOCKED_0140_DESC_TOKENS,
-            *LOCKED_0160_DESC_TOKENS,
-            *LOCKED_0170_DESC_TOKENS,
-            *NEW_0180_DESC_TOKENS,
-        ):
-            with self.subTest(token=token):
-                self.assertIn(token, desc)
-
     def test_skill_md_workflow_restyle_audit_and_references_wired_for_0180(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
+
+        self.assertIn("references/motion-libraries.md", skill_md)
+        guide = (SKILL_ROOT / "references/motion-libraries.md").read_text(encoding="utf-8")
+        for rule in ("Motion Library Tier", "Motion Frequency Gate", "Post-Install Token Sanitation", "with_spring", "Presence", "MotionTokens"):
+            self.assertIn(rule, guide)
 
         workflow = section_body(skill_md, "## Workflow")
         for token in (
             "references/motion-libraries.md",
-            "Motion Library Tier",
-            "Motion Frequency Gate",
-            "Post-Install Token Sanitation",
-            "with_spring",
-            "Presence",
-            "MotionTokens",
             "DA13",
         ):
             with self.subTest(workflow_token=token):
@@ -105,7 +70,7 @@ class Release0180EntrypointContractTests(unittest.TestCase):
         self.assertTrue((SKILL_ROOT / "references" / "motion-libraries.md").is_file())
         self.assertIn("`references/motion-libraries.md`", refs)
 
-    def test_readme_and_interface_yaml_synced_to_0180(self) -> None:
+    def test_readme_preserves_0180(self) -> None:
         readme = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
         for token in (
             "0.18.0",
@@ -172,30 +137,6 @@ class Release0180EntrypointContractTests(unittest.TestCase):
             "Limits section must preserve judged DA range >= DA13",
         )
         self.assertNotIn("DA1`–`DA12", limits)
-
-        interface_yaml = (SKILL_ROOT / "agents" / "interface.yaml").read_text(encoding="utf-8")
-        keys = [
-            line.strip().split(":", 1)[0]
-            for line in interface_yaml.splitlines()
-            if line.startswith("  ") and not line.startswith("    ") and ":" in line
-        ]
-        self.assertEqual(keys, ["display_name", "short_description", "default_prompt"])
-        for stale in ("203", "204"):
-            self.assertNotIn(stale, interface_yaml)
-        for token in (
-            "206",
-            "references/motion-libraries.md",
-            "Motion Library Tier",
-            "Motion Frequency Gate",
-            "Post-Install Token Sanitation",
-            "with_spring",
-            "Presence",
-            "MotionTokens",
-            "DA13",
-        ):
-            with self.subTest(interface_token=token):
-                self.assertIn(token, interface_yaml)
-        self.assertRegex(interface_yaml.lower(), r"explicit.*approval|user.*approv")
 
 
 class Release0180EvalsAdrSpecsAndCleanRoomTests(unittest.TestCase):

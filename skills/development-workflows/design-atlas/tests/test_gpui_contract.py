@@ -690,26 +690,18 @@ class DesignAtlasRelease0100ContractTests(unittest.TestCase):
         self.assertIn("`references/implementation-gpui.md`", refs_body)
         self.assertIn("`references/gpui-windows.md`", refs_body)
 
-    def test_agents_interface_yaml_keeps_three_keys_and_0100_gpui_routing(self) -> None:
-        raw = (SKILL_ROOT / "agents" / "interface.yaml").read_text(encoding="utf-8")
-        keys: list[str] = []
-        for line in raw.splitlines():
-            if line.startswith("  ") and not line.startswith("    ") and ":" in line:
-                keys.append(line.strip().split(":", 1)[0])
-        self.assertEqual(keys, ["display_name", "short_description", "default_prompt"])
-        self.assertNotIn("203", raw)
-        self.assertNotIn("204", raw)
+    def test_entry_routes_to_gpui_token_and_theme_guidance(self) -> None:
+        entry = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
+        for target in ("references/implementation-gpui.md", "references/gpui-windows.md"):
+            self.assertIn(target, entry)
+        guide = (SKILL_ROOT / "references/implementation-gpui.md").read_text(encoding="utf-8")
         for token in (
-            "206",
             "style:ink-paper",
-            "Flexoki",
-            "references/implementation-gpui.md",
-            "references/gpui-windows.md",
             "semantic-ink",
             "gpui-kit",
         ):
             with self.subTest(token=token):
-                self.assertIn(token, raw)
+                self.assertIn(token, guide)
 
     def test_readme_covers_0100_gpui_capabilities_and_honest_limits(self) -> None:
         readme = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
@@ -807,7 +799,7 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
         for token in ("206", "71 styles", "纸墨", "Flexoki", "GPUI", "轻盈毛玻璃"):
             with self.subTest(token=token):
                 self.assertIn(token, desc)
-        workflow = section_body(skill_md, "## Workflow", "## ")
+        workflow = section_body(skill_md, "### Build and contract", "\n### ")
         for token in ("system backdrop", "style:airy-glass", "dual-track", "Rust gates"):
             with self.subTest(workflow_token=token):
                 self.assertIn(token, workflow)
@@ -1075,7 +1067,7 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, native)
 
-    def test_readme_and_interface_cover_0110(self) -> None:
+    def test_readme_and_entry_cover_0110(self) -> None:
         readme = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
         for token in (
             "0.11.0",
@@ -1093,10 +1085,11 @@ class DesignAtlasRelease0110ContractTests(unittest.TestCase):
         ):
             with self.subTest(readme_token=token):
                 self.assertIn(token, readme)
-        raw = (SKILL_ROOT / "agents" / "interface.yaml").read_text(encoding="utf-8")
-        for token in ("Mica", "RootPlugin", "R1", "style:airy-glass is named", "two-chain contrast"):
-            with self.subTest(interface_token=token):
-                self.assertIn(token, raw)
+        entry = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
+        for token in ("Mica", "style:airy-glass is named", "two-chain contrast"):
+            self.assertIn(token, entry)
+        for token in ("RootPlugin", "R1"):
+            self.assertIn(token, spec_text())
 
     def test_evals_refine_36_correct_60_and_add_62_to_64(self) -> None:
         manifest = json.loads((SKILL_ROOT / "evals" / "evals.json").read_text(encoding="utf-8"))
