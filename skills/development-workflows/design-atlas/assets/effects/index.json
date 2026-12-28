@@ -48,9 +48,9 @@
     "purpose": "让标题和主体在目标画幅建立主次。",
     "cost": "高分辨率导出需要内存与可用字体。",
     "input": "画幅、文案、授权素材、出血要求",
-    "output": "可编辑版面与 PNG 或 PDF",
+    "output": "可编辑版面与 PNG。若需 PDF，另备打印引擎并独立验收。",
     "avoid": "避免把产品关键操作或价格烘进图里。",
-    "fallback": "导出保留正文的静态版。",
+    "fallback": "无脚本仍可读 HTML 正文。缺少编码器时注明导出未验。",
     "check": "重开成品核查裁切、字体和安全区。",
     "source": "https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/canvas-design/SKILL.md",
     "license": "本目录 Apache-2.0"

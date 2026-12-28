@@ -18,6 +18,8 @@ For product UI, start with the [problem index](references/problem-index.md). Dia
 
 按名称或现象查 [16 种视觉做法](references/effects.md)。例如 `effects search 偏色` 会返回材质与后处理两条线索。`effects show ai-lights` 说明边光的适用条件、反例和退路。查询与[起步可用性](reports/229.md)分开报告，查到资料不能证明成品已运行。独立创作交付单独目录，普通页面审核只看嵌入容器和周围界面。改场景内部或接入产品需要相应授权。新选图标库优先 Kubai Icons，尊重用户指定和已有统一体系。
 
+参照[图标选型与创作](references/effects/icons.md)核对平台、版本及许可。用 `effects scaffold kubai-icons --out 港湾` 或 `effects scaffold icon-set-generator --out 航标` 分别生成可编辑的原创 SVG 组。打开各自的 `index.html` 核对尺寸、选中和深浅底。[实测](reports/233.md)单列官方静态包用例。
+
 ## 适用场景
 
 同一品牌的查阅页和预约页可以共用字形与色板，首屏顺序取决于读者要做什么。工作台比较时对齐记录，排障时让异常能回查到原对象。见[任务、输入和复测](reports/227.md)及[真实模型同题对照](reports/227-models.md)。
@@ -63,7 +65,7 @@ npx skills add https://github.com/bahayonghang/my-ai-cli-toolkit --skill design-
 ## 示例请求
 
 - 只查图片被鼠标扫过时的水波效果。什么时候应该保留原图？
-- 单独画一幅可编辑的设备剖面 SVG，别改项目。
+- 单独画一幅可编辑的设备剖面 SVG，别改项目。见[部件表和剖面绘制](references/effects/anatomy.md)与[错接复核](reports/234.md)。
 - 只审核嵌入 3D 展厅的产品页，检查键盘能否离开画布。
 - Fix the object floating above the floor in our 3D web scene. Preserve the rest of the page.
 
@@ -106,6 +108,8 @@ Preserve the existing design and component system, select only applicable polish
 ## 命令
 
 从仓库根目录可用 `python skills/development-workflows/design-atlas/scripts/design_catalog.py effects --help` 查看查询与创作示例。安装后用[实际加载路径](references/commands.md)。要在已有父目录创建独立作品，用 `effects scaffold algorithmic-art --out "作品 01"`。生成后打开 `index.html`，调节参数并导出 SVG。起步文件与成品分别验收，见[起步约定](references/effects.md#start-a-work)和[离线重放](reports/230.md)。
+
+用 `effects scaffold canvas-design --out "海报 01"` 创建[可编辑海报](references/effects/canvas-design.md)。在 `index.html` 改画幅和展讯，导出后独立重开 PNG。见[成品与网页嵌入复测](reports/235.md)。
 
 制作[网页动标](references/effects/pixel2motion.md)可用 `effects scaffold pixel2motion --out "回羽"`。网页和静态稿共用一份 SVG，见[中断、归位与位图描摹复测](reports/236.md)。
 
