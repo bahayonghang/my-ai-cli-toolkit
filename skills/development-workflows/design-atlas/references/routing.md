@@ -132,10 +132,17 @@ initialization or application. A structural alternative never triggers a vote.
 | Compare or “给我几个选择” | Use `show` for named candidates or `route --n 3` for open options. Compare and wait. |
 | Advice only | Explain the proposal and its cost in the reply. Stop. |
 | Existing DESIGN.md, no requested change of look | Use it directly. Skip catalog selection, `apply` and `init`. |
-| Scene plus named brand or style | List the options and wait, even headless. Never merge or auto-select. |
+| Scene plus named brand or style | List both neutrally and wait, even headless. Never rank, merge or auto-select. |
 | BI alone without a contract | Use `scene:bi` directly. |
 | One applicable entry named | `show` and `apply` that entry. No automatic ranking. |
 | Ordinary new build without a contract, named choice or dedicated scene | Run `signals` and `route`. Show Picks, `apply` #1 and continue even headless. Disclose a weak match and its signals without pausing. |
+
+For a new selection in an authorized build, run the supplied CLI’s
+`apply <id> --root <project-root>` normally. Read the resulting `DESIGN.md`
+on disk in that project and check the selected entry before implementing.
+A preview or an in-memory validation cannot establish a saved contract.
+If writing fails, stop before coding and report the blocker. Preserve
+unrelated files and follow any explicit limits on the allowed changes.
 
 An explicit request to replace the design reopens selection. Keep the
 timestamped backup when applying the replacement.

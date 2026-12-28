@@ -73,6 +73,15 @@ class BuildTests(unittest.TestCase):
         self.assertIn("single component", entry)
         self.assertIn("Advice only", entry)
 
+    def test_selection_distinguishes_preview_from_an_installed_contract(self):
+        build = read("SKILL.md").partition("### Build and contract")[2].partition("### Restyle")[0]
+        rules = read("references/routing.md").partition("## Decision rules")[2].partition("## Picks")[0]
+        self.assertIn("without ranking", build)
+        self.assertIn("read back", build)
+        self.assertIn("on disk", rules)
+        self.assertIn("in-memory", rules)
+        self.assertIn("stop before coding", rules)
+
     def test_same_stock_list_supports_an_existing_contract_named_style_and_weak_pick(self):
         existing, prompt = self.project("contract")
         named, request = self.project("named")
