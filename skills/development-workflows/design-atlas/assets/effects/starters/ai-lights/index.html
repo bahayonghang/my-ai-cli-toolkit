@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潮签 · 潮位摘录</title>
+<link rel="stylesheet" href="tide.css">
+<script src="tide.js" defer></script>
+<header>
+  <strong>潮签 <small lang="en">Tideprint</small></strong>
+  <label><input type="checkbox" id="light" checked> 开启边光</label>
+  <a href="guide.html">文字说明</a>
+</header>
+<main>
+  <h1>潮位摘录</h1>
+  <p>从逐时读数中找出最高潮位，计算潮差。</p>
+  <div class="desk">
+    <section class="source" aria-labelledby="readings">
+      <h2 id="readings">逐时潮位 <small>cm</small></h2>
+      <div id="plot" aria-hidden="true"></div>
+      <label for="series">示例读数</label>
+      <p id="format">从零时起输入 24 个整数（0 至 999），用逗号分隔。</p>
+      <textarea id="series" aria-describedby="format" spellcheck="false" rows="3" maxlength="192">82, 68, 57, 54, 61, 78, 108, 142, 167, 179, 176, 160, 137, 117, 106, 111, 128, 149, 175, 202, 210, 189, 148, 110</textarea>
+    </section>
+    <section aria-label="分析任务">
+      <div class="request">
+        <div id="edge" aria-hidden="true"></div>
+        <h2>本地分析</h2>
+        <div role="status" aria-atomic="true">
+          <h3>未开始</h3>
+          <p>启动后，请等待读数入队并接收结果。</p>
+        </div>
+        <div class="actions">
+          <button id="action" disabled>开始分析</button>
+          <button id="receive" disabled>接收</button>
+        </div>
+      </div>
+      <h2>读数队列 <span id="count">0 / 24</span></h2>
+      <button id="late" hidden>补送</button>
+      <ol id="history" aria-label="最近事件，新到在前"></ol>
+    </section>
+  </div>
+  <noscript>请开启 JavaScript 或阅读上方文字说明。</noscript>
+</main>
+</html>

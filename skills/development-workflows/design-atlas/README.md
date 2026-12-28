@@ -20,6 +20,8 @@ For product UI, start with the [problem index](references/problem-index.md). Dia
 
 参照[图标选型与创作](references/effects/icons.md)核对平台、版本及许可。用 `effects scaffold kubai-icons --out 港湾` 或 `effects scaffold icon-set-generator --out 航标` 分别生成可编辑的原创 SVG 组。打开各自的 `index.html` 核对尺寸、选中和深浅底。[实测](reports/233.md)单列官方静态包用例。
 
+用 `effects scaffold ai-lights --out 潮签` 创建[本地任务边光](references/effects/ai-lights.md)。打开 `index.html`，等 A 待接收后取消，重试 B，再补送 A。对照[实屏结果](reports/242.md)检查状态、焦点和无光操作。
+
 ## 适用场景
 
 同一品牌的查阅页和预约页可以共用字形与色板，首屏顺序取决于读者要做什么。工作台比较时对齐记录，排障时让异常能回查到原对象。见[任务、输入和复测](reports/227.md)及[真实模型同题对照](reports/227-models.md)。
