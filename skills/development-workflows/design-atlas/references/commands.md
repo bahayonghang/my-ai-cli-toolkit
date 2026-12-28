@@ -17,6 +17,7 @@
 | Scaffold a custom, adapted, or captured `DESIGN.md` (1+8) | `python "<skill-dir>/scripts/design_catalog.py" init --mode scratch\|adapt\|capture --root "<project-root>" [--name "<title>"] [--source "<id-or-desc>"] [--modules routes,components,icons,motion,interaction,effects,shaders,scenes] [--force]` |
 | [Add authorized visual modules](design-modules.md) to an existing contract | `python "<skill-dir>/scripts/design_catalog.py" init --root "<project-root>" --add-modules effects,shaders,scenes` |
 | Validate `DESIGN.md` contract & optional CSS token drift | `python "<skill-dir>/scripts/design_catalog.py" validate [--design <DESIGN.md> \| --root "<project-root>"] [--check-color-roles] [--check-drift] [--strict] [--format text\|json]` |
+| [Check mounted visual records](design-modules.md#check-and-repair-a-visual-reference) | `python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>" --check-visual-modules [--strict] [--format text\|json]` |
 | One standalone light/dark brand palette (read-only) | `python "<skill-dir>/scripts/design_catalog.py" palette --seed "#0D9488" [--format text\|json\|css]` |
 | Colourway for `style:airy-glass` (default `auto`) | `... apply style:airy-glass --root "<project-root>" --prompt "<request>"` / `--palette mint\|sky\|apricot\|slate\|hue:<0-359>` |
 | Colourway for `style:ink-paper` (curated-only, default `auto`) | `... apply style:ink-paper --root "<project-root>" --prompt "<request>"` / `--palette flexoki\|stone-brass\|rose-pine\|everforest\|kanagawa\|nord-slate` |
@@ -50,7 +51,7 @@ Run `validate` after editing the Design Contract and again with `--check-drift` 
 - Typography warnings `typography-fixed-line-height`, `typography-scale-inversion` and `typography-body-floor`.
 - Translucent contrast warnings `translucent-contrast-below-aa` and `ambiguous-hex-alpha`. For non-monotonic contrast a 0.01-grid safe suffix may be absent (`min_safe_alpha = null`). Test the actual surface.
 
-`--strict` escalates warnings. Keep role coverage separate from CSS drift and runtime checks.
+Use `--check-visual-modules` to check v1 effects, shaders and scenes alongside the existing checks. Only this option emits `visual_modules`. Check the module and record counts before claiming coverage. `--strict` escalates warnings, including empty visual drafts. Keep role coverage separate from CSS drift and runtime checks.
 
 ## Catalog
 

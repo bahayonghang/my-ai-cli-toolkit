@@ -72,6 +72,29 @@ In each mounted visual module, write human guidance and one independent `## Visu
 | `count` | 0 to 1,000,000,000, integer only |
 | `bytes` | 0 to 1,099,511,627,776, integer only |
 
+### Check and repair a visual reference
+
+Use `validate --check-visual-modules` to read the three canonical mounts above when present in the main document. Examples in code or comments, files sitting on disk and nested mentions in custom modules do not opt in. Without the flag, `validate` retains its original mount checks and does not inspect visual records.
+
+Try this in an authorized scratch copy. Start with `DESIGN.md` containing only `# Chapter reader`, with no existing modules. Add all three at once.
+
+```bash
+python "<skill-dir>/scripts/design_catalog.py" init --root "<project-root>" --add-modules effects,shaders,scenes
+python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>" --check-visual-modules --strict
+```
+
+Expect three modules, three records and exit 0. In `design/effects.md` change only the reference `{"module":"shaders","id":"edge"}` to `{"module":"scenes","id":"edge"}`. The effect now targets the wrong kind of record.
+
+```bash
+python "<skill-dir>/scripts/design_catalog.py" validate --design "<project-root>/DESIGN.md" --check-visual-modules --format json
+```
+
+Expect exit 1. The `visual-reference` error identifies `effects`, `items[0].refs[0].module` and `shaders/edge`. Restore `"module":"shaders"` in that reference. Run the strict command above again and confirm exit 0. Keep the enclosing module set to `effects`.
+
+The JSON `visual_modules` report lists `scope` in mount order, `checked_modules` with readable v1 envelopes, `records` inspected, `zero_coverage` and `diagnostics`. Counts describe inspection, including records with findings. An empty scope adds no error. An empty `items` array warns (exit 0, or 1 with `--strict`). Missing or duplicate mounts, malformed data, unknown versions, unresolved references and missing or placeholder fallbacks in populated records are errors (exit 1). Bad command input exits 2. Other contract findings still count independently.
+
+The check reads only project declarations for these records. Keep module and resource paths free of links, devices and traversal. For assets it checks path components and existing file metadata only. It never fetches source links, reads asset contents or runs generators. Confirm asset availability and usage rights separately. Test GPU behaviour, readability and fallback effectiveness in the running work.
+
 ### Mount Security Rules
 
 `python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>"` verifies every `@design/<mod>.md` and relative `@<relpath>.md` mount referenced in `DESIGN.md`:

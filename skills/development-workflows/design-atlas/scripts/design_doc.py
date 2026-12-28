@@ -28,8 +28,9 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 import palette as colourway  # noqa: E402
 import color_roles  # noqa: E402
+import visual_modules  # noqa: E402
 
-VISUAL_MODULES = ("effects", "shaders", "scenes")
+VISUAL_MODULES = visual_modules.MODULES
 COMPANION_MODULES = ("routes", "components", "icons", "motion", "interaction", *VISUAL_MODULES)
 OUT_OF_SCOPE_3D_MODULES = frozenset(
     {"3d", "scene", "shader", "lighting", "webgl", "three", "threejs"}
@@ -1860,13 +1861,21 @@ def _is_placeholder_match(inner: str) -> bool:
 
 
 def _check_module_mounts(
-    masked_body: str, body_start_line: int, root: Path, diagnostics: list[dict]
-) -> None:
+    masked_body: str, body_start_line: int, root: Path, diagnostics: list[dict],
+    visual_source: str | None = None,
+) -> dict[str, list[int]]:
     root_resolved = root.resolve()
+    visual_mounts = {}
+    visible = visual_modules.visible_lines(visual_source, masked_body) if visual_source is not None else None
     for offset, line in enumerate(masked_body.split("\n")):
         line_no = body_start_line + offset
         for m in MODULE_MOUNT_RE.finditer(line):
             raw_mount = m.group(1)
+            if visible is not None and raw_mount in visual_modules.MOUNTS:
+                # The visual validator checks each component before opening a module.
+                if visible[offset][m.start():m.end()] == m[0]:
+                    visual_mounts.setdefault(visual_modules.MOUNTS[raw_mount], []).append(line_no)
+                continue
             normalized = raw_mount.replace("\\", "/")
             if (
                 raw_mount.startswith(("/", "\\"))
@@ -1930,6 +1939,7 @@ def _check_module_mounts(
                         "message": f"module mount '@{raw_mount}' resolves outside project root",
                     }
                 )
+    return visual_mounts
 
 
 def _check_adaptation_boundary(
@@ -2880,6 +2890,7 @@ def validate_design_file(
     root: Path,
     check_drift: bool = False,
     check_color_roles: bool = False,
+    check_visual_modules: bool = False,
     strict: bool = False,
     catalog_dir: Path | None = None,
 ) -> dict:
@@ -2888,6 +2899,7 @@ def validate_design_file(
     raw_text = raw_bytes.decode("utf-8", errors="replace")
     diagnostics: list[dict] = []
     rows = [] if check_color_roles else None
+    visual_mounts = {}
 
     fm: dict[str, object] | None = None
     line_map: dict[str, int] = {}
@@ -3068,7 +3080,9 @@ def validate_design_file(
                             )
 
         # 6. invalid-module-mount
-        _check_module_mounts(masked_body, body_start_line, root, diagnostics)
+        visual_mounts = _check_module_mounts(
+            masked_body, body_start_line, root, diagnostics, body if check_visual_modules else None
+        )
 
         # 7. missing-adaptation-boundary
         if fm is not None:
@@ -3119,6 +3133,11 @@ def validate_design_file(
     if rows is not None:
         report = _color_role_report(rows, diagnostics, line_map.get("colors"))
 
+    visual_report = None
+    if check_visual_modules:
+        visual_report = visual_modules.check(root, visual_mounts)
+        diagnostics.extend(visual_report["diagnostics"])
+
     if strict:
         for item in diagnostics:
             if item["severity"] == "WARN":
@@ -3145,6 +3164,7 @@ def validate_design_file(
         "warnings": warnings,
         "diagnostics": diagnostics,
         **({"color_roles": report} if report is not None else {}),
+        **({"visual_modules": visual_report} if visual_report is not None else {}),
     }
 
 
@@ -3162,6 +3182,8 @@ def format_validate_text(result: dict) -> str:
     lines = [f"validate: {result['design']} ({', '.join(meta)})"]
     for diag in result.get("diagnostics", []):
         loc = f"line {diag['line']}: " if diag.get("line") is not None else ""
+        if "module" in diag and "field" in diag:
+            loc = f"{diag['module']} {diag['field']} {loc}"
         lines.append(f"[{diag['severity']}] {diag['rule']}: {loc}{diag['message']}")
     summary = result.get("summary", {})
     err_count = summary.get("errors", 0)
@@ -3185,6 +3207,17 @@ def format_validate_text(result: dict) -> str:
             if "fix" in row:
                 line += f"  {row['fix']}"
             lines.append(line)
+        if result["ok"] and warn_count:
+            verdict = "WARN"
+    if visual := result.get("visual_modules"):
+        scope = ", ".join(visual["scope"]) or "none"
+        coverage = f"{visual['checked_modules']} module(s), {visual['records']} record(s)"
+        if visual["zero_coverage"]:
+            coverage += " (zero coverage)"
+            if result["ok"]:
+                verdict = "NO VISUAL COVERAGE"
+        lines.append(f"visual modules ({scope}): {coverage}")
+        lines.append(visual["limits"])
         if result["ok"] and warn_count:
             verdict = "WARN"
     lines.append(f"summary: {err_count} error(s), {warn_count} warning(s) — {verdict}")
@@ -3754,7 +3787,7 @@ def _optional_spacing_refs(
     return f"`{target}` (4px target)"
 
 
-VISUAL_VERSION = 1
+VISUAL_VERSION = visual_modules.VERSION
 VISUAL_EXAMPLES = {
     "effects": {
         "id": "focus",
