@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0-qiaomu-lite",
-  "generated_at": "2026-12-27",
+  "generated_at": "2026-12-28",
   "package": {
     "name": "design-atlas",
     "version": null,
@@ -120,6 +120,7 @@
       "scripts\\color_roles.py",
       "scripts\\design_catalog.py",
       "scripts\\design_doc.py",
+      "scripts\\font_transfer.py",
       "scripts\\materials.py",
       "scripts\\palette.py",
       "scripts\\seed_palette.py",
@@ -150,6 +151,8 @@
       "reports\\205-windows.md",
       "reports\\205.md",
       "reports\\207.md",
+      "reports\\214.md",
+      "reports\\216.md",
       "reports\\creation-handoff.md",
       "reports\\skill-ir.json",
       "reports\\trigger-eval.json"

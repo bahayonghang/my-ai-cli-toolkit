@@ -121,7 +121,7 @@ Mixed Chinese/English product UI fails most visibly at narrow widths when a nume
 
 ### Orphan-Unit Binding Rules
 
-- **Localized numeral + unit binding**: Bind the numeral and its immediately attached short unit, currency, or status suffix locally (for example `<span class="nowrap-unit">299&#x00A0;元</span>` with `white-space: nowrap`, or non-breaking joiners on `299 元`, `10 kg`, `99.9%`, `3 天`) so `"299 元"` wraps as an indivisible unit when `390px` narrows to `320px` while surrounding CJK/Latin words break naturally.
+- **Localized numeral + unit binding**: Bind the numeral and its immediately attached short unit, currency, or status suffix locally (for example `<span class="nowrap-unit">299 元</span>` with `white-space: nowrap` on `299 元`, `10 kg`, `99.9%`, `3 天`) so `"299 元"` wraps as an indivisible unit when `390px` narrows to `320px` while surrounding CJK/Latin words break naturally.
 - **CJK long-form measure & leading**: Set Chinese long-form reading columns to `28–40` full-width CJK characters per line paired with unitless `line-height: 1.6–1.8` (wider than Latin `1.5` because square Han glyphs have denser visual mass and no ascender/descender air).
 - **Script metadata & bidi isolation**: Always declare accurate `lang` (`lang="zh-CN"`, `lang="en"`) and `dir` attributes, and wrap user-supplied or mixed-direction inserts (usernames, filenames, SKU codes, RTL snippets) in `<bdi>` so punctuation and numerals never reorder unexpectedly. Always write HTML tag examples like `<bdi>`, `<br>`, and `<input>` inside inline code or fenced blocks in documentation and `DESIGN.md`.
 - **Wrapping enhancements & hard bans**:
@@ -133,7 +133,7 @@ Mixed Chinese/English product UI fails most visibly at narrow widths when a nume
 ````html
 <!-- Good: localized Orphan-Unit Binding preserves natural CJK wrapping at 390px -> 320px -->
 <p lang="zh-CN" class="promo-line">
-  蓝牙耳机 <bdi>Pro X2</bdi> 限时 <span class="nowrap-unit">299&nbsp;元</span>
+  蓝牙耳机 <bdi>Pro X2</bdi> 限时 <span class="nowrap-unit">299 元</span>
 </p>
 ````
 
@@ -141,6 +141,14 @@ Mixed Chinese/English product UI fails most visibly at narrow widths when a nume
 - **Don't:** Set global `word-break: keep-all`, type manual spaces around Latin tokens in Chinese copy, insert hardcoded `<br>` tags to patch orphans, or apply `text-wrap: balance` to long multi-line paragraphs.
 
 ### Mixed-script line breaks
+
+Open the [offline punctuation, spacing and wrapping comparison](../assets/reference/mixed-script/index.html). For a **read-only diagnosis**, report the observed defect, preference and missing evidence separately. Keep the project's copy, fonts, direction and links. Suggest one local change with its downside and a retest. Leave project files and the Design Contract untouched.
+
+- **Full stop.** Compare the same short centred heading with its box centre marked. Wait for the actual face and check its punctuation. Only if a final full-width stop leaves visible space on the right *and* the heading looks left-heavy, try shifting this single horizontal LTR line within its spare room. The demo estimates half the mark's trailing ink gap. Judge by eye. A centred or tightly fitted mark, uncertain face, line wrap or changed direction calls for natural centring. Never assign a global negative margin.
+- **Breaks.** At 320, 390 and a recorded wider content width (640 px here), compare natural flow with just the fixed phrase protected. Record every line ending and check all following lines for new gaps, isolated marks or overflow. Revert unnecessary protection. Let lists and input wrap naturally. Keep only short quantities together. Allow a long link to wrap visually or a long identifier to scroll locally with keyboard access. Never freeze a whole paragraph.
+- **Spacing and copy.** Compare CSS `text-autospace: normal` against natural spacing on the same string. Measure the actual change, repeat with authored spaces, and check the unavailable path. If unsupported, ineffective or doubled, leave natural spacing. Do not pad or rewrite the source. Select and paste code, URLs, identifiers, bidirectional text, amounts and units into plain text. Check every character in logical order, including punctuation and original spaces.
+
+Use Tab, Space and arrow keys, then activate 复位 and verify both settings and rendered results. Check narrow screens again. The [browser record and replay](../reports/214.md) separate actual observations from simulated fallback. Native layouts need their own evidence.
 
 Narrow a short heading and a paragraph using the actual locale, fonts and type scale. Check that a closing mark such as `，` does not start a line and that `《` does not end one. Try language-aware line breaking (e.g. `line-break: strict` for Chinese when needed). Keep ordinary native wrapping when optional balancing or punctuation controls are unavailable. Recheck the long translation at text zoom.
 
@@ -163,6 +171,14 @@ Compare the baseline of Latin digits, Han text and the unit after fallback and f
   - Declare `font-display: swap` (or `optional` when zero layout shift outranks late webfont swap) alongside metric-matched system fallbacks (`size-adjust`, `ascent-override`, `descent-override`).
   - Subset cleanly via `unicode-range` by script/locale—never strip required multilingual punctuation, currency symbols, or emphasis weights (bold/italic) needed by the page.
   - Confirm readable reflow and zero clipping at `200%` browser text zoom.
+
+### Font swaps and transfer
+
+Start with the [offline ticket](../assets/reference/font-loading/index.html). Use Tab, arrows and Space to change one factor, then Reset and replay. The font states and coverage choices are simulated with local stacks. The width, lines and button offset come from this browser. Use the [separate HTTP and byte checks](../reports/216.md) for transfer evidence.
+
+- **Observed movement.** Keep the text, container, zoom, locale, scroll and action fixed. Capture rendered faces, token width, line count × line height and the button rectangle on fallback, success and failure. A different shape or width alone does not establish movement. If the button moves, try reserving just the observed lines or matching fallback metrics. Recheck the original hit point, keyboard action and failed load at narrow widths. Remove unused space when the target already stays put. No pixel delta here is a universal limit.
+- **One character.** Compare two cold English loads differing only by 中 in the language control. Match U+4E2D against the selected face, its actual coverage and the network request. Keep the language name and interaction. If a suitable system face already covers the mark, the same character need not download anything. Subset known fixed copy only with permission. For changing content test script ranges, punctuation, currency, real emphasis faces and missing-glyph fallback. Never remove needed text to meet a budget.
+- **Read-only finding.** Give the observed cause, smallest local option, what to preserve and how to repeat. Keep aesthetic preference separate. Report absent rendered-face or transfer evidence as unverified. The existing font signal only suggests an inspection. Without browser access, preserve system fallback and leave the result open. Web observations do not establish native behavior.
 
 ### Commercial Licensing & Clean-Room Boundary
 
