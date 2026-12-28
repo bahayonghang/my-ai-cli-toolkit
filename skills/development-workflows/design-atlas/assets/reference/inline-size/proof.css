@@ -1,0 +1,74 @@
+@font-face {
+  font-family: "Proof Mono";
+  src: local("Cascadia Mono");
+  font-weight: 400;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f6f5f0;
+  color: #203632;
+  font: 400 16px/1.7 system-ui, sans-serif;
+  accent-color: #06675c;
+}
+main { max-width: 43rem; margin: auto; padding: 5vh 1rem; }
+h1 { margin: 0; font-size: 1.75rem; line-height: 1.35; }
+p { margin: .5rem 0 1.5rem; color: #465e59; }
+section { background: white; border: 1px solid #cbcfca; padding: 1rem; border-radius: .5rem; }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+#mode { color: #006257; }
+#proof {
+  margin: 1rem 0;
+  font: 400 16px/1.75 Cambria, "Microsoft YaHei", serif;
+  font-synthesis: none;
+  color: #182f2c;
+}
+#pair { white-space: nowrap; padding-inline: 10px; }
+code { font: inherit; font-family: "Proof Mono", Consolas, monospace; background: #def2ec; }
+code.missing { font-family: Consolas, monospace; }
+i { display: inline-block; position: relative; width: 0; height: 0; }
+i::after { content: ""; position: absolute; left: -10px; width: 8px; border-top: 1px solid #aa430a; }
+code i::after { left: 2px; }
+#measurements {
+  padding-top: .75rem;
+  border-top: 1px solid #dde2df;
+  font-size: .94rem;
+  font-variant-numeric: tabular-nums;
+  white-space: pre-line;
+  color: #465e59;
+}
+form { margin: 1rem 0; }
+.control {
+  display: grid;
+  grid-template-columns: auto 1fr 4rem;
+  align-items: center;
+  gap: 1rem;
+  margin: .5rem 0;
+}
+input[type="range"] { margin: 0; width: 100%; min-width: 0; min-height: 2rem; }
+input[type="checkbox"] { margin: 0 .35rem 0 0; width: 1rem; height: 1rem; vertical-align: middle; }
+#face { font-size: .94rem; color: #006257; }
+output { text-align: right; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid #805014; outline-offset: 3px; }
+button {
+  background: white;
+  border: 1px solid #617570;
+  padding: .45rem 1rem;
+  border-radius: .35rem;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+#copy { background: #006257; color: white; border-color: #006257; }
+#result { text-align: right; color: #006257; }
+@media (max-width: 315px) {
+  main { padding: .75rem .5rem; }
+  h1 { font-size: 1.4rem; }
+  section { padding: .5rem; }
+  #pair { white-space: normal; padding: 0; }
+  #body { white-space: nowrap; padding-left: 10px; }
+  code { overflow-wrap: anywhere; padding-right: 10px; }
+  .control { grid-template-columns: 1fr auto; gap: .25rem; }
+  input[type="range"] { grid-row: 2; grid-column: 1 / -1; }
+  button { padding: .4rem .5rem; }
+}

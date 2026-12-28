@@ -13,13 +13,14 @@
     "motion",
     "preview",
     "state",
+    "systems",
     "typography",
     "ui"
   ],
   "missing_description_concepts": [],
   "summary": {
-    "total": 44,
-    "passed": 44,
+    "total": 48,
+    "passed": 48,
     "false_positive": 0,
     "false_negative": 0,
     "pass_rate": 1.0
@@ -27,6 +28,33 @@
   "failures": [],
   "results": {
     "should_trigger": [
+      {
+        "prompt": "现有客服后台要做保存失败恢复和报表。比较 Garden 和 Carbon 设计规范，只给建议。",
+        "family": "systems",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "action",
+          "state",
+          "systems"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Compare the Garden and Carbon design systems for failed saves and reports in our existing support UI. Advice only.",
+        "family": "systems",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.4,
+        "matched_concepts": [
+          "action",
+          "ui"
+        ],
+        "negative_pattern": null
+      },
       {
         "prompt": "只告诉我为什么子菜单斜着移过去总是关闭。",
         "family": "menu",
@@ -548,6 +576,31 @@
       }
     ],
     "near_neighbor": [
+      {
+        "prompt": "按 Garden 设计规范美化我的客服报表幻灯片。",
+        "family": "system-slides",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.2,
+        "matched_concepts": [
+          "systems"
+        ],
+        "negative_pattern": "幻灯片"
+      },
+      {
+        "prompt": "Restyle my support report slides with the Garden design system.",
+        "family": "system-slides",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.4,
+        "matched_concepts": [
+          "design",
+          "systems"
+        ],
+        "negative_pattern": "slides"
+      },
       {
         "prompt": "精确临摹截图中的毛玻璃工作台。",
         "family": "clone",

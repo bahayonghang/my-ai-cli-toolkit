@@ -4,6 +4,8 @@ Use the user's words to pick the **first failing step** below. Start with one gu
 
 For diagnosis or lookup, write nothing. Give evidence and impact, separate the suspected cause from observed facts, name what stays, the smallest intervention, when to skip it, a cheaper fallback and a reproducible check with expected and actual outcomes. Label any missing observation. For edits return to [Restyle](../SKILL.md#restyle-branch) or [Build](../SKILL.md#build-and-contract).
 
+If the question names a design system or needs a published guideline, consult the relevant [offline reference](systems.md). Resume diagnosis with its scope and limits. Skip this lookup for ordinary questions.
+
 For multiple symptoms in the same task, compare the offline [workbench](../assets/reference/field-studio/workbench.html) or [conversation](../assets/reference/field-studio/conversation.html). Use [the replay steps](../reports/204.md) to isolate layout shifts and stale replies. These Web examples simulate requests and use local data.
 
 ## Motion
@@ -37,6 +39,12 @@ When cancelled work keeps updating the view, check [loading and streaming](craft
 ## Typography and layout
 
 **排版与布局** · 混排断行、单位落单 / [mixed-script line breaks](typography-system.md#mixed-script-line-breaks) · 文件名难辨、金额被截 / [similar identifiers and clipped prices](typography-system.md#distinguishing-similar-identifiers) · 加载后点错行 / [moving click targets](typography-system.md#moving-click-targets) · 密表扫读困难 / [dense records](information-hierarchy.md#dense-records).
+
+全角句号偏心、短语拆行、间距重复 / [offline comparison](../assets/reference/mixed-script/index.html).
+
+首屏换字、英文页多下载字体 / [font swaps and transfer](typography-system.md#font-swaps-and-transfer).
+
+同为 16px，代码偏大或上下错位 → [inline code size and baseline](typography-system.md#inline-code-size-and-baseline).
 
 For group spacing use [spacing](spacing-gestalt.md). Competing metrics → [hierarchy](information-hierarchy.md).
 

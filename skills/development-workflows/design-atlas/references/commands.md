@@ -4,6 +4,7 @@
 
 | Task | Command |
 | --- | --- |
+| [Read design system references](systems.md) | `python "<skill-dir>/scripts/design_catalog.py" systems --help` |
 | List all entries by category | `python "<skill-dir>/scripts/design_catalog.py" list` |
 | Filter | `... list --kind brand\|style\|theme\|scene` / `--category theme-editorial` / `--all` (show superseded) / `--format json` |
 | Search (id, name, description, keywords, category name) | `python "<skill-dir>/scripts/design_catalog.py" search "<words>"` |

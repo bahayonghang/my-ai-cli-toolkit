@@ -124,6 +124,9 @@ class EntryContractTests(unittest.TestCase):
 
     def test_evals_are_append_only_and_unique_by_ticket_and_scenario(self):
         cases = json.loads((ROOT / "evals/evals.json").read_text(encoding="utf-8"))["evals"]
+        baseline = json.dumps(cases[:198], sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        self.assertEqual(hashlib.sha256(baseline.encode("utf-8")).hexdigest(),
+                         "8eebaf5dcbf075212a344aa18e553ec93663bccbf1ae87fd6bee26e46b19cd5d")
         canonical = json.dumps(cases[:166], sort_keys=True, ensure_ascii=False, separators=(",", ":"))
         self.assertEqual(hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
                          "af28c5df87d2e22e48de8b24e9f48ad5f9bf275adedae288a88aaabd0a2a4c38")
@@ -136,6 +139,19 @@ class EntryContractTests(unittest.TestCase):
             scenarios.add(match.groups())
         self.assertIn(("192", "submenu-diagnosis"), scenarios)
         self.assertIn(("192", "near-clone"), scenarios)
+        self.assertIn(("207", "support-references"), scenarios)
+        self.assertIn(("207", "garden-theme"), scenarios)
+
+    def test_system_lookup_is_distinct_from_catalog_lookup_before_opening_data(self):
+        description = json.loads(re.search(r"^description: (.+)$", SKILL, re.M)[1])
+        self.assertIn("design systems", description.split(".", 1)[0].lower())
+        self.assertIn("设计规范", description)
+        self.assertIn("systems", INTERFACE)
+        self.assertIn("theme:garden", SKILL)
+        self.assertIn("references/systems.md", SKILL)
+        tasks = json.loads((ROOT / "tests/fixtures/entry-tasks.json").read_text(encoding="utf-8"))
+        self.assertIn("systems", tasks["routes"]["systems"]["after"])
+        self.assertNotIn("systems", tasks["routes"]["menu"]["after"])
 
     def test_each_route_has_a_bilingual_task_and_replay_state(self):
         tasks = json.loads((ROOT / "tests/fixtures/entry-tasks.json").read_text(encoding="utf-8"))

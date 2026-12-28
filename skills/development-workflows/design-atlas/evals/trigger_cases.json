@@ -1,6 +1,7 @@
 {
   "positive_concepts": {
     "ui": ["UI","interface","page","component","button","sidebar","workbench","GPUI","chat","switch","界面","页面","按钮","工作台","会话","组件","开关"],
+    "systems": ["design system","设计规范"],
     "menu": ["menu","submenu","悬停","菜单"],
     "motion": ["motion","animation","transition","动效","过渡"],
     "issue": ["closes","close","flickers","jumps","unreadable","truncated","关掉","关闭","抖动","跳动","看不清","截断"],
@@ -16,8 +17,10 @@
   },
   "negative_patterns": ["copywriting","rewrite","文案","幻灯片","slides","pixel-perfect","精确临摹","video","视频","backend","后端","font file","字库","color theory","色彩理论"],
   "recommended_threshold": 0.34,
-  "description_required_concepts": ["ui","menu","motion","issue","typography","state","glass","colour","audit","preview","contract","design","action"],
+  "description_required_concepts": ["ui","systems","menu","motion","issue","typography","state","glass","colour","audit","preview","contract","design","action"],
   "should_trigger": [
+    {"family":"systems","lang":"zh","text":"现有客服后台要做保存失败恢复和报表。比较 Garden 和 Carbon 设计规范，只给建议。"},
+    {"family":"systems","lang":"en","text":"Compare the Garden and Carbon design systems for failed saves and reports in our existing support UI. Advice only."},
     {"family":"menu","lang":"zh","text":"只告诉我为什么子菜单斜着移过去总是关闭。"},
     {"family":"menu","lang":"en","text":"Just explain why the submenu closes when I move diagonally towards it."},
     {"family":"desktop","lang":"zh","text":"给这个 GPUI 工作台加毛玻璃，请先只给方案。"},
@@ -60,6 +63,8 @@
     {"family":"backend","lang":"en","text":"Only fix the backend save logic."}
   ],
   "near_neighbor": [
+    {"family":"system-slides","lang":"zh","text":"按 Garden 设计规范美化我的客服报表幻灯片。"},
+    {"family":"system-slides","lang":"en","text":"Restyle my support report slides with the Garden design system."},
     {"family":"clone","lang":"zh","text":"精确临摹截图中的毛玻璃工作台。"},
     {"family":"clone","lang":"en","text":"Make a pixel-perfect copy of the glass workbench in the screenshot."},
     {"family":"font","lang":"zh","text":"为混排界面制作新字库。"},
