@@ -10,7 +10,7 @@ tags:
   - design-tokens
   - accessibility
   - anti-ai-slop
-version: 0.22.0
+version: 1.0.0
 argument-hint: "[UI problem | entry-id | style request | brand HEX | preview | audit <path> | validate]"
 allowed-tools: Read, Write, Edit, Bash, Glob, Grep
 ---

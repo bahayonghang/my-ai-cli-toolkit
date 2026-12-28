@@ -17,7 +17,7 @@ INTERFACE = (ROOT / "agents/interface.yaml").read_text(encoding="utf-8")
 
 class EntryContractTests(unittest.TestCase):
     def test_current_release(self):
-        self.assertRegex(SKILL, r"(?m)^version: 0\.22\.0$")
+        self.assertRegex(SKILL, r"(?m)^version: 1\.0\.0$")
 
     def test_prose_exclusion_does_not_require_an_external_skill(self):
         for page in (SKILL, (ROOT / "README.md").read_text(encoding="utf-8")):

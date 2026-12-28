@@ -626,10 +626,10 @@ Source: `design-atlas` 0.21.0 (`#176`–`#181`, `ADR-0013`).
   output probes (161–166) from schema checks, browser evidence and human
   judgement. Mark unrun models, blind reviews and devices `missing evidence`.
 
-### Problem-led entry, desktop glass and upstream checks (Spec #191 candidate)
+### Problem-led entry, desktop glass and upstream checks (design-atlas 1.0.0)
 
-The implementation is under evaluation at 0.22.0. A successful browser
-replay or a source-level GPUI check cannot approve 1.0.0.
+The 1.0.0 acceptance record is in `reports/205.md`. Separate browser
+results, source checks and foreground GPUI measurements.
 
 - Use one discoverable `design-atlas`. Route through
   `references/problem-index.md` to the smallest relevant section. Keep
@@ -647,10 +647,11 @@ replay or a source-level GPUI check cannot approve 1.0.0.
 - ADR-0005 retains the same-window composition restriction. For Windows
   follow both tracks in `references/gpui-windows.md`. Hidden event replay
   can demonstrate geometry and state. Visible pixels and actual fallback
-  require a separate unobstructed interactive desktop. Preserve the idle
-  budget when native motion applies. ADR-0008, 0010 and 0013 retain the
-  sidebar, motion, adapter and contrast owners. The 33 mechanical checks
-  and DA1–DA15 keep separate evidence.
+  require an unobstructed foreground window. Use an isolated desktop by
+  default. Using the current desktop requires explicit authorization for that run.
+  Preserve the idle budget when native motion applies. ADR-0008, 0010 and
+  0013 retain the sidebar, motion, adapter and contrast owners. The 33
+  mechanical checks and DA1–DA15 keep separate evidence.
 - `assets/upstream-versions.json` identifies packages, releases, source
   revisions and documents. Check stable compatibility and license before
   recommending a change. Only explicit `scripts/check_upstreams.py --live`

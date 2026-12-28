@@ -10,7 +10,7 @@ For product UI, start with the [problem index](references/problem-index.md). Dia
 
 本地打开[录音工作台](assets/reference/field-studio/workbench.html)或[复核对话](assets/reference/field-studio/conversation.html)，在 Simulation 里对比故障与修复，按 Reset 复位。保存、回复和复制仅在页面内模拟。见[组合复测与证据范围](reports/204.md)。
 
-本地候选包暂保留 0.22.0。[验收记录](reports/205.md)列出真实模型对照、离线回放和 Windows 原生待验项。[维护与回退](reports/creation-handoff.md)说明版本来源、资源清单和复核方法。
+当前技能版本为 **1.0.0**。[验收记录](reports/205.md)列出与 0.22.0 的真实模型对照、离线回放、Windows 前台材质与交互实测和未覆盖的平台。[维护与回退](reports/creation-handoff.md)说明版本来源、资源清单和复核方法。
 
 ## 适用场景
 
