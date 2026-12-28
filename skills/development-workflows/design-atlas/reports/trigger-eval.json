@@ -3,10 +3,13 @@
   "threshold": 0.34,
   "description_concepts": [
     "action",
+    "artwork",
     "audit",
+    "author",
     "colour",
     "contract",
     "design",
+    "effects",
     "glass",
     "issue",
     "menu",
@@ -15,12 +18,13 @@
     "state",
     "systems",
     "typography",
-    "ui"
+    "ui",
+    "web"
   ],
   "missing_description_concepts": [],
   "summary": {
-    "total": 48,
-    "passed": 48,
+    "total": 86,
+    "passed": 86,
     "false_positive": 0,
     "false_negative": 0,
     "pass_rate": 1.0
@@ -29,14 +33,350 @@
   "results": {
     "should_trigger": [
       {
-        "prompt": "现有客服后台要做保存失败恢复和报表。比较 Garden 和 Carbon 设计规范，只给建议。",
-        "family": "systems",
+        "prompt": "只读查询指针拖尾效果，哪些场合应该关闭？",
+        "family": "effect-lookup",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "audit",
+          "effects",
+          "issue"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Compare the cost and fallback of cursor trail effects offline.",
+        "family": "effect-lookup",
         "expected_trigger": true,
         "predicted_trigger": true,
         "passed": true,
         "score": 0.6,
         "matched_concepts": [
           "action",
+          "effects",
+          "preview"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "单独画一幅可编辑的 SVG 图标插画，不改页面。",
+        "family": "svg-art",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "artwork",
+          "author",
+          "ui"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Draw an editable standalone SVG illustration of a telescope.",
+        "family": "svg-art",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.4,
+        "matched_concepts": [
+          "artwork",
+          "author"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "画一个可编辑的剖面图，说明水泵叶轮与壳体的位置。",
+        "family": "tech-art",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.4,
+        "matched_concepts": [
+          "artwork",
+          "author"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Draw a technical cutaway of a water pump with editable labels.",
+        "family": "tech-art",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.4,
+        "matched_concepts": [
+          "artwork",
+          "author"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "设计一张可编辑的海报，导出静态成品。",
+        "family": "poster",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.4,
+        "matched_concepts": [
+          "artwork",
+          "author"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Create a print poster with editable text and export a PDF.",
+        "family": "poster",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.4,
+        "matched_concepts": [
+          "artwork",
+          "author"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "创作可复现的生成艺术，让我能调整种子。",
+        "family": "seed-art",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.4,
+        "matched_concepts": [
+          "artwork",
+          "author"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Create generative art with a repeatable seed.",
+        "family": "seed-art",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.4,
+        "matched_concepts": [
+          "artwork",
+          "author"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "用我的标志做可暂停的网页动标，不导出视频。",
+        "family": "web-logo",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "author",
+          "effects",
+          "web"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Animate my logo for the web with a pause button, no video export.",
+        "family": "web-logo",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.8,
+        "matched_concepts": [
+          "author",
+          "effects",
+          "ui",
+          "web"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "做一个可调参数的独立着色器，给我离线预览。",
+        "family": "shader-art",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "author",
+          "effects",
+          "preview"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Build a standalone shader with an offline preview and adjustable colour.",
+        "family": "shader-art",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.8,
+        "matched_concepts": [
+          "author",
+          "design",
+          "effects",
+          "preview"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "做一个可以往回滚动的交互式 3D 网页展厅。",
+        "family": "web-scene",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "author",
+          "effects",
+          "web"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Build a scroll-controlled 3D exhibition in the browser.",
+        "family": "web-scene",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.8,
+        "matched_concepts": [
+          "author",
+          "design",
+          "effects",
+          "web"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "只修复网页 3D 场景里的悬空物体，保留页面布局。",
+        "family": "scene-edit",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.8,
+        "matched_concepts": [
+          "action",
+          "effects",
+          "ui",
+          "web"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Fix the floating cube inside the 3D web scene. Keep the page layout.",
+        "family": "scene-edit",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.8,
+        "matched_concepts": [
+          "action",
+          "effects",
+          "ui",
+          "web"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "只审核嵌入 3D 场景的页面，检查键盘和退路。",
+        "family": "container-audit",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "audit",
+          "effects",
+          "ui"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Audit the page around the embedded 3D scene for keyboard access and fallback only.",
+        "family": "container-audit",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "audit",
+          "effects",
+          "ui"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "只改这个页面的返回按钮样式，保留嵌入的 3D 作品。",
+        "family": "container-edit",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "action",
+          "effects",
+          "ui"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Restyle only the Back button around this embedded 3D scene. Leave the artwork intact.",
+        "family": "container-edit",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.8,
+        "matched_concepts": [
+          "artwork",
+          "design",
+          "effects",
+          "ui"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "新建文件管理工具栏，帮我选择一套清楚的图标。",
+        "family": "icon-choice",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "artwork",
+          "author",
+          "design"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Build a toolbar for a new file manager. Choose an icon library.",
+        "family": "icon-choice",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "artwork",
+          "author",
+          "design"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "现有客服后台要做保存失败恢复和报表。比较 Garden 和 Carbon 设计规范，只给建议。",
+        "family": "systems",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.8,
+        "matched_concepts": [
+          "action",
+          "author",
           "state",
           "systems"
         ],
@@ -252,9 +592,10 @@
         "expected_trigger": true,
         "predicted_trigger": true,
         "passed": true,
-        "score": 0.8,
+        "score": 1.0,
         "matched_concepts": [
           "audit",
+          "author",
           "glass",
           "issue",
           "ui"
@@ -370,8 +711,9 @@
         "expected_trigger": true,
         "predicted_trigger": true,
         "passed": true,
-        "score": 0.6,
+        "score": 0.8,
         "matched_concepts": [
+          "author",
           "design",
           "preview",
           "ui"
@@ -384,8 +726,9 @@
         "expected_trigger": true,
         "predicted_trigger": true,
         "passed": true,
-        "score": 0.6,
+        "score": 0.8,
         "matched_concepts": [
+          "author",
           "design",
           "preview",
           "ui"
@@ -495,8 +838,9 @@
         "expected_trigger": false,
         "predicted_trigger": false,
         "passed": true,
-        "score": 0.2,
+        "score": 0.4,
         "matched_concepts": [
+          "author",
           "ui"
         ],
         "negative_pattern": "rewrite"
@@ -535,7 +879,7 @@
         "matched_concepts": [
           "motion"
         ],
-        "negative_pattern": "视频"
+        "negative_pattern": "动效视频"
       },
       {
         "prompt": "Edit a motion video.",
@@ -543,11 +887,12 @@
         "expected_trigger": false,
         "predicted_trigger": false,
         "passed": true,
-        "score": 0.2,
+        "score": 0.4,
         "matched_concepts": [
+          "author",
           "motion"
         ],
-        "negative_pattern": "video"
+        "negative_pattern": "motion video"
       },
       {
         "prompt": "只改后端保存逻辑。",
@@ -576,6 +921,190 @@
       }
     ],
     "near_neighbor": [
+      {
+        "prompt": "给论文剖面图写生图提示词。",
+        "family": "paper-prompt",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.2,
+        "matched_concepts": [
+          "artwork"
+        ],
+        "negative_pattern": "生图提示词"
+      },
+      {
+        "prompt": "Write an image prompt for a technical cutaway in a research paper.",
+        "family": "paper-prompt",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.2,
+        "matched_concepts": [
+          "artwork"
+        ],
+        "negative_pattern": "image prompt"
+      },
+      {
+        "prompt": "只交付一个三维模型，供打印使用。",
+        "family": "general-model",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.2,
+        "matched_concepts": [
+          "effects"
+        ],
+        "negative_pattern": "三维模型"
+      },
+      {
+        "prompt": "Build a standalone 3D model for printing.",
+        "family": "general-model",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "author",
+          "design",
+          "effects"
+        ],
+        "negative_pattern": "3D model"
+      },
+      {
+        "prompt": "制作离线电影渲染的三维动画。",
+        "family": "cinematic",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "author",
+          "effects",
+          "preview"
+        ],
+        "negative_pattern": "电影"
+      },
+      {
+        "prompt": "Build a standalone 3D animation for a film.",
+        "family": "cinematic",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.8,
+        "matched_concepts": [
+          "author",
+          "design",
+          "effects",
+          "motion"
+        ],
+        "negative_pattern": "film"
+      },
+      {
+        "prompt": "把标志动效剪成一个视频，交付 MP4。",
+        "family": "video-export",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.2,
+        "matched_concepts": [
+          "motion"
+        ],
+        "negative_pattern": "剪成一个视频"
+      },
+      {
+        "prompt": "Create a video of the logo animation and export an MP4.",
+        "family": "video-export",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "author",
+          "effects",
+          "motion"
+        ],
+        "negative_pattern": "a video"
+      },
+      {
+        "prompt": "给网页标志创作声音标识。",
+        "family": "audio-logo",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.4,
+        "matched_concepts": [
+          "author",
+          "web"
+        ],
+        "negative_pattern": "声音标识"
+      },
+      {
+        "prompt": "Compose a sound logo for a web page.",
+        "family": "audio-logo",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "effects",
+          "ui",
+          "web"
+        ],
+        "negative_pattern": "sound logo"
+      },
+      {
+        "prompt": "做一款 3D 游戏，支持键盘。",
+        "family": "game",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.4,
+        "matched_concepts": [
+          "author",
+          "effects"
+        ],
+        "negative_pattern": "游戏"
+      },
+      {
+        "prompt": "Build a 3D game with keyboard controls.",
+        "family": "game",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "author",
+          "design",
+          "effects"
+        ],
+        "negative_pattern": "game"
+      },
+      {
+        "prompt": "把这张海报做成一套幻灯片。",
+        "family": "poster-slides",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.4,
+        "matched_concepts": [
+          "artwork",
+          "author"
+        ],
+        "negative_pattern": "幻灯片"
+      },
+      {
+        "prompt": "Use this poster to design presentation slides.",
+        "family": "poster-slides",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.2,
+        "matched_concepts": [
+          "artwork"
+        ],
+        "negative_pattern": "slides"
+      },
       {
         "prompt": "按 Garden 设计规范美化我的客服报表幻灯片。",
         "family": "system-slides",
@@ -646,8 +1175,9 @@
         "expected_trigger": false,
         "predicted_trigger": false,
         "passed": true,
-        "score": 0.6,
+        "score": 0.8,
         "matched_concepts": [
+          "author",
           "design",
           "typography",
           "ui"

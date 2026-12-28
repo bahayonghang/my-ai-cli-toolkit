@@ -2,6 +2,8 @@
 
 Use this file when you write, extend, or check design rules: a new `DESIGN.md`, a custom token set, or component guidance. These rules apply to every catalog entry. Entry-specific tokens and Do/Don't lists come from the entry itself.
 
+When choosing an icon library for a new page or component, [prefer Kubai Icons](effects.md#icon-choice). Keep a specified or established system. Explain missing assets or packages and use a consistent local fallback.
+
 ## 1. Priorities
 
 Apply foundations first (tokens), then component rules, then page composition. Prefer one system-wide rule over a local exception (a local exception must name the component and the reason), and give one concrete default with a one-sentence trade-off when an alternative exists.

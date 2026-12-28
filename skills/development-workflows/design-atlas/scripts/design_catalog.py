@@ -2,6 +2,8 @@
 """List, search, show, and apply design-atlas catalog entries.
 
 Commands:
+  effects {list,search,show}  read offline visual techniques (effects -h)
+  effects scaffold ID --out DIR  create a standalone starter in a new directory
   systems {list,search,show,compare}  read offline design system references (systems -h)
   list   [--kind brand|style|theme|scene] [--category ID] [--all] [--format text|json]
   search QUERY [--kind brand|style|theme|scene] [--all] [--format text|json]
@@ -2449,6 +2451,39 @@ def main(argv: list[str] | None = None) -> int:
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
+    effects = commands.add_parser(
+        "effects", help="look up visual techniques or create an offline starter",
+        description="Read techniques or start a work without applying a design or installing dependencies.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""Examples:
+  %(prog)s list --format json
+  %(prog)s search 偏色
+  %(prog)s show ai-lights
+  %(prog)s scaffold algorithmic-art --out "作品 01"
+
+Exit 0 on success, 1 for no match, ambiguity or unavailable files,
+2 for invalid usage, path or write failure, 3 for an existing target.
+Starter availability describes local files only. Runtime support requires a separate check.""",
+    )
+    effect_actions = effects.add_subparsers(dest="action", required=True)
+    for action, help_text in (
+        ("list", "list all 16 techniques in source order"),
+        ("search", "search by name, alias or symptom in English or Chinese"),
+        ("show", "read one exact ID or unique name"),
+    ):
+        query = effect_actions.add_parser(action, help=help_text, allow_abbrev=False)
+        if action != "list":
+            query.add_argument("query", type=str.strip, metavar="ID" if action == "show" else "QUERY")
+        query.add_argument("--format", choices=("text", "json"), default="text")
+
+    starter = effect_actions.add_parser(
+        "scaffold", help="copy editable files into a new directory", allow_abbrev=False,
+        description="Copy an offline starter. No installs, commands or overwrites.",
+    )
+    starter.add_argument("id", metavar="ID", type=str.strip, help="exact ID from effects list")
+    starter.add_argument("--out", required=True, action="append", metavar="DIR",
+                         help="one new local directory under an existing parent")
+
     systems = commands.add_parser(
         "systems", help="read offline design system references",
         description="Read offline references. Use catalog IDs separately for apply.",
@@ -2604,6 +2639,14 @@ Exit 0 for success, 1 for no match, 2 for invalid or ambiguous input.""",
     init_cmd.add_argument("--force", action="store_true", help="back up and replace targets in creation mode")
 
     args = parser.parse_args(argv)
+    if args.command == "effects":
+        import effect_references
+
+        if getattr(args, "query", None) == "" or getattr(args, "id", None) == "":
+            effects.error("expected a non-empty name, symptom or ID")
+        if args.action == "scaffold" and len(args.out) != 1:
+            starter.error("specify exactly one --out directory")
+        return effect_references.run(args)
     if args.command == "systems":
         import system_references
 

@@ -5,7 +5,11 @@
 | Task | Command |
 | --- | --- |
 | [Read design system references](systems.md) | `python "<skill-dir>/scripts/design_catalog.py" systems --help` |
-| List all entries by category | `python "<skill-dir>/scripts/design_catalog.py" list` |
+| [Visual techniques](effects.md) in publication order | `python "<skill-dir>/scripts/design_catalog.py" effects list` |
+| Search by name, alias or symptom | `... effects search 偏色 --format json` |
+| Exact ID or unique alias | `... effects show ai-lights` / `... effects show "Web Logo"` |
+| [Start editable standalone artwork](effects.md#start-a-work) | `python "<skill-dir>/scripts/design_catalog.py" effects scaffold algorithmic-art --out "作品 01"` |
+| List all design entries by category | `python "<skill-dir>/scripts/design_catalog.py" list` |
 | Filter | `... list --kind brand\|style\|theme\|scene` / `--category theme-editorial` / `--all` (show superseded) / `--format json` |
 | Search (id, name, description, keywords, category name) | `python "<skill-dir>/scripts/design_catalog.py" search "<words>"` |
 | Read one entry | `python "<skill-dir>/scripts/design_catalog.py" show theme:riso` |

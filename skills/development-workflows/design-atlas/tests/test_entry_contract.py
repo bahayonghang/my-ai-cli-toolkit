@@ -202,6 +202,38 @@ class EntryContractTests(unittest.TestCase):
         for family, languages in pairs.items():
             self.assertEqual(languages, {"zh", "en"}, family)
 
+    def test_artwork_and_exclusion_routes_stay_distinct_in_both_languages(self):
+        tasks = json.loads((ROOT / "tests/fixtures/entry-tasks.json").read_text(encoding="utf-8"))
+        report = json.loads((ROOT / "reports/trigger-eval.json").read_text(encoding="utf-8"))
+        results = [row for bucket in report["results"].values() for row in bucket]
+        groups = {
+            "effects": ["effect-lookup"],
+            "artwork": ["web-logo", "svg-art", "tech-art", "poster", "seed-art", "shader-art", "web-scene"],
+            "internal edit": ["scene-edit"],
+            "audit": ["container-audit"],
+            "restyle": ["container-edit"],
+            "build": ["icon-choice"],
+            "outside": ["video", "video-export", "audio-logo", "general-model", "cinematic",
+                        "game", "poster-slides", "paper-prompt"],
+        }
+        for route, families in groups.items():
+            for family in families:
+                with self.subTest(family=family):
+                    task = tasks["routes"][family]
+                    self.assertEqual(task["route"], route)
+                    cases = [row for row in results if row["family"] == family]
+                    self.assertEqual(len(cases), 2)
+                    for row in cases:
+                        self.assertEqual(row["predicted_trigger"], route != "outside")
+                    if route in ("effects", "artwork"):
+                        self.assertEqual(task["after"], ["effects"])
+                    if route in ("outside", "audit", "restyle"):
+                        self.assertNotIn("effects", task["after"])
+        for public in (SKILL, INTERFACE):
+            for cue in ("Kubai Icons", "references/effects.md", "standalone artwork", "interactive 3D"):
+                self.assertIn(cue, public)
+        self.assertIn("Kubai Icons", (ROOT / "references/design-system-core.md").read_text(encoding="utf-8"))
+
     def test_read_only_cli_preserves_non_glass_ranking_and_public_json(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

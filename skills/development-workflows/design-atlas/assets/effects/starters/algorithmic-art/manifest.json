@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "algorithmic-art",
+  "entry": "tide.js",
+  "preview": "index.html",
+  "fallback": "still.svg",
+  "files": ["index.html", "tide.js", "still.svg", "README.md"],
+  "parameters": {"edition": 1, "width": 1200, "height": 960, "seed": 47, "swell": 55, "frame": 0},
+  "source": "Original Design Atlas composition, Tidal Lines. Method reference only: https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/algorithmic-art/SKILL.md",
+  "license": "Original files: MIT (my-ai-cli-toolkit/LICENSE). Reference directory: Apache-2.0. No upstream files, fonts or libraries included.",
+  "runtime": "Open index.html in an SVG browser. JavaScript enables controls and export. No server needed.",
+  "libraries": [],
+  "export": "Set seed, swell and frame. Choose 导出 SVG and reopen the downloaded still in a browser."
+}

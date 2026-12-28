@@ -16,6 +16,8 @@ For product UI, start with the [problem index](references/problem-index.md). Dia
 
 从[问题索引](references/problem-index.md)进入排版诊断。用[视觉字号](reports/213.md)、[中文断行](reports/214.md)、[密集层级](reports/215.md)和[字体加载](reports/216.md)的本地样例对照最小改动。保留原文、控件和项目字体。浏览器测量与预算边界分别核对。见[隔离安装验收](reports/217.md)和[双语模型对照](reports/217-models.md)。
 
+按名称或现象查 [16 种视觉做法](references/effects.md)。例如 `effects search 偏色` 会返回材质与后处理两条线索。`effects show ai-lights` 说明边光的适用条件、反例和退路。查询与[起步可用性](reports/229.md)分开报告，查到资料不能证明成品已运行。独立创作交付单独目录，普通页面审核只看嵌入容器和周围界面。改场景内部或接入产品需要相应授权。新选图标库优先 Kubai Icons，尊重用户指定和已有统一体系。
+
 ## 适用场景
 
 同一品牌的查阅页和预约页可以共用字形与色板，首屏顺序取决于读者要做什么。工作台比较时对齐记录，排障时让异常能回查到原对象。见[任务、输入和复测](reports/227.md)及[真实模型同题对照](reports/227-models.md)。
@@ -31,7 +33,7 @@ For product UI, start with the [problem index](references/problem-index.md). Dia
 - [只读诊断界面模板味](references/anti-slop.md#read-only-diagnosis)。先核对事实和任务，再看结构与表现。指出最影响任务的一处和保留理由，也可以说明无需改动。仅有截图时标明仍需运行核实的部分。
 - 在 GPUI 原生应用里按 `DESIGN.md` 实施界面：`signals` 报出 `gpui`（或对多层 Rust workspace 成员输出 `--root` 提示）时改走 `references/implementation-gpui.md`（Windows 目标按需加载 `references/gpui-windows.md`），支持不透明/双模 `semantic-ink`（如 `style:ink-paper`）、`style:airy-glass` 与 `gpui-kit` 单源主题，成品在原生窗口里验证
 
-不适用：纯色彩理论、幻灯片套主题；文案或段落的去 AI 味改写（使用当前环境可用的写作流程）；HTML 报告、计划、幻灯片式产出物（用 `html-artifact`）；截图或设计稿的忠实复刻（使用可用的专门流程，如 `image-to-ui-skill`。只借鉴点名的网格、字号比例等属性仍用本技能）；自定义造字/字形拟合管线（`make-font` 类）与单一创意文字动效模板（`kinetic-typography` 类）；3D 场景建模与灯光、独立 SVG 资产优化、代码动画或视频；非 UI 任务。
+不适用的交付物包括纯色彩理论、幻灯片、纯文案、HTML 报告、忠实复刻、自定义造字、单一创意文字动效模板、通用三维建模、游戏、影视或音频、论文生图提示、统计绘图与后端任务。只借鉴点名的网格或字号仍可使用。
 
 ## 安装
 
@@ -59,6 +61,11 @@ npx skills add https://github.com/bahayonghang/my-ai-cli-toolkit --skill design-
 已有平铺链接原地复用，其他宿主的专用目录仍平铺。第三方 `npx skills add` 有自己的安装布局。只扫描一层目录的宿主请使用平铺安装。如果清单连路径也隐藏，模型仍可能漏选或误选。需要确定调用时可点名 `design-atlas`。[项目路由示例](references/project-routing.md) 供有常驻指令的团队选用。
 
 ## 示例请求
+
+- 只查图片被鼠标扫过时的水波效果。什么时候应该保留原图？
+- 单独画一幅可编辑的设备剖面 SVG，别改项目。
+- 只审核嵌入 3D 展厅的产品页，检查键盘能否离开画布。
+- Fix the object floating above the floor in our 3D web scene. Preserve the rest of the page.
 
 - 帮我给精酿啤酒厂做个官网（没有 DESIGN.md 时自动选主题，并给出两个备选）
 - 我在做儿童编程夏令营报名页，推荐三个主题比较一下，我自己选
@@ -97,6 +104,8 @@ npx skills add https://github.com/bahayonghang/my-ai-cli-toolkit --skill design-
 Preserve the existing design and component system, select only applicable polish mechanisms, and verify their states, interruption, access and fallbacks. These are implementation decisions, not new anti-slop gates or a verified aesthetic improvement. Runtime checks, model runs and human comparisons need their own evidence.
 
 ## 命令
+
+从仓库根目录可用 `python skills/development-workflows/design-atlas/scripts/design_catalog.py effects --help` 查看查询与创作示例。安装后用[实际加载路径](references/commands.md)。要在已有父目录创建独立作品，用 `effects scaffold algorithmic-art --out "作品 01"`。生成后打开 `index.html`，调节参数并导出 SVG。起步文件与成品分别验收，见[起步约定](references/effects.md#start-a-work)和[离线重放](reports/230.md)。
 
 ```bash
 python skills/development-workflows/design-atlas/scripts/design_catalog.py list

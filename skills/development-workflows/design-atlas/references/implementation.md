@@ -119,7 +119,7 @@ Example (plain CSS):
 - Use real or clearly marked placeholder content. Do not invent customers, metrics, or testimonials.
 - Follow the imagery rules. Omit missing images or mark a slot of the right aspect ratio if placement matters. Never draw a fake product or browser to suggest proof.
 - When the request covers several pages, verify the main page's first screen first. Carry over brand cues such as type scale, colour roles, voice and column limits. Choose the order again for each task. Wait for approval only if requested.
-- A 3D canvas, video, code animation, or illustration on the page is content: House and Reflex judgements apply to the UI around it, Floor gates still apply to the embed element, and modelling, lighting, and drawing inside the embed stay out of scope (`references/restyle.md`).
+- For host UI work, a 3D canvas, video, code animation or illustration is content. House and Reflex judgments apply to surrounding UI. Floor gates still apply to the embed element. Keep internals outside the host edit (`references/restyle.md`). Handle an explicit artwork change separately under [visual effects](effects.md).
 
 ### Web tasks
 
@@ -177,7 +177,7 @@ Build to `anti-slop.md` from the first line, not only at the end. The rules most
 Compile success is not visual verification. Follow the 4-layer verification order in [design-modules.md](design-modules.md) section 6: (1) document structure & contract gates (`python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>"`), (2) asset & token alignment (`--check-drift`), (3) multi-viewport layout & component states below, and (4) interaction & anti-AI-slop gates in section 6. A GPUI project has no browser page: follow the Verify section of [implementation-gpui.md](implementation-gpui.md) (section 9) in place of the browser steps below, then continue with section 6. Every other project does these checks in a running page:
 
 1. Start the dev server or open the HTML file in a browser.
-2. Take screenshots at a desktop width (about 1440px) and a mobile width (about 390px).
+2. Use the sequence under [Rendered evidence](#rendered-evidence). Take screenshots at a desktop width (about 1440px) and a mobile width (about 390px).
 3. Compare with `DESIGN.md`: canvas and surface colors, primary action color, display and body fonts, radius, section spacing. When the entry ships a reference page (`assets/reference/<slug>/index.html` in the skill directory; `style:airy-glass`, `style:ink-paper`, `style:scandinavian`, and `style:native-glass` ship one), that page is the target picture. Open it at the same window size, put it beside the result, and compare layer by layer. The reference page shows the default colourway and placeholder content, so compare material and structure, not hue or copy. The airy-glass page carries the light group and the dark group: it follows the system appearance, and its 外观 control switches by hand. Compare the result with it once in each group (and include OLED Pure Black for `style:native-glass`).
 4. Tab through the page: every control receives a visible focus indicator.
 5. Check contrast for text on each surface used.
@@ -185,6 +185,26 @@ Compile success is not visual verification. Follow the 4-layer verification orde
 7. Exercise the selected [craft-polish.md](craft-polish.md) scenarios: interruption/cancel, focus continuity, keyboard/touch, reduced motion, fallback and dynamic updates where applicable. Check 320px overflow and long content. Record a result or an unverified reason for each selected check; normal streamed-text growth is allowed.
 
 If you cannot run the page, report each check above that did not run. Do not report the UI as verified.
+
+### Rendered evidence
+
+For runnable Web work start at 1280 × 800 with fonts ready and scroll at zero. Measure the task entry and complete records before focus, clicks or scrolling. Take desktop (about 1440px) and narrow (about 390px) captures, then check 320px overflow, including clipped descendants. Add a tablet check for a layout switch, a risk at intermediate widths or a user request. Record the trigger and actual width, preferably on both sides of the affected breakpoint. A rail that stacks at 800px warrants 800 and 801px. A single fluid reading column with no intermediate risk or request can skip tablet. State why.
+
+Keep evidence outside the project. For each row record **location · input or state · observation and evidence · judgement · reason to keep or smallest correction · retest**. Separate measurements from judgement. Mark **N/A** with the reason, or **unverified** with the missing check. Identify the first task problem and a feature worth keeping. A no-change conclusion is valid. Use [like-role comparisons](spacing-gestalt.md#compare-like-roles) for structure.
+
+| Check | What to examine |
+| --- | --- |
+| Corners | Same-role shape, inset edges and the selected variant. |
+| Spacing | Group gaps, adjacent records and clearance around text and focus. |
+| Alignment | Visible baselines, menu guides, icons and number columns. |
+| Emphasis | First object, next action and what reads second. |
+| Decoration | Inspect the strongest frame, then disable enhancement and locate focus and state again. |
+| Density | First control bounds, complete records by ID, scroll cost and source of claims. |
+| Colour | Measure the least favourable surface and check state cues without hue. |
+| Responsive layout | Test wrapping, clipping, reach and return across widths. |
+| Product identity | Trace distinctive choices to the brief, real content and the action they support. |
+
+Try the next step and return. For an authorized repair repeat both with matched data, state, scroll, theme, viewport and input. Save paired captures. For Audit leave the entire input tree untouched. A screenshot supports visible observations only. Use target dimensions for static artwork and real windows for native work.
 
 ### Seed application checks
 

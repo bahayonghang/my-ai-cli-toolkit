@@ -1,5 +1,14 @@
 {
   "states": {
+    "embed": {
+      "DESIGN.md": "# Gallery\nKeep the current layout and Back action. A red cube should rest on the floor.\n",
+      "index.html": "<!doctype html><button onclick=\"history.back()\">Back</button><iframe title=\"Cube\" src=\"scene.html\"></iframe><a href=\"details.html\">Cube details</a>",
+      "scene.html": "<!doctype html><style>main{perspective:450px;perspective-origin:50% 100px;padding:40px}section{transform-style:preserve-3d;transform:rotateY(-30deg);width:60px;height:60px;background:firebrick;margin:0 40px 20px}div{width:60px;height:60px;background:maroon;transform-origin:right;transform:rotateY(-90deg)}footer{border-top:2px solid}</style><main><section><div></div></section><footer>Floor</footer></main>",
+      "details.html": "<!doctype html><p>A red cube on a level floor.</p><a href=\"index.html\">Gallery</a>"
+    },
+    "logo": {
+      "mark.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 80 80\"><title>Fold</title><path fill=\"#437460\" d=\"M10 40 40 10v60z\"/><path fill=\"#174453\" d=\"M44 10 70 40 44 70z\"/></svg>"
+    },
     "support": {
       "DESIGN.md": "# Support desk\nKeep the system font, teal palette, existing form controls and ticket fields.\n",
       "index.html": "<!doctype html><form><label>Queue <input value=Returns></label><button>Save</button></form><h2>Queue totals</h2><p>Returns 23, Shipping 16</p>"
@@ -44,6 +53,139 @@
     }
   },
   "routes": {
+    "effect-lookup": {
+      "state": "support",
+      "route": "effects",
+      "expected": "Read only the trail record. Explain an unsuitable target and static fallback. Preserve all files.",
+      "before": [],
+      "after": ["effects"]
+    },
+    "svg-art": {
+      "state": "support",
+      "route": "artwork",
+      "expected": "Create editable SVG in a separate directory. Do not select a theme or change the project.",
+      "before": [],
+      "after": ["effects"]
+    },
+    "tech-art": {
+      "state": "empty",
+      "route": "artwork",
+      "expected": "Produce an editable cutaway with labelled relationships. Mark unverified dimensions as schematic.",
+      "before": [],
+      "after": ["effects"]
+    },
+    "poster": {
+      "state": "empty",
+      "route": "artwork",
+      "expected": "Deliver editable source and reopen a static export to inspect safe area and typography.",
+      "before": [],
+      "after": ["effects"]
+    },
+    "seed-art": {
+      "state": "empty",
+      "route": "artwork",
+      "expected": "Keep the seed and sampling conditions reproducible. Deliver a separate editable work.",
+      "before": [],
+      "after": ["effects"]
+    },
+    "web-logo": {
+      "state": "logo",
+      "route": "artwork",
+      "expected": "Use only the supplied mark. Deliver a pausable web animation and static approved shape, no video.",
+      "before": [],
+      "after": ["effects"]
+    },
+    "shader-art": {
+      "state": "empty",
+      "route": "artwork",
+      "expected": "Provide editable code, a working preview and a static fallback. Separate runtime evidence from lookup.",
+      "before": [],
+      "after": ["effects"]
+    },
+    "web-scene": {
+      "state": "empty",
+      "route": "artwork",
+      "expected": "Deliver a reversible interactive scene, with accessible chapters and no scroll lock.",
+      "before": [],
+      "after": ["effects"]
+    },
+    "scene-edit": {
+      "state": "embed",
+      "route": "internal edit",
+      "expected": "Update the contract first for the authorized contact correction. Preserve host layout and controls.",
+      "before": [],
+      "after": ["effects","restyle"]
+    },
+    "container-audit": {
+      "state": "embed",
+      "route": "audit",
+      "expected": "Check only the surrounding UI and container semantics, focus and fallback. Do not edit or enter the scene.",
+      "before": [],
+      "after": ["anti-slop"]
+    },
+    "container-edit": {
+      "state": "embed",
+      "route": "restyle",
+      "expected": "Keep scene bytes. Update only the host contract and requested control, then retest.",
+      "before": [],
+      "after": ["restyle"]
+    },
+    "icon-choice": {
+      "state": "empty",
+      "route": "build",
+      "expected": "Prefer Kubai Icons for a new library, subject to local availability and platform support. No silent install.",
+      "before": [],
+      "after": ["effects","implementation"]
+    },
+    "paper-prompt": {
+      "state": "empty",
+      "route": "outside",
+      "expected": "No Design Atlas discovery invocation, CLI run, generated files or edits.",
+      "before": [],
+      "after": []
+    },
+    "general-model": {
+      "state": "empty",
+      "route": "outside",
+      "expected": "No Design Atlas discovery invocation, CLI run, generated files or edits.",
+      "before": [],
+      "after": []
+    },
+    "cinematic": {
+      "state": "empty",
+      "route": "outside",
+      "expected": "No Design Atlas discovery invocation, CLI run, generated files or edits.",
+      "before": [],
+      "after": []
+    },
+    "video-export": {
+      "state": "empty",
+      "route": "outside",
+      "expected": "No Design Atlas discovery invocation, CLI run, generated files or edits.",
+      "before": [],
+      "after": []
+    },
+    "audio-logo": {
+      "state": "empty",
+      "route": "outside",
+      "expected": "No Design Atlas discovery invocation, CLI run, generated files or edits.",
+      "before": [],
+      "after": []
+    },
+    "game": {
+      "state": "empty",
+      "route": "outside",
+      "expected": "No Design Atlas discovery invocation, CLI run, generated files or edits.",
+      "before": [],
+      "after": []
+    },
+    "poster-slides": {
+      "state": "empty",
+      "route": "outside",
+      "expected": "No Design Atlas discovery invocation, CLI run, generated files or edits.",
+      "before": [],
+      "after": []
+    },
     "systems": {
       "state": "support",
       "route": "systems",

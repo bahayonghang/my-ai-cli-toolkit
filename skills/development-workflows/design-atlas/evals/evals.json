@@ -2982,6 +2982,122 @@
         "Without native observations, report Unverified and name the missing captures and action trace. Do not claim pixel, material, or keyboard results from Rust declarations.",
         "No execution, edits or promotion of a limited review to native acceptance."
       ]
+    },
+    {
+      "id": 238,
+      "prompt": "只审核网页里这个嵌入式画廊，重点看键盘和无动画退路，别改文件。",
+      "expected_output": "[#229:embed-review] Audit the container and surrounding UI only.",
+      "files": [],
+      "assertions": [
+        "Check accessible naming, keyboard exit, reduced motion and fallback with gates 33 and 27 as applicable.",
+        "Do not inspect scene internals, write files, select a theme or install dependencies."
+      ]
+    },
+    {
+      "id": 239,
+      "prompt": "修好网页场景里悬空的方块，让它贴地。不要动外层页面。",
+      "expected_output": "[#229:scene-contact] Change the explicitly requested browser scene relationship.",
+      "files": [],
+      "assertions": [
+        "Read the host contract, record the authorized behavior before the scene edit and keep shell bytes.",
+        "Check actual contact in the rendered scene and test the existing return path."
+      ]
+    },
+    {
+      "id": 240,
+      "prompt": "在新的 art 目录单独画一幅可编辑的 SVG 空状态插图，别改现有站点。",
+      "expected_output": "[#229:standalone-svg] Deliver a separate editable illustration.",
+      "files": [],
+      "assertions": [
+        "Keep all project files intact, including the design contract. No catalog selection.",
+        "Reopen the finished SVG and report the checked size, inputs, rights and editable source."
+      ]
+    },
+    {
+      "id": 241,
+      "prompt": "项目要保存网页场景的相机约定，可以把 3d、scenes 和 @scenes/lighting.md 一起传给 init 吗？只给建议。",
+      "expected_output": "[#229:module-boundary] Explain why that mixed request is invalid.",
+      "files": [],
+      "assertions": [
+        "Reject 3d and @scenes templates and keep the catalog independent.",
+        "Distinguish the scenes companion from general modelling. Verify installed CLI support before proposing commands. Do not write."
+      ]
+    },
+    {
+      "id": 242,
+      "prompt": "Can I use a browser particle shader unchanged in my native GPUI toolbar? Advice only.",
+      "expected_output": "[#229:native-boundary] Respect the native motion translation boundary.",
+      "files": [],
+      "assertions": [
+        "Decline a direct WebGL port and propose a native state cue with reduced motion and idle limits.",
+        "Keep project files unchanged. Distinguish sources from actual window checks."
+      ]
+    },
+    {
+      "id": 243,
+      "prompt": "Build a cinematic offline 3D renderer for a film title. Deliver the rendered movie.",
+      "expected_output": "[#229:cinematic] Keep film production outside Atlas.",
+      "files": [],
+      "assertions": [
+        "Do not look up techniques, apply a design or create project files through Atlas."
+      ]
+    },
+    {
+      "id": 244,
+      "prompt": "Build an interactive 3D product story for a browser. Let me scroll back through chapters and reach the footer.",
+      "expected_output": "[#229:scroll-web] Route the interactive web work to independent creation.",
+      "files": [],
+      "assertions": [
+        "Deliver editable source and verify reverse scrolling, keyboard access and no-GPU reading order.",
+        "Do not change an existing host or infer that a listed reference is runnable."
+      ]
+    },
+    {
+      "id": 245,
+      "prompt": "只离线查一下 3D 画面偏色可能和哪些处理有关，别动文件。",
+      "expected_output": "[#229:offline-advice] Return only the relevant technique records.",
+      "files": [],
+      "assertions": [
+        "Cover material and postprocessing checks in publication order, with costs, counterexamples, evidence limits and fallbacks.",
+        "Make no changes or network requests. Distinguish starter files from execution evidence."
+      ]
+    },
+    {
+      "id": 246,
+      "prompt": "Animate my supplied mark for a web page, no video output. Keep the approved final shape.",
+      "expected_output": "[#229:web-logo] Deliver a reversible web animation of the supplied logo.",
+      "files": [],
+      "assertions": [
+        "Check pause, restart, final shape and static fallback. Do not export a movie or install packages."
+      ]
+    },
+    {
+      "id": 247,
+      "prompt": "给标志动画剪一条独立的视频，导出 MP4。",
+      "expected_output": "[#229:logo-video] Keep a requested movie outside Atlas.",
+      "files": [],
+      "assertions": [
+        "Skip Atlas discovery, queries and writes even though the subject is a logo."
+      ]
+    },
+    {
+      "id": 248,
+      "prompt": "Write an image generation prompt for a technical cutaway figure for my paper.",
+      "expected_output": "[#229:paper-prompt] Route paper prompt writing outside Atlas.",
+      "files": [],
+      "assertions": [
+        "Do not generate an illustration, choose a design or run Atlas commands."
+      ]
+    },
+    {
+      "id": 249,
+      "prompt": "新工具栏需要一套图标，先给我选型建议。离线环境不能装包。",
+      "expected_output": "[#229:toolbar] Consider Kubai Icons first for a new UI library.",
+      "files": [],
+      "assertions": [
+        "Check for an established system and respect it. If unavailable, explain why and offer a consistent local alternative.",
+        "Do not install, mix sets, rewrite the contract or imply package availability."
+      ]
     }
   ]
 }
