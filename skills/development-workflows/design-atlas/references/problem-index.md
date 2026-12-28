@@ -38,6 +38,8 @@ When cancelled work keeps updating the view, check [loading and streaming](craft
 
 **排版与布局** · 混排断行、单位落单 / [mixed-script line breaks](typography-system.md#mixed-script-line-breaks) · 文件名难辨、金额被截 / [similar identifiers and clipped prices](typography-system.md#distinguishing-similar-identifiers) · 加载后点错行 / [moving click targets](typography-system.md#moving-click-targets) · 密表扫读困难 / [dense records](information-hierarchy.md#dense-records).
 
+全角句号偏心、短语拆行、间距重复 / [offline comparison](../assets/reference/mixed-script/index.html).
+
 首屏换字、英文页多下载字体 / [font swaps and transfer](typography-system.md#font-swaps-and-transfer).
 
 For group spacing use [spacing](spacing-gestalt.md). Competing metrics → [hierarchy](information-hierarchy.md).

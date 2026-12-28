@@ -1,0 +1,65 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: #172f2b;
+  background: #f7f6f1;
+  font: 1rem/1.7 system-ui, "Microsoft YaHei", sans-serif;
+}
+main { max-width: 48rem; padding: 2rem 1rem 4rem; margin: auto; }
+section { border-top: 1px solid #bcc9c2; margin-top: 1.5rem; padding-top: 1.25rem; }
+h1, h2, p { margin: 0 0 .5rem; }
+h1 { font-size: 1.875rem; }
+h2 { font-size: 1.25rem; }
+p { color: #475e58; }
+label, button { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+input { accent-color: #00644f; margin: 0 .5rem 0 0; width: 1rem; height: 1rem; }
+button {
+  margin-top: 1rem;
+  color: white;
+  background: #00644f;
+  padding: .5rem 1.5rem;
+  border: none;
+  border-radius: .35rem;
+  font: inherit;
+}
+:focus-visible { outline: 3px solid #974216; outline-offset: 3px; }
+.options { display: flex; gap: 0 1.25rem; flex-wrap: wrap; }
+output { display: block; color: #00644f; font-variant-numeric: tabular-nums; }
+.paper { background: white; padding: 1rem 0; margin: .75rem 0; }
+#title {
+  text-align: center;
+  font: 600 1.5rem/1.5 "Microsoft YaHei", system-ui, sans-serif;
+  margin: auto;
+  background: linear-gradient(#c1d7cd, #c1d7cd) center / 1px 100% no-repeat;
+}
+#title.narrow { max-width: 4em; }
+#title span { position: relative; }
+fieldset { padding: 0; border: 0; min-inline-size: 0; margin: 0; }
+legend { padding: 0; color: #475e58; }
+#passage {
+  color: inherit;
+  max-width: 100%;
+  margin: auto;
+  text-autospace: no-autospace;
+  line-height: 1.8;
+}
+#phrase { background: #ddf1e4; }
+.bound { white-space: nowrap; }
+#spacing { padding-inline: 1rem; text-autospace: no-autospace; }
+#spacing.auto { text-autospace: normal; }
+#spacing span { border-inline: 1px solid #608f7f; }
+dl.paper { padding: 1rem; }
+dt { color: #475e58; }
+dd { margin: 0; overflow-x: auto; }
+dd + dt { margin-top: .75rem; }
+a { color: #00644f; overflow-wrap: anywhere; }
+textarea {
+  display: block;
+  width: 100%;
+  margin-bottom: 1rem;
+  padding: .5rem;
+  font: inherit;
+  resize: vertical;
+}
+ul { margin: 0; padding-inline-start: 1.25rem; }
+li { overflow-wrap: anywhere; white-space: pre-wrap; }

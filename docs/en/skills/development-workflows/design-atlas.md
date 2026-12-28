@@ -31,13 +31,13 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill design-atlas
 | Path | Type | Files | Notes |
 | --- | --- | ---: | --- |
 | `skills/development-workflows/design-atlas/agents` | directory | 1 | Companion agents |
-| `skills/development-workflows/design-atlas/assets` | directory | 247 | Assets |
+| `skills/development-workflows/design-atlas/assets` | directory | 250 | Assets |
 | `skills/development-workflows/design-atlas/evals` | directory | 3 | Evaluation samples |
 | `skills/development-workflows/design-atlas/README.md` | file | 1 | Top-level file |
 | `skills/development-workflows/design-atlas/references` | directory | 27 | Reference material |
-| `skills/development-workflows/design-atlas/reports` | directory | 21 | Top-level directory |
+| `skills/development-workflows/design-atlas/reports` | directory | 22 | Top-level directory |
 | `skills/development-workflows/design-atlas/scripts` | directory | 11 | Executable scripts |
-| `skills/development-workflows/design-atlas/tests` | directory | 163 | Automated tests |
+| `skills/development-workflows/design-atlas/tests` | directory | 165 | Automated tests |
 
 ## Scripts, references, and test resources
 
