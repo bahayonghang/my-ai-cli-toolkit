@@ -17,6 +17,9 @@ convention. Use the user’s language. Continue without waiting.
    a reversible assumption and carry on. Omit unsupported claims or mark gaps
    in place. Never invent prices, metrics, customers, screenshots, promises or
    success. Label local demos where used and say what they do and cannot do.
+   For a booking, check the fee even when the brief omits it. For a list
+   with details, plan the [return after removal](implementation.md#web-tasks)
+   before deciding where the next action belongs.
 2. **Choose the order.** Say briefly who needs to distinguish which real object
    or field on arrival, what they can do there and what result they can use
    next. Reading may be the whole task. Give each main section a job. Follow

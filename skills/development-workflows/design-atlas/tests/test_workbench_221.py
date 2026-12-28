@@ -18,6 +18,14 @@ class WorkbenchTests(unittest.TestCase):
         self.assertIn("(information-hierarchy.md#workbench-decisions)", guide.split("\n## ")[0])
         self.assertIn("\n## Workbench decisions\n", read("references/information-hierarchy.md"))
 
+    def test_web_detail_path_covers_return_after_removal(self):
+        web = read("references/implementation.md").split("### Web tasks", 1)[1].split("### Motion", 1)[0]
+        self.assertIn("(information-hierarchy.md#workbench-decisions)", web)
+        self.assertIn("selected ID", web)
+        self.assertIn("visible IDs", web)
+        self.assertIn("filtered order", web)
+        self.assertIn("Undo", web)
+
     def case(self, name):
         cases = json.loads(read("evals/evals.json"))["evals"]
         matches = [c for c in cases if c["expected_output"].startswith(f"[#221:{name}] ")]

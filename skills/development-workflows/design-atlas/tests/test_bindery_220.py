@@ -29,6 +29,15 @@ class BinderyTests(unittest.TestCase):
         guide = (ROOT / "references/implementation.md").read_text(encoding="utf-8")
         self.assertIn("\n### Web tasks\n", guide.split("## 5.")[0])
 
+    def test_booking_preflight_covers_an_absent_price_before_layout(self):
+        route = (ROOT / "references/routing.md").read_text(encoding="utf-8")
+        preflight = route.split("**Choose the order.**", 1)[0]
+        self.assertRegex(preflight, r"(?i)booking.*fee")
+        guide = (ROOT / "references/implementation.md").read_text(encoding="utf-8")
+        booking = guide.split("**Book.**", 1)[1].split("\n\n", 1)[0]
+        self.assertIn("pending", booking)
+        self.assertIn("free", booking)
+
     def test_different_requests_use_only_the_same_layout_free_facts_and_original_brand(self):
         lookup, materials = self.inputs("lookup")
         booking, other = self.inputs("booking")

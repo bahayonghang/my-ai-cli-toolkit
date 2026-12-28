@@ -120,6 +120,16 @@ contract. Keep existing clauses, source materials and unrelated pages intact.
 For a legacy contract without machine-readable tokens, compare the rendered
 styles with the original rules and stylesheet even when drift checks are quiet.
 
+- **Workbench with detail.** Before coding, [plan the return](information-hierarchy.md#workbench-decisions).
+  Store the selected ID, filter and row offset when opening a record.
+  On return keep that record visibly selected and restore focus in place.
+  If the action removes it, announce why and focus the next record in
+  filtered order at the old position, falling back to the previous one.
+  Only an empty list needs a recovery target elsewhere. Keep Undo available
+  without moving focus to it or jumping to the page header.
+  Test from a scrolled row on desktop and narrow screens. Log the pane,
+  settled offsets, complete visible IDs and actions at the start and after
+  scrolling. Verify the keyboard target after both return and removal.
 - **Look up or read.** Start with usable entries and their lookup control.
   Keep tools beside the instructions they serve. Let readers browse without
   querying. Test a distinctive term, no matches and clearing back to the
@@ -127,9 +137,11 @@ styles with the original rules and stylesheet even when drift checks are quiet.
   serves the task. Zero filled primaries can be right.
 - **Book.** Let visitors identify the offering, terms and next action before
   scrolling. Keep timing, cost and any preview limits available while they
-  change quantity. Try both limits and an invalid choice. If a deciding term
-  is missing, show what is known and mark the gap or ask for it before a
-  commitment. A local preview can demonstrate selection without submitting
+  change quantity. Try both limits and an invalid choice. Check for missing
+  terms before writing the view. If the fee is unknown, mark it pending
+  beside the known terms before the first action, even in a local preview.
+  Ask instead if a firm price is essential. Never imply that omission means
+  free. A local preview can demonstrate selection without submitting
   anything. Disclose that boundary and never report a transaction.
 
 On a fresh load with fonts ready, record the viewport, zero scroll offset
