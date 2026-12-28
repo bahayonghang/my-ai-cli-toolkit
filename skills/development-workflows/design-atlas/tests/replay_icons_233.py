@@ -31,10 +31,10 @@ def finish(work, target):
     path = target / f"{icon}.svg"
     source = path.read_text(encoding="utf-8")
     assert source.count(before) == 1
-    path.write_text(source.replace(before, after), encoding="utf-8")
+    path.write_bytes(source.replace(before, after).encode("utf-8"))
     manifest["parameters"].update(edition=2, change=brief)
-    (target / "manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
+    (target / "manifest.json").write_bytes(
+        (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     )
     return icon
 
@@ -115,7 +115,7 @@ def sheet(page, path, output, theme):
         page.locator("svg").screenshot(path=output / f"{theme}-{key}-static.png")
         page.go_back()
         assert page.get_by_role("radio", name=name).is_checked()
-    (output / f"{theme}.json").write_text(json.dumps({"views": metrics, "margins": margins}), encoding="utf-8")
+    (output / f"{theme}.json").write_bytes(json.dumps({"views": metrics, "margins": margins}).encode("utf-8"))
     return images
 
 

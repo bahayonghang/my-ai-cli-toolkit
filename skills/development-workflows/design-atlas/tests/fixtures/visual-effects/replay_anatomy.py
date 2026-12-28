@@ -27,7 +27,7 @@ def finish(starter, result):
             content = content.replace('y="318" width="144" height="24"',
                                       f'y="{top}" width="144" height="{height}"')
             content = content.replace('y="342"', f'y="{top + height}"')
-        (result / name).write_text(content, encoding="utf-8")
+        (result / name).write_bytes(content.encode("utf-8"))
 
 
 def preview(page, folder, evidence):
@@ -131,7 +131,7 @@ def replay(browser, starter, output):
     fault = BRIEF["miswire"]
     wrong = output / "miswire.svg"
     original = (finished / "section.svg").read_text(encoding="utf-8")
-    wrong.write_text(original.replace("305,330 197,330", fault["points"]), encoding="utf-8")
+    wrong.write_bytes(original.replace("305,330 197,330", fault["points"]).encode("utf-8"))
     initial = {f: f.read_bytes() for f in (wrong, *finished.iterdir(), *starter.iterdir())}
     page = context.new_page()
     page.set_viewport_size({"width": 480, "height": 648})

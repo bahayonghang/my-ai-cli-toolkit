@@ -7,9 +7,11 @@ Start from the user’s requested outcome. The [Night Watch replay](../../report
 | Request | Allowed changes | Evidence |
 | --- | --- | --- |
 | “Review the page around the lamp.” | None. Do not initialize, back up, install or inspect the artwork internals. | Record the initial screen, container name, input, visible focus, fallback and exit. Preserve files and user state. Use an isolated copy or a disposable session for any stateful exercise. |
-| “Make the visit-list control easier to spot.” | Only the named host surface. | Run [Restyle](../restyle.md). Compare the original and adjusted control in the same state. Verify the artwork, camera, parameters, business content and contract are untouched. |
+| “Make the visit-list control easier to spot.” | Only the named host control and its local design rule. | Follow [Restyle](../restyle.md). Record the missing rule before changing CSS. Compare the control in the same state. Verify the artwork, camera, parameters and business content are untouched. |
 | “Adjust the glaze at the second stop.” | Only the authorized scene parameter. | Record the initial value, use the same pose for comparison and show how to restore it. Leave the host alone. |
 | “Connect both works here and add the three design modules.” | The specified contract, copies and page hooks. | Record owners, fallbacks and rollback before writing code. Verify ordinary, unenhanced and failed loads, then rehearse removal. |
+
+For a host restyle, respect any file limits. If the contract lacks a required rule and the user excludes its file, explain the missing rule and leave the project unchanged pending permission. In the authorized example, add only the visit button’s border and padding to `DESIGN.md`. Validate and compare the file inventory before changing `paper.css`. Recheck the contract, file changes and controls afterward. Do not mount visual modules for a shell edit.
 
 Keep a file inventory outside the project. Include existing mounts, backups, source hashes and empty directories. Record an independent business example with its expected result, return target and retained data. In a mixed request, list the permission for each surface. Permission to edit a work does not authorize mounting it.
 

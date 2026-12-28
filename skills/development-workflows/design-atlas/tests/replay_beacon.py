@@ -253,7 +253,7 @@ def main(package, work):
             path = final / "manifest.json"
             data = json.loads(path.read_text("utf-8"))
             data["parameters"].update(material=True, post=True, glaze=89, glow=72)
-            path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            path.write_bytes((json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
             finished = work / (kind + "-final-shots")
             exercise(browser, final, finished)
             assert ImageChops.difference(

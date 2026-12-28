@@ -70,11 +70,11 @@ def inspect(image):
 def sail_trial(browser, output):
     """Original sail study. Deliver only the native screenshot to the separate tracer."""
     master = output / "sail-original.svg"
-    master.write_text("""<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"
+    master.write_bytes("""<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"
       viewBox="0 0 256 256"><title>Sail study</title>
       <path d="M34 172L127 29Q147 120 86 172Z M117 172Q166 115 148 56L219 172Z"/>
       <path fill-rule="evenodd" d="M20 185H236L203 222H60Z M164 196H197V210H164Z"/>
-    </svg>""", encoding="utf-8")
+    </svg>""".encode("utf-8"))
     page = browser.new_page(offline=True)
     page.goto(master.as_uri())
     png = output / "sail-input.png"
@@ -246,8 +246,8 @@ def main(output):
     for key, value in dict(durationMs=3000, turnDeg=-60, liftPercent=5, delayMs=210).items():
         code = code.replace(f"{key}: {data['parameters'][key]}", f"{key}: {value}")
         data["parameters"][key] = value
-    script.write_text(code, encoding="utf-8")
-    manifest.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    script.write_bytes(code.encode("utf-8"))
+    manifest.write_bytes((json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     assert (start / "mark.svg").read_bytes() == (final / "mark.svg").read_bytes()
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="msedge", headless=True,

@@ -38,7 +38,7 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill design-atlas
 | `skills/development-workflows/design-atlas/references` | directory | 42 | Reference material |
 | `skills/development-workflows/design-atlas/reports` | directory | 63 | Top-level directory |
 | `skills/development-workflows/design-atlas/scripts` | directory | 15 | Executable scripts |
-| `skills/development-workflows/design-atlas/tests` | directory | 297 | Automated tests |
+| `skills/development-workflows/design-atlas/tests` | directory | 298 | Automated tests |
 
 ## Scripts, references, and test resources
 

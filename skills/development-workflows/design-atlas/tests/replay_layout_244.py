@@ -215,7 +215,7 @@ def run(options, out, package=None):
         assert after.keys() == baseline.keys()
         assert {p.name for p in after if baseline[p] != after[p]} == {"DESIGN.md", "arrange.css"}
         data["after"] = capture(browser, desk, "after", out)
-        (out / "measurements.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
+        (out / "measurements.json").write_bytes(json.dumps(data, indent=2).encode("utf-8"))
         if package:
             preview_icons(browser, package, out)
         browser.close()

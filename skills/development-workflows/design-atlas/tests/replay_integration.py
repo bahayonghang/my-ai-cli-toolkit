@@ -64,6 +64,26 @@ def prepare(out, three):
     return original
 
 
+def restyle(shell, baseline, proof, render):
+    main = shell / "DESIGN.md"
+    doc = main.read_bytes()
+    newline = b"\r\n" if b"\r\n" in doc else b"\n"
+    rule = b"For the header visit-list button (#visit), use a 1px solid border and 12px inline padding."
+    anchor = b"Keep the visit list"
+    main.write_bytes(doc.replace(anchor, rule + newline + anchor, 1))
+    assert check(shell)["scope"] == []
+    proof["before_css"] = snapshot(shell)
+    assert changed(baseline, proof["before_css"]) == {"DESIGN.md"}
+
+    css = shell / "paper.css"
+    css.write_bytes(css.read_bytes().replace(b"#visit { padding-inline: 8px; border: none }",
+                                             b"#visit { padding-inline: 12px; border: 1px solid }"))
+    assert check(shell)["scope"] == []
+    render(shell, "shell")
+    proof["shell"] = snapshot(shell)
+    assert changed(proof["before_css"], proof["shell"]) == {"paper.css"}
+
+
 def adjust(project, proof, render):
     path = project / "works/watch/manifest.json"
     before = snapshot(project)
@@ -73,8 +93,9 @@ def adjust(project, proof, render):
     proof["glaze"] = [tide["glaze"]]
     tide["glaze"] = 96
     try:
-        path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-        assert changed(before, snapshot(project)) == {"works/watch/manifest.json"}
+        path.write_bytes(json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8"))
+        proof["glaze_edit"] = snapshot(project)
+        assert changed(before, proof["glaze_edit"]) == {"works/watch/manifest.json"}
         proof["glaze"].append(json.loads(path.read_bytes())["parameters"]["chapters"]["tide"]["glaze"])
         render(project, "internal")
     finally:
@@ -95,7 +116,8 @@ def contract(project, proof):
         path = project / "design" / (module + ".md")
         payload = {"version": 1, "module": module, "items": [records[module]]}
         text = json.dumps(payload, ensure_ascii=False, indent=2)
-        path.write_text(f"# BW-02 · {module}\n\n## Visual contract\n\n```json\n{text}\n```\n", encoding="utf-8")
+        document = f"# BW-02 · {module}\n\n## Visual contract\n\n```json\n{text}\n```\n"
+        path.write_bytes(document.encode("utf-8"))
     assert check(project)["records"] == 3
     path = project / "design/effects.md"
     good = path.read_bytes()
@@ -156,8 +178,8 @@ def variants(out, original, proof, render):
                                ("nsh", 'nsh-core = "0.11"')):
         root = out / target
         root.mkdir()
-        (root / "Cargo.toml").write_text('[package]\nname = "plate"\n[dependencies]\n'
-                                         + dependency + "\n", encoding="utf-8")
+        manifest = f'[package]\nname = "plate"\n[dependencies]\n{dependency}\n'
+        (root / "Cargo.toml").write_bytes(manifest.encode("utf-8"))
         content = shutil.copytree(original, root / "content")
         before = snapshot(root)
         surface = "WebView 内容" if target == "tauri" else target.upper() + " 原生窗口"
@@ -186,13 +208,7 @@ def exercise(out, original, render):
     render(audit, "audit")
     assert snapshot(audit) == baseline
 
-    shell = out / "shell"
-    css = shell / "paper.css"
-    css.write_bytes(css.read_bytes().replace(b"#visit { padding-inline: 8px; border: none }",
-                                             b"#visit { padding-inline: 12px; border: 1px solid }"))
-    render(shell, "shell")
-    proof["shell"] = snapshot(shell)
-    assert changed(baseline, proof["shell"]) == {"paper.css"}
+    restyle(out / "shell", baseline, proof, render)
     adjust(out / "internal", proof, render)
 
     project = out / "undo"
@@ -208,7 +224,7 @@ def exercise(out, original, render):
     proof["undo"] = snapshot(project)
     variants(out, original, proof, render)
     assert snapshot(original) == proof["undo"] == baseline and snapshot(out / "source") == sources
-    (out / "evidence.json").write_text(json.dumps(proof, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out / "evidence.json").write_bytes(json.dumps(proof, ensure_ascii=False, indent=2).encode("utf-8"))
 
 
 def main():

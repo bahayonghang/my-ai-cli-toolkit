@@ -1,4 +1,5 @@
 """#243. Public CLI, host and original bytes. Real rendering is an optional replay."""
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -42,8 +43,37 @@ class IntegrationTests(unittest.TestCase):
             self.assertEqual(json.loads(result.stdout)["summary"]["files"], 2)
             self.assertEqual(before, {p: p.read_bytes() for p in Path(work).rglob("*") if p.is_file()})
 
+    def read_replay_evidence(self, out):
+        paths = ["evidence.json", "tauri/Cargo.toml", "gpui/Cargo.toml", "nsh/Cargo.toml"]
+        paths.extend(f"mounted/design/{name}.md" for name in ("effects", "shaders", "scenes"))
+        for path in paths:
+            with self.subTest(output=path):
+                self.assertEqual((out / path).read_bytes().decode("utf-8").count("\r"), 0)
+        return json.loads((out / "evidence.json").read_text("utf-8"))
+
+    def assert_shell_restyle(self, original, shell, info):
+        self.assertEqual(set(shell), set(original))
+        self.assertEqual({p for p in shell if shell[p] != original[p]}, {"DESIGN.md", "paper.css"})
+        before_css = info["original"].copy()
+        before_css["DESIGN.md"] = hashlib.sha256(shell["DESIGN.md"]).hexdigest()
+        self.assertEqual(info["before_css"], before_css)
+        self.assertEqual(info["shell"], {
+            **before_css, "paper.css": hashlib.sha256(shell["paper.css"]).hexdigest(),
+        })
+        rules = shell["DESIGN.md"].splitlines()
+        visit_rule, = (line for line in rules if b"#visit" in line)
+        self.assertIn(b"1px solid border", visit_rule)
+        self.assertIn(b"12px inline padding", visit_rule)
+        rules.remove(visit_rule)
+        self.assertEqual(rules, original["DESIGN.md"].splitlines())
+        old = original["paper.css"].splitlines()
+        new = shell["paper.css"].splitlines()
+        old.remove(b"#visit { padding-inline: 8px; border: none }")
+        new.remove(b"#visit { padding-inline: 12px; border: 1px solid }")
+        self.assertEqual(new, old)
+
     def test_authorization_and_undo_without_external_packages(self):
-        """只精修外壳，再分别试调釉色、接入画面并撤销。保留作品和参观单。"""
+        """让顶栏的参观单更像按钮，限改主契约和样式。另试调釉色、接入并撤销。"""
         with tempfile.TemporaryDirectory() as work:
             out = Path(work) / "exhibition"
             command = [sys.executable, "-I", "-B", "-X", "utf8",
@@ -58,20 +88,26 @@ class IntegrationTests(unittest.TestCase):
             original = files("original")
             for copy in ("audit", "internal", "undo"):
                 self.assertEqual(files(copy), original, copy)
-            shell = files("shell")
-            self.assertEqual(set(shell), set(original))
-            self.assertEqual([p for p in shell if shell[p] != original[p]], ["paper.css"])
+            info = self.read_replay_evidence(out)
+            self.assert_shell_restyle(original, files("shell"), info)
             mounted = files("mounted")
             for path in original.keys() - {"index.html", "DESIGN.md"}:
                 self.assertEqual(mounted[path], original[path], path)
             self.assertIn(b"mount.js", mounted["index.html"])
             self.assertIn(b"@design/scenes.md", mounted["DESIGN.md"])
-            info = json.loads((out / "evidence.json").read_text("utf-8"))
+            self.assertNotIn(b"#visit", mounted["DESIGN.md"])
             self.assertEqual(info["broken"]["field"], "items[0].refs[0].module")
             self.assertIn("shaders/vesper", info["broken"]["message"])
             self.assertEqual(info["repair"]["records"], 3)
             self.assertEqual(info["repair"]["diagnostics"], [])
             self.assertEqual(info["glaze"], [70, 96, 70])
+            path = "works/watch/manifest.json"
+            edited = json.loads(original[path])
+            edited["parameters"]["chapters"]["tide"]["glaze"] = 96
+            payload = json.dumps(edited, ensure_ascii=False, indent=2).encode("utf-8")
+            self.assertEqual(info["glaze_edit"], {
+                **info["original"], path: hashlib.sha256(payload).hexdigest(),
+            })
             self.assertEqual(info["icons"]["id"], "kubai-icons")
             self.assertEqual(info["icons"]["action"], "text")
             self.assertNotIn(b"<svg", files("plain")["index.html"])

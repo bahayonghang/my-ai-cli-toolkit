@@ -69,14 +69,14 @@ def personalize(starter, folder, metal):
         for old, new in pairs:
             assert old in source, old
             source = source.replace(old, new)
-        (folder / path).write_text(source, encoding="utf-8")
+        (folder / path).write_bytes(source.encode("utf-8"))
     manifest = folder / "manifest.json"
     data = json.loads(manifest.read_text(encoding="utf-8"))
     data["parameters"]["edition"] = 2
     if metal:
         data["parameters"]["title"] = "流光"
         data["source"] = data["source"].replace("涌金", "流光")
-    manifest.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    manifest.write_bytes(json.dumps(data, indent=2, ensure_ascii=False).encode("utf-8"))
     return folder
 
 

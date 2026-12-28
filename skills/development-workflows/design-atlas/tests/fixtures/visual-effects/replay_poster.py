@@ -21,7 +21,7 @@ def customize(work, target):
         shutil.copyfile(work / filename, target / filename)
     readme = target / "README.md"
     original = readme.read_text(encoding="utf-8")
-    readme.write_text(original.replace("过境 · In Passage", "候鸟来信 · Air Mail"), encoding="utf-8")
+    readme.write_bytes(original.replace("过境 · In Passage", "候鸟来信 · Air Mail").encode("utf-8"))
     source = target / "index.html"
     html = source.read_text(encoding="utf-8")
     # A second commission. No price, registration URL or year in the brief.
@@ -36,12 +36,12 @@ def customize(work, target):
     ):
         assert original in html, original
         html = html.replace(original, revised)
-    source.write_text(html, encoding="utf-8")
+    source.write_bytes(html.encode("utf-8"))
     receipt = target / "manifest.json"
     data = json.loads(receipt.read_text(encoding="utf-8"))
     data["parameters"].update(width=1200, height=1500, sun="#eda635", cranes=2)
     data["source"] = data["source"].replace("In Passage", "Air Mail")
-    receipt.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    receipt.write_bytes((json.dumps(data, indent=2) + "\n").encode("utf-8"))
 
 
 def open_page(page, path):
@@ -112,7 +112,7 @@ def check_bad_copy(page, revised, output):
     shutil.copytree(revised, rejected)
     source = rejected / "index.html"
     text = source.read_text(encoding="utf-8")
-    source.write_text(text.replace(EXHIBIT, "冬日北岸候鸟观察与自然笔记专题展览"), encoding="utf-8")
+    source.write_bytes(text.replace(EXHIBIT, "冬日北岸候鸟观察与自然笔记专题展览").encode("utf-8"))
     open_page(page, source)
     assert "文字越界" in page.locator("#status").inner_text()
     assert page.locator("button").is_hidden()

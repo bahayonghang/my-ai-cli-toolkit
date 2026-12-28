@@ -91,10 +91,12 @@ python -X utf8 -u "<T>/replay_identity_245.py" "<R>/245"
 
 | 阶段 | 观察、授权范围和结果 |
 | --- | --- |
-| audit、shell、internal | 只读看空单和图记再返回，树不变。仅改外壳只变 paper.css，参观单宽 93→103，高 48。只改内部调整潮纹釉色 70→96→70，画面改变后恢复原清单字节。 |
+| audit、shell、internal | 只读看空单和图记再返回，树不变。首轮 `47768690` 与目录权限返修 `fe228b48` 的 shell 均只变 paper.css，遗漏契约更新。参观单宽 93→103，高 48。只改内部调整潮纹釉色 70→96→70，画面改变后恢复原清单字节。 |
 | live | 先 `init --root . --add-modules effects,shaders,scenes`，只差主文档、备份及三个新模块。把首条引用改错，`validate --check-visual-modules --strict --root . --format json` 退出 1，指向 effects 的 `items[0].refs[0].module`。修回 shaders/vesper，三模块三记录无诊断，之后才改 index.html、加 mount.css 与 mount.js。挂载复验成功，原 Mooring 图标和 visit.js 不变。 |
 | live、static、failure、reduced | G 的落日和场景分别为 608×507、638×496。图记从远望到潮纹，退出后 iframe 移除，焦点回到翻阅图记。静态和减动未加载 Three 或着色器。拦截两框文档后可读四章，解除并重载后恢复。键盘及 390 触摸模拟均可加入 BW-02，见材料和展位，返回并移出。 |
 | undo、plain | 撤销后全树与原件一致，旧契约再验，保存的 BW-02 仍能读、移出和再加入。无原图标体系的副本先查 Kubai，未授权安装时用文字，原件未变。合成平台声明下仅 Tauri 的 content 副本有变，GPUI、NSH 未写。 |
+
+[外壳精修返修](243.md#外壳精修返修)另用 `2846071a` 上的工作副本运行同一条 #243 命令。新证据中 `original → before_css` 仅主契约变化，`before_css → shell` 仅改入口样式。六个宽度均保留上述尺寸和原图标。实测键盘及触摸模拟打开、返回、焦点恢复。旧安装目录没有这份中间快照。
 
 ## 25 项逐条复测
 

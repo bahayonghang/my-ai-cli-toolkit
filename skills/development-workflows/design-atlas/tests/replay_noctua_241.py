@@ -29,7 +29,7 @@ def prepare(out, kind):
         for original, new in changes.items():
             assert original in text, original
             text = text.replace(original, new)
-        path.write_text(text, "utf-8")
+        path.write_bytes(text.encode("utf-8"))
 
     if kind == "holo":
         replace("index.html", {"夜行图鉴": "霜翅夜行", "月色下": "霜月下", "东门": "北门"})

@@ -65,18 +65,18 @@ def edition(original, dest):
                      ("#d8795e", "#9e6583"), ("#aa5c54", "#704b72")):
         assert old in picture
         picture = picture.replace(old, new)
-    svg.write_text(picture, encoding="utf-8")
+    svg.write_bytes(picture.encode("utf-8"))
     for name in ("index.html", "README.md", "inlet.svg", "manifest.json"):
         file = dest / name
-        file.write_text(file.read_text(encoding="utf-8").replace("归汐", "暮汐")
+        file.write_bytes(file.read_text(encoding="utf-8").replace("归汐", "暮汐")
                         .replace("The turning tide", "Twilight tide")
-                        .replace("PLATE &nbsp; 01", "PLATE &nbsp; 02"), encoding="utf-8")
+                        .replace("PLATE &nbsp; 01", "PLATE &nbsp; 02").encode("utf-8"))
     manifest = dest / "manifest.json"
     data = json.loads(manifest.read_text(encoding="utf-8"))
     ripple = "ripples" in data["id"]
     data["parameters"].update(edition=2, radiusPx=172 if ripple else 48,
                               strength=9 if ripple else 1, lifetimeMs=1400 if ripple else 820)
-    manifest.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    manifest.write_bytes(json.dumps(data, indent=2, ensure_ascii=False).encode("utf-8"))
 
 
 def open_print(browser, folder, *, query="", **options):

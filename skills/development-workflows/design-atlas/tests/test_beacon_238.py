@@ -1,33 +1,25 @@
 """Run both public entry points without a project, browser, or installed runtime."""
 import json
 from pathlib import Path
-import subprocess
-import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
-
-CLI = Path(__file__).resolve().parents[1] / "scripts/design_catalog.py"
+from _effect_cli import effects
 
 
 class Beacon(unittest.TestCase):
     def test_independent_starters_use_one_editable_scene_and_no_installer(self):
         with tempfile.TemporaryDirectory() as cwd:
-            def effects(*args):
-                return subprocess.check_output(
-                    [sys.executable, "-I", CLI, "effects", *args], cwd=cwd, encoding="utf-8"
-                )
-
             self.assertEqual(
-                [row["id"] for row in json.loads(effects("search", "偏色", "--format", "json"))["items"]],
+                [row["id"] for row in json.loads(effects(cwd, "search", "偏色", "--format", "json"))["items"]],
                 ["threejs-shaders", "threejs-postprocessing"],
             )
             scenes = []
             for kind in ("threejs-shaders", "threejs-postprocessing"):
-                row = json.loads(effects("show", kind, "--format", "json"))["items"][0]
+                row = json.loads(effects(cwd, "show", kind, "--format", "json"))["items"][0]
                 self.assertTrue(row["starter_available"], kind)
-                receipt = effects("scaffold", kind, "--out", kind)
+                receipt = effects(cwd, "scaffold", kind, "--out", kind)
                 self.assertIn("0.177.0", receipt)
                 root = Path(cwd) / kind
                 data = json.loads((root / "manifest.json").read_text("utf-8"))

@@ -2,12 +2,11 @@
 from html.parser import HTMLParser
 import json
 from pathlib import Path
-import subprocess
-import sys
 import tempfile
 import unittest
 
-CLI = Path(__file__).resolve().parents[1] / "scripts/design_catalog.py"
+from _effect_cli import effects
+
 KIND = "build-threejs-scroll-worlds"
 
 
@@ -34,19 +33,14 @@ class ReadingOrder(HTMLParser):
 class ScrollWorld(unittest.TestCase):
     def test_independent_web_story_starts_with_the_same_local_lamp(self):
         with tempfile.TemporaryDirectory() as cwd:
-            def effects(*args):
-                return subprocess.check_output(
-                    [sys.executable, "-I", CLI, "effects", *args], cwd=cwd, encoding="utf-8"
-                )
-
-            row, = json.loads(effects("search", "滚动叙事", "--format", "json"))["items"]
+            row, = json.loads(effects(cwd, "search", "滚动叙事", "--format", "json"))["items"]
             self.assertEqual(row["id"], KIND)
             self.assertTrue(row["starter_available"])
             self.assertFalse(list(Path(cwd).iterdir()))
-            receipt = effects("scaffold", KIND, "--out", "chapters")
+            receipt = effects(cwd, "scaffold", KIND, "--out", "chapters")
             self.assertIn("0.177.0", receipt)
             story = Path(cwd) / "chapters"
-            effects("scaffold", "threejs-shaders", "--out", "source")
+            effects(cwd, "scaffold", "threejs-shaders", "--out", "source")
             for file in ("lamp.js", "beacon.js", "still.svg"):
                 self.assertEqual((story / file).read_bytes(), (Path(cwd) / "source" / file).read_bytes())
             data = json.loads((story / "manifest.json").read_text("utf-8"))

@@ -215,14 +215,15 @@ def shell_only(browser, root, shots):
     folder = root.parent
     host = folder / "shell.html"
     style = folder / "shell.css"
-    (folder / "DESIGN.md").write_text(
-        "# 灯具索引\n\n外壳题注字重 600，内边距 16px。保留嵌入作品原貌、尺寸和导航。\n", encoding="utf-8")
-    host.write_text(f"""<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+    (folder / "DESIGN.md").write_bytes(
+        "# 灯具索引\n\n外壳题注字重 600，内边距 16px。保留嵌入作品原貌、尺寸和导航。\n".encode("utf-8")
+    )
+    host.write_bytes(f"""<!doctype html><html lang="zh-CN"><meta charset="utf-8">
       <title>灯具索引</title><link rel="stylesheet" href="shell.css">
       <body style="margin:0"><header style="box-sizing:border-box;height:64px">馆藏 · 灯具</header>
       <iframe style="display:block;border:0;width:100%;height:800px"
-        title="夜航灯互动图记" src="{root.name}/index.html#tide"></iframe></html>""", encoding="utf-8")
-    style.write_text("header { padding: 4px; }", encoding="utf-8")
+        title="夜航灯互动图记" src="{root.name}/index.html#tide"></iframe></html>""".encode("utf-8"))
+    style.write_bytes("header { padding: 4px; }".encode("utf-8"))
     paths = [host, style, folder / "DESIGN.md", *(p for p in root.rglob("*") if p.is_file())]
     assets = {ORIGIN + p.relative_to(folder).as_posix(): p for p in paths}
 
@@ -232,7 +233,7 @@ def shell_only(browser, root, shots):
     before = hashes()
     for name in ("before", "after"):
         if name == "after":
-            style.write_text("header { padding: 16px; font-weight: 600; }", encoding="utf-8")
+            style.write_bytes("header { padding: 16px; font-weight: 600; }".encode("utf-8"))
         page = browser.new_page(viewport={"width": 1280, "height": 864}, service_workers="block")
         page.route("**/*", lambda r: r.fulfill(path=assets[r.request.url]) if r.request.url in assets else r.abort())
         page.goto(ORIGIN + "shell.html")
@@ -348,7 +349,7 @@ def main(package, work):
         chapters["tide"].update(azimuth=-24, glaze=96, distance=3.65)
         chapters["wick"].update(azimuth=-12, glow=88, distance=3.3)
         chapters["dawn"].update(azimuth=51, elevation=43, glow=12)
-        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        path.write_bytes((json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
         exercise(browser, final, work / "finish")
         for chapter in ("dusk", "tide", "wick", "dawn"):
             diff = compare(work, f"finish/{chapter}", f"start/{chapter}")
