@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <title>回羽 · 四片弯羽，右上为朱红色</title>
+  <defs>
+    <path id="wing" d="M166 154 C166 71 203 37 279 37
+      C272 65 251 87 217 104 Q247 98 274 77
+      C257 126 223 154 166 154 Z"/>
+  </defs>
+  <use href="#wing" fill="#e74727"/>
+  <g fill="#15353c">
+    <use href="#wing" transform="rotate(90 160 160)"/>
+    <use href="#wing" transform="rotate(180 160 160)"/>
+    <use href="#wing" transform="rotate(270 160 160)"/>
+  </g>
+</svg>

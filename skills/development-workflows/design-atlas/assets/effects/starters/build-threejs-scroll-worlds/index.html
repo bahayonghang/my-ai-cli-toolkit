@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夜航灯 · 一盏灯的潮汐</title>
+<link rel="stylesheet" href="watch.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+<main>
+  <figure>
+    <figcaption>
+      <span lang="en">Harbour studies &nbsp; / &nbsp; 02</span>
+      <button hidden>静态看图</button>
+    </figcaption>
+    <div class="stage">
+      <img src="still.svg" alt="夜航灯示意图。铜提梁下是琥珀色灯芯和蓝釉陶座。">
+      <canvas hidden aria-label="夜航灯。转动视角，依次看整灯、釉纹、灯芯和灯盖。"></canvas>
+    </div>
+    <nav aria-label="跳到章节">
+      <a href="#dusk">01 远望</a>
+      <a href="#tide">02 潮纹</a>
+      <a href="#wick">03 灯芯</a>
+      <a href="#dawn">04 收灯</a>
+    </nav>
+  </figure>
+  <article aria-label="一盏灯的潮汐">
+    <section id="dusk" tabindex="-1" aria-labelledby="title">
+      <p class="index">01 &nbsp; 远望 <span lang="en">Dusk</span></p>
+      <h1 id="title">夜航灯 <i lang="en">Night Watch</i></h1>
+      <p>暮色压低了海面。码头尽头，一道铜弧提着一团暖光，灯座上的浪纹还看不真切。</p>
+      <details>
+        <summary>看提梁的接点</summary>
+        铜弧的两端各有一颗圆铆钉，夹住灯盖的边。顶端那一段深色的握柄正对着灯芯。
+      </details>
+      <div class="links"><a href="#tide">走近灯座</a><a href="#log">跳到页尾</a></div>
+      <p role="status">静态示意。实时画面需要本地 HTTP、Three.js 0.177.0 和 WebGL2。</p>
+    </section>
+    <section id="tide" tabindex="-1" aria-labelledby="foot">
+      <p class="index">02 &nbsp; 潮纹 <span lang="en">Tide</span></p>
+      <h2 id="foot">釉色里的浪</h2>
+      <p>俯身看灯座。青釉里藏着细白的线，一层叠着一层。浪尖转过旋钮，在另一侧落下。</p>
+      <details>
+        <summary>找一道金线</summary>
+        顺着旋钮下方的釉面看，金线随浪纹起伏。再往下，那两道平直的铜边才是灯座的底圈。
+      </details>
+      <div class="links"><a href="#wick">抬头看灯芯</a><a href="#dusk">回到远望</a></div>
+    </section>
+    <section id="wick" tabindex="-1" aria-labelledby="light">
+      <p class="index">03 &nbsp; 灯芯 <span lang="en">Light</span></p>
+      <h2 id="light">光有了棱</h2>
+      <p>视线与灯芯齐平。灯罩把那一点琥珀色拉成明暗相间的光带，细铜杆在光里留下竖直的剪影。</p>
+      <details>
+        <summary>数一数护杆</summary>
+        灯罩外共有四根护杆，各由两颗圆钉固定。正面能清楚地看到两根，朝侧面绕过去，第三根从边缘露出来。
+      </details>
+      <div class="links"><a href="#dawn">转到灯盖</a><a href="#tide">回看潮纹</a></div>
+    </section>
+    <section id="dawn" tabindex="-1" aria-labelledby="lid">
+      <p class="index">04 &nbsp; 收灯 <span lang="en">Dawn</span></p>
+      <h2 id="lid">天将明</h2>
+      <p>绕到灯的另一侧。光晕淡了，铜盖上细密的刻纹浮出来。灯座稳稳落在桌面的双环里。</p>
+      <details>
+        <summary>看灯盖的刻纹</summary>
+        提梁下方的小圆盖绕着一圈竖纹。再看桌面，靠近底圈的地方最暗，向外才慢慢透出暖色。
+      </details>
+      <div class="links"><a href="#log">翻到页尾</a><a href="#wick">回看灯芯</a></div>
+    </section>
+  </article>
+</main>
+<footer id="log" tabindex="-1">
+  <p class="index">夜航灯 &nbsp; / &nbsp; 图记 <span lang="en">Colophon</span></p>
+  <p>从提梁到陶座，再顺着灯芯回到铜盖。打开正视示意图，回看整盏灯的轮廓。</p>
+  <div class="links"><a href="still.svg">打开正视图</a><a href="#dusk">回到开头</a></div>
+</footer>
+<script type="module" src="watch.js"></script>
+</html>

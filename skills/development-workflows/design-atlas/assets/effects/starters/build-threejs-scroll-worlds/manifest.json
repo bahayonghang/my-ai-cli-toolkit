@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "build-threejs-scroll-worlds",
+  "entry": "watch.js",
+  "preview": "index.html",
+  "fallback": "still.svg",
+  "files": ["index.html", "watch.js", "watch.css", "README.md"],
+  "shared": {
+    "beacon.js": "three/beacon.js",
+    "lamp.js": "three/lamp.js",
+    "still.svg": "three/still.svg"
+  },
+  "parameters": {
+    "material": true,
+    "post": true,
+    "chapters": {
+      "dusk":  { "azimuth": 18, "elevation": 12, "distance": 7,   "targetY": 1.51, "glaze": 34, "glow": 46 },
+      "tide":  { "azimuth": -32, "elevation": 9, "distance": 4.1, "targetY": 0.65, "glaze": 70, "glow": 20 },
+      "wick":  { "azimuth": 10, "elevation": 4, "distance": 3.6, "targetY": 1.60, "glaze": 55, "glow": 75 },
+      "dawn":  { "azimuth": 64, "elevation": 34, "distance": 7, "targetY": 1.34, "glaze": 12, "glow": 18 }
+    }
+  },
+  "source": "Original Night Watch chapters and Design Atlas harbour lamp from #238. Method reference only: https://github.com/MengTo/Skills/blob/e822e1e038c94172ed35ecf986c81249795bb7a8/agent-skills/web-design/build-threejs-scroll-worlds/SKILL.md",
+  "license": "Original files MIT (my-ai-cli-toolkit/LICENSE). Method reference MIT. Local three package MIT, retain its LICENSE. No vendor files included.",
+  "runtime": "Local HTTP, ES modules, import maps and WebGL2 for the live view. HTML chapters and still.svg work without scripts.",
+  "libraries": ["three@0.177.0 including its own examples/jsm/postprocessing/Pass.js"],
+  "export": "Keep this entire directory with the selected parameters and local dependencies. Serve index.html on loopback HTTP. Reopen each chapter and compare after returning. Use ?static for a fixed illustration."
+}
