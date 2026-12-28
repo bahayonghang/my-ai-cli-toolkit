@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "shaders-cursor-ripples",
+  "entry": "paint.js",
+  "preview": "index.html",
+  "fallback": "inlet.svg",
+  "files": [
+    "paint.js"
+  ],
+  "shared": {
+    "index.html": "print/index.html",
+    "folio.css": "print/folio.css",
+    "inlet.svg": "print/inlet.svg",
+    "lens.js": "print/lens.js",
+    "ink.js": "print/ink.js",
+    "README.md": "print/README.md"
+  },
+  "parameters": {
+    "edition": 1,
+    "lifetimeMs": 1050,
+    "radiusPx": 126,
+    "strength": 6,
+    "units": "Outer radius and peak refraction in CSS pixels."
+  },
+  "source": "Design Atlas original 归汐, SVG, page and GLSL. Method reference only https://github.com/MengTo/Skills/blob/e822e1e038c94172ed35ecf986c81249795bb7a8/agent-skills/web-design/shaders-cursor-ripples/SKILL.md",
+  "license": "Original artwork and code under MIT (my-ai-cli-toolkit/LICENSE). Method reference MIT. No external assets, code or fonts included.",
+  "runtime": "Serve this folder over local HTTP. Enhancement needs JavaScript, a fine hovering pointer, focus, motion allowed and WebGL 2. Open index.html directly for the static print and links.",
+  "libraries": [],
+  "export": "Edit manifest.json, inlet.svg and paint.js, then keep the whole folder. Reopen index.html over loopback, follow the picture link and return. Open inlet.svg separately for the uncropped print."
+}
