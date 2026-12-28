@@ -4,6 +4,16 @@ Use this on-demand reference when designing, building, restyling, or auditing B-
 
 > All CLI examples below use `<skill-dir>` as a placeholder for the literal skill directory announced when `design-atlas` loads. On Windows, substitute `py -3` if `python` is unavailable.
 
+## Workbench decisions
+
+Start with the operator's [first decision](routing.md#first-screen) and the records that can answer it. Keep the contract, scope and existing BI scene. For a new view explain which facts must be adjacent and what a different reading order would cost.
+
+- **Compare peers.** Put identity, like measures with the same units and period, and each record's action on shared axes. Check two differences between known IDs. Keep equal cards when the same fields line up. A card of widths beside a separately sorted card of speeds makes it unsafe to pick a machine by position. Join by ID and align the values with the matching action (Gate 3, DA9).
+- **Trace a problem.** Lead with the observed exception, affected work and an available next step. Link the summary to the matching record in context. Check the detail ID, state, evidence and action result against the source. Use the **Focal Budget** (DA10) for the decision. Apply **Metric Context** and the **Explanation Chain** (DA11) to headline figures and explanations. Mark missing baselines per 46a. Show trends or legends only for supported series. Check DA12 for a sidebar, otherwise mark it inapplicable.
+- **Return.** Preserve the filter, order, selected ID, focused control and the record's position within its scrolling pane. Restore by ID after updates. If it disappeared, explain why, clear stale selection and focus the nearest surviving action in the filtered order or a recovery control for an empty view. Verify both paths from a scrolled position.
+
+For a [Gate 3](anti-slop.md) comparison, freeze the source, fields, sort, filters, selection, theme, viewport and input method. If defaults change, also start both from a common neutral state with no pre-opened target. On desktop and narrow screens wait for fonts and layout, record the untouched view first, then log the pane, settled offset, whole visible IDs and usable actions once per distinct position and state. Explain gains or losses in terms of the decision. Check narrow column priorities, readable identifiers, units and keyboard access. Operate a record and verify actual selection and detail ownership before claiming success.
+
 ## 1. Surface Tier (`canvas` -> `card` -> `inset`)
 
 Stack at most **three** tonal lightness tiers in one product view so regions separate by tone rather than perimeter borders or drop shadows:

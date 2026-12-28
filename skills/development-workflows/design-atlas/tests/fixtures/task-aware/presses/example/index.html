@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Press room</title>
+<link rel="stylesheet" href="room.css">
+<body>
+<main>
+  <header>
+    <div><p>Press room · Demo</p><h1>Compare presses</h1></div>
+    <label>Hall <select id="hall"><option>All</option><option>West</option><option>East</option></select></label>
+  </header>
+  <div id="alert" hidden>
+    <p id="summary"></p>
+    <button>Find stopped press</button>
+    <p id="notice" role="status"></p>
+  </div>
+  <section id="records" aria-label="Press inventory"></section>
+</main>
+<dialog aria-labelledby="press-id">
+  <h2 id="press-id"></h2>
+  <p id="state"></p>
+  <p id="specs"></p>
+  <button id="read">Read log</button>
+  <p id="event" role="status"></p>
+  <button id="archive" hidden>Archive locally</button>
+  <form method="dialog"><button>Back to list</button></form>
+</dialog>
+<script src="../input/presses.js"></script>
+<script src="room.js"></script>
+</body>
+</html>

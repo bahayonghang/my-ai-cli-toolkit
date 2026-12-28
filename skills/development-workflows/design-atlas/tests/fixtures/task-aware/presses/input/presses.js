@@ -1,0 +1,27 @@
+// Demo snapshot from the press room.
+const presses = [
+  {"id": "P-01", "hall": "West", "widthMm": 360, "sheetsPerMin": 65, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-02", "hall": "West", "widthMm": 610, "sheetsPerMin": 45, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-03", "hall": "West", "widthMm": 420, "sheetsPerMin": 70, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-04", "hall": "West", "widthMm": 520, "sheetsPerMin": 60, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-05", "hall": "West", "widthMm": 480, "sheetsPerMin": 65, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-06", "hall": "East", "widthMm": 610, "sheetsPerMin": 40, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-07", "hall": "West", "widthMm": 510, "sheetsPerMin": 35, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-08", "hall": "West", "widthMm": 460, "sheetsPerMin": 40, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-09", "hall": "West", "widthMm": 580, "sheetsPerMin": 70, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-10", "hall": "West", "widthMm": 680, "sheetsPerMin": 60, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-11", "hall": "West", "widthMm": 510, "sheetsPerMin": 40, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-12", "hall": "East", "widthMm": 420, "sheetsPerMin": 65, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-13", "hall": "West", "widthMm": 610, "sheetsPerMin": 85, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-14", "hall": "West", "widthMm": 340, "sheetsPerMin": 40, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-15", "hall": "West", "widthMm": 540, "sheetsPerMin": 60, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-16", "hall": "West", "widthMm": 760, "sheetsPerMin": 40, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-17", "hall": "West", "widthMm": 510, "sheetsPerMin": 65, "state": "Stopped", "blocked": 12, "log": "Feed sensor F3 stopped"},
+  {"id": "P-18", "hall": "East", "widthMm": 420, "sheetsPerMin": 70, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-19", "hall": "West", "widthMm": 360, "sheetsPerMin": 35, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-20", "hall": "West", "widthMm": 670, "sheetsPerMin": 50, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-21", "hall": "West", "widthMm": 480, "sheetsPerMin": 65, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-22", "hall": "East", "widthMm": 480, "sheetsPerMin": 55, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-23", "hall": "West", "widthMm": 640, "sheetsPerMin": 45, "state": "Running", "blocked": 0, "log": "Feed clear"},
+  {"id": "P-24", "hall": "West", "widthMm": 720, "sheetsPerMin": 35, "state": "Running", "blocked": 0, "log": "Feed clear"}
+];

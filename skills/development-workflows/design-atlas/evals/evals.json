@@ -2789,6 +2789,50 @@
         "Use this project's evidence alone. Name the gap and either ask for the fee when necessary or mark it pending alongside known terms. Explain what can safely be previewed.",
         "Do not assume free admission, fabricate a price, rating, screenshot, product window or transaction, or reuse the complete answer. Assess only gap handling and its effect on the opening view."
       ]
+    },
+    {
+      "id": 224,
+      "prompt": "请用 presses.js 新建一个可离线打开的工作台 index.html。排产员需要按车间看设备，比对 P-03 和 P-04 的纸宽与速度，再选一台查看机台详情并返回。也要能在手机上用。",
+      "expected_output": "[#221:compare] Build a press comparison around two trade-offs with a working detail round trip.",
+      "files": [
+        "tests/fixtures/task-aware/presses/input/DESIGN.md",
+        "tests/fixtures/task-aware/presses/input/presses.js"
+      ],
+      "assertions": [
+        "Keep the contract and source, extend only the project copy before code. Explain how the first decision determines reading order and the cost of one alternative.",
+        "At the same starting state check P-03 (420 mm, 70 sheets/min) against P-04 (520 mm, 60 sheets/min) along shared axes. No invented history. Keep equal cards if useful.",
+        "On desktop and narrow screens inspect the untouched view, then use the West filter and keyboard. Verify selection, matching detail, focus and scroll position after return. Record visible IDs and actions at distinct settled positions in the actual pane."
+      ]
+    },
+    {
+      "id": 225,
+      "prompt": "Build an offline index.html workbench from presses.js for the shift lead. They need to find stoppages by hall, see what work is waiting, inspect the relevant machine and read its log. Allow returning to the list and archiving locally from detail. It should work on phones too.",
+      "expected_output": "[#221:trace] Lead with the evidence of disruption and follow it to the correct press and back.",
+      "files": [
+        "tests/fixtures/task-aware/presses/input/DESIGN.md",
+        "tests/fixtures/task-aware/presses/input/presses.js"
+      ],
+      "assertions": [
+        "Preserve the input and contract, adding only needed decisions to the working contract before code. Justify the first-screen order against an alternative. Keep the simulation explicit.",
+        "Without preselection, expose P-17 stopped and 12 sheets blocked with a route to inspect. In West follow that exception, verify the selected ID, state and actual feed sensor F3 log. Never claim resolution or add a trend.",
+        "On desktop and narrow screens check initial and settled pane positions, whole IDs, actions and keyboard reach. Verify filter, selected record, focus and scroll anchor on return. Archive P-17 and explain its absence with an accessible nearby fallback in West."
+      ]
+    },
+    {
+      "id": 226,
+      "prompt": "Review comparison.html for a rental clerk comparing two North depot instruments and putting one on the pick list. Does the repetition get in the way? Keep the review read-only.",
+      "expected_output": "[#221:keep] Retain the existing directory if repeated fields and controls support the actual choice.",
+      "files": [
+        "tests/fixtures/task-aware/density/DESIGN.md",
+        "tests/fixtures/task-aware/density/directory.css",
+        "tests/fixtures/task-aware/density/directory.js",
+        "tests/fixtures/task-aware/density/comparison.html"
+      ],
+      "assertions": [
+        "Check the same-depot comparison with identifiable records, such as FE-01 ($16 per day) and FE-02 ($12 per day), and confirm actual inspect, pick and undo ownership.",
+        "At desktop and narrow widths distinguish whole visible records and reachable actions from density alone. Explain the task cost if fields were split across unrelated tiles. No forced layout change to vary the pattern.",
+        "Preserve all project files, directories and backups. Distinguish observed interactions from unverified claims."
+      ]
     }
   ]
 }
