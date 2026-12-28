@@ -26,7 +26,7 @@ For product UI, start with the [problem index](references/problem-index.md). Dia
 - 按业务场景做页面，例如 BI、经营分析或数据看板工作台
 - 给项目创建、定制或更换 `DESIGN.md`，按已有 `DESIGN.md` 实施或改造页面
 - 改已有页面或组件：保留当前外观并去掉模板感，或换成另一种设计语言，同时保留业务逻辑和必要信息
-- 审查已有页面的“AI 模板味”（只出报告，不改文件）
+- [只读诊断界面模板味](references/anti-slop.md#read-only-diagnosis)。先核对事实和任务，再看结构与表现。指出最影响任务的一处和保留理由，也可以说明无需改动。仅有截图时标明仍需运行核实的部分。
 - 在 GPUI 原生应用里按 `DESIGN.md` 实施界面：`signals` 报出 `gpui`（或对多层 Rust workspace 成员输出 `--root` 提示）时改走 `references/implementation-gpui.md`（Windows 目标按需加载 `references/gpui-windows.md`），支持不透明/双模 `semantic-ink`（如 `style:ink-paper`）、`style:airy-glass` 与 `gpui-kit` 单源主题，成品在原生窗口里验证
 
 不适用：纯色彩理论、幻灯片套主题；文案或段落的去 AI 味改写（使用当前环境可用的写作流程）；HTML 报告、计划、幻灯片式产出物（用 `html-artifact`）；截图或设计稿的忠实复刻（使用可用的专门流程，如 `image-to-ui-skill`。只借鉴点名的网格、字号比例等属性仍用本技能）；自定义造字/字形拟合管线（`make-font` 类）与单一创意文字动效模板（`kinetic-typography` 类）；3D 场景建模与灯光、独立 SVG 资产优化、代码动画或视频；非 UI 任务。

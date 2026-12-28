@@ -1,10 +1,30 @@
 # Anti-slop gates
 
-Use this file while you build UI from `DESIGN.md` and when you audit an existing page. It lists the habits that make a page read as machine-made, says which ones block delivery, and says how a project records a deliberate exception.
+Use this file to diagnose, audit and build UI. A generic pattern needs a reason in the product’s content, task or brand. Judge the choice. Never infer who made it.
 
 Gate numbers follow [Nutlope/hallmark](https://github.com/nutlope/hallmark) (MIT, commit `8f6969f8`), so a theme entry that cites `(64)` or `waive 38iii` points at a row in this file or in the appendix. The wording and tier choices here are this skill's own.
 
 `scripts/slop_check.mjs` checks every gate with class `M`. You answer every gate with class `J` from the judged checklist in section 6. The script keeps its own copy of the section 3 tier table; a test fails when the two disagree.
+
+## Read-only diagnosis
+
+Answer a single Problem at the requested scope. For Audit cover every applicable check (§§3,6), even after finding a blocker. Give the report in the reply. Keep evidence outside the project. Compare the complete tree before and after, including empty directories, hidden files, backups and file bytes. If running the app can write, use a disposable copy. Never initialize a missing contract, create a backup or add a waiver during diagnosis.
+
+- **Screenshot only** — cite the visible region and supplied context. Skip the Web scan. A control outside this crop, its focus, the next state and data provenance are unknown. Mark each relevant gap `unverified` and name the next check, such as tabbing through the running form or obtaining the dated source. No claims of missing functionality or fabrication from an image.
+- **Source** — inspect the existing contract, content and relevant component. Cite selectors and declarations. Separate a suspected cause from an observed result.
+- **Run** — record input, state and viewport. For Web 44b start at 1280 × 800, scroll zero, fonts ready. Measure control bounds and check visibility **before** focus or clicks can scroll. Try the real task and report subsequent scrolling, focus and outcome separately. An operable control after scrolling can still fail 44b. If a run is unavailable, state exactly what remains unverified.
+
+Trace the cause before choosing a remedy. Stop at the relevant checks for a single question.
+
+- **Facts and task.** What can the visitor decide or do here? Check the promise against supplied material. A slogan that displaces a loan condition hurts comparison. Keep a line that gives the eligibility threshold (DA1). Trace a metric to records, period and scope before confirming it. A label alone cannot establish accuracy. Known unsupported claims fail 46a. If the source is unavailable, mark provenance unverified and request it. Judge missing metric context separately (DA11).
+- **Structure.** Walk the route from the first useful object to the outcome (44b). Locate the first obstruction. Three unrelated pitches can bury the controls (3, 8). Keep three aligned offers when the reader can compare fees and terms across them. Familiarity alone is no finding.
+- **Presentation and interaction.** Check grouping and focus before changing colours. Does decoration compete with the next action? Keep brand gradients or glass that serve identity and preserve legibility. Verify declarations, text, focus, selection and fallback (2a, 40, DA10). Test the target and the state it produces.
+
+For Web Audit scan the actual page and its shared styles together. Pass `--design` with the existing contract path. Without one, watch for discovery in ancestor directories. Use a clean copy away from unrelated contracts. Check `summary.design` and the file count before attributing findings or waivers. Read JSON on exit 0 (no open mechanical blockers) or 1 (open FAIL or REFLEX). On exit 2 read stderr. No scannable files means untested. Report invalid arguments separately and correct them. Never parse empty stdout.
+
+Prioritize repairs separately. Start with every non-waivable Floor failure, then task blockers, House, Reflex and Finish. Preserve open scanner grades. A preference cannot waive anything. House and Reflex exceptions need a matching declaration or valid waiver (§§4–5).
+
+Lead with the most consequential finding and why it comes first. For **each cause** name every affected control or region and rule or task constraint, observation and result (§6), task impact, what to keep and why, smallest proposed change, and retest from the same state with the expected outcome. Leave proposals open. If the evidence supports the current choice, explain why no change is needed within scope. No quota or score.
 
 ## 1. Tiers
 

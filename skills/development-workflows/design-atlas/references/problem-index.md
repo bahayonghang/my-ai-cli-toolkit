@@ -1,6 +1,8 @@
 # Find a UI problem / 从界面问题查起
 
-Use the user's words to pick the **first failing step** below. Start with one guide. Follow a second link only for a separate symptom. Read the project Design Contract, relevant component, real content and input path. Compare the same state before and after. Keep existing style, controls, data and semantics unless the user authorized a specific change.
+Use the user's words to pick the **task step** below. Start with one guide. Follow a second link only for a separate symptom. Use the available Design Contract, component, real content and input path. Compare the same state before and after edits. Keep existing style, controls, data and semantics unless the user authorized a specific change.
+
+**模板味、太 AI / looks generic** → use [read-only diagnosis](anti-slop.md#read-only-diagnosis) for the task in question. A familiar layout can be worth keeping.
 
 For diagnosis or lookup, write nothing. Give evidence and impact, separate the suspected cause from observed facts, name what stays, the smallest intervention, when to skip it, a cheaper fallback and a reproducible check with expected and actual outcomes. Label any missing observation. For edits return to [Restyle](../SKILL.md#restyle-branch) or [Build](../SKILL.md#build-and-contract).
 

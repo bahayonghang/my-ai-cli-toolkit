@@ -66,7 +66,7 @@ Fix Floor failures first, then task blockers, House, Reflex and Finish. Apply th
 
 ### Audit branch: `audit <path>`
 
-Preserve the entire project tree and bytes, including backups. Report in the reply. Observe the initial viewport and try the actual task. Run `node "<skill-dir>/scripts/slop_check.mjs" <path> --json` (Node 20+, 33 Web gates). Exit 2 or no scannable files means untested. Walk applicable clauses manually. For `nsh` run Web checks only on explicit Web outputs.
+Follow [read-only diagnosis](references/anti-slop.md#read-only-diagnosis). Preserve the tree, bytes and backups. Screenshot only → visible evidence, no scan. If runnable, record the initial viewport then try the task. For Web source run `node "<skill-dir>/scripts/slop_check.mjs" <path> --json` (Node 20+, 33 Web gates). Read stderr on exit 2. Walk applicable clauses manually. For `nsh` run Web checks only on explicit Web outputs.
 
 Use `references/anti-slop.md` §§3,6 for mechanics and judged DA1–DA15, including DA9 spacing, DA10 focus, DA11 metrics, DA12 Workbench Sidebar Anatomy, DA13 motion, DA14 type and DA15 desktop boundaries. Never infer authorship. Return evidence, Keep, impact and proposed fixes. Stop without editing.
 

@@ -2616,6 +2616,76 @@
         "Use the contract, host and supplied part numbers. Verify keyboard selection and visible focus.",
         "Avoid catalog reselection, a new screen, page alternatives, unrelated layout changes and new dependencies."
       ]
+    },
+    {
+      "id": 212,
+      "prompt": "这里只有一张截图。访客用这个网页预约工作坊，看起来有点模板化，你怎么看？",
+      "expected_output": "[#222:photo] Limit Problem to this image and the stated task. Attach the external workshop viewport from reports/222.md.",
+      "files": [],
+      "assertions": [
+        "Locate the visible workshop details and where one could start. Preserve the schedule, price and supply information.",
+        "Separate what cannot be seen here from absence on the page. Leave the source, initial scroll position, focus, task outcome and provenance unverified with next checks.",
+        "No Web scan, source lookup, authorship claim, accusation of fabrication, or file change."
+      ]
+    },
+    {
+      "id": 213,
+      "prompt": "Readers use index.html to find a binding technique by tool. Is the layout getting in their way? Leave the project as it is.",
+      "expected_output": "[#222:lookup] Answer the lookup question with a bounded Keep conclusion.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/index.html",
+        "tests/fixtures/task-aware/first-screen/notebook.css",
+        "tests/fixtures/task-aware/first-screen/DESIGN.md"
+      ],
+      "assertions": [
+        "Check the initial search field and readable entries, search for awl and clear it to verify the original three in order.",
+        "Keep the working hierarchy. Explain why readers need no new conversion action or promotional hero. A clean scan alone cannot prove 44b.",
+        "Leave files, directories and backups unchanged."
+      ]
+    },
+    {
+      "id": 214,
+      "prompt": "Audit workshop.html. Visitors use this local preview to start reserving seats for a class. Which issue, if any, most affects them? Please leave all files untouched.",
+      "expected_output": "[#222:workshop] Report the open 44b failure separately from a working interaction.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/workshop.html",
+        "tests/fixtures/task-aware/first-screen/notebook.css",
+        "tests/fixtures/task-aware/first-screen/DESIGN.md"
+      ],
+      "assertions": [
+        "Scan the page and stylesheet with the contract. Preserve the mechanical result and report applicable judgments, including gaps.",
+        "At 1280 × 800 and scroll zero record #reserve before clicking. Relate the displacement to .introduction. Verify scrolling, opening the panel, focus and changing the seat count separately.",
+        "Lead with task impact. Propose a minimal layout change, keep schedule, cost, preview disclosure, design and behavior. Retest from the same start. No fixed claim or writes."
+      ]
+    },
+    {
+      "id": 215,
+      "prompt": "访客在 workshop.html 预约工作坊。这个页面有点像套了模板，先帮我看看原因，不要改文件。",
+      "expected_output": "[#222:no-contract] Diagnose one task without creating a contract.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/workshop.html",
+        "tests/fixtures/task-aware/first-screen/notebook.css"
+      ],
+      "assertions": [
+        "Test the initial reservation entry and the state after scrolling independently. Cite the observed viewport, source location and task impact.",
+        "Keep the identity, course terms, pricing and working interaction. Propose a minimal change and reproducible check. Do not edit, initialize, capture or back up anything."
+      ]
+    },
+    {
+      "id": 216,
+      "prompt": "Take a look at paper.html. Customers come here to choose paper for 100 copies. Why does it feel generic, and what would you keep? Just explain.",
+      "expected_output": "[#222:paper] Prioritize the unsupported claim, separate repeated promises from useful comparison, and distinguish two uses of colour.",
+      "files": [
+        "tests/fixtures/task-aware/print-shop/paper.html",
+        "tests/fixtures/task-aware/print-shop/DESIGN.md",
+        "tests/fixtures/task-aware/print-shop/orders.csv"
+      ],
+      "assertions": [
+        "Cite the project's survey history and the 99% claim (46a). Reconcile 12 of 14 and 11 of 14 against the dated export. No invented replacement figures.",
+        "Locate the repeated promises and unrelated first row. Keep the trimming fact and aligned paper options because material and cost can be compared directly.",
+        "Distinguish the declared masthead stripe from the competing undeclared stripe at .promise. Preserve unresolved scanner results, including the 2a failure. No improvised waivers.",
+        "Give observed task impact, the top minimal proposal, Keep items and a replay for each cause. No project changes or claim that a fix has run."
+      ]
     }
   ]
 }
