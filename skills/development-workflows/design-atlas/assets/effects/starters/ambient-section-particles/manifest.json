@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "ambient-section-particles",
+  "entry": "layer.js",
+  "preview": "index.html",
+  "fallback": "plate.svg",
+  "files": [
+    "index.html",
+    "layer.js"
+  ],
+  "shared": {
+    "paper.css": "noctua/paper.css",
+    "plate.svg": "noctua/plate.svg",
+    "exhibit.js": "noctua/exhibit.js",
+    "README.md": "noctua/README.md"
+  },
+  "parameters": {
+    "edition": 1,
+    "seed": 241,
+    "areaPerLight": 5200,
+    "limit": 64,
+    "stepMs": 33.333333333333336
+  },
+  "source": "Noctua, original exhibition study. Method only https://github.com/MengTo/Skills/blob/e822e1e038c94172ed35ecf986c81249795bb7a8/agent-skills/web-design/ambient-section-particles/SKILL.md",
+  "license": "Original code and illustration MIT (my-ai-cli-toolkit/LICENSE). MIT repository used for technique only. No upstream assets, fonts or code included.",
+  "runtime": "Open index.html locally in a modern browser with JavaScript, custom elements, ResizeObserver, IntersectionObserver and Canvas 2D. Static plate and membership details work without scripts.",
+  "libraries": [],
+  "export": "Edit the print and layer parameters. Save the complete directory. Reopen index.html and plate.svg offline and compare display and desk modes."
+}

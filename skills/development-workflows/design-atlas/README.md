@@ -111,6 +111,8 @@ Preserve the existing design and component system, select only applicable polish
 
 用 `effects scaffold canvas-design --out "海报 01"` 创建[可编辑海报](references/effects/canvas-design.md)。在 `index.html` 改画幅和展讯，导出后独立重开 PNG。见[成品与网页嵌入复测](reports/235.md)。
 
+用 `effects scaffold holo --out "会员证"` 或 `effects scaffold ambient-section-particles --out "夏季特展"` 分别创建[夜蛾标本馆的两张交互图版](references/effects/noctua.md)。打开各自的 `index.html`，关闭箔光或流萤，切到检票台核对相同权益，见[实屏对照](reports/241.md)。
+
 ```bash
 python skills/development-workflows/design-atlas/scripts/design_catalog.py list
 python skills/development-workflows/design-atlas/scripts/design_catalog.py list --kind theme

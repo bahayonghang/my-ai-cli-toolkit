@@ -30,6 +30,8 @@ For `threejs-shaders` or `threejs-postprocessing`, [compare the same harbour lam
 
 For `build-threejs-scroll-worlds`, [map native scroll to chapters](effects/scroll.md) on that same lamp. Check direct entry, return and script-free reading order.
 
+For `holo` and `ambient-section-particles`, [keep the membership record steady](effects/noctua.md) while testing each exhibition print, then remove decoration at the admission desk.
+
 Maintainers can [register local files](effect-starters.md). A missing runtime library must be reported separately, with a working static alternative.
 
 - [Technical cutaways / 技术剖面 (`anatomy`)](effects/anatomy.md) · Verify the part table, contacts and leader endpoints on the reopened SVG.
