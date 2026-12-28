@@ -22,6 +22,10 @@ Success (0) lists the directory, editable entry, preview, runtime, libraries, fa
 
 Start from the copied source, tailor it to the brief and verify the actual result. For `algorithmic-art`, open `index.html` locally. Edit the composition in `tide.js`. Vary seed, swell and frame independently. Save the selected SVG, reopen it and reproduce the same frame at the same size and algorithm edition. Test reset, pause, reduced motion and the script-free `still.svg`. Preserve the selected parameters alongside the final output. A starter alone does not fulfil a request for finished artwork.
 
+For `shader-dev` and `liquid-metal`, use [the shader guide](effects/shaders.md) to inspect coordinates or glyph coverage, export a frame and verify recovery.
+
+For `threejs-shaders` or `threejs-postprocessing`, [compare the same harbour lamp](effects/beacon.md) with each layer off and on, then verify the edited scene and its fallback.
+
 Maintainers can [register local files](effect-starters.md). A missing runtime library must be reported separately, with a working static alternative.
 
 - [Technical cutaways / 技术剖面 (`anatomy`)](effects/anatomy.md) · Verify the part table, contacts and leader endpoints on the reopened SVG.
@@ -41,5 +45,7 @@ For mixed requests name each affected file group and keep all others read-only. 
 An authorized logo animated on a web page stays here even if video export is expressly excluded. Audio and video production go elsewhere. Draw technical relationships from supplied facts, flag assumptions and leave paper image prompts and statistical plots to their own workflows. Interactive browser scenes are in scope. General modelling, games and offline cinematic rendering are outside. For native UI follow [cross-stack motion guidance](motion-libraries.md). Do not transplant a WebGL effect.
 
 ## Icon choice
+
+Follow [Web, Rust and Native Shell selection and the two original SVG starters](effects/icons.md).
 
 For a new library in a product, toolbar, embed or standalone work, prefer Kubai Icons. Honour an explicit choice or an existing consistent system first. If the icon or package is unavailable offline, or the stack cannot use it, give the reason and offer a matching local SVG or a text control. Do not silently install, switch or mix libraries. Check the rendered size, focus, accessible name and non-hover action. A library reference does not prove the package is installed.

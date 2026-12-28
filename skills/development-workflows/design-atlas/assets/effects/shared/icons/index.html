@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>港湾图标样张</title>
+  <link rel="stylesheet" href="sheet.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>港湾图标样张</h1>
+      <p>选一行放大，打开 SVG 后可另存。</p>
+    </header>
+    <div class="spread">
+      <fieldset>
+        <legend>选择图标</legend>
+        <div class="scale" aria-hidden="true">
+          <span>实际尺寸</span><span>16 px</span><span>20 px</span><span>24 px</span>
+        </div>
+        <label>
+          <span><input type="radio" name="symbol" value="lighthouse" checked>灯塔</span>
+          <img src="lighthouse.svg" width="16" height="16" alt="">
+          <img src="lighthouse.svg" width="20" height="20" alt="">
+          <img src="lighthouse.svg" width="24" height="24" alt="">
+        </label>
+        <label>
+          <span><input type="radio" name="symbol" value="buoy">救生圈</span>
+          <img src="buoy.svg" width="16" height="16" alt="">
+          <img src="buoy.svg" width="20" height="20" alt="">
+          <img src="buoy.svg" width="24" height="24" alt="">
+        </label>
+        <label>
+          <span><input type="radio" name="symbol" value="anchor">船锚</span>
+          <img src="anchor.svg" width="16" height="16" alt="">
+          <img src="anchor.svg" width="20" height="20" alt="">
+          <img src="anchor.svg" width="24" height="24" alt="">
+        </label>
+        <label>
+          <span><input type="radio" name="symbol" value="compass">罗盘</span>
+          <img src="compass.svg" width="16" height="16" alt="">
+          <img src="compass.svg" width="20" height="20" alt="">
+          <img src="compass.svg" width="24" height="24" alt="">
+        </label>
+      </fieldset>
+      <section aria-label="放大图">
+        <figure id="lighthouse">
+          <div class="plate">
+            <span>01 / 04</span><span>144 px</span>
+            <img src="lighthouse.svg" width="144" height="144" alt="">
+          </div>
+          <figcaption>
+            <h2>灯塔</h2>
+            <a href="lighthouse.svg">打开灯塔 SVG</a>
+            <p>塔顶与底座比圆形各收半格。</p>
+          </figcaption>
+        </figure>
+        <figure id="buoy">
+          <div class="plate">
+            <span>02 / 04</span><span>144 px</span>
+            <img src="buoy.svg" width="144" height="144" alt="">
+          </div>
+          <figcaption>
+            <h2>救生圈</h2>
+            <a href="buoy.svg">打开救生圈 SVG</a>
+            <p>外圈向四周各扩半格，平衡视觉重量。</p>
+          </figcaption>
+        </figure>
+        <figure id="anchor">
+          <div class="plate">
+            <span>03 / 04</span><span>144 px</span>
+            <img src="anchor.svg" width="144" height="144" alt="">
+          </div>
+          <figcaption>
+            <h2>船锚</h2>
+            <a href="anchor.svg">打开船锚 SVG</a>
+            <p>锚环略高于塔尖，锚臂与底座对齐。</p>
+          </figcaption>
+        </figure>
+        <figure id="compass">
+          <div class="plate">
+            <span>04 / 04</span><span>144 px</span>
+            <img src="compass.svg" width="144" height="144" alt="">
+          </div>
+          <figcaption>
+            <h2>罗盘</h2>
+            <a href="compass.svg">打开罗盘 SVG</a>
+            <p>外圈与救生圈等大，指针留有间隙。</p>
+          </figcaption>
+        </figure>
+      </section>
+    </div>
+    <footer>
+      <span>24 × 24 网格</span><span>1.5 格描边</span><span>圆端点与圆连接</span>
+    </footer>
+  </main>
+</body>
+</html>
