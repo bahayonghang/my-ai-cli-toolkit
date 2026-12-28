@@ -1,8 +1,10 @@
-"""Read-only Visual Effect References. No project, theme or system lookup."""
+"""Offline Visual Effect References. Only scaffold can write files."""
 
 import json
 import sys
 from pathlib import Path
+
+import effect_starters
 
 
 INDEX = Path(__file__).resolve().parents[1] / "assets/effects/index.json"
@@ -36,12 +38,18 @@ def lookup(records: list[dict], action: str, query: str) -> tuple[list[dict], st
 
 def run(args) -> int:
     try:
-        records = json.loads(INDEX.read_text(encoding="utf-8"))
+        records = json.loads(effect_starters.read_asset(INDEX))
+        if args.action == "scaffold":
+            if not any(row["id"] == args.id for row in records):
+                print("effects: unknown ID. Try effects list.", file=sys.stderr)
+                return 1
+            return effect_starters.scaffold(args.id, args.out[0])
         records, message = lookup(records, args.action, getattr(args, "query", ""))
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(f"effects: assets/effects/index.json: {exc}", file=sys.stderr)
         return 2
-    items = [dict(row, evidence=EVIDENCE, starter_available=False) for row in records]
+    items = [dict(row, evidence=EVIDENCE, starter_available=effect_starters.available(row["id"]))
+             for row in records]
     if args.format == "json":
         print(json.dumps({"items": items, "message": message}, ensure_ascii=False, indent=2))
     elif message:

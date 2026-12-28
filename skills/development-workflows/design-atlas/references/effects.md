@@ -14,6 +14,16 @@ JSON has `items` and `message`. A match exits 0. Missing or ambiguous names retu
 
 Explain the purpose, cost, required inputs, output, counterexample, static fallback and a concrete check. Cite the pinned source and scope of its licence. Check each runtime package separately. `starter_available` concerns local starter files only. When false, do not promise a starter. Neither a listing nor a starter demonstrates rendering, performance or acceptance.
 
+## Start a work
+
+For an explicitly requested Standalone Artwork, identify its new directory. Use `effects show <id>` to check local availability, then [run](commands.md) `effects scaffold <id> --out <new-directory>` with the exact ID. The parent must already exist. Do not pass links, parent traversal, network paths or an existing target, even an empty directory. There is no force or external manifest option. The CLI copies files without executing them or installing anything.
+
+Success (0) lists the directory, editable entry, preview, runtime, libraries, fallback and next step. Unknown ID or unavailable bundle exits 1. Invalid usage, path or write failure exits 2. A target conflict exits 3. Check the named location before retrying. A conflict gives no permission to remove the existing work.
+
+Start from the copied source, tailor it to the brief and verify the actual result. For `algorithmic-art`, open `index.html` locally. Edit the composition in `tide.js`. Vary seed, swell and frame independently. Save the selected SVG, reopen it and reproduce the same frame at the same size and algorithm edition. Test reset, pause, reduced motion and the script-free `still.svg`. Preserve the selected parameters alongside the final output. A starter alone does not fulfil a request for finished artwork.
+
+Maintainers can [register local files](effect-starters.md). A missing runtime library must be reported separately, with a working static alternative.
+
 ## Choose a write boundary
 
 | Requested deliverable | Action and evidence |

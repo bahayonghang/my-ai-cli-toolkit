@@ -94,6 +94,7 @@ Report picks, backups, token layer, changed files, runtime evidence, gate IDs, r
 | Design systems | `references/systems.md` |
 | Name-only hosts | `references/project-routing.md` |
 | Artwork | `references/effects.md` |
+| Register starter files | `references/effect-starters.md` |
 | 206 catalog entries (207 with superseded style:riso) | `references/routing.md` |
 | Tokens and states | `references/design-system-core.md` |
 | Contract and soft-mist gradients | `references/design-md-format.md` |

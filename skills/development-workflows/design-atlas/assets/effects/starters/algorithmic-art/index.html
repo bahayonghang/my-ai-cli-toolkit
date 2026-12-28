@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回潮 · Tidal Lines</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #f7f4ed; color: #123237; font: 16px/1.5 system-ui, sans-serif }
+  main { width: min(1220px, 92%); margin: auto; min-height: 100svh; display: grid;
+         grid-template-columns: minmax(0, 1fr) 288px; align-items: center; gap: 6%; padding: 32px 0 }
+  figure { margin: 0 }
+  img { display: block; width: 100%; height: auto }
+  figcaption { display: flex; justify-content: space-between; margin-top: 10px; color: #435c5b }
+  figcaption, small, output { font: 14px/1.5 ui-monospace, monospace }
+  small { color: #964025; letter-spacing: .16em }
+  h1 { font: 500 clamp(44px, 4.5vw, 64px)/1.2 serif; margin: 10px 0 12px; letter-spacing: .16em }
+  p { margin: 0 0 24px }
+  label { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+  input { accent-color: #ae482b; width: 100%; margin: 0 0 10px; min-height: 40px }
+  input[type=number] { width: 50%; margin-bottom: 0; padding: 6px; font: inherit; color: inherit;
+                       border: 1px solid #758885; text-align: right; background: transparent }
+  fieldset { border: 0; border-top: 1px solid #bcc6bd; margin: 0; padding: 18px 0 0 }
+  fieldset label:first-child { margin-bottom: 22px }
+  div { display: flex; gap: 12px }
+  button { flex: 1; border: 1px solid #456365; border-radius: 4px; background: transparent; cursor: pointer;
+           min-height: 46px; color: inherit; font: inherit }
+  button:hover { background: #e8e7df }
+  #save { margin-top: 12px; width: 100%; background: #11393d; color: #fff; border: 0 }
+  #save:hover { background: #275258 }
+  :focus-visible { outline: 3px solid #b64120; outline-offset: 3px }
+  a { color: inherit; text-underline-offset: 4px }
+  #note { margin: 12px 0 0; font-size: 14px; min-height: 42px }
+  @media (max-width: 850px) {
+    main { grid-template-columns: 1fr; gap: 16px; max-width: 640px; padding: 12px 0 }
+    h1 { display: inline-block; margin: 0 20px 8px 0; font-size: 36px; vertical-align: middle }
+    header { display: flex; flex-direction: row-reverse; align-items: baseline; justify-content: flex-end }
+    p { margin-bottom: 16px }
+    fieldset { padding-top: 12px }
+    fieldset label:first-child { margin-bottom: 12px }
+  }
+</style>
+<main>
+  <figure>
+    <img id="art" src="still.svg" width="1200" height="960" alt="橘红的月轮悬在海面上，靛青潮线之间露出长长的碎金。">
+    <figcaption><span>01 &nbsp; / &nbsp; 1200 × 960</span><a href="still.svg">初始静帧</a></figcaption>
+  </figure>
+  <section>
+    <header><small>TIDAL LINES</small><h1>回潮</h1></header>
+    <p>种子决定月亮的位置和风向。拉高浪峰，看倒影随潮线断开。</p>
+    <form hidden>
+      <fieldset>
+        <label>种子 <input id="seed" type="number" min="0" max="999999" required value="47"></label>
+        <label for="swell">浪高 <output id="level" for="swell">55</output></label>
+        <input id="swell" type="range" min="0" max="100" value="55">
+        <label for="frame">帧号 <output id="tick" for="frame">0</output></label>
+        <input id="frame" type="range" min="0" max="119" value="0">
+      </fieldset>
+      <div><button type="button" id="play">播放</button><button type="reset">重置</button></div>
+      <button type="button" id="save">导出 SVG</button>
+    </form>
+    <p role="status" id="note">静帧预览。开启 JavaScript 可调节和导出。</p>
+  </section>
+</main>
+<script src="tide.js"></script>
+</html>

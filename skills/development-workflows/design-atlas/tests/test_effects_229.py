@@ -58,7 +58,8 @@ class Effects(unittest.TestCase):
         result = json.loads(self.query("list", "--format", "json", skill=skill))
         self.assertEqual(tuple(row["id"] for row in result["items"]), IDS)
         for row in result["items"]:
-            self.assertIs(row["starter_available"], False)
+            self.assertIs(row["starter_available"],
+                          (assets / "starters" / row["id"] / "manifest.json").is_file())
             self.assertRegex(row["source"], r"^https://github\.com/[^/]+/[^/]+/blob/[0-9a-f]{40}/.*SKILL\.md$")
             for field in ("name", "aliases", "license", "purpose", "cost", "input", "output",
                           "avoid", "fallback", "check", "evidence"):
@@ -106,5 +107,7 @@ class Effects(unittest.TestCase):
         for row in rows:
             with self.subTest(id=row["id"]):
                 self.assertIsInstance(row["starter_available"], bool)
+                manifest = ROOT / "assets/effects/starters" / row["id"] / "manifest.json"
+                self.assertIs(row["starter_available"], manifest.is_file())
                 payload = json.loads(self.query("show", row["id"], "--format", "json"))
                 self.assertEqual(payload["items"], [row])
