@@ -87,6 +87,17 @@ if ($actual -ne $baseline) { exit 1 }
         shutil.copyfile(ROOT / "assets/effects/index.json", assets / "index.json")
         return folder
 
+    def test_scaffold_rejects_a_corrupt_index_even_after_a_valid_match(self):
+        self.install()
+        index = self.skill / "assets/effects/index.json"
+        first, other = json.loads(index.read_bytes())[:2]
+        for bad in ({}, {"id": None}, other | {"id": ART}, other | {"id": "../escape"},
+                    other | {"id": "con"}, other | {"aliases": [None]}):
+            with self.subTest(bad=bad.get("id")):
+                index.write_bytes(json.dumps([first, bad]).encode())
+                self.cli("scaffold", ART, "--out", "new", code=2)
+                self.assertEqual(set(self.project.iterdir()), {self.host})
+
     def assert_unavailable(self):
         item = json.loads(self.cli("show", ART, "--format", "json"))["items"][0]
         self.assertIs(item["starter_available"], False)
@@ -142,7 +153,8 @@ if ($actual -ne $baseline) { exit 1 }
     def test_invalid_outputs_and_conflicts(self):
         (self.project / "Empty").mkdir()
         for path, code in [(".", 2), ("", 2), ("../escape", 2), ("missing/work", 2),
-                           ("NUL", 2), ("foo.", 2), ("DESIGN.md/sub", 2),
+                           ("NUL", 2), ("com0", 2), ("LpT0.txt", 2), ("COM¹ .svg", 2),
+                           ("foo.", 2), ("DESIGN.md/sub", 2),
                            ("DESIGN.md", 3), ("Empty", 3), ("empty", 3)]:
             with self.subTest(path=path):
                 self.cli("scaffold", ART, "--out", path, code=code)

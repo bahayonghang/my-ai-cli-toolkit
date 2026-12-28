@@ -101,13 +101,19 @@ def _contract_block(text: str) -> tuple[str, int]:
     return block, text.count("\n", 0, position)
 
 
+def valid_path_component(part: str) -> bool:
+    """Use the same portable file names for project resources and starter paths."""
+    if not part or part.endswith((" ", ".")) or re.search(r'[<>:"/\\|?*\x00-\x1f]', part):
+        return False
+    stem = part.partition(".")[0].rstrip()
+    return not re.fullmatch(r"CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:LPT|COM)[0-9¹²³]", stem, re.I)
+
+
 def _local_file(root: Path, relative: str, *, asset=False) -> Path:
     """Inspect metadata one component at a time without following links."""
     parts = relative.replace("\\", "/").removeprefix("./").split("/")
     for part in parts:
-        if (not part or part.endswith((" ", ".")) or re.search(r'[\x00-\x1f:?"<>|*]', part)
-                or re.fullmatch(r"CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:LPT|COM)[0-9¹²³]",
-                                part.partition(".")[0].rstrip(), re.I)):
+        if not valid_path_component(part):
             raise ValueError("use a project-relative file path without traversal or device names")
     path = root
     for part in parts:

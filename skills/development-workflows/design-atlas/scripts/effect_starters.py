@@ -11,6 +11,8 @@ import sys
 import tempfile
 import unicodedata
 
+from visual_modules import valid_path_component
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets/effects"
@@ -18,7 +20,6 @@ EXTENSIONS = {
     ".html", ".css", ".js", ".mjs", ".svg", ".png", ".jpg", ".jpeg", ".webp",
     ".md", ".txt", ".pdf", ".json", ".glsl", ".vert", ".frag", ".wgsl",
 }
-DEVICE = re.compile(r"(?i)^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]|conin\$|conout\$) *(?:\.|$)")
 
 
 def key(name):
@@ -26,8 +27,7 @@ def key(name):
 
 
 def validate_name(name):
-    if (not name or name.endswith((" ", ".")) or DEVICE.match(name)
-            or re.search(r'[<>:"/\\|?*\x00-\x1f]', name)):
+    if not valid_path_component(name):
         raise ValueError(f"invalid path component: {name!r}")
 
 
@@ -76,9 +76,14 @@ def unique_object(pairs):
     return result
 
 
+def valid_id(identifier):
+    return (isinstance(identifier, str) and valid_path_component(identifier)
+            and bool(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", identifier)))
+
+
 def load(identifier):
     """Read once before staging. Queries and writes use exactly the same checks."""
-    if not re.fullmatch(r"[a-z0-9-]+", identifier):
+    if not valid_id(identifier):
         raise ValueError("invalid ID")
     folder = ASSETS / "starters" / identifier
     raw = read_asset(folder / "manifest.json")

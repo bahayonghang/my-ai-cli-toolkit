@@ -34,7 +34,7 @@ class Effects(unittest.TestCase):
         (self.project / "DESIGN.md").write_bytes(b"# Preserve\r\n")
         (self.project / "empty").mkdir()
 
-    def query(self, *args, code=0, skill=ROOT):
+    def query(self, *args, code=0, skill=ROOT, error="usage:"):
         before = snapshot(self.root)
         result = subprocess.run(
             [sys.executable, "-I", str(skill / "scripts/design_catalog.py"), "effects", *args],
@@ -44,17 +44,55 @@ class Effects(unittest.TestCase):
         self.assertEqual(result.returncode, code, result.stderr)
         if code == 2:
             self.assertEqual(result.stdout, "")
-            self.assertIn("usage:", result.stderr)
+            self.assertIn(error, result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
         else:
             self.assertEqual(result.stderr, "")
         return result.stdout
 
-    def test_list_without_other_catalogs_or_starters(self):
+    def install(self):
         skill = self.root / "offline"
         shutil.copytree(ROOT / "scripts", skill / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
         assets = skill / "assets/effects"
         assets.mkdir(parents=True)
         shutil.copyfile(ROOT / "assets/effects/index.json", assets / "index.json")
+        return skill
+
+    def test_list_rejects_an_incomplete_index(self):
+        skill = self.install()
+        index = skill / "assets/effects/index.json"
+        first = json.loads(index.read_bytes())[0]
+        duplicate_key = b'[{"id":"ignored",' + json.dumps(first)[1:].encode() + b']'
+        for invalid in (b"[{}]", b'[{"id":null}]', b"{}", b"[]", b"[false]", b"[",
+                        b"\xff", duplicate_key, b"[" * 30000 + b"]" * 30000):
+            with self.subTest(invalid=invalid[:30]):
+                index.write_bytes(invalid)
+                self.query("list", "--format", "json", skill=skill, code=2,
+                           error="assets/effects/index.json")
+
+    def test_queries_validate_the_whole_index_before_printing_matches(self):
+        skill = self.install()
+        index = skill / "assets/effects/index.json"
+        first, other = json.loads(index.read_bytes())[:2]
+        for change, args in [
+            ({"name": None}, ("show", first["id"])),
+            ({"purpose": {}}, ("search", "偏色")),
+            ({"cost": "  "}, ("list",)),
+            ({"license": "\ud800"}, ("list", "--format", "json")),
+            ({"aliases": "icons"}, ("search", "icons")),
+            ({"aliases": [False]}, ("list",)),
+            ({"aliases": []}, ("list",)),
+            ({"source": "../SKILL.md"}, ("list",)),
+            ({"source": other["source"].replace("/kubai087/", "/../")}, ("show", "no-match")),
+            ({"extra": [42]}, ("list",)),
+        ]:
+            with self.subTest(change=change):
+                index.write_bytes(json.dumps([first, other | change]).encode())
+                self.query(*args, skill=skill, code=2, error="assets/effects/index.json")
+
+    def test_list_without_other_catalogs_or_starters(self):
+        skill = self.install()
+        assets = skill / "assets/effects"
         result = json.loads(self.query("list", "--format", "json", skill=skill))
         self.assertEqual(tuple(row["id"] for row in result["items"]), IDS)
         for row in result["items"]:
