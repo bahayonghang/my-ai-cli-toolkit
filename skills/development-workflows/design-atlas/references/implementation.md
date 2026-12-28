@@ -100,7 +100,8 @@ Example (plain CSS):
 
 ## 4. Compose pages
 
-- Build around the [first screen](routing.md#first-screen) chosen from the brief. Check what the user can distinguish before scrolling, then verify the action and its result.
+- Before creating a page, check the [first screen](routing.md#first-screen) decision in the user-visible reply. If absent, explain the order, one alternative’s cost and what carries over to a neighbouring task now.
+- Point to the existing clause for the new interaction or add it to the working contract first. Colour and layout rules alone do not specify how an action works. Confirm the action and its result from the initial viewport.
 - Follow the entry's Layout, Do's and Don'ts, and Responsive Behavior sections, and keep nested proximity and container-padding hierarchy consistent with [spacing-gestalt.md](spacing-gestalt.md). Rhythm rules (for example, alternating light and dark bands) are part of the design.
 - For `scene:bi`, the page follows the four information-architecture layers, the chart section, the table section, the accessibility section, and the delivery order in section 12. The opening 「角色与设计目标」 note is part of the design source. It is not a second skill workflow; keep following this file and `SKILL.md`. Component states still come from `design-system-core.md`.
 - For a workbench, [choose what to compare or trace](information-hierarchy.md#workbench-decisions) before composing the view. Test the return from detail as well as the first decision.

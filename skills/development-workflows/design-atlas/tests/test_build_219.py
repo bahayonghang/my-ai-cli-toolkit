@@ -60,6 +60,19 @@ class BuildTests(unittest.TestCase):
         self.assertIn("(routing.md#first-screen)", composition.partition("\n## ")[0])
         self.assertIn("\n## First screen\n", read("references/routing.md"))
 
+    def test_new_page_requires_a_visible_decision_and_a_contract_before_ui_code(self):
+        entry = read("SKILL.md").split("### Build and contract")[1].split("### Restyle")[0]
+        first = read("references/routing.md").split("## First screen")[1].split("## Commands")[0]
+        compose = read("references/implementation.md").split("## 4. Compose pages")[1].split("## 5.")[0]
+        self.assertIn("before the first UI edit", entry)
+        self.assertIn("tell the user", entry)
+        self.assertIn("another order", entry)
+        self.assertIn("working contract", entry)
+        self.assertIn("already covers", first)
+        self.assertIn("existing clause", compose)
+        self.assertIn("single component", entry)
+        self.assertIn("Advice only", entry)
+
     def test_same_stock_list_supports_an_existing_contract_named_style_and_weak_pick(self):
         existing, prompt = self.project("contract")
         named, request = self.project("named")

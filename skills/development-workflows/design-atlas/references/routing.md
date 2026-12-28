@@ -6,6 +6,11 @@ Before writing a new view, read the project contract, relevant mounted rules,
 adjacent screens and available content. For a single component, stay with its
 host, object, action and states. Skip page planning and layout alternatives.
 
+For a new page, send a short decision to the user **before writing UI code**.
+Name the real object and first action, a different order and what it would
+delay, then a nearby task that would change this choice while keeping one
+convention. Use the user’s language. Continue without waiting.
+
 1. **Check the materials.** Trace usable records, copy, images and working
    actions to their sources. Name gaps that affect the result. Ask one focused
    question only if a missing fact would change the direction. Otherwise state
@@ -29,10 +34,13 @@ who already know their route, but makes newcomers search across dates.
 Keep the town header and address control for reporting a missed collection.
 There the next step needs the missed date and material.
 
-Give this rationale in the reply. No extra approval, questionnaire, network
-lookup, cross-project log or contract fields. For authorized builds, preserve
-existing clauses and record only necessary new rules in the working contract
-or relevant mounted module before coding. Check the initial view and follow
+For an authorized build, check whether an existing clause already covers
+the action, visible states and recovery. A style guide alone rarely does.
+If anything is missing, make the first edit to the working contract or its
+mounted module. Add just the missing behavior, preserve the original text,
+then validate and write the UI. Otherwise identify the covering clause
+without making a redundant edit. No new schema, questionnaire, network
+lookup or cross-project log. Check the initial view and follow
 the action through to its result against [the existing gates](anti-slop.md).
 For a searchable reference or a booking flow, see [Web tasks](implementation.md#web-tasks).
 
