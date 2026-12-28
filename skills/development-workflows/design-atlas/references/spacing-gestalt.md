@@ -144,7 +144,7 @@ Only after all four steps hold should you reach for colour, surface depth, or [c
 - [craft-polish.md](craft-polish.md): sole owner of selective feedback, overlay, mixed-script reading, streaming, and surface micro-polish — entered only after **Spacing-First Triage** confirms spacing structure is sound.
 - [information-hierarchy.md](information-hierarchy.md): owns **Surface Tier** (`canvas` → `card` → `inset`, where `inset` tonal separation is used only when whitespace alone cannot carry grouping), **Focal Budget**, **Metric Context**, and **Explanation Chain**, while this file remains the sole owner of the **4px Spacing Scale**, **Gestalt Spacing Hierarchy**, and **Spacing-First Triage**.
 - [sidebar-architecture.md](sidebar-architecture.md): owns four-zone **Workbench Sidebar Anatomy**, sparse-sidebar spacing step-ups, **Badge-Count Decoupling**, and translucent sidebar layering, building on this file's **4px Spacing Scale** and **Gestalt Spacing Hierarchy**.
-- [design-md-format.md](design-md-format.md) and [design-modules.md](design-modules.md): own `DESIGN.md` format rules, `theme:*` material invariance, and the 1+5 Companion Module system.
+- [design-md-format.md](design-md-format.md) and [design-modules.md](design-modules.md) own `DESIGN.md` format rules, `theme:*` material invariance, and the 1+8 Companion Module system.
 
 ### Sources & evidence limits
 

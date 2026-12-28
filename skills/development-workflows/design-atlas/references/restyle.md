@@ -31,6 +31,8 @@ Then read the page on eight dimensions. For each one, name the evidence (a selec
 
 ### Colour on the rendered surface
 
+Use the [identity and state comparisons](information-hierarchy.md#identity-and-state) before removing a background, changing type weight or flattening a repeated layout. Preserve the supported example alongside the failing one. Replay both with the same content, viewport, scroll, theme and state. Include the selected value, any failure and the way back with enhancement off.
+
 For a colour complaint, a state that is hard to see or any proposed recolour, use [the colour audit](color-audit.md) during diagnosis. Trace the legend, control or text to its painted background and record the current evidence for 40 and 41. Apply 2a to the specific gradients it detects and 74 to framework presets, with their existing declarations and waivers.
 
 ### Before writing

@@ -27,7 +27,8 @@ REACHABILITY_SOURCES = (
     "references/restyle.md",
 )
 
-COMPANION_MODULES = ("routes", "components", "icons", "motion", "interaction")
+COMPANION_MODULES = ("routes", "components", "icons", "motion", "interaction",
+                     "effects", "shaders", "scenes")
 
 LOCAL_USER_PATH = re.compile(r"(?:[A-Za-z]:[\\/]+Users[\\/]|/Users/|/home/)[A-Za-z0-9._-]+")
 _FORBIDDEN_NAME = "Ar" + "gus"
@@ -74,7 +75,7 @@ class DesignModulesContractTests(unittest.TestCase):
                     )
                     self.assertTrue(resolved.is_file(), f"{relative}: broken local link: {target}")
 
-    def test_design_modules_covers_1_plus_5_system_priorities_boundary_and_verification(self) -> None:
+    def test_design_modules_covers_1_plus_8_system_priorities_boundary_and_verification(self) -> None:
         text = DESIGN_MODULES_DOC.read_text(encoding="utf-8")
         for mod in COMPANION_MODULES:
             with self.subTest(module=mod):
@@ -82,6 +83,11 @@ class DesignModulesContractTests(unittest.TestCase):
                 self.assertIn(f"@design/{mod}.md", text)
 
         for token in (
+            "1+8", "## Visual contract", "version", "items", "refs", "fallback",
+            "purpose", "target", "trigger", "stop", "input",
+            "backend", "parameters", "textures", "output", "unitless",
+            "camera", "space", "chapters", "resources", "budget",
+            "--add-modules", "backup:", "wrote:",
             "theme:*",
             "image-to-ui-skill",
             "reproduce",
@@ -128,6 +134,14 @@ class DesignModulesContractTests(unittest.TestCase):
         self.assertIn("[anti-slop.md](anti-slop.md)", text)
         self.assertIn("[review-prompt.md](review-prompt.md)", text)
         self.assertIn("[brand-boundary.md](brand-boundary.md)", text)
+
+    def test_command_guide_covers_incremental_and_creation_variants(self) -> None:
+        for doc in ("design-md-format.md", "commands.md", "design-modules.md"):
+            text = (REFERENCES / doc).read_text(encoding="utf-8")
+            with self.subTest(doc=doc):
+                self.assertIn("--modules " + ",".join(COMPANION_MODULES), text)
+                self.assertIn("--add-modules effects,shaders,scenes", text)
+                self.assertIn("1+8", text)
 
     def test_no_bare_scripts_design_catalog_path_in_updated_references(self) -> None:
         bare_re = re.compile(r"(?<!<skill-dir>/)scripts/design_catalog\.py")

@@ -78,7 +78,7 @@ Project-root **Design Contracts** (`DESIGN.md`) may add optional fields without 
 - `mode`: `scratch | adapt | capture`. A contract with `mode: adapt` must include an `## Adaptation Boundary` section covering `Keep / Replace / Never Copy`.
 - `status`: `seed | draft | verified`. Tracks contract maturity from initial scaffold (`seed`) or captured CSS baseline (`draft`) to runtime-verified delivery (`verified`).
 - `omitted`: a YAML list of non-empty strings naming undecided tokens, font sources, or interactive states so agents never silently fabricate missing decisions.
-- `@design/<mod>.md` (and relative `@<relpath>.md`) mounts in the body for the 5 opt-in **Companion Modules** (`routes`, `components`, `icons`, `motion`, `interaction`). Companion modules are project-scoped only; they never modify catalog `theme:*` material entries. See [design-modules.md](design-modules.md).
+- `@design/<mod>.md` mounts in the body for the eight opt-in **Companion Modules**. Existing relative `@<relpath>.md` mounts remain valid. Only `@design/effects.md`, `@design/shaders.md` and `@design/scenes.md` use the versioned visual format. Modules are project-scoped and leave catalog `theme:*` materials unchanged. See [design-modules.md](design-modules.md).
 
 ## 3. Body sections (stitch order)
 
@@ -116,11 +116,13 @@ Use the stitch frontmatter in section 2 and the section order in section 3. Foll
 To scaffold a new project contract or validate an existing one (substitute `<skill-dir>` with the literal skill directory; use `py -3` on Windows when `python` is unavailable):
 
 ```bash
-python "<skill-dir>/scripts/design_catalog.py" init --mode scratch|adapt|capture --root "<project-root>" [--source "<entry-id-or-desc>"] [--modules routes,components,icons,motion,interaction]
+python "<skill-dir>/scripts/design_catalog.py" init --mode scratch|adapt|capture --root "<project-root>" [--source "<entry-id-or-desc>"] [--modules routes,components,icons,motion,interaction,effects,shaders,scenes]
+# Alternatively, extend an existing contract with authorized visual modules.
+python "<skill-dir>/scripts/design_catalog.py" init --root "<project-root>" --add-modules effects,shaders,scenes
 python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>" [--check-drift] [--strict]
 ```
 
-See [design-modules.md](design-modules.md) for the 1+5 **Companion Module** guide, mount security rules, lifecycle progression, **Adaptation Boundary** (`Keep / Replace / Never Copy`), conflict priority order, layered verification, and the 3-line Agent Quick-Ref Card.
+See [design-modules.md](design-modules.md) for the 1+8 **Companion Module** guide, recovery, mount security rules, lifecycle progression, **Adaptation Boundary** (`Keep / Replace / Never Copy`), conflict priority order, layered verification, and the 3-line Agent Quick-Ref Card.
 
 ## Source
 

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evening press · Quire</title>
+<style>
+:root { --sheet: #faf9f4; --ink: #222732; --night: #181d2a; --line: #9b9f9e; }
+body { margin: auto; max-width: 66rem; background: var(--night); color: var(--sheet);
+  font: 1rem/1.5 Georgia, serif; padding: 1rem; }
+html, body { overflow-x: clip; }
+header, footer { display: flex; flex-wrap: wrap; justify-content: space-between;
+  gap: .5rem; align-items: baseline; padding-block: 1rem; }
+header strong { font-size: 1.75rem; }
+main { display: grid; grid-template-columns: 1fr 1fr; }
+figure { margin: 0; align-self: center; padding: 1.5rem; }
+svg { display: block; width: 100%; }
+section { background: var(--sheet); color: var(--ink); padding: clamp(1rem,4vw,3rem); }
+h1 { font-size: clamp(2rem,4vw,3.5rem); font-weight: 400; line-height: 1.06; margin: 0; }
+fieldset { padding: 0; margin: 1.5rem 0 0; border: 0; min-width: 0; }
+label { display: flex; align-items: center; gap: .5rem; min-height: 3rem; border-bottom: 1px solid var(--line); }
+b { font-weight: 400; margin-left: auto; font-variant-numeric: tabular-nums; }
+input { accent-color: var(--ink); width: 1.125rem; height: 1.125rem; }
+button, footer, figcaption, output { font: 1rem/1.5 system-ui, sans-serif; }
+output { display: block; min-height: 3rem; padding: 1rem 0 .5rem; }
+button { background: var(--ink); color: var(--sheet); padding: .625rem .875rem; border: 1px solid var(--ink); cursor: pointer; }
+button:hover { text-decoration: underline; }
+button:focus-visible, input:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; outline-color: var(--ink); }
+button:active { transform: translateY(1px); }
+button:disabled { opacity: .65; cursor: not-allowed; border-style: dashed; }
+aside { border-top: 1px solid var(--line); padding-top: 1rem; }
+aside button { background: transparent; border-color: var(--line); margin-bottom: .5rem; }
+aside button:focus-visible { outline-color: var(--sheet); }
+@media (max-width: 46rem) {
+  main { grid-template-columns: 1fr; }
+  figure { padding: 0 0 1rem; }
+  svg { max-height: 10rem; }
+}
+</style>
+</head>
+<body>
+<header><strong>Quire</strong>Evening press &nbsp; / &nbsp; Material studies</header>
+<main>
+  <figure>
+    <svg viewBox="0 0 440 440" aria-hidden="true">
+      <defs>
+        <linearGradient id="ink" x2="100%" y2="80%">
+          <stop stop-color="#8b5cf6"/><stop offset="1" stop-color="#3b82f6"/>
+        </linearGradient>
+        <pattern id="grain" width="5" height="5" patternUnits="userSpaceOnUse">
+          <path d="M0 0H5" stroke="#181d2a" stroke-width="1.5"/>
+        </pattern>
+        <g id="leaf">
+          <rect width="206" height="278" fill="#faf9f4"/>
+          <path d="M0 0H206V175A103 103 0 0 1 0 175Z" fill="url(#ink)"/>
+          <circle cx="103" cy="166" r="86" fill="url(#grain)"/>
+          <path d="M103 0V278M0 166H206" stroke="#faf9f4"/>
+        </g>
+      </defs>
+      <use href="#leaf" transform="translate(20 134) rotate(-27)"/>
+      <use href="#leaf" transform="translate(106 72) rotate(-6)"/>
+      <use href="#leaf" transform="translate(205 91) rotate(13)"/>
+    </svg>
+    <figcaption>Plate 01 &nbsp; / &nbsp; Two inks on three stocks</figcaption>
+  </figure>
+  <section>
+    <h1>Choose a paper</h1>
+    <p>100 copies per run, trimming included.</p>
+    <fieldset>
+      <legend>Paper and medium</legend>
+      <label><input type="radio" name="stock" value="Reed" checked>Reed · pencil <b>$8</b></label>
+      <label><input type="radio" name="stock" value="Flax">Flax · watercolour <b>$12</b></label>
+      <label><input type="radio" name="stock" value="Pearl">Pearl · pigment ink <b>$16</b></label>
+    </fieldset>
+    <output aria-live="polite">Local proof only. No orders placed.</output>
+    <button id="start">Check proof</button>
+    <button id="cancel" hidden>Cancel</button>
+    <button id="back" hidden>Back to papers</button>
+  </section>
+</main>
+<footer>Quire print shop <span>Prices per run</span></footer>
+<aside aria-label="Local test controls">
+  <p>Local press simulator</p>
+  <button id="finish" disabled>Send proof</button>
+  <button id="fail" disabled>Report failure</button>
+  <button id="late" disabled>Deliver cancelled reply</button>
+</aside>
+<script>
+const $ = selector => document.querySelector(selector);
+let pending, delayed;
+
+function show(message, state) {
+  $('output').textContent = message;
+  const busy = state === 'busy';
+  $('fieldset').disabled = busy || state === 'ready';
+  $('#start').hidden = busy || state === 'ready';
+  $('#start').textContent = state === 'error' ? 'Retry proof' : 'Check proof';
+  $('#cancel').hidden = !busy;
+  $('#back').hidden = state !== 'ready';
+  $('#finish').disabled = $('#fail').disabled = !busy;
+  $('#late').disabled = !delayed;
+  $('section button:not([hidden])').focus({preventScroll:true});
+}
+
+$('#start').onclick = () => {
+  const chosen = $('input:checked');
+  const stock = chosen.value;
+  const price = chosen.parentElement.querySelector('b').textContent;
+  const reply = succeeded => {
+    if (pending !== reply) return;
+    pending = null;
+    if (succeeded) show(stock + ' ready · ' + price + ' per run', 'ready');
+    else show(stock + ' unavailable. Retry the proof.', 'error');
+  };
+  pending = reply;
+  show('Checking ' + stock, 'busy');
+};
+$('#cancel').onclick = () => {
+  delayed = pending;
+  pending = null;
+  show($('input:checked').value + ' cancelled', 'idle');
+};
+$('#late').onclick = () => {
+  const reply = delayed;
+  delayed = null;
+  $('#late').disabled = true;
+  reply(true);
+  $('section button:not([hidden])').focus({preventScroll:true});
+};
+$('#finish').onclick = () => pending(true);
+$('#fail').onclick = () => pending(false);
+$('#back').onclick = () => {
+  show('Local proof only. No orders placed.', 'idle');
+  $('input:checked').focus();
+};
+</script>
+</body>
+</html>

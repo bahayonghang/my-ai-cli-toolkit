@@ -85,8 +85,8 @@ The project-root `DESIGN.md` acting as the single source of truth for visual tok
 _Avoid_: style notes, prompt snippet, spec dump
 
 **Companion Module**:
-An opt-in, project-scoped sub-specification stored under `design/<domain>.md` and mounted from the root **Design Contract** via `@design/<domain>.md` for one of the five in-scope domains (`routes`, `components`, `icons`, `motion`, `interaction`), never embedded into catalog `theme:*` entries or used for 3D scene modeling.
-_Avoid_: sub-template, partial, 3D scene module
+An opt-in, project-scoped sub-specification mounted from the root **Design Contract** via `@design/<domain>.md`. The original domains (`routes`, `components`, `icons`, `motion`, `interaction`) retain their formats. Three visual domains (`effects`, `shaders`, `scenes`) add versioned records for authorized project integration under [ADR-0015](docs/adr/0015-standalone-artwork-and-visual-modules.md). Companion Modules never redefine catalog `theme:*` entries.
+_Avoid_: sub-template, partial, scene template
 
 **Adaptation Boundary**:
 The structured `Keep / Replace / Never Copy` table inside an `adapt`-mode **Design Contract** that separates borrowed visual structure and mechanics from product copy, business logic, and brand-protected assets.

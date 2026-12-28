@@ -4,6 +4,28 @@ Use this on-demand reference when designing, building, restyling, or auditing B-
 
 > All CLI examples below use `<skill-dir>` as a placeholder for the literal skill directory announced when `design-atlas` loads. On Windows, substitute `py -3` if `python` is unavailable.
 
+## Identity and state
+
+For a new Build, compare the first task with another page in the same product before choosing a composition. For a Problem, Audit or Restyle, start with the supplied record and reproduce its task. Use the relevant rows below with the [existing gates](anti-slop.md#3-gate-table). The numbers continue the second set of visual observations. They carry no grade or waiver of their own.
+
+| Observation and owner | Keep when supported | If the task suffers, change the smallest part and check again |
+| --- | --- | --- |
+| 13 Regional emphasis · DA10, F4, 44b | Each section can have a clear title. One exhibit can own the view’s saturation. A reading page may need no button. | If three banners compete with the selected item, quiet the secondary two. Locate the intended first action at zero scroll. |
+| 14 Weight · 38iii, DA14, DA11 | Reserve bold type for the heading or a short warning. Use size to lead with a figure. | When all labels shout, lower the supporting weight and compare the title, figure and unit using the actual fallback face. |
+| 15 Supporting text · 40, 41, DA2 | Keep a quieter note that remains readable at the brightest frame on both themes. Distinguish disabled controls from errors. | Sample the painted surface. Below 4.5∶1 for normal text, protect the copy or adjust its ink and measure again. |
+| 16 Comparable numbers · DA11, DA14 | Preserve units, period, baseline and interpretation. Use tabular figures on a common edge. | Try a minus sign, long value and decimal. Align units or wrap labels independently. Mark an unknown baseline and request the record. |
+| 17 Gradient and light · 2a, 2b, 29, DA10 | Match the actual stops to a declared brand stripe. Check the existing gate and focus at peak and off. | Remove the unrelated blue-violet glow from every row. Recheck the primary target with effects off. |
+| 18 Icon backgrounds · 3, DA10 | A backing can preserve silhouette against a changing picture or identify a documented category with a label. | Remove redundant coloured squares beside identical row actions. Compare recognition and contrast without them, even within a single icon family. |
+| 19 Repeated containers · 4, DA9 | Retain a quiet inset or a child with its own task and boundary. | Drop one redundant border and use spacing to tie each caption to the right object. Check focus remains visible. |
+| 20 Shadow · Surface Tier, 29 for glow | Keep depth that identifies the active popover or pressed control. | Reduce thick overlapping row shadows. Check the lower row and open overlay still separate at zoom. |
+| 21 State · 39a, 40, DA2, DA10, DA15 | With hue removed and motion stopped, text or shape still distinguishes selected, running, failed, cancelled and next action. | Name the state beside the control, restore retry and test focus. Cancel A, start B, deliver A late, then finish B. Check only B can change the result or announcement. A clean scan cannot settle this. |
+| 22 First action · 6b, 8, 44b, 58, 85, 3 | Keep repeated stock grids for comparable choices. Look up and book can reuse the same material. | When both open on the same pitch, lead the first with search and the second with available dates. Try each route and return. |
+| 23 Task fit · 8, 44b, DA5 | A gallery can spend space on a close material study. | Give frequent order lookup an immediately searchable list. Compare time to reach the chosen record and where Back lands. |
+| 24 Provenance · 46a, 70, 47c, 84, DA11, 19 | Retain totals reproduced from dated rows and actions whose outcome you observed. | Remove a claim contradicted by supplied evidence when authorized. With only an image, mark source and behaviour unknown. Wording alone cannot establish fabrication or authorship. |
+| 25 Across pages · 1, 37, 48, 26a/b, DA14, DA15, 11 | Preserve a common type fallback and the same outcome for the same action across distinct layouts. | Compare the same record, focus, state and result on both pages. Repair a lost selection or dead link before matching colours. |
+
+Record the location, input and observed result in the [implementation checks](implementation.md). Say what warrants keeping the supported example, what the error costs, and how to retest it. If changing the host logic falls outside permission, report the failing sequence and stop there.
+
 ## Workbench decisions
 
 Start with the operator's [first decision](routing.md#first-screen) and the records that can answer it. Keep the contract, scope and existing BI scene. For a new view explain which facts must be adjacent and what a different reading order would cost.

@@ -9,7 +9,7 @@ structural, opaque and translucent worst-case alpha contrast
 format (`ambiguous-hex-alpha`), spacing-grid/hierarchy, non-blocking typography
 structure (`typography-fixed-line-height`, `typography-scale-inversion`,
 `typography-body-floor`), and CSS token-drift checks, and renders in-memory
-init contracts (scratch / adapt / capture) with 1+5 companion module stubs.
+init contracts (scratch / adapt / capture) with 1+8 companion module stubs.
 Never writes project files directly.
 """
 
@@ -29,9 +29,10 @@ if str(SCRIPTS_DIR) not in sys.path:
 import palette as colourway  # noqa: E402
 import color_roles  # noqa: E402
 
-COMPANION_MODULES = ("routes", "components", "icons", "motion", "interaction")
+VISUAL_MODULES = ("effects", "shaders", "scenes")
+COMPANION_MODULES = ("routes", "components", "icons", "motion", "interaction", *VISUAL_MODULES)
 OUT_OF_SCOPE_3D_MODULES = frozenset(
-    {"3d", "scene", "scenes", "shader", "shaders", "lighting", "webgl", "three", "threejs"}
+    {"3d", "scene", "shader", "lighting", "webgl", "three", "threejs"}
 )
 VALID_STATUSES = ("seed", "draft", "verified")
 INIT_MODES = ("scratch", "adapt", "capture")
@@ -3191,7 +3192,7 @@ def format_validate_text(result: dict) -> str:
 
 
 # ---------------------------------------------------------------------------
-# DESIGN.md init scaffolding, CSS token capture, and 1+5 companion module stubs
+# DESIGN.md init scaffolding, CSS token capture, and 1+8 companion module stubs
 # ---------------------------------------------------------------------------
 
 _VALID_TOKEN_KEY_RE = re.compile(r"^[a-zA-Z0-9_-]+$")
@@ -3326,6 +3327,9 @@ COMPANION_MODULE_SUMMARIES: dict[str, str] = {
     "icons": "Icon stroke/size scale, baseline alignment, and accessible label rules",
     "motion": "Duration/easing tokens, GPU-composited properties, and reduced-motion fallbacks",
     "interaction": "Focus rings, keyboard navigation, async feedback thresholds, and error recovery",
+    "effects": "Effect purpose, target, input, trigger, stop conditions and accessible fallback",
+    "shaders": "Rendering backend, parameters, texture provenance, colour output and failure handling",
+    "scenes": "Space, camera, ordered chapters, resources, budget and alternate reading path",
 }
 
 
@@ -3366,18 +3370,20 @@ def validate_init_mode(mode: str) -> str:
     return norm
 
 
-def parse_modules_arg(raw: str | None) -> tuple[str, ...]:
-    """Parse and validate comma-separated Companion Module names (1+5 whitelist)."""
+def parse_modules_arg(raw: str | None, *, incremental: bool = False) -> tuple[str, ...]:
+    """Parse the eight supported Companion Module names in first-use order."""
     if raw is None:
         return ()
-    allowed_str = ", ".join(COMPANION_MODULES)
+    allowed = VISUAL_MODULES if incremental else COMPANION_MODULES
+    option = "--add-modules" if incremental else "--modules"
+    allowed_str = ", ".join(allowed)
     result: list[str] = []
     seen: set[str] = set()
     for part in raw.split(","):
         token = part.strip()
         if not token:
             raise ValueError(
-                f"empty module name in --modules {raw!r}; "
+                f"empty module name in {option} {raw!r}; "
                 f"allowed Companion Modules: {allowed_str}"
             )
         low = token.lower()
@@ -3387,15 +3393,54 @@ def parse_modules_arg(raw: str | None) -> tuple[str, ...]:
                 f"templates are out of scope for design-atlas; "
                 f"allowed Companion Modules: {allowed_str}"
             )
-        if low not in COMPANION_MODULES:
+        if low not in allowed:
             raise ValueError(
-                f"unknown companion module {token!r}; "
+                f"unknown companion module {token!r} for {option}; "
                 f"allowed Companion Modules: {allowed_str}"
             )
         if low not in seen:
             seen.add(low)
             result.append(low)
     return tuple(result)
+
+
+def _companion_mount(mod: str) -> str:
+    return f"- @design/{mod}.md — {COMPANION_MODULE_SUMMARIES[mod]}"
+
+
+def append_visual_mounts(original: bytes, modules: tuple[str, ...]) -> bytes:
+    """Preserve all original bytes, including BOM, line endings and trailing spaces."""
+    text = original.decode("utf-8")
+    if not text.lstrip("\ufeff").strip() or "\0" in text:
+        raise ValueError("expected a nonempty UTF-8 DESIGN.md")
+    _, body, _ = split_frontmatter(text)
+    visible = mask_html_comments(mask_markdown_code(body))
+    if "<!--" in visible:
+        raise ValueError("close the HTML comment in DESIGN.md before adding mounts")
+    # Reject case and path aliases even on a host where they resolve to the same file.
+    wanted = {f"design/{name}.md": name for name in modules}
+    mounted = set()
+    for match in re.finditer(MODULE_MOUNT_RE.pattern, visible, re.M | re.I):
+        raw = match.group(1)
+        path = Path(raw.replace("\\", "/")).as_posix().casefold()
+        if path in wanted:
+            if path != raw or path in mounted:
+                raise ValueError(f"ambiguous mount @{raw} in DESIGN.md, expected a single @{path}")
+            mounted.add(path)
+    missing = [name for path, name in wanted.items() if path not in mounted]
+    if not missing:
+        return original
+    heading = "## Visual modules"
+    headings = re.findall(r"^##? .+$", visible, re.M)
+    prefix = "" if headings and headings[-1] == heading else f"{heading}\n\n"
+    additions = prefix + "\n".join(_companion_mount(name) for name in missing) + "\n"
+    newline = re.search(r"\r\n?|\n", text)
+    separator = newline.group() if newline else "\n"
+    suffix = ("\n" if text.endswith(("\r", "\n")) else "\n\n") + additions
+    updated = mask_html_comments(mask_markdown_code(body + suffix))
+    if not updated.endswith(additions):
+        raise ValueError("cannot append visible mounts inside an unfinished Markdown block")
+    return original + suffix.replace("\n", separator).encode("utf-8")
 
 
 def _format_captured_color(resolved: str) -> str | None:
@@ -3709,7 +3754,60 @@ def _optional_spacing_refs(
     return f"`{target}` (4px target)"
 
 
-def _render_companion_stub(mod: str, project_name: str) -> str:
+VISUAL_VERSION = 1
+VISUAL_EXAMPLES = {
+    "effects": {
+        "id": "focus",
+        "purpose": "Identify the active chapter control without relying on colour",
+        "target": "chapter navigator",
+        "trigger": "focus-visible",
+        "stop": "blur, unmount or document hidden",
+        "input": "keyboard",
+        "fallback": "Keep the native outline and visible chapter title at all times",
+    },
+    "shaders": {
+        "id": "edge",
+        "backend": "WebGL 2",
+        "parameters": [{"name": "width", "type": "number", "value": 2, "unit": "px"}],
+        "textures": [{"source": "generated", "parameters": [
+            {"name": "seed", "type": "integer", "value": 7, "unit": "unitless"}
+        ]}],
+        "output": "Convert linear RGB to sRGB once at the canvas boundary",
+        "fallback": "Skip the edge pass on compile failure or context loss and keep the CSS outline",
+    },
+    "scenes": {
+        "id": "tour",
+        "space": "Right-handed, one metre per world unit, Y up",
+        "camera": "Perspective, 45 degrees, frame the current chapter",
+        "chapters": ["overview", "detail"],
+        "resources": [{"source": "generated", "parameters": [
+            {"name": "segments", "type": "integer", "value": 12, "unit": "count"}
+        ]}],
+        "budget": [{"name": "frame", "type": "number", "value": 16.7, "unit": "ms"}],
+        "fallback": "Read the overview and detail as HTML sections with previous and next links",
+    },
+}
+
+
+def render_visual_stub(mod: str, project_name: str, created: tuple[str, ...]) -> str:
+    """Link examples only when all three targets belong to this creation plan."""
+    refs = []
+    if all(name in created for name in VISUAL_MODULES):
+        target = {"effects": "shaders", "shaders": "scenes", "scenes": "effects"}[mod]
+        refs.append({"module": target, "id": VISUAL_EXAMPLES[target]["id"]})
+    item = {**VISUAL_EXAMPLES[mod], "refs": refs}
+    payload = {"version": VISUAL_VERSION, "module": mod, "items": [item]}
+    return _normalize_md(
+        f"# {mod.title()} — {project_name}\n\n"
+        f"{COMPANION_MODULE_SUMMARIES[mod]}. Replace the example with project decisions.\n\n"
+        "Use `../DESIGN.md` tokens. Where mounted, follow `icons.md` for glyphs, "
+        "`motion.md` for timing and reduced motion, and `interaction.md` for input behaviour.\n\n"
+        "## Visual contract\n\n"
+        f"```json\n{json.dumps(payload, indent=2, ensure_ascii=False)}\n```\n"
+    )
+
+
+def _render_companion_stub(mod: str, project_name: str, created: tuple[str, ...]) -> str:
     if mod == "routes":
         body = (
             f"# Routes & Layout Shells — {project_name}\n\n"
@@ -3784,7 +3882,7 @@ def _render_companion_stub(mod: str, project_name: str) -> str:
             "- Animate only GPU-composited properties (`transform`, `opacity`); never animate `width`, `height`, `top`, or `left`.\n"
             "- Honor `@media (prefers-reduced-motion: reduce)` by reducing motion durations to `0ms` or instant opacity cross-fades under `100ms`.\n"
         )
-    else:  # interaction
+    elif mod == "interaction":
         body = (
             f"# Interaction & Accessibility Contract — {project_name}\n\n"
             "Domain scope: keyboard navigation, focus visibility, async feedback thresholds, and error recovery.\n"
@@ -3798,6 +3896,8 @@ def _render_companion_stub(mod: str, project_name: str) -> str:
             "- Keep form errors inline beside the invalid field with concrete recovery copy; never rely on color alone without text or icon.\n"
             "- Preserve user input on recoverable failures and provide a single-click retry control.\n"
         )
+    else:
+        return render_visual_stub(mod, project_name, created)
     return _normalize_md(body)
 
 
@@ -4063,7 +4163,7 @@ def render_init_contract(
     if norm_modules:
         body_lines.extend(["", "## Companion Modules", ""])
         for mod in norm_modules:
-            body_lines.append(f"- @design/{mod}.md — {COMPANION_MODULE_SUMMARIES[mod]}")
+            body_lines.append(_companion_mount(mod))
 
     body_lines.extend(
         [
@@ -4120,5 +4220,5 @@ def render_init_contract(
     )
 
     design_md = _normalize_md("\n".join(fm_lines) + "\n" + "\n".join(body_lines))
-    module_stubs = {mod: _render_companion_stub(mod, clean_name) for mod in norm_modules}
+    module_stubs = {mod: _render_companion_stub(mod, clean_name, norm_modules) for mod in norm_modules}
     return design_md, module_stubs, notes
