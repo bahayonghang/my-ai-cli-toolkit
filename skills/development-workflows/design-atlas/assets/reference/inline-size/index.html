@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>行内代码的字号与基线</title>
+<link rel="stylesheet" href="proof.css">
+<script src="proof.js" defer></script>
+<main>
+  <h1>同为 16px，代码显得更大？</h1>
+  <p>先看字形，再决定要不要调。正文保持 16px，每次只改一项。</p>
+  <section aria-label="混排校样">
+    <div class="row"><strong>混排校样</strong><span id="mode">同字号</span></div>
+    <p id="proof"><span>第 <span id="number">27</span> 份<span id="han">校</span>样已送达。请对照 <span id="pair" lang="en"><span id="body"><i aria-hidden="true"></i>xgyp</span> <code>x_Il1_O0_rn_m_gyp<i aria-hidden="true"></i></code></span>，逐字核对后再归档。</span></p>
+    <div id="measurements" aria-live="polite"></div>
+    <div id="face" role="status"></div>
+    <noscript>当前为静态校样。启用本地脚本后可对照和复位。</noscript>
+  </section>
+  <form>
+    <div class="control">
+      <label for="size">行内字号</label>
+      <input type="range" id="size" min="14" max="18" value="16">
+      <output for="size" id="sizeValue">16 px</output>
+    </div>
+    <div class="control">
+      <label for="shift">代码基线</label>
+      <input type="range" id="shift" min="-2" max="2" value="0">
+      <output for="shift" id="shiftValue">0 px</output>
+    </div>
+    <div class="row">
+      <label><input id="missing" type="checkbox"> 模拟缺失</label>
+      <div class="row">
+        <button type="button" id="copy">复制代码</button>
+        <button type="reset">复位</button>
+      </div>
+    </div>
+    <div role="status" aria-label="复制结果" id="result"></div>
+  </form>
+  <p>在开发者工具中逐段核对实际字体与字重。放大到 200%，辨认 Il1、O0、rn 和 m，检查 gyp 下缘。仅有比例差异时，可保留原样。</p>
+</main>
+</html>

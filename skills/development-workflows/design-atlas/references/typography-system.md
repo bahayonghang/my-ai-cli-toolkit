@@ -154,6 +154,16 @@ Compare the baseline of Latin digits, Han text and the unit after fallback and f
 - **Glyph legibility checks**: Before committing a body or code face, inspect ambiguous glyph groups (`Il1`, `O0`, `rn` vs `m`), check moderate-to-generous x-height, and test against real mixed Latin/CJK/numeric copy rather than Lorem Ipsum.
 - **Pairing anti-collision**: Pair roles with clear structural contrast (e.g., editorial serif display + clean sans body, or one superfamily separated by size/optical/weight contrast); never pair two near-identical neo-grotesques.
 
+### Inline code size and baseline
+
+When code looks larger at the same 16px, check the actual faces first. In the [offline proof](../assets/reference/inline-size/index.html), compare the Latin x-height, the ink of the Han character `校` and the digits against the same body. The em square sets the scale. Each glyph occupies a different part of it. A Latin x-height cannot stand in for Han ink. The baseline aligns the runs while the line box reserves vertical space, including room for descenders like `gyp`.
+
+Diagnose read-only. Compare the actual component with its Design Contract. Keep the text, body size, weight, language, family and width fixed within each trial.
+
+1. Inspect Rendered Fonts for the Han, digit, Latin and code runs separately. Record computed sizes and weights, the faces actually used, line count and total line-box height. Unknown face or weight? Label the gap. A declared stack, a successful load or matching widths cannot identify the rendered face.
+2. Use Tab and an arrow key to try one local code size step. Compare the orange baseline marks on the same line. Test a baseline shift separately, only for a visible offset. Check the next line after each change. Simulate a missing target face, then copy the code, reset and repeat at 200% and a narrow width. Compare every copied character, `Il1`, `O0`, `rn` versus `m` and the bottom of `gyp`. See the [browser observations and fallback](../reports/213.md).
+3. Report clipping, collisions, changed copy or a broken contract with the failing state. If the line clips, first check its available height and overflow. A different optical proportion alone is a preference. Keep a legible pairing unless the user asks to tune it. A local adjustment of inline code has no universal ratio. For movement during font replacement, evaluate the fallback face's `size-adjust` and vertical metrics separately under the budget below.
+
 ### Web Font Performance Budget (`<= 200 KB`)
 
 - **Strict transfer budget**: Total actual transferred font bytes on initial page load MUST be **`<= 200 KB`** (`1 KB = 1024 B`, i.e. `<= 204,800` bytes compliant; **`> 200 KB` exceeds budget**). Account per page language subset separately so unused locale subsets (e.g., lazy CJK `unicode-range` chunks not downloaded on an English route) are not charged against the initial transfer.
