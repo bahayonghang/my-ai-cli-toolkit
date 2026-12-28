@@ -2,14 +2,11 @@
 
 import json
 from pathlib import Path
-import subprocess
-import sys
 from tempfile import TemporaryDirectory
 import unittest
 import xml.etree.ElementTree as ET
 
-
-CLI = Path(__file__).resolve().parents[1] / "scripts/design_catalog.py"
+from _effect_cli import effects
 
 
 class PointerArtwork(unittest.TestCase):
@@ -17,20 +14,14 @@ class PointerArtwork(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             parent = Path(tmp).resolve()
 
-            def effects(*args):
-                return subprocess.check_output(
-                    [sys.executable, "-I", CLI, "effects", *args],
-                    encoding="utf-8", cwd=parent,
-                )
-
             for prompt, effect in (("鼠标拖尾", "add-shader-cursor-trail"),
                                    ("图片变形", "shaders-cursor-ripples")):
                 with self.subTest(prompt=prompt):
-                    rows = json.loads(effects("search", prompt, "--format", "json"))["items"]
+                    rows = json.loads(effects(parent, "search", prompt, "--format", "json"))["items"]
                     self.assertEqual([r["id"] for r in rows], [effect])
                     self.assertTrue(rows[0]["starter_available"])
                     out = parent / (prompt + " 独立作品")
-                    receipt = effects("scaffold", effect, "--out", out.name)
+                    receipt = effects(parent, "scaffold", effect, "--out", out.name)
                     meta = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
                     self.assertEqual(meta["id"], effect)
                     self.assertIn(rows[0]["source"], meta["source"])

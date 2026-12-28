@@ -1,14 +1,11 @@
 """Offline exhibition works can each travel without the other output or a runtime."""
 import json
 from pathlib import Path
-import subprocess
-import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
-
-CLI = Path(__file__).resolve().parents[1] / "scripts/design_catalog.py"
+from _effect_cli import effects
 
 
 class Exhibition(unittest.TestCase):
@@ -24,14 +21,10 @@ class Exhibition(unittest.TestCase):
 
     def start(self, search, kind, label):
         with tempfile.TemporaryDirectory() as cwd:
-            def run(*args):
-                return subprocess.check_output([sys.executable, "-I", CLI, "effects", *args],
-                                               cwd=cwd, encoding="utf-8")
-
-            row, = json.loads(run("search", search, "--format", "json"))["items"]
+            row, = json.loads(effects(cwd, "search", search, "--format", "json"))["items"]
             self.assertEqual(row["id"], kind)
             self.assertTrue(row["starter_available"])
-            self.assertIn("index.html", run("scaffold", kind, "--out", "展览 01"))
+            self.assertIn("index.html", effects(cwd, "scaffold", kind, "--out", "展览 01"))
             folder = Path(cwd) / "展览 01"
             manifest = json.loads((folder / "manifest.json").read_text("utf-8"))
             self.assertEqual(manifest["libraries"], [])

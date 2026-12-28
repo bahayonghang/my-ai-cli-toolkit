@@ -1,28 +1,20 @@
 """#242 · Distinguish an offline lookup from an independently usable work."""
 import json
 from pathlib import Path
-import subprocess
-import sys
 import tempfile
 import unittest
 
-
-CLI = Path(__file__).resolve().parents[1] / "scripts/design_catalog.py"
+from _effect_cli import effects
 
 
 class LocalAgent(unittest.TestCase):
     def test_diagnose_then_build_interruptible_edge_feedback(self):
         with tempfile.TemporaryDirectory() as root:
-            def effects(*args):
-                return subprocess.check_output(
-                    [sys.executable, "-I", CLI, "effects", *args], cwd=root, encoding="utf-8"
-                )
-
-            review = json.loads(effects("search", "取消后还亮", "--format", "json"))["items"]
+            review = json.loads(effects(root, "search", "取消后还亮", "--format", "json"))["items"]
             self.assertEqual([row["id"] for row in review], ["ai-lights"])
             self.assertIn("取消", review[0]["fallback"])
             self.assertEqual(list(Path(root).iterdir()), [])
-            receipt = effects("scaffold", review[0]["id"], "--out", "潮位 01")
+            receipt = effects(root, "scaffold", review[0]["id"], "--out", "潮位 01")
             self.assertTrue(review[0]["starter_available"])
             work = Path(root) / "潮位 01"
             self.assertEqual(list(Path(root).iterdir()), [work])
