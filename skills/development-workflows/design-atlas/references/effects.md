@@ -24,6 +24,8 @@ Start from the copied source, tailor it to the brief and verify the actual resul
 
 For `shader-dev` and `liquid-metal`, use [the shader guide](effects/shaders.md) to inspect coordinates or glyph coverage, export a frame and verify recovery.
 
+For `add-shader-cursor-trail` or `shaders-cursor-ripples`, [test the linked print](effects/pointer.md) through pointer movement, keyboard navigation, touch and device loss.
+
 For `threejs-shaders` or `threejs-postprocessing`, [compare the same harbour lamp](effects/beacon.md) with each layer off and on, then verify the edited scene and its fallback.
 
 Maintainers can [register local files](effect-starters.md). A missing runtime library must be reported separately, with a working static alternative.
