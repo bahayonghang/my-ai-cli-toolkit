@@ -253,7 +253,7 @@ def run(page, project, shots, mode):
     assert not errors, errors
     evidence["loaded"] = loaded
     evidence["missing"] = sorted(missing)
-    (shots / "measurements.json").write_text(json.dumps(evidence, ensure_ascii=False, indent=2), encoding="utf-8")
+    (shots / "measurements.json").write_bytes(json.dumps(evidence, ensure_ascii=False, indent=2).encode("utf-8"))
 
 
 @contextmanager

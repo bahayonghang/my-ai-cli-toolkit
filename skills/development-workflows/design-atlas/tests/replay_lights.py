@@ -64,7 +64,7 @@ def edit(work, filename, old, new):
     path = work / filename
     text = path.read_text("utf-8")
     assert text.count(old) == 1
-    path.write_text(text.replace(old, new), encoding="utf-8")
+    path.write_bytes(text.replace(old, new).encode("utf-8"))
 
 
 def finish(starter):
@@ -77,7 +77,7 @@ def finish(starter):
     # Turn the filled columns into the narrower stems of a tide gauge.
     edit(work, "tide.css", "inset: auto 0 0;", "inset: auto 32% 0;")
     settings.update(accent="#ffbe76", pulseMs=540, insetPercent=32)
-    path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_bytes((json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     return work
 
 
@@ -85,7 +85,7 @@ def counterexample(work):
     # A boolean busy check accepts an old packet during B. The loop never rests.
     bad = Path(shutil.copytree(work, OUT / "wrong"))
     edit(bad, "tide.js", "packet.id !== current?.id", "!current")
-    with (bad / "tide.js").open("a", encoding="utf-8") as script:
+    with (bad / "tide.js").open("a", encoding="utf-8", newline="\n") as script:
         script.write("\nedge.animate([{opacity:0}, {opacity:1}], {duration:800, iterations:Infinity});\n")
     return bad
 
@@ -362,7 +362,7 @@ def main():
         static.get_by_role("link").click()
         assert "已取消" in static.locator("main").inner_text() and not static.locator("button").count()
         browser.close()
-    (OUT / "proof.json").write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
+    (OUT / "proof.json").write_bytes(json.dumps(records, ensure_ascii=False, indent=2).encode("utf-8"))
     print("Edge", records["edge"], "passed. Evidence in", OUT.name)
 
 
