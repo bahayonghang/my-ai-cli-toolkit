@@ -107,6 +107,8 @@ Preserve the existing design and component system, select only applicable polish
 
 ## 命令
 
+已有产品接入视觉作品前，按[四种授权与撤销](references/effects/integration.md)核对写入范围。查看[夜航灯实测](reports/243.md)，复查三模块引用、无增强入口、加载失败和原生窗口边界。
+
 从仓库根目录可用 `python skills/development-workflows/design-atlas/scripts/design_catalog.py effects --help` 查看查询与创作示例。安装后用[实际加载路径](references/commands.md)。要在已有父目录创建独立作品，用 `effects scaffold algorithmic-art --out "作品 01"`。生成后打开 `index.html`，调节参数并导出 SVG。起步文件与成品分别验收，见[起步约定](references/effects.md#start-a-work)和[离线重放](reports/230.md)。
 
 ```bash

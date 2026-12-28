@@ -1,0 +1,42 @@
+{
+  "effects": {
+    "id": "lamplight",
+    "purpose": "Place the catalogue plate at dusk. Reveal construction details only on request.",
+    "target": "BW-02 plate and reading dialog",
+    "trigger": "One still on entry. Open the journey on 翻阅图记.",
+    "stop": "Close the dialog, leave the page, request static mode or reduce motion.",
+    "input": "Decorative sky ignores input. Tab and tap reach the chapter links and 返回展品.",
+    "fallback": "Keep the original lamp plate, visit list and four notes. No scene required for saving.",
+    "refs": [{"module": "shaders", "id": "vesper"}, {"module": "scenes", "id": "watch"}]
+  },
+  "shaders": {
+    "id": "vesper",
+    "backend": "WebGL 2, shader-dev/work.js fragment, embedded still",
+    "output": "Display-referred sRGB to the canvas once. No second gamma conversion.",
+    "parameters": [
+      {"name": "time", "type": "integer", "value": 2000, "unit": "ms"},
+      {"name": "amount", "type": "integer", "value": 72, "unit": "unitless"}
+    ],
+    "textures": [],
+    "fallback": "Retain the CSS sky under the plate when the frame or shader fails.",
+    "refs": []
+  },
+  "scenes": {
+    "id": "watch",
+    "space": "One harbour lamp. Right-handed, Y up, on the same table throughout.",
+    "camera": "34 degree perspective. Interpolate chapter poses from manifest.json using native scroll.",
+    "chapters": ["dusk", "tide", "wick", "dawn"],
+    "resources": [
+      {"path": "works/watch/lamp.js", "source": "Design Atlas original harbour lamp #238, MIT"},
+      {"path": "works/watch/beacon.js", "source": "Design Atlas renderer #238, MIT"},
+      {"path": "works/watch/manifest.json", "source": "Night Watch #239 chapter poses, MIT"},
+      {"path": "works/watch/still.svg", "source": "Night Watch front elevation, MIT"}
+    ],
+    "budget": [
+      {"name": "concurrent-scene-iframes", "type": "integer", "value": 1, "unit": "count"},
+      {"name": "initial-scene-files", "type": "integer", "value": 2100000, "unit": "bytes"}
+    ],
+    "fallback": "Use the still and chapter links without Three.js. If the frame fails, read four host notes and return.",
+    "refs": []
+  }
+}

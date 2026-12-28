@@ -1,0 +1,10 @@
+iframe { border: 0; width: 100%; display: block }
+#plate iframe {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+#plate iframe.painted { opacity: 1 }
+dialog iframe { height: min(80dvh, 100dvh - 68px) }

@@ -44,6 +44,8 @@ Maintainers can [register local files](effect-starters.md). A missing runtime li
 
 For mixed requests name each affected file group and keep all others read-only. A request for a separate illustration plus a page review never licenses insertion. If it matters and remains unclear, clarify which output the user wants before writing.
 
+For an existing product, [separate the four permissions, check the contract and undo the integration](effects/integration.md). Distinguish WebView content from the native window.
+
 An authorized logo animated on a web page stays here even if video export is expressly excluded. Audio and video production go elsewhere. Draw technical relationships from supplied facts, flag assumptions and leave paper image prompts and statistical plots to their own workflows. Interactive browser scenes are in scope. General modelling, games and offline cinematic rendering are outside. For native UI follow [cross-stack motion guidance](motion-libraries.md). Do not transplant a WebGL effect.
 
 ## Icon choice

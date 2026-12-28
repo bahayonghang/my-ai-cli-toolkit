@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夜航灯 ｜ 晚潮 · 港边器物志</title>
+<link rel="stylesheet" href="paper.css">
+</head>
+<body>
+<header>
+  <strong>晚潮</strong>
+  <span>港边器物志</span>
+  <button id="visit"><svg aria-hidden="true"><use href="marks.svg#list"/></svg>参观单</button>
+</header>
+<main>
+  <article id="record" data-id="BW-02">
+    <figure>
+      <div id="plate">
+        <img src="lamp.svg" alt="弧形铜提梁，琥珀色的灯芯与带有细白波纹的青釉陶座。">
+      </div>
+      <figcaption>图版 02　 入夜时分 <i lang="en">Night Watch</i></figcaption>
+    </figure>
+    <section>
+      <p class="serial">照明器具　 /　 BW-02</p>
+      <h1>夜航灯</h1>
+      <p>从码头提到船头，弯月一样的提梁留出一掌的距离。隔着一道道玻璃棱，灯芯的光铺开了。</p>
+      <dl>
+        <dt>用材</dt><dd>黄铜、玻璃、青釉陶</dd>
+        <dt>展位</dt><dd>西廊 · 2 号展柜</dd>
+      </dl>
+      <div class="actions">
+        <button id="save"><svg aria-hidden="true"><use href="marks.svg#mark"/></svg><span>加入参观单</span></button>
+        <button id="read">翻阅图记</button>
+      </div>
+    </section>
+  </article>
+  <section id="list" hidden>
+    <h1 tabindex="-1">参观单</h1>
+    <p role="status"></p>
+    <button id="back"><svg aria-hidden="true"><use href="marks.svg#back"/></svg>返回展品</button>
+    <button id="remove">移出参观单</button>
+  </section>
+</main>
+<dialog aria-label="夜航灯图记">
+  <form method="dialog"><button autofocus>返回展品</button></form>
+  <section id="notes">
+    <h2>夜航灯图记</h2>
+    <p>远望　提梁的两颗铆钉扣住灯盖。</p>
+    <p>潮纹　金线在青釉的浪尖起落。</p>
+    <p>灯芯　四根铜杆围住玻璃灯罩。</p>
+    <p>收灯　铜盖上有一圈竖直的刻纹。</p>
+  </section>
+</dialog>
+<footer>港边器物志　 /　 灯火篇 <span>展览样本 · 参观单仅在本标签页保存</span></footer>
+<script src="visit.js"></script>
+</body>
+</html>

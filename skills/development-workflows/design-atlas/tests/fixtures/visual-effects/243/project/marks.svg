@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="list" viewBox="0 0 24 24"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></symbol>
+  <symbol id="mark" viewBox="0 0 24 24"><path d="M5 21V3h14v18l-7-5z"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H3l8-8m-8 8 8 8"/></symbol>
+</svg>
