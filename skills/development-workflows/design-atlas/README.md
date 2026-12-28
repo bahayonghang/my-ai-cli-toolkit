@@ -29,10 +29,11 @@ For product UI, start with the [problem index](references/problem-index.md). Dia
 
 ## 安装
 
-在本仓库根目录把 skill 链接到当前项目：
+从本仓库根目录运行以下命令之一，安装后开新会话。
 
 ```bash
-just install-projects
+just install-projects --skill design-atlas
+python scripts/install_projects.py --project <目标项目> --skill design-atlas
 ```
 
 或从 GitHub 安装：
@@ -47,9 +48,9 @@ npx skills add https://github.com/bahayonghang/my-ai-cli-toolkit --skill design-
 
 只问原因也属于界面诊断，例如鼠标移到子菜单时误关、开关保存失败或取消后对话仍更新。先看要交付什么。给演示文稿换风格不调用 Atlas，排查演示编辑器里的菜单可以调用。
 
-如果宿主的技能清单只显示名字和路径，模型在选择前看不到技能描述。本仓库已在项目指令中采用[可选路由规则](references/project-routing.md)。其他项目可将该段加入已有的常驻指令，再开新会话。它只在 Atlas 可用时生效。安装命令不会修改项目指令或全局配置。已展示完整描述的宿主可先用默认安装复测。见[隔离会话对照](reports/205-models.md#入口选择复测)。
+本地安装器在 `.agents/skills/` 和已有的 `.codex/skills/` 下用 `app-ui-interactions-not-slides/design-atlas/SKILL.md` 标明范围。即使 Codex 隐藏描述，也能在选技能前看到这段路径。技能名仍是 `design-atlas`。不需要项目 `AGENTS.md`，安装器也不会改全局配置。见[无项目指令的真模型复测](reports/205-models.md#无项目指令的安装复测)。
 
-For hosts that list only names, the optional [project rule](references/project-routing.md) makes the product UI boundary visible before a skill is selected. Use the same rule for all tasks. Keep presentation styling separate from debugging an editor's own controls.
+已有平铺链接原地复用，其他宿主的专用目录仍平铺。第三方 `npx skills add` 有自己的安装布局。只扫描一层目录的宿主请使用平铺安装。如果清单连路径也隐藏，模型仍可能漏选或误选。需要确定调用时可点名 `design-atlas`。[项目路由示例](references/project-routing.md) 供有常驻指令的团队选用。
 
 ## 示例请求
 

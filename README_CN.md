@@ -51,6 +51,8 @@ python scripts/install_projects.py --project <other-repo> --skill git-commit
 
 命令用 `python`，不要用 `python3`。无参数的 `just install-projects` 先选 skills，回车后再选 Agents（默认只勾选当前项目里已经存在的 agent 根）。选择器会显示项目的绝对路径。
 
+安装 [Design Atlas](skills/development-workflows/design-atlas/README.md) 可运行 `python scripts/install_projects.py --project <目标项目> --skill design-atlas`，再开新会话。安装器在 `.agents/skills/` 和已检测到的 `.codex/skills/` 下新建 `app-ui-interactions-not-slides/design-atlas/` 链接。Codex 隐藏描述时，路径仍能说明适用范围。已有的平铺链接会原地复用，项目指令与全局配置保持不变。
+
 
 ### 本地校验时再克隆
 

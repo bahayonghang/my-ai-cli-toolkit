@@ -45,12 +45,6 @@ class EntryContractTests(unittest.TestCase):
         self.assertIn("design-atlas", rule)
         self.assertIn("read-only", rule)
         self.assertRegex(rule, r"(?i)\b(?:skip|exclude|do not)[^.]*slides")
-        # The toolkit uses the same rule it ships. A standalone installation
-        # has no dependency on a parent project's instructions.
-        if ROOT.parent.name == "development-workflows" and ROOT.parent.parent.name == "skills":
-            repo = ROOT.parent.parent.parent
-            if (repo / "scripts/install_projects.py").is_file():
-                self.assertIn(rule.strip(), (repo / "AGENTS.md").read_text(encoding="utf-8"))
         cases = json.loads((ROOT / "evals/trigger_cases.json").read_text(encoding="utf-8"))
         for bucket in ("should_trigger", "should_not_trigger", "near_neighbor"):
             for item in cases[bucket]:
