@@ -88,6 +88,33 @@ test('30b CLI catches Kubai React and Lucide in one toolbar, like Heroicons and 
   }
 });
 
+test('30b follows literal Web imports through comments between tokens', () => {
+  for (const source of [
+    'import { Search } from /* icons */ "lucide-react"',
+    'import { Search } /* icons */ from // toolbar\n "lucide-react"',
+    'import /* bundler */ (/* icons */ "lucide-react")',
+  ]) {
+    const result = withProject({ 'Toolbar.tsx': `import { Folder } from "kubai-icons-react"; ${source}` }, check);
+    assert.equal(hits(result, '30b', ['REFLEX']).length, 1, source);
+    assert.equal(result.code, 1);
+  }
+});
+
+test('30b distinguishes type-only bindings from values even with commented specifiers', () => {
+  for (const [bindings, expected] of [
+    ['/* example */ type LucideIcon', 0],
+    ['type /* shape, size */ Icon, // ref\n type LucideIcon', 0],
+    ['type LucideIcon, /* } */ Search as Magnifier', 1],
+    ['"Search" as 搜索', 1],
+  ]) {
+    const result = withProject({ 'App.tsx': `
+      import { Folder } from "kubai-icons-react";
+      import { ${bindings} } from "lucide-react";
+    ` }, check);
+    assert.equal(hits(result, '30b').length, expected, bindings);
+  }
+});
+
 test('30b groups Web entry points, ignoring comments, examples, prose and near names', () => {
   const source = `
     import { Folder } from "kubai-icons-react";
@@ -112,6 +139,26 @@ test('30b groups Web entry points, ignoring comments, examples, prose and near n
   }
 });
 
+test('30b reads code scripts and ignores script data blocks and unused inline text', () => {
+  for (const [attrs, expected] of [
+    ['type="text/plain"', 0],
+    ['type="application/json"', 0],
+    ['type="text/plain" src="https://cdn.jsdelivr.net/npm/kubai-icons-react"', 0],
+    ['src="bundle.js"', 0],
+    ['type="module"', 1],
+    ['type="text/javascript"', 1],
+    ['type=text/javascript', 1],
+    ['type="module" src="https://cdn.jsdelivr.net/npm/kubai-icons-react"', 1],
+    ['type=module src=https://cdn.jsdelivr.net/npm/kubai-icons-react', 1],
+    ['type=module title="example src=bundle.js"', 1],
+  ]) {
+    const code = attrs.includes('javascript') ? 'import("kubai-icons-react")' : 'import { Folder } from "kubai-icons-react"';
+    const body = `<script ${attrs}>${code}</script><i data-lucide="eye"></i>`;
+    const result = withProject({ 'index.html': page({ body }) }, check);
+    assert.equal(hits(result, '30b').length, expected, attrs);
+  }
+});
+
 test('30b recognizes other Kubai Web adapters, the custom element and CDN assets', () => {
   for (const [name, src] of [
     ['App.vue', '<script setup>import { Folder } from "kubai-icons-vue/line"; import { Search } from "lucide-vue-next"</script>'],
@@ -131,6 +178,7 @@ test('30b recognizes other Kubai Web adapters, the custom element and CDN assets
 test('30b skips native Rust and Native Shell TSX, including in a mixed checkout', () => {
   const native = {
     'src/main.rs': 'use kubai_icons::Icon;',
+    'src/Panel.tsx': 'import { View } from /* platform */ "nsh";',
     'src/View.tsx': 'import { View } from "nsh"; import { TrashIcon } from "kubai-icons-nsh/line";',
     'src/Menu.tsx': 'import { Button } from "nsh/base"; export const Menu = () => <Button>🚢</Button>;',
   };

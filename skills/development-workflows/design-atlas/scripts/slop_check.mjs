@@ -362,16 +362,45 @@ const JS_EXPR_KW = new Set(['return', 'yield', 'await', 'case', 'default', 'else
 const CLASS_FNS = new Set(['cn', 'clsx', 'classNames', 'classnames', 'twMerge', 'twJoin', 'cva', 'cx', 'tv']);
 
 // Match a direct literal or a static binding list followed by a literal source.
-function moduleReference(tail) {
-  const literal = /^(?:\(\s*)?["']([^"'\s]+)["']/.exec(tail);
-  if (literal) return literal[1];
-  const ref = /^(?:[\w$]+|(?:[\w$]+\s*,\s*)?(?:\{[^}]*\}|\*(?:\s+as\s+[\w$]+)?))\s*from\s*["']([^"'\s]+)["']/.exec(tail);
-  if (!ref) return null;
-  if (tail[0] === '{') {
-    const names = tail.slice(1, tail.indexOf('}')).split(',');
-    if (names.every((name) => !name.trim() || /^type\s+/.test(name.trim()))) return null;
+function moduleReference(src, i, gap) {
+  i = gap(i);
+  const literal = (start) => /^(["'])([^"'\s]+)\1/.exec(src.slice(start))?.[2];
+  if (src[i] === '(') return literal(gap(i + 1));
+  if (src[i] === '"' || src[i] === "'") return literal(i);
+
+  // Advance over comments at token boundaries. A comma or } inside a
+  // comment must not change which names are runtime bindings.
+  const name = () => {
+    const value = /^(?:[\p{ID_Continue}$]+|"[^"\r\n]*"|'[^'\r\n]*')/u.exec(src.slice(i))?.[0];
+    if (value) i = gap(i + value.length);
+    return value;
+  };
+  const from = () => name() === 'from' ? literal(i) : null;
+  const primary = name();
+  if (primary && src[i] !== ',') return from();
+  if (primary) i = gap(i + 1);
+  if (src[i] === '*') {
+    i = gap(i + 1);
+    if (src.startsWith('as', i) && (name() !== 'as' || !name())) return null;
+    return from();
   }
-  return ref[1];
+  if (src[i] !== '{') return null;
+  let runtime = Boolean(primary);
+  i = gap(i + 1);
+  while (i < src.length && src[i] !== '}') {
+    const first = name();
+    if (!first) return null;
+    const second = name();
+    const typeOnly = first === 'type' && second && second !== 'as';
+    if (!typeOnly) runtime = true;
+    const alias = typeOnly ? name() : second;
+    if (alias && (alias !== 'as' || !name())) return null;
+    if (src[i] === '}') break;
+    if (src[i] !== ',') return null;
+    i = gap(i + 1);
+  }
+  i = gap(i + 1);
+  return runtime ? from() : null;
 }
 
 function jsxPseudo(src) {
@@ -459,7 +488,7 @@ function jsxPseudo(src) {
         // Only collect literal module references at code sites. The lexer skips
         // comments, strings and JSX prose. Ignore type-only imports.
         if ((w === 'import' || w === 'require' || w === 'export') && src[i - 1] !== '.') {
-          const ref = moduleReference(src.slice(gap(j)));
+          const ref = moduleReference(src, j, gap);
           if (ref) modules.push(ref);
         }
         if (!inClass && CLASS_FNS.has(w) && src[i - 1] !== '.' && src[ws(j)] === '(') calls.push(i);
@@ -593,6 +622,19 @@ function scriptSites(src, kind) {
   return sites;
 }
 
+const SCRIPT_TYPE = /^(?:module|(?:text|application)\/(?:x-)?(?:javascript|ecmascript|typescript|jsx|tsx|babel))$/i;
+function codeScript(attrs) {
+  // Unquoted MIME types and URLs can contain slashes. Skip quoted examples.
+  let src = null;
+  for (const match of attrs.matchAll(/([^\s=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) {
+    const key = match[1].toLowerCase();
+    const value = (match[2] ?? match[3] ?? match[4] ?? '').trim();
+    if (key === 'src') src = value;
+    if (key === 'type' && value && !SCRIPT_TYPE.test(value)) return null;
+  }
+  return { src };
+}
+
 function parseDoc(file, raw) {
   const ext = extname(file).toLowerCase();
   if (ext === '.jsx' || ext === '.tsx') {
@@ -610,10 +652,16 @@ function parseDoc(file, raw) {
   const kind = ext === '.html' ? 'html' : ext.slice(1);
   const doc = parseHtml(file, templateMask(raw, kind), kind);
   const front = kind === 'astro' ? FRONTMATTER.exec(raw)?.[0] || '' : '';
-  const script = raw.includes('<!--')
-    ? Array.from(raw.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi), (match) => match[1]).join('\n')
-    : doc.scripts;
-  doc.modules = jsxPseudo(front + '\n' + script).modules;
+  doc.modules = front ? jsxPseudo(front).modules : [];
+  // parseHtml masks comments and script bodies without moving tag offsets.
+  // Inspect each inline script separately and ignore data blocks.
+  for (const [index, tag] of doc.tags.entries()) {
+    if (tag.name !== 'script' || tag.close) continue;
+    const script = codeScript(tag.attrs);
+    if (!script || script.src !== null) continue;
+    const end = doc.tags[index + 1];
+    if (end?.close && end.name === 'script') doc.modules.push(...jsxPseudo(raw.slice(tag.end, end.pos)).modules);
+  }
   doc.raw = raw;
   doc.virtuals = kind === 'html' ? [] : classCalls(raw, scriptSites(raw, kind));
   return doc;
@@ -1970,11 +2018,15 @@ function iconFamilies(ctx) {
     refs.push(...doc.modules);
     for (const t of [...doc.tags, ...doc.comps]) {
       if (t.close) continue;
+      if (t.name === 'script') {
+        refs.push(codeScript(t.attrs)?.src);
+        continue;
+      }
       if (t.name === 'kubai-icon') refs.push('kubai-icons');
       if (hasAttr(t.attrs, 'data-lucide')) refs.push('lucide');
       if (hasAttr(t.attrs, 'data-feather')) refs.push('feather-icons');
       marks.push(getAttr(t.attrs, 'class'));
-      if (['script', 'img', 'link', 'use'].includes(t.name)) {
+      if (['img', 'link', 'use'].includes(t.name)) {
         refs.push(getAttr(t.attrs, 'src') || getAttr(t.attrs, 'href'));
       }
     }
