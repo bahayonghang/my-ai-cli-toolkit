@@ -169,7 +169,8 @@
       "scripts\\palette.py",
       "scripts\\seed_palette.py",
       "scripts\\system_references.py",
-      "scripts\\upstream_versions.py"
+      "scripts\\upstream_versions.py",
+      "scripts\\visual_modules.py"
     ],
     "evals": [
       "evals\\evals.json",
@@ -219,6 +220,7 @@
       "reports\\229.md",
       "reports\\230.md",
       "reports\\231.md",
+      "reports\\232.md",
       "reports\\237.md",
       "reports\\244.md",
       "reports\\245.md",

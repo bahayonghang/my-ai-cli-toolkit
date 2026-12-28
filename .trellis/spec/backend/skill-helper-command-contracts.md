@@ -735,7 +735,7 @@ python "<skill-dir>/scripts/design_catalog.py" init \
 
 python "<skill-dir>/scripts/design_catalog.py" validate \
   [--design <DESIGN.md> | --root "<project-root>"] \
-  [--check-color-roles] [--check-drift] [--strict] [--format text|json]
+  [--check-color-roles] [--check-drift] [--check-visual-modules] [--strict] [--format text|json]
 
 node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   [--design <DESIGN.md>] [--scope page|component|app] [--json]
@@ -759,6 +759,14 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   an existing same-cause diagnostic or weakening structural failures.
   `--check-drift` independently compares CSS tokens. Neither command
   can confirm painted colours, interaction states or mode overrides.
+- Only `validate --check-visual-modules` (#232) reports `visual_modules`.
+  Read only canonical visual mounts in the main contract and report scope,
+  checked module and record counts, zero coverage and field diagnostics.
+  Resolve references by module and ID without following cycles. Validate
+  declarations and safe paths without fetching sources, reading asset bytes
+  or executing generators. Empty `items` warns, `--strict` escalates it.
+  Invalid records, unsafe paths and unresolved targets fail in both modes.
+  See [the repair example](../../../skills/development-workflows/design-atlas/references/design-modules.md#check-and-repair-a-visual-reference).
 - **Shared read-only CSS token scanner & `signals` invariance**:
   `design_catalog.py` exposes `scan_css_tokens(root)` (reusing `token_blocks`,
   `dark_token_blocks`, `strip_css_comments`, and `resolve_var`) so `signals`,
@@ -780,7 +788,10 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   - `--add-modules` accepts only the three visual names and an optional
     `--root`. Require a nonempty, valid UTF-8 main document. Keep previous
     bytes and files, append only missing visible mounts and create only
-    missing files. Back up a changed main file with a microsecond suffix.
+    missing files. Addition preflight and appending use the same visible
+    visual mounts as `--check-visual-modules`, excluding code examples.
+    Check paths during addition and leave record validation opt-in.
+    Back up a changed main file with a microsecond suffix.
     Repeating an unchanged request creates no backup. Reject ambiguous
     paths, links and backup collisions before writing. Roll back partial
     writes on I/O failure.
@@ -944,6 +955,8 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   symlinks), `mode: adapt` boundary checks, unrounded WCAG 2.x contrast,
   CSS light/dark drift scanning, `--strict` escalation, `--format json`, and
   all 205 offline catalog entries passing `validate` with exit `0`.
+- `tests/test_visual_modules.py` covers #231 examples, creation, additions,
+  parser and path failures, typed references, strict and read-only checks.
 - `tests/test_design_init.py`: `scratch` / `adapt` / `capture` modes, 1+8
   companion stubs, idempotent incremental mounts, conflict and partial-write
   recovery, anti-dump capture caps, `reproduce` and `3d` exit-`2` rejections,
