@@ -44,7 +44,9 @@ Use the following command only after the user authorizes these specific addition
 python "<skill-dir>/scripts/design_catalog.py" init --root "<project-root>" --add-modules effects,shaders,scenes
 ```
 
-Start with a nonempty UTF-8 `DESIGN.md`. Repair structural errors and missing files for actual mounts first. For visual mounts, additions and `validate --check-visual-modules` both ignore code examples, including four-space indents and HTML code blocks. Legacy `validate` alone can still interpret an indented example as a mount.
+Start with a nonempty UTF-8 `DESIGN.md`. An addition keeps the actual spelling of a single legacy file such as `design.md`, including in the backup name. Multiple case variants are ambiguous. Use a single comma-separated list for either `--modules` or `--add-modules`. Repeating the option exits 2.
+
+Repair structural errors and missing files for actual mounts first. For visual mounts, additions and `validate --check-visual-modules` both ignore code examples, including four-space indents and HTML code blocks. Legacy `validate` alone can still interpret an indented example as a mount.
 
 Both lists accept comma-separated names in first-use order and ignore repeated names. Only the three visual names are valid for additions. Omit `--mode`, `--name`, `--source`, `--modules` and `--force`. The command appends missing mounts, keeps the original bytes, preserves existing module files and creates missing files. Repeating an unchanged request writes nothing. Run the visual check separately to inspect the records in reused files. Review the examples and replace them with project decisions before implementation. Preserve the existing icon system in `icons`, transition timing in `motion` and keyboard behaviour in `interaction`.
 
@@ -103,7 +105,8 @@ The check reads only project declarations for these records. Keep module and res
 
 - Every mounted target must exist on disk and resolve strictly inside `<project-root>`.
 - Absolute paths (e.g. `/etc/passwd`, `C:/...`), parent traversal (`..`), and symlinks resolving outside `<project-root>` fail with `ERROR` (exit `1`).
-- Existing custom mounts remain valid under those rules. `init` never accepts arbitrary paths as module names. It checks target types, aliases, links and backup collisions before writing and rolls back completed steps on ordinary write failure. Run with exclusive access to the project files. Recovery after a process kill or power loss may require the backups.
+- Existing custom mounts remain valid under those rules. `init` never accepts arbitrary paths as module names. It checks types, aliases, links and backup collisions before writing. Publishing requires same-directory hard links. If unsupported, the command fails with exit 2.
+- Pause other writers during `init`. Each file is staged and checked separately. On ordinary write failure the command rolls back completed steps. If a different writer has taken over a file, compare it against any retained backup before recovery. A process kill or power loss may also require manual recovery.
 
 ## 3. Unified 5-Level Conflict Priority Order (统一 5 级冲突取舍顺序)
 

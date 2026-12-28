@@ -108,11 +108,13 @@ import json
 import math
 import os
 import re
+import secrets
 import stat
 import sys
 from contextlib import ExitStack
 from datetime import datetime
 from pathlib import Path
+from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 if __name__ == "__main__":
@@ -2296,7 +2298,7 @@ def _init_targets(root: Path, modules: tuple[str, ...], incremental: bool) -> di
                     and part != root and part.resolve() == Path("/private") / part.name):
                 continue
             raise ValueError(f"--root must not traverse a link: {root}")
-    main = _init_entry(root, "DESIGN.md", allow_case=not incremental)
+    main = _init_entry(root, "DESIGN.md", allow_case=True)
     if incremental and not main:
         raise ValueError("--add-modules requires an existing DESIGN.md")
     existing = {root / "DESIGN.md": main} if main else {}
@@ -2309,8 +2311,109 @@ def _init_targets(root: Path, modules: tuple[str, ...], incremental: bool) -> di
     return existing
 
 
-def _write_init(outputs: dict[Path, bytes], existing: dict[Path, Path], incremental: bool) -> None:
-    """Reserve backups exclusively and undo completed steps in reverse on I/O errors."""
+def _same_entry(path: Path, info: os.stat_result) -> bool:
+    try:
+        current = path.lstat()
+        return not _is_link(current) and os.path.samestat(info, current)
+    except OSError:
+        return False
+
+
+def _discard_init_file(path: Path, info: os.stat_result) -> None:
+    if _same_entry(path, info):
+        path.unlink()
+
+
+def _discard_init_directory(path: Path, info: os.stat_result) -> None:
+    # A different writer may have claimed the directory in the meantime.
+    if _same_entry(path, info) and not any(path.iterdir()):
+        path.rmdir()
+
+
+class _InitFile(NamedTuple):
+    path: Path
+    info: os.stat_result
+    data: bytes
+
+    def matches(self, path: Path) -> bool:
+        try:
+            return _same_entry(path, self.info) and path.read_bytes() == self.data
+        except OSError:
+            return False
+
+    def publish(self, target: Path, *, replace: bool = False) -> None:
+        if not self.matches(self.path) or self.path.lstat().st_nlink != 1:
+            raise OSError(f"staging file changed: {self.path}")
+        if replace:
+            self.path.replace(target)
+        else:
+            os.link(self.path, target)
+
+
+def _stage_init(target: Path, data: bytes, cleanup: ExitStack) -> _InitFile:
+    stage = target.with_name(f".{target.name}.{secrets.token_hex(12)}.tmp")
+    with stage.open("xb") as stream:
+        info = os.fstat(stream.fileno())
+        cleanup.callback(_discard_init_file, stage, info)
+        if stream.write(data) != len(data):
+            raise OSError(f"short write: {target}")
+        stream.flush()
+        os.fsync(stream.fileno())
+    return _InitFile(stage, info, data)
+
+
+class _InitBackup(NamedTuple):
+    original: _InitFile
+    path: Path
+
+    def replace(self, stage: _InitFile, target: Path) -> None:
+        # Keep the original document readable until the replacement is complete.
+        old = self.original.path
+        if not self.original.matches(old) or old.lstat().st_nlink != 1:
+            raise OSError(f"contract changed during init: {old}")
+        os.link(old, self.path, follow_symlinks=False)
+        try:
+            if not self.original.matches(self.path) or not self.original.matches(old):
+                raise OSError(f"contract changed during init: {old}")
+            if old == target or (target.exists() and old.samefile(target)):
+                stage.publish(target, replace=True)
+            else:
+                # --force normalizes the name on case-sensitive volumes.
+                stage.publish(target)
+                try:
+                    old.unlink()
+                except OSError:
+                    _discard_init_file(target, stage.info)
+                    raise
+        except OSError:
+            if _same_entry(old, self.original.info):
+                _discard_init_file(self.path, self.original.info)
+            raise
+
+    def restore(self, target: Path) -> None:
+        if not self.original.matches(self.path):
+            return
+        old = self.original.path
+        if old == target or (old.exists() and old.samefile(target)):
+            self.path.replace(old)
+        elif not old.exists():
+            os.link(self.path, old)
+            target.unlink()
+            self.path.unlink()
+
+
+def _undo_init(target: Path, written: _InitFile, backup: _InitBackup | None) -> None:
+    # Preserve both the new occupant and the recovery copy on conflict.
+    if written.matches(target):
+        if backup:
+            backup.restore(target)
+        else:
+            target.unlink()
+
+
+def _write_init(outputs: dict[Path, bytes], existing: dict[Path, Path], incremental: bool,
+                snapshots: dict[Path, _InitFile]) -> None:
+    """Publish complete siblings and undo only our own writes on failure."""
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f" if incremental else "%Y%m%d-%H%M%S")
     backups = {}
     for target, original in existing.items():
@@ -2318,40 +2421,38 @@ def _write_init(outputs: dict[Path, bytes], existing: dict[Path, Path], incremen
             name = f"{original.name}.bak-{stamp}"
             if _init_entry(original.parent, name):
                 raise ValueError(f"backup already exists: {original.parent / name}")
-            backups[original] = original.with_name(name)
+            backups[target] = _InitBackup(snapshots[original], original.with_name(name))
 
     with ExitStack() as undo:
-        for original, backup in backups.items():
-            # On POSIX rename alone could overwrite a backup created since preflight.
-            with backup.open("xb"):
-                pass
-            try:
-                original.replace(backup)
-            except OSError:
-                backup.unlink()
-                raise
-            undo.callback(backup.replace, original)
         for target, data in outputs.items():
+            backup = backups.get(target)
+            if incremental and backup:
+                target = backup.original.path
             if not target.parent.exists():
                 target.parent.mkdir()
-                undo.callback(target.parent.rmdir)
-            with target.open("xb") as stream:
-                undo.callback(target.unlink)
-                if stream.write(data) != len(data):
-                    raise OSError(f"short write: {target}")
+                undo.callback(_discard_init_directory, target.parent, target.parent.lstat())
+            if _is_link(target.parent.lstat()):
+                raise OSError(f"unsafe directory: {target.parent}")
+            with ExitStack() as cleanup:
+                stage = _stage_init(target, data, cleanup)
+                if backup:
+                    backup.replace(stage, target)
+                else:
+                    stage.publish(target)
+                undo.callback(_undo_init, target, stage, backup)
         undo.pop_all()
     for backup in backups.values():
-        print(f"backup: {backup}")
+        print(f"backup: {backup.path}")
 
 
 def _plan_additions(root: Path, modules: tuple[str, ...], existing: dict[Path, Path]) -> dict[Path, bytes]:
     import design_doc
 
     main = root / "DESIGN.md"
-    result = design_doc.validate_design_file(main, root=root, adding_visual_modules=True)
+    result = design_doc.validate_design_file(existing[main], root=root, adding_visual_modules=True)
     if result["errors"]:
         raise ValueError(f"invalid DESIGN.md: {result['errors'][0]['message']}")
-    original = main.read_bytes()
+    original = existing[main].read_bytes()
     updated = design_doc.append_visual_mounts(original, modules)
     missing = tuple(mod for mod in modules if root / "design" / f"{mod}.md" not in existing)
     outputs = {
@@ -2395,10 +2496,13 @@ def run_init(args: argparse.Namespace) -> int:
         if incremental and (args.force or any(v is not None for v in (args.modules, args.name, args.source))):
             raise ValueError("--add-modules cannot be combined with --modules, --name, --source or --force")
         mode = None if incremental else design_doc.validate_init_mode(args.mode)
-        modules = design_doc.parse_modules_arg(
-            args.add_modules if incremental else args.modules, incremental=incremental
-        )
+        lists = args.add_modules if incremental else args.modules
+        if lists and len(lists) != 1:
+            raise ValueError("pass one comma-separated list of modules")
+        modules = design_doc.parse_modules_arg(lists[0] if lists else None, incremental=incremental)
         existing = _init_targets(args.root, modules, incremental)
+        snapshots = {path: _InitFile(path, path.lstat(), path.read_bytes()) for path in existing.values()
+                     if args.force or (incremental and path.parent == args.root)}
         if incremental:
             outputs = _plan_additions(args.root, modules, existing)
             notes = [] if outputs else ["requested modules already mounted, no changes"]
@@ -2410,13 +2514,14 @@ def run_init(args: argparse.Namespace) -> int:
             return 3
         else:
             outputs, notes = _plan_creation(args, mode, modules)
-        _write_init(outputs, existing, incremental)
+        _write_init(outputs, existing, incremental, snapshots)
     except (ValueError, OSError, RuntimeError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
     for path in outputs:
         suffix = f" (mode={mode})" if mode and path.name == "DESIGN.md" else ""
-        print(f"wrote: {path}{suffix}")
+        actual = existing.get(path, path) if incremental else path
+        print(f"wrote: {actual}{suffix}")
     for note in notes:
         print(f"note: {note}")
     return 0
@@ -2621,9 +2726,10 @@ Exit 0 for success, 1 for no match, 2 for invalid or ambiguous input.""",
         help="initialization mode: scratch, adapt, or capture",
     )
     action.add_argument(
-        "--add-modules", metavar="LIST",
+        "--add-modules", metavar="LIST", action="append",
         help="extend an existing DESIGN.md with effects,shaders,scenes (comma-separated). "
-             "Only --root may accompany this option. Preserve existing modules and back up a changed main file.",
+             "Pass one list. Only --root may accompany this option. "
+             "Preserve existing modules and back up a changed main file.",
     )
     init_cmd.add_argument("--root", type=Path, default=Path.cwd())
     init_cmd.add_argument("--name", help="design system display name")
@@ -2632,9 +2738,9 @@ Exit 0 for success, 1 for no match, 2 for invalid or ambiguous input.""",
         help="reference catalog ID/slug or free-text description (for adapt mode)",
     )
     init_cmd.add_argument(
-        "--modules",
+        "--modules", action="append",
         help="create comma-separated Companion Modules (routes, components, icons, motion, "
-             "interaction, effects, shaders, scenes)",
+             "interaction, effects, shaders, scenes). Pass one list.",
     )
     init_cmd.add_argument("--force", action="store_true", help="back up and replace targets in creation mode")
 

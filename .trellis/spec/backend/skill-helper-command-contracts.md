@@ -730,7 +730,9 @@ python "<skill-dir>/scripts/design_catalog.py" effects scaffold <id> --out <new-
   targets and clean up a partial write. No downloads, installation, template
   execution, theme selection or host contract change.
 - Success exits 0. No match, ambiguity or unavailable starter exits 1. Invalid
-  usage, unsafe path or write failure exits 2. Target conflict exits 3.
+  usage, a malformed index, an unsafe path or a write failure exits 2.
+  Check the entire index before returning a match or creating a directory.
+  Target conflict exits 3.
   The receipt identifies editable source, preview, required runtime, libraries,
   fallback and next step. Rendering and delivery require separate checks.
 - [Regression](../../../skills/development-workflows/design-atlas/tests/test_delivery_246.py)
@@ -825,9 +827,15 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
     visual mounts as `--check-visual-modules`, excluding code examples.
     Check paths during addition and leave record validation opt-in.
     Back up a changed main file with a microsecond suffix.
-    Repeating an unchanged request creates no backup. Reject ambiguous
-    paths, links and backup collisions before writing. Roll back partial
-    writes on I/O failure.
+    Keep the spelling of a unique case-insensitive main filename.
+    Repeating an unchanged request creates no backup. Accept one list
+    per invocation. Reject repeated list options, ambiguous paths,
+    links and backup collisions before writing. Stage complete files in
+    the same directory, check identity and bytes before publication and
+    use exclusive hard links for new files and backups. Roll back owned
+    writes on I/O failure. Preserve another writer's changes and any
+    needed recovery copy. The caller must still pause other writers.
+    See [creation and conflict tests](../../../skills/development-workflows/design-atlas/tests/test_design_init.py).
   - See [Visual contract v1](../../../skills/development-workflows/design-atlas/references/design-modules.md#visual-contract-v1)
     for the single JSON section, typed references, parameters, resource
     sources and per-module fallback fields. Existing custom mounts keep

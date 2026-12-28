@@ -975,6 +975,129 @@ class IncrementalInitTests(unittest.TestCase):
 
 
 class InitRejectionsAndOverwriteTests(unittest.TestCase):
+    def test_unique_legacy_main_keeps_its_spelling(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            main = root / "design.md"
+            write_utf8(main, "# Notes\n")
+            args = ("init", "--root", tmp, "--add-modules", "effects")
+            result = run_cli(*args)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("@design/effects.md", main.read_text(encoding="utf-8"))
+            backup, = root.glob("*.bak-*")
+            self.assertTrue(backup.name.startswith("design.md.bak-"))
+            self.assertEqual(backup.read_bytes(), b"# Notes\n")
+            before = snapshot(root)
+            self.assertIn("design.md", [p.name for p in root.iterdir()])
+            self.assertEqual(run_cli(*args).returncode, 0)
+            self.assertEqual(snapshot(root), before)
+            if not (root / "DESIGN.md").exists():
+                write_utf8(root / "DESIGN.md", "# Second\n")
+                before = snapshot(root)
+                self.assertEqual(run_cli(*args).returncode, 2)
+                self.assertEqual(snapshot(root), before)
+
+    def test_repeated_module_options_cannot_hide_the_first_list(self) -> None:
+        for option in ("--modules", "--add-modules"):
+            with self.subTest(option=option), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                mode = ("--mode", "scratch") if option == "--modules" else ()
+                if not mode:
+                    write_utf8(root / "DESIGN.md", "# Notes\n")
+                before = snapshot(root)
+                for first in ("3d", "shaders"):
+                    result = run_cli("init", "--root", tmp, *mode, option, first, option, "effects")
+                    self.assertEqual(result.returncode, 2, result.stdout)
+                    self.assertEqual(snapshot(root), before)
+
+    def test_changed_contract_is_not_replaced_by_a_stale_plan(self) -> None:
+        for replace in (False, True):
+            with self.subTest(replace=replace), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                main = root / "DESIGN.md"
+                write_utf8(main, "# Existing\n")
+                render = dd.append_visual_mounts
+
+                def concurrent_edit(original, modules):
+                    planned = render(original, modules)
+                    if replace:
+                        other = root / "editor.md"
+                        other.write_bytes(original)
+                        other.replace(main)
+                    else:
+                        main.write_bytes(b"# Edited elsewhere\n")
+                    return planned
+
+                with patch.object(dd, "append_visual_mounts", concurrent_edit):
+                    result = run_cli("init", "--root", tmp, "--add-modules", "effects")
+                self.assertEqual(result.returncode, 2, result.stdout)
+                self.assertEqual(main.read_bytes(), b"# Existing\n" if replace else b"# Edited elsewhere\n")
+                self.assertEqual(list(root.iterdir()), [main])
+
+    def test_swapped_staging_file_is_neither_published_nor_cleaned_up(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            main = write_utf8(root / "DESIGN.md", "# Original\n")
+            link = os.link
+
+            def exchange(src, dst, **kwargs):
+                link(src, dst, **kwargs)
+                if src == main:
+                    stage, = root.glob(".*.tmp")
+                    other = write_utf8(root / "editor.md", "# Concurrent work\n")
+                    other.replace(stage)
+
+            with patch.object(os, "link", exchange):
+                result = run_cli("init", "--root", tmp, "--add-modules", "scenes")
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(main.read_bytes(), b"# Original\n")
+            foreign, = root.glob(".*.tmp")
+            self.assertEqual(foreign.read_bytes(), b"# Concurrent work\n")
+            self.assertEqual(set(root.iterdir()), {main, foreign})
+
+    def test_exclusive_publish_preserves_a_late_module_conflict(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            main = write_utf8(root / "DESIGN.md", "# Original\n")
+            conflict = root / "design/scenes.md"
+            link = os.link
+
+            def publish(src, dst, **kwargs):
+                if dst == conflict:
+                    conflict.write_bytes(b"my scene")
+                link(src, dst, **kwargs)
+
+            with patch.object(os, "link", publish):
+                result = run_cli("init", "--root", tmp, "--add-modules", "effects,scenes")
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(main.read_bytes(), b"# Original\n")
+            self.assertEqual(conflict.read_bytes(), b"my scene")
+            self.assertEqual(list(conflict.parent.iterdir()), [conflict])
+
+    def test_rollback_keeps_another_writers_replacement(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            main = root / "DESIGN.md"
+            write_utf8(main, "# Existing\n")
+            real_open = Path.open
+
+            def late_failure(path, mode="r", *args, **kwargs):
+                if "x" in mode and "shaders.md" in path.name:
+                    other = root / "editor.md"
+                    other.write_bytes(b"# Concurrent work\n")
+                    other.replace(main)
+                    raise OSError("storage full")
+                return real_open(path, mode, *args, **kwargs)
+
+            with patch.object(Path, "open", late_failure):
+                result = run_cli("init", "--root", tmp, "--mode", "scratch", "--force",
+                                 "--modules", "effects,shaders")
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(main.read_bytes(), b"# Concurrent work\n")
+            backup, = root.glob("*.bak-*")
+            self.assertEqual(backup.read_bytes(), b"# Existing\n")
+            self.assertEqual(set(root.iterdir()), {main, backup})
+
     def test_write_failure_restores_entire_tree(self) -> None:
         for args in (("--add-modules",), ("--mode", "scratch", "--force", "--modules"),
                      ("--mode", "scratch", "--modules")):
@@ -989,13 +1112,14 @@ class InitRejectionsAndOverwriteTests(unittest.TestCase):
 
                 def interrupted_open(path, mode="r", *params, **kwargs):
                     stream = real_open(path, mode, *params, **kwargs)
-                    if path == root / "design/shaders.md" and "x" in mode:
+                    if path.parent == root / "design" and "shaders.md" in path.name and "x" in mode:
                         def interrupted_write(data):
                             self.assertTrue((root / "design/effects.md").is_file())
                             with stream:
                                 stream.write(data[:10])
                             raise OSError("storage full")
-                        return contextlib.nullcontext(SimpleNamespace(write=interrupted_write))
+                        return contextlib.nullcontext(SimpleNamespace(
+                            write=interrupted_write, fileno=stream.fileno))
                     return stream
 
                 with patch.object(Path, "open", interrupted_open):
