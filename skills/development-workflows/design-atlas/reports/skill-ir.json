@@ -115,6 +115,7 @@
       "scripts\\color_roles.py",
       "scripts\\design_catalog.py",
       "scripts\\design_doc.py",
+      "scripts\\font_transfer.py",
       "scripts\\materials.py",
       "scripts\\palette.py",
       "scripts\\seed_palette.py",
@@ -143,6 +144,7 @@
       "reports\\205-models.md",
       "reports\\205-windows.md",
       "reports\\205.md",
+      "reports\\216.md",
       "reports\\creation-handoff.md",
       "reports\\skill-ir.json",
       "reports\\trigger-eval.json"

@@ -164,6 +164,14 @@ Compare the baseline of Latin digits, Han text and the unit after fallback and f
   - Subset cleanly via `unicode-range` by script/locale—never strip required multilingual punctuation, currency symbols, or emphasis weights (bold/italic) needed by the page.
   - Confirm readable reflow and zero clipping at `200%` browser text zoom.
 
+### Font swaps and transfer
+
+Start with the [offline ticket](../assets/reference/font-loading/index.html). Use Tab, arrows and Space to change one factor, then Reset and replay. The font states and coverage choices are simulated with local stacks. The width, lines and button offset come from this browser. Use the [separate HTTP and byte checks](../reports/216.md) for transfer evidence.
+
+- **Observed movement.** Keep the text, container, zoom, locale, scroll and action fixed. Capture rendered faces, token width, line count × line height and the button rectangle on fallback, success and failure. A different shape or width alone does not establish movement. If the button moves, try reserving just the observed lines or matching fallback metrics. Recheck the original hit point, keyboard action and failed load at narrow widths. Remove unused space when the target already stays put. No pixel delta here is a universal limit.
+- **One character.** Compare two cold English loads differing only by 中 in the language control. Match U+4E2D against the selected face, its actual coverage and the network request. Keep the language name and interaction. If a suitable system face already covers the mark, the same character need not download anything. Subset known fixed copy only with permission. For changing content test script ranges, punctuation, currency, real emphasis faces and missing-glyph fallback. Never remove needed text to meet a budget.
+- **Read-only finding.** Give the observed cause, smallest local option, what to preserve and how to repeat. Keep aesthetic preference separate. Report absent rendered-face or transfer evidence as unverified. The existing font signal only suggests an inspection. Without browser access, preserve system fallback and leave the result open. Web observations do not establish native behavior.
+
 ### Commercial Licensing & Clean-Room Boundary
 
 - Confirm an explicit **Webfont (`@font-face` / WOFF2) commercial license** before self-hosting or embedding any proprietary typeface; a desktop license does not grant Web distribution rights (see [brand-boundary.md](brand-boundary.md)).
