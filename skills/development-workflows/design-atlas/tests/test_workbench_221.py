@@ -1,11 +1,9 @@
 """Workbench inputs and public composition path for ticket #221."""
 
 import json
-from pathlib import Path
 import unittest
 
-
-ROOT = Path(__file__).resolve().parents[1]
+from _task_fixtures import ROOT, cases_for
 
 
 def read(path):
@@ -26,14 +24,9 @@ class WorkbenchTests(unittest.TestCase):
         self.assertIn("filtered order", web)
         self.assertIn("#task-checks", web)
 
-    def case(self, name):
-        cases = json.loads(read("evals/evals.json"))["evals"]
-        matches = [c for c in cases if c["expected_output"].startswith(f"[#221:{name}] ")]
-        self.assertEqual(len(matches), 1, name)
-        return matches[0]
-
     def test_two_decisions_start_with_the_same_unselected_press_inventory(self):
-        comparison, trace = self.case("compare"), self.case("trace")
+        cases = cases_for(221)
+        comparison, trace = cases["compare"], cases["trace"]
         self.assertEqual(comparison["files"], trace["files"])
         contract, source = comparison["files"]
         fixture = "tests/fixtures/task-aware/presses"
@@ -56,7 +49,7 @@ class WorkbenchTests(unittest.TestCase):
             self.assertNotIn("F3", case["prompt"])
 
     def test_keep_uses_the_original_directory_without_a_replacement(self):
-        control = self.case("keep")
+        control = cases_for(221)["keep"]
         old = next(c for c in json.loads(read("evals/evals.json"))["evals"] if c["id"] == 48)
         self.assertEqual(control["files"], old["files"])
         for item in control["files"]:

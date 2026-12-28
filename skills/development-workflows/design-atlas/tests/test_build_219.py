@@ -3,16 +3,13 @@
 import csv
 import json
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 
+from _task_fixtures import ROOT, cases_for, snapshot_regular_files, stage
 from test_systems import OFFLINE
-
-
-ROOT = Path(__file__).resolve().parents[1]
 
 
 def read(path):
@@ -21,22 +18,17 @@ def read(path):
 
 class BuildTests(unittest.TestCase):
     def project(self, scenario):
-        cases = json.loads(read("evals/evals.json"))["evals"]
-        matches = [c for c in cases if c["expected_output"].startswith(f"[#219:{scenario}] ")]
-        self.assertEqual(len(matches), 1, scenario)
-        case = matches[0]
+        case = cases_for(219)[scenario]
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         root = Path(temp.name) / "shop"
         root.mkdir()
-        for item in case["files"]:
-            shutil.copyfile(ROOT / item, root / Path(item).name)
+        stage(root, case)
         return root, case["prompt"]
 
     @staticmethod
     def snapshot(root):
-        return {p.relative_to(root).as_posix(): p.read_bytes() if p.is_file() else None
-                for p in root.rglob("*")}
+        return {p.as_posix(): data for p, data in snapshot_regular_files(root).items()}
 
     def catalog(self, root, *args):
         before = self.snapshot(root)

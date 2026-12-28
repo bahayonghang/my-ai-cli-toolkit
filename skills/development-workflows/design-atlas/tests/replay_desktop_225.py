@@ -6,6 +6,7 @@ import shutil
 import sys
 import tempfile
 
+from _task_fixtures import check_initial_view
 from browser_replay import browser_replay, log
 
 
@@ -16,12 +17,11 @@ sys.path.insert(0, str(TESTS.parent / "scripts"))
 
 def start(page, project):
     page.goto((project / "index.html").as_uri())
-    page.evaluate("document.fonts.ready")
+    check_initial_view(page)
     bounds = page.evaluate("""() => ['queues', 'manifest'].map(id => {
       const {x, y, right, bottom} = document.getElementById(id).getBoundingClientRect()
       return [x, y, right, bottom]
     })""")
-    assert page.evaluate("[innerWidth, innerHeight, scrollX, scrollY]") == [1280, 800, 0, 0]
     assert all(0 <= x < r <= 1280 and 0 <= y < b <= 800 for x, y, r, b in bounds), bounds
     assert not page.locator("#panel").is_visible() and not page.locator("#drawer").is_visible()
     return bounds

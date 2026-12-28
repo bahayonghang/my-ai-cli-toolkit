@@ -10,8 +10,24 @@ ROOT = Path(__file__).resolve().parents[1]
 def cases_for(ticket):
     rows = json.loads((ROOT / "evals/evals.json").read_text(encoding="utf-8"))["evals"]
     prefix = f"[#{ticket}:"
-    return {row["expected_output"][len(prefix):].partition("]")[0]: row
-            for row in rows if row["expected_output"].startswith(prefix)}
+    result = {}
+    for row in rows:
+        expected = row["expected_output"]
+        if not expected.startswith(prefix):
+            continue
+        scenario, separator, _ = expected[len(prefix):].partition("] ")
+        if not scenario or not separator or scenario in result:
+            raise ValueError(f"Invalid or repeated scenario #{ticket}: {scenario!r}")
+        result[scenario] = row
+    return result
+
+
+def check_initial_view(page):
+    """Check the configured viewport before an action can scroll a control into view."""
+    page.evaluate("document.fonts.ready")
+    view = page.viewport_size
+    actual = page.evaluate("[innerWidth, innerHeight, scrollX, scrollY]")
+    assert actual == [view["width"], view["height"], 0, 0], actual
 
 
 def stage(project, case):

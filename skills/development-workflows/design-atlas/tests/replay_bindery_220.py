@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 
-from _task_fixtures import snapshot_regular_files as snapshot
+from _task_fixtures import check_initial_view, snapshot_regular_files as snapshot
 from browser_replay import browser_replay, log
 
 
@@ -213,7 +213,7 @@ def run(options):
                 page.on("request", lambda r: requests.append((r.method, r.url)))
                 page.on("pageerror", errors.append)
                 page.goto(source.as_uri())
-                page.evaluate("document.fonts.ready")
+                check_initial_view(page)
                 brand(page, facts)
                 check(page, facts)
                 assert not errors and requests == [

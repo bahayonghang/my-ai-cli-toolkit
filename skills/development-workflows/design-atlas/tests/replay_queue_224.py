@@ -4,7 +4,7 @@ from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory
 
-from _task_fixtures import snapshot_regular_files as snapshot
+from _task_fixtures import check_initial_view, snapshot_regular_files as snapshot
 from browser_replay import browser_replay, log
 
 
@@ -183,8 +183,7 @@ def run(browser, project, width, motion):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto((project / "index.html").as_uri())
-    page.evaluate("document.fonts.ready")
-    assert page.evaluate("[innerWidth, innerHeight, scrollX, scrollY]") == [width, 800, 0, 0]
+    check_initial_view(page)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     bounds = page.locator("li button").evaluate_all("nodes => nodes.map(n => n.getBoundingClientRect().toJSON())")
     assert len(bounds) == 4 and all(0 <= b["left"] < b["right"] <= width and 0 <= b["top"] < b["bottom"] <= 800

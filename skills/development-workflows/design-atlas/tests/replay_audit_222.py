@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 import tempfile
 
-from _task_fixtures import ROOT, cases_for, snapshot, stage
+from _task_fixtures import ROOT, cases_for, check_initial_view, snapshot, stage
 from browser_replay import browser_replay, log
 
 
@@ -81,8 +81,7 @@ def run(options, folder):
                 page.context.set_offline(True)
                 try:
                     page.goto(next(project.glob("*.html")).as_uri())
-                    page.evaluate("document.fonts.ready")
-                    assert page.evaluate("[innerWidth, innerHeight, scrollY]") == [1280, 800, 0]
+                    check_initial_view(page)
                     log(name)
                     if name == "lookup":
                         lookup(page)

@@ -3,6 +3,7 @@
 from pathlib import Path
 import runpy
 
+from _task_fixtures import check_initial_view, snapshot_regular_files
 from browser_replay import browser_replay, log
 
 
@@ -13,7 +14,7 @@ DENSITY = runpy.run_path(str(FIXTURES / "density/measure.py"))
 
 def observe(page, task):
     page.goto(EXAMPLE + "?task=" + task)
-    page.evaluate("document.fonts.ready")
+    check_initial_view(page)
     assert page.locator("#hall").input_value() == "All"
     assert page.evaluate("scrollY === 0 && document.querySelector('#records').scrollTop === 0")
     assert page.locator("[aria-current=true], dialog[open]").count() == 0
@@ -148,7 +149,7 @@ def trace(page):
 
 def keep(page):
     page.goto((FIXTURES / "density/comparison.html").as_uri())
-    page.evaluate("document.fonts.ready")
+    check_initial_view(page)
     first = page.evaluate(DENSITY["SAMPLE"], 0)
     assert all(first["actions"][i] == ["inspect", "pick"] for i in first["ids"])
     log("keep", first["viewport"], first["container"], first["scrollTop"], first["ids"], "Inspect + Pick")
@@ -160,8 +161,7 @@ def keep(page):
 
 
 def snapshot():
-    return {p: p.read_bytes() if p.is_file() else None
-            for path in ("density", "presses") for p in (FIXTURES / path).rglob("*")}
+    return {name: snapshot_regular_files(FIXTURES / name) for name in ("density", "presses")}
 
 
 def main():

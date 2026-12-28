@@ -5,7 +5,7 @@ import subprocess
 import sys
 import tempfile
 
-from _task_fixtures import ROOT, cases_for, snapshot, stage
+from _task_fixtures import ROOT, cases_for, check_initial_view, snapshot, stage
 from browser_replay import browser_replay, log
 from replay_audit_222 import lookup
 
@@ -75,8 +75,7 @@ def replay(browser, project, phase):
         page.context.set_offline(True)
         try:
             page.goto((project / name).as_uri())
-            page.evaluate("document.fonts.ready")
-            assert page.evaluate("[innerWidth, innerHeight, scrollY]") == [width, 800, 0]
+            check_initial_view(page)
             if lookup_page:
                 lookup(page)
             else:

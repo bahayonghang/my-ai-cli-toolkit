@@ -6,19 +6,15 @@ import re
 import tempfile
 import unittest
 
+from _task_fixtures import ROOT, cases_for
 from replay_bindery_220 import build
 
-
-ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "tests/fixtures/task-aware/first-screen"
 
 
 class BinderyTests(unittest.TestCase):
     def inputs(self, task):
-        cases = json.loads((ROOT / "evals/evals.json").read_text(encoding="utf-8"))["evals"]
-        matches = [c for c in cases if c["expected_output"].startswith(f"[#220:{task}] ")]
-        self.assertEqual(len(matches), 1, task)
-        case = matches[0]
+        case = cases_for(220)[task]
         self.assertCountEqual([Path(f).name for f in case["files"]], ["DESIGN.md", "notebook.css", "facts.json"])
         self.assertNotRegex(case["prompt"], r"awl|1280|44b|首屏|布局|#reserve|above the fold")
         return case["prompt"], {Path(f).name: (ROOT / f).read_bytes() for f in case["files"]}

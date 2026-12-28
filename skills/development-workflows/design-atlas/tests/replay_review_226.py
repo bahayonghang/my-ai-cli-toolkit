@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 import tempfile
 
-from _task_fixtures import ROOT, cases_for, snapshot, stage
+from _task_fixtures import ROOT, cases_for, check_initial_view, snapshot, stage
 from browser_replay import browser_replay, log
 
 
@@ -80,8 +80,7 @@ def capture(browser, folder, name, inputs):
             page.context.set_offline(True)
             try:
                 page.goto(next(source.glob("*.html")).as_uri())
-                page.evaluate("document.fonts.ready")
-                assert page.evaluate("[innerWidth, innerHeight, scrollY]") == [width, height, 0]
+                check_initial_view(page)
                 page.screenshot(path=project / f"{label}.png")
                 if label == "desktop":
                     page.screenshot(path=project / "full.png", full_page=True)

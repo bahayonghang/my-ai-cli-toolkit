@@ -2,6 +2,9 @@
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import Mock, patch
+
+from _task_fixtures import cases_for, check_initial_view
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -11,6 +14,22 @@ def read(path):
 
 
 class PairedInputs(unittest.TestCase):
+    def test_duplicate_scenarios_cannot_overwrite_each_other(self):
+        case = {"expected_output": "[#221:trace] demo"}
+        with patch.object(Path, "read_text", return_value=json.dumps({"evals": [case, case]})):
+            with self.assertRaisesRegex(ValueError, "trace"):
+                cases_for(221)
+
+    def test_initial_view_requires_both_scroll_origins_after_fonts(self):
+        page = Mock(viewport_size={"width": 1280, "height": 800})
+        for dx, dy in ((1, 0), (0, 1)):
+            page.evaluate.side_effect = [None, [1280, 800, dx, dy]]
+            with self.assertRaises(AssertionError):
+                check_initial_view(page)
+        page.evaluate.side_effect = [None, [1280, 800, 0, 0]]
+        check_initial_view(page)
+        self.assertEqual(page.evaluate.call_args_list[-2].args, ("document.fonts.ready",))
+
     def test_natural_discovery_is_separate_from_trigger_and_output_cases(self):
         tasks = read("tests/fixtures/paired-227.json")["discovery"]
         self.assertEqual([task["prompt"] for task in tasks], [
@@ -18,7 +37,6 @@ class PairedInputs(unittest.TestCase):
             "这张页面有股模板味，为什么？",
             "给装帧工作室做个可以查技法的小站。",
         ])
-        cases = read("evals/evals.json")["evals"]
         for task in tasks:
             self.assertEqual(set(task), {"prompt", "files"})
             for relative in task["files"]:
@@ -30,7 +48,7 @@ class PairedInputs(unittest.TestCase):
         self.assertEqual(tasks[0]["files"], tasks[1]["files"])
         self.assertEqual({Path(p).name for p in tasks[0]["files"]},
                          {"cards.html", "directory.js", "directory.css", "DESIGN.md"})
-        lookup, = [c for c in cases if c["expected_output"].startswith("[#220:lookup]")]
+        lookup = cases_for(220)["lookup"]
         self.assertEqual(tasks[2]["files"], lookup["files"])
         self.assertFalse(any(p.endswith(".html") for p in tasks[2]["files"]))
 
