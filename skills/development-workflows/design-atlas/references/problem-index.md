@@ -57,6 +57,8 @@ For group spacing use [spacing](spacing-gestalt.md). Competing metrics → [hier
 
 ## Visual effects
 
+For a technique lookup or an explicit artwork request use [visual effects](effects.md). A UI review covers only the surrounding controls, embed accessibility, interaction and fallback. Keep the work itself intact.
+
 **视觉效果** · Desktop glass or an unreadable selection → [desktop material decision](desktop-materials.md#material-decision), then only the affected adapter. Windows GPUI has a [native verification protocol](gpui-windows.md). For a local Web effect use [surface layers](craft-polish.md#surface-layers-and-themes). For colour-only requests go straight to [the colour branch](../SKILL.md#colour-branch). Check readability without enhancement and with complex content before adding effects.
 
 边光盖住文字、卡片只能悬停预览、内角不齐 / edge light obscures copy, hover-only previews or uneven corners → [local visual effects](craft-polish.md#local-visual-effects). Compare the feature card with an action row carrying the same content.

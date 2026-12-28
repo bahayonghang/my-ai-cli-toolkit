@@ -119,7 +119,7 @@ Example (plain CSS):
 - Use real or clearly marked placeholder content. Do not invent customers, metrics, or testimonials.
 - Follow the imagery rules. Omit missing images or mark a slot of the right aspect ratio if placement matters. Never draw a fake product or browser to suggest proof.
 - When the request covers several pages, verify the main page's first screen first. Carry over brand cues such as type scale, colour roles, voice and column limits. Choose the order again for each task. Wait for approval only if requested.
-- A 3D canvas, video, code animation, or illustration on the page is content: House and Reflex judgements apply to the UI around it, Floor gates still apply to the embed element, and modelling, lighting, and drawing inside the embed stay out of scope (`references/restyle.md`).
+- For host UI work, a 3D canvas, video, code animation or illustration is content. House and Reflex judgments apply to surrounding UI. Floor gates still apply to the embed element. Keep internals outside the host edit (`references/restyle.md`). Handle an explicit artwork change separately under [visual effects](effects.md).
 
 ### Web tasks
 

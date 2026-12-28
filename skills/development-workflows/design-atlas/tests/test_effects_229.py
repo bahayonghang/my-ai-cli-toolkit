@@ -1,0 +1,110 @@
+"""Public, read-only Visual Effect Reference queries in an isolated installation."""
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+# Original publication order, independent of installation and file discovery order.
+IDS = (
+    "algorithmic-art", "kubai-icons", "anatomy", "canvas-design", "shader-dev",
+    "add-shader-cursor-trail", "threejs-shaders", "build-threejs-scroll-worlds",
+    "threejs-postprocessing", "shaders-cursor-ripples", "pixel2motion", "holo",
+    "ambient-section-particles", "liquid-metal", "icon-set-generator", "ai-lights",
+)
+
+
+def snapshot(directory):
+    return {p.relative_to(directory): p.read_bytes() if p.is_file() else None
+            for p in directory.rglob("*")}
+
+
+class Effects(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.project = self.root / "目标 项目"
+        self.project.mkdir()
+        (self.project / "DESIGN.md").write_bytes(b"# Preserve\r\n")
+        (self.project / "empty").mkdir()
+
+    def query(self, *args, code=0, skill=ROOT):
+        before = snapshot(self.root)
+        result = subprocess.run(
+            [sys.executable, "-I", str(skill / "scripts/design_catalog.py"), "effects", *args],
+            cwd=self.project, capture_output=True, encoding="utf-8",
+        )
+        self.assertEqual(snapshot(self.root), before)
+        self.assertEqual(result.returncode, code, result.stderr)
+        if code == 2:
+            self.assertEqual(result.stdout, "")
+            self.assertIn("usage:", result.stderr)
+        else:
+            self.assertEqual(result.stderr, "")
+        return result.stdout
+
+    def test_list_without_other_catalogs_or_starters(self):
+        skill = self.root / "offline"
+        shutil.copytree(ROOT / "scripts", skill / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
+        assets = skill / "assets/effects"
+        assets.mkdir(parents=True)
+        shutil.copyfile(ROOT / "assets/effects/index.json", assets / "index.json")
+        result = json.loads(self.query("list", "--format", "json", skill=skill))
+        self.assertEqual(tuple(row["id"] for row in result["items"]), IDS)
+        for row in result["items"]:
+            self.assertIs(row["starter_available"], False)
+            self.assertRegex(row["source"], r"^https://github\.com/[^/]+/[^/]+/blob/[0-9a-f]{40}/.*SKILL\.md$")
+            for field in ("name", "aliases", "license", "purpose", "cost", "input", "output",
+                          "avoid", "fallback", "check", "evidence"):
+                self.assertTrue(row[field], (row["id"], field))
+
+    def test_show_search_alias_collision_and_no_match_use_one_order_in_both_formats(self):
+        for command, expected in [
+            (("list",), IDS),
+            (("show", "AI-LIGHTS"), ("ai-lights",)),
+            (("show", "网页动标"), ("pixel2motion",)),
+            (("search", "取消后还亮"), ("ai-lights",)),
+            (("search", "  Cursor   Trail "), ("add-shader-cursor-trail",)),
+            (("search", "偏色"), ("threejs-shaders", "threejs-postprocessing")),
+            (("search", "图标"), ("kubai-icons", "icon-set-generator")),
+            (("search", "scene:bi"), ()),
+            (("show", "theme:garden"), ()),
+            (("show", "icons"), ()),
+        ]:
+            with self.subTest(command=command):
+                code = 0 if expected else 1
+                payload = json.loads(self.query(*command, "--format", "json", code=code))
+                self.assertEqual(tuple(row["id"] for row in payload["items"]), expected)
+                text = self.query(*command, "--format", "text", code=code)
+                if not expected:
+                    self.assertTrue(payload["message"])
+                    self.assertIn(payload["message"], text)
+                    if command[-1] == "icons":
+                        self.assertIn("kubai-icons", text)
+                        self.assertIn("icon-set-generator", text)
+                for row in payload["items"]:
+                    for value in row.values():
+                        self.assertIn(", ".join(value) if isinstance(value, list) else str(value), text)
+                self.assertEqual(tuple(line[4:] for line in text.splitlines() if line.startswith("id: ")),
+                                 expected)
+
+    def test_bad_arguments_fail_before_lookup(self):
+        for args in [(), ("list", "oops"), ("search",), ("search", " "),
+                     ("list", "--for", "json"), ("list", "--format", "css"),
+                     ("show", "holo", "holo"), ("show", "holo", "--root", ".")]:
+            with self.subTest(args=args):
+                self.query(*args, code=2)
+
+    def test_all_exact_ids_agree_with_list_and_report_a_boolean(self):
+        rows = json.loads(self.query("list", "--format", "json"))["items"]
+        for row in rows:
+            with self.subTest(id=row["id"]):
+                self.assertIsInstance(row["starter_available"], bool)
+                payload = json.loads(self.query("show", row["id"], "--format", "json"))
+                self.assertEqual(payload["items"], [row])

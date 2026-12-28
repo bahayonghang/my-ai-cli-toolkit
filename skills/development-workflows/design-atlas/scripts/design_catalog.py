@@ -2,6 +2,7 @@
 """List, search, show, and apply design-atlas catalog entries.
 
 Commands:
+  effects {list,search,show}  read offline visual techniques (effects -h)
   systems {list,search,show,compare}  read offline design system references (systems -h)
   list   [--kind brand|style|theme|scene] [--category ID] [--all] [--format text|json]
   search QUERY [--kind brand|style|theme|scene] [--all] [--format text|json]
@@ -2385,6 +2386,29 @@ def main(argv: list[str] | None = None) -> int:
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
+    effects = commands.add_parser(
+        "effects", help="look up visual techniques offline",
+        description="Read visual techniques without applying a design or installing dependencies.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""Examples:
+  %(prog)s list --format json
+  %(prog)s search 偏色
+  %(prog)s show ai-lights
+
+Exit 0 for matches, 1 for no match or an ambiguous name, 2 for invalid usage.
+Starter availability describes local files only. Runtime support requires a separate check.""",
+    )
+    effect_actions = effects.add_subparsers(dest="action", required=True)
+    for action, help_text in (
+        ("list", "list all 16 techniques in source order"),
+        ("search", "search by name, alias or symptom in English or Chinese"),
+        ("show", "read one exact ID or unique name"),
+    ):
+        query = effect_actions.add_parser(action, help=help_text, allow_abbrev=False)
+        if action != "list":
+            query.add_argument("query", type=str.strip, metavar="ID" if action == "show" else "QUERY")
+        query.add_argument("--format", choices=("text", "json"), default="text")
+
     systems = commands.add_parser(
         "systems", help="read offline design system references",
         description="Read offline references. Use catalog IDs separately for apply.",
@@ -2527,6 +2551,12 @@ Exit 0 for success, 1 for no match, 2 for invalid or ambiguous input.""",
     init_cmd.add_argument("--force", action="store_true")
 
     args = parser.parse_args(argv)
+    if args.command == "effects":
+        import effect_references
+
+        if getattr(args, "query", None) == "":
+            effects.error("expected a non-empty name, symptom or ID")
+        return effect_references.run(args)
     if args.command == "systems":
         import system_references
 
