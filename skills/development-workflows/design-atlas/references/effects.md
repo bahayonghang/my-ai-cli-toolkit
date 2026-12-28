@@ -24,6 +24,8 @@ Start from the copied source, tailor it to the brief and verify the actual resul
 
 Maintainers can [register local files](effect-starters.md). A missing runtime library must be reported separately, with a working static alternative.
 
+- [Technical cutaways / 技术剖面 (`anatomy`)](effects/anatomy.md) · Verify the part table, contacts and leader endpoints on the reopened SVG.
+
 ## Choose a write boundary
 
 | Requested deliverable | Action and evidence |

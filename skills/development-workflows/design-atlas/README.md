@@ -63,7 +63,7 @@ npx skills add https://github.com/bahayonghang/my-ai-cli-toolkit --skill design-
 ## 示例请求
 
 - 只查图片被鼠标扫过时的水波效果。什么时候应该保留原图？
-- 单独画一幅可编辑的设备剖面 SVG，别改项目。
+- 单独画一幅可编辑的设备剖面 SVG，别改项目。见[部件表和剖面绘制](references/effects/anatomy.md)与[错接复核](reports/234.md)。
 - 只审核嵌入 3D 展厅的产品页，检查键盘能否离开画布。
 - Fix the object floating above the floor in our 3D web scene. Preserve the rest of the page.
 
