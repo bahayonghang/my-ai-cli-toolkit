@@ -10,6 +10,10 @@ Shared domain vocabulary for catalogued design languages, colourway dials, cross
 A catalogued visual system in `design-atlas` identified by kind and slug (`brand:*`, `style:*`, `theme:*`, or `scene:*`) that can be routed and applied as a project's `DESIGN.md`.
 _Avoid_: template, preset, boilerplate
 
+**Design System Reference**:
+A source-linked record of a published platform, product, brand or public-service guideline, including its scope and evidence limits. It can inform a design decision and point to a related **Design Language Entry** without granting permission to apply a design or use brand assets.
+_Avoid_: official theme, brand alias, certified implementation
+
 **Colourway Dial**:
 A deterministic palette-switching mechanism attached to a **Design Language Entry** that selects or derives light and dark (and optionally OLED black) colour groups gated by automated WCAG contrast checks.
 _Avoid_: skin, theme pack, swatch list
