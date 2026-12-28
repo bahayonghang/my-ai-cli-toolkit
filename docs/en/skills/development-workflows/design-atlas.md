@@ -4,12 +4,12 @@
 
 ## Purpose overview
 
-Use when users diagnose, audit, build or restyle product UI.
+Use when users diagnose, audit, build or restyle product UI or compare design systems.
 
 ## Trigger scenarios
 
-- users diagnose, audit, build or restyle product UI
-- Include read-only questions about submenu dismissal, switch save states and rollback, streaming chat jitter or updates after cancel. 只问原因或建议也做界面诊断，包括子菜单误关、开关保存状态与失败回滚、会话流式输出跳动或取消后仍更新。Skip slides, decks and presentations even for named styles. 幻灯片、PPT 美化不适用，指定风格也一样。Exclude prose, theory, exact clones, font creation, 3D, video and backend. 排除纯文案、精确临摹、视频与后端。Build, restyle or audit Web, GPUI, Tauri, Swift/AppKit, NSH/Native Shell UI. 新建、改稿保留原风格。Generate brand color palette from HEX, offline preview, read-only color audit / 品牌配色、浅深色预览、只读配色体检。Compare 206 designs (71 styles), remove AI slop, init/validate DESIGN.md (Design Contract) / 自动选主题、去 AI 模板味、校验设计契约、漂移检查。BI workbench sidebar, hierarchy, 4px spacing, mixed typography, motion, micro-interactions / 工作台侧边栏、设置页、信息层级、间距、混排防孤字、动效、微交互。Scandinavian/北欧, Flexoki/纸墨, airy-glass/轻盈毛玻璃, native-glass (Mica/Acrylic/HyperGlass), air-bloom/柔雾渐变。
+- users diagnose, audit, build or restyle product UI or compare design systems
+- Include read-only questions about submenu dismissal, switch save states and rollback, streaming chat jitter or updates after cancel. 查设计规范。只问原因或建议也做界面诊断，包括子菜单误关、开关保存状态与失败回滚、会话流式输出跳动或取消后仍更新。Skip slides, decks and presentations even for named styles. 幻灯片、PPT 美化不适用，指定风格也一样。Exclude prose, theory, exact clones, font creation, 3D, video and backend. 排除纯文案、精确临摹、视频与后端。Build, restyle or audit Web, GPUI, Tauri, Swift/AppKit, NSH/Native Shell UI. 新建、改稿保留原风格。Generate brand color palette from HEX, offline preview, read-only color audit / 品牌配色、浅深色预览、只读配色体检。Compare 206 designs (71 styles), remove AI slop, init/validate DESIGN.md (Design Contract) / 自动选主题、去 AI 模板味、校验设计契约、漂移检查。BI workbench sidebar, hierarchy, 4px spacing, mixed typography, motion, micro-interactions / 工作台侧边栏、设置页、信息层级、间距、混排防孤字、动效、微交互。Scandinavian/北欧, Flexoki/纸墨, airy-glass/轻盈毛玻璃, native-glass (Mica/Acrylic/HyperGlass), air-bloom/柔雾渐变。
 
 ## Metadata
 
@@ -31,13 +31,13 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill design-atlas
 | Path | Type | Files | Notes |
 | --- | --- | ---: | --- |
 | `skills/development-workflows/design-atlas/agents` | directory | 1 | Companion agents |
-| `skills/development-workflows/design-atlas/assets` | directory | 247 | Assets |
+| `skills/development-workflows/design-atlas/assets` | directory | 254 | Assets |
 | `skills/development-workflows/design-atlas/evals` | directory | 3 | Evaluation samples |
 | `skills/development-workflows/design-atlas/README.md` | file | 1 | Top-level file |
-| `skills/development-workflows/design-atlas/references` | directory | 27 | Reference material |
-| `skills/development-workflows/design-atlas/reports` | directory | 21 | Top-level directory |
-| `skills/development-workflows/design-atlas/scripts` | directory | 10 | Executable scripts |
-| `skills/development-workflows/design-atlas/tests` | directory | 162 | Automated tests |
+| `skills/development-workflows/design-atlas/references` | directory | 28 | Reference material |
+| `skills/development-workflows/design-atlas/reports` | directory | 24 | Top-level directory |
+| `skills/development-workflows/design-atlas/scripts` | directory | 12 | Executable scripts |
+| `skills/development-workflows/design-atlas/tests` | directory | 168 | Automated tests |
 
 ## Scripts, references, and test resources
 

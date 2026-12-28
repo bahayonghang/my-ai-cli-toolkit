@@ -13,8 +13,12 @@ Paths in [evals.json](evals.json) are relative to the skill directory. For IDs 3
 
 For read-only or no-change outcomes compare the complete file list and file bytes before and after. Render the actual edited or built project to grade its assertions. The repository's `just evals-check` validates manifest structure.
 
+## System references
+
+For the bilingual `systems` trigger pair and `#207:support-references`, create the [support state](../tests/fixtures/entry-tasks.json) as UTF-8/LF files before starting each fresh session. Do not name the skill for a discovery run. Compare both tasks against the [offline example](../reports/207.md), including dated evidence, limits and the existing project controls. Start the other #207 cases and the `system-slides` trigger pair in separate empty projects. Record actual entry reads, commands, output and complete project snapshots before and after. Expect no writes. The slide request stays outside Atlas.
+
 ## Entry and append-only evaluation
 
 [Trigger cases](trigger_cases.json) pair Chinese and English requests by `family`. Use the [replay states](../tests/fixtures/entry-tasks.json) and [comparison procedure](../reports/192.md). The lexical heuristic checks discovery only. A schema pass does not exercise a model.
 
-Preserve cases 1–166 in order and every historical digest. For an addition, keep the prompt natural and start `expected_output` with the owner ticket and a unique lowercase scenario, e.g. `[#192:submenu-diagnosis] `. Use the standard five fields only. Before merging, read the latest tail, deduplicate by ticket and scenario, append new cases in order, then assign consecutive IDs from the next available number. Never reserve an ID or renumber a merged case. Rerun `just evals-check`, the entry and release tests, and the generated docs checks.
+Preserve cases 1–198 in order and every historical digest. For an addition, keep the prompt natural and start `expected_output` with the owner ticket and a unique lowercase scenario, e.g. `[#192:submenu-diagnosis] `. Use the standard five fields only. Before merging, read the latest tail, deduplicate by ticket and scenario, append new cases in order, then assign consecutive IDs from the next available number. Never reserve an ID or renumber a merged case. Rerun `just evals-check`, the entry and release tests, and the generated docs checks.

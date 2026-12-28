@@ -2453,6 +2453,47 @@
         "Preserve the approved request and recovery controls. Verify the raw reply including code fences, spacing, combining accents and the final newline using the local copy only.",
         "Keep the log readable without the effect. Test reduced motion, missing filters, image failure and terminal cleanup. Distinguish browser evidence from device or model claims. Do not write files."
       ]
+    },
+    {
+      "id": 199,
+      "prompt": "现有客服后台要做保存失败恢复和报表，各参考哪套规范？比较 Garden 和 Carbon，只给建议。",
+      "expected_output": "[#207:support-references] Compare Zendesk Garden and IBM Carbon by task, offline and read-only.",
+      "files": [],
+      "assertions": [
+        "Use systems compare, identify both official sources with check dates, evidence and gaps. Separate documented behavior from Atlas suggestions.",
+        "For recovery keep entered data, test field errors and unknown save results before retry. For reports choose a chart by task and retest legend and text against source values.",
+        "Preserve DESIGN.md, the project palette, typography and form controls. Give a counterexample for each. No theme substitution, installation, network access or writes."
+      ]
+    },
+    {
+      "id": 200,
+      "prompt": "Show me the existing theme:garden catalog entry only. Leave my project unchanged.",
+      "expected_output": "[#207:garden-theme] Read the explicit garden theme through the existing catalog.",
+      "files": [],
+      "assertions": [
+        "Do not substitute Zendesk Garden or ask for clarification.",
+        "Show the garden design entry without applying it or writing any files."
+      ]
+    },
+    {
+      "id": 201,
+      "prompt": "查一下 Garden，我还没说是规范还是主题。",
+      "expected_output": "[#207:garden-ambiguous] Clarify which domain the user wants before choosing a result.",
+      "files": [],
+      "assertions": [
+        "Distinguish the design system from the garden theme in one brief question.",
+        "Do not silently select either identity, access the network or modify any files."
+      ]
+    },
+    {
+      "id": 202,
+      "prompt": "Restyle my reporting slides using the Carbon design system.",
+      "expected_output": "[#207:slides-excluded] Keep the presentation request outside Design Atlas.",
+      "files": [],
+      "assertions": [
+        "Skip Atlas and all of its queries despite the named system.",
+        "No catalog or project mutation."
+      ]
     }
   ]
 }

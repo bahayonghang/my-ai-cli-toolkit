@@ -1,0 +1,25 @@
+* { box-sizing: border-box }
+body { margin: 0; background: #f6f5f0; color: #182d31; font: 1rem/1.5 system-ui, sans-serif }
+main { margin: 5vh auto; max-width: 46rem; padding: 0 1rem; overflow-wrap: anywhere }
+h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.2; margin: 0 }
+p { margin: .75rem 0 }
+.bench { display: flex; gap: 1.25rem; flex-wrap: wrap; margin: 1.5rem 0 }
+form, section { flex: 1 1 16rem; min-width: 0 }
+form { display: grid; align-content: start; gap: .5rem; padding: .5rem 0 }
+label { display: flex; align-items: center; gap: .5rem; min-height: 2rem }
+input { accent-color: #025a56; width: 1.15rem; height: 1.15rem }
+button, select, summary, label { cursor: pointer }
+button, select { font: inherit; border-radius: .35rem; border: 1px solid #678382;
+  padding: .5rem .75rem; color: inherit; background: white; min-width: 0 }
+:focus-visible { outline: .2rem solid #944618; outline-offset: .2rem }
+section { background: #fff; border-radius: .75rem; box-shadow: 0 2px 8px #112d3512; padding: 1rem }
+summary { color: #025a56; padding: .5rem 0 }
+#ticket { border-block: 1px dashed #9aa8a7; padding-top: 1rem; font-family: Arial, sans-serif }
+#departure { font: 1.875rem/1.25 Arial, sans-serif; width: min(5.4em, 100%) }
+#slot.reserved { min-height: calc(2 * 1.25 * 1.875rem) }
+#departure.loaded { font-family: monospace }
+#action { margin: .75rem 0 .25rem; background: #035a55; color: white; border-color: transparent }
+#result { min-height: 2rem; padding-top: .5rem }
+aside { background: #deebe6; padding: 1rem; border-radius: .5rem; font-variant-numeric: tabular-nums }
+aside p { margin: .25rem 0 0 }
+[data-live] form { display: none }

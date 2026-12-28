@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>混排校样 · 山径手册</title>
+  <link rel="stylesheet" href="proof.css">
+  <script defer src="proof.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>混排校样</h1>
+      <p>保持原文，每次只改一项。用 Tab 移动，空格切换，方向键选择。</p>
+    </header>
+    <noscript>请启用本地脚本以切换对照和测量行尾。下方保留原文。</noscript>
+    <form>
+      <section>
+        <h2>句号与标题重心</h2>
+        <p>先看中线。仅当实际字体的句号让文字显得偏左时，试着向右微移。</p>
+        <div class="paper">
+          <h3 id="title"><span>山径明天开放。</span></h3>
+        </div>
+        <div class="options">
+          <label><input type="checkbox" id="optical">单行标题显得偏左，试校正</label>
+          <label><input type="checkbox" id="narrow">缩窄标题</label>
+          <label><input type="checkbox" id="reverse">模拟反向布局</label>
+        </div>
+        <output id="position" for="optical narrow reverse"></output>
+      </section>
+      <section>
+        <h2>固定短语与后续行</h2>
+        <fieldset>
+          <legend>正文目标宽度 · 窗口不足时自动缩窄</legend>
+          <div class="options">
+            <label><input type="radio" name="measure" value="320" checked>320 px</label>
+            <label><input type="radio" name="measure" value="390">390 px</label>
+            <label><input type="radio" name="measure" value="640">640 px</label>
+          </div>
+        </fieldset>
+        <label><input type="checkbox" id="protect">只保护“临时入口”</label>
+        <div class="paper">
+          <p id="passage">请从松林出发，沿着溪谷缓坡前行，找到<span id="phrase">临时入口</span>后出示电子票。全程约 <span class="bound">10 km</span>，中途可在西亭补水。若遇大雨，原路返回入口并提醒后面的队伍。</p>
+        </div>
+        <output id="tails" aria-label="各行末尾" for="protect"></output>
+      </section>
+      <section>
+        <h2>中英文间距</h2>
+        <p>分别比较两行的开关前后宽度。第二行原本就有空格。</p>
+        <div class="paper" id="spacing">
+          <div><span>路线A组</span></div>
+          <div><span>路线 A 组</span></div>
+        </div>
+        <div class="options">
+          <label><input type="checkbox" id="auto">启用自动间距</label>
+          <label><input type="checkbox" id="fallback">模拟不支持自动间距</label>
+        </div>
+        <output id="gaps" for="auto fallback"></output>
+      </section>
+      <section>
+        <h2>选取与复制</h2>
+        <p>选中一项，复制并粘贴到备注中，逐字核对标点、空格和文字方向。长编号可左右滚动。</p>
+        <dl class="paper">
+          <dt>代码</dt>
+          <dd><code>ETA("A-07")</code></dd>
+          <dt>示例链接 · 只需复制</dt>
+          <dd><a href="https://example.org/hike?path=A07&amp;day=3" rel="noreferrer">https://example.org/hike?path=A07&amp;day=3</a></dd>
+          <dt>路段编号</dt>
+          <dd><bdi>RIDGE-07-I1</bdi></dd>
+          <dt>双向文字</dt>
+          <dd><bdi>路口 A · <bdi lang="ar" dir="rtl">بوابة ٣</bdi></bdi></dd>
+          <dt>退款</dt>
+          <dd><span class="bound">−¥1,000.00</span></dd>
+          <dt>长编号</dt>
+          <dd tabindex="0" aria-label="可滚动的长编号"><bdi class="bound">RIDGE-123456789012345678901234567890123456789012345678901234567890</bdi></dd>
+        </dl>
+        <label for="note">行程备注</label>
+        <textarea id="note" rows="3" dir="auto">从西亭出发，途中补水。</textarea>
+        <p>列表预览 · 保留输入，自然换行</p>
+        <ul><li id="preview" dir="auto"></li></ul>
+      </section>
+      <button type="reset">复位</button>
+    </form>
+  </main>
+</body>
+</html>
