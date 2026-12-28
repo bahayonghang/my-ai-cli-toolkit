@@ -120,8 +120,12 @@ if __name__ == "__main__":
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
-        edge = p.chromium.launch(channel="msedge", headless=True)
+        # This replay compares exact PNG bytes for a static SVG. GPU compositing
+        # can round the same edge differently after a viewport resize.
+        edge = p.chromium.launch(channel="msedge", headless=True, args=["--disable-gpu"])
         try:
+            gpu = edge.new_browser_cdp_session().send("SystemInfo.getInfo")["gpu"]
+            print("2D SVG rasterization", gpu["featureStatus"]["rasterization"])
             replay(edge, *(Path(arg).resolve() for arg in sys.argv[1:]))
         finally:
             edge.close()
