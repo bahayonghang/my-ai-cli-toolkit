@@ -34,6 +34,15 @@ class Diagnosis(unittest.TestCase):
         self.assertIn("anti-slop.md#read-only-diagnosis", before_scan)
         self.assertRegex(before_scan, r"(?i)screenshot[^.]*no scan")
 
+    def test_screenshot_answer_separates_visible_terms_from_unverified_behavior(self):
+        guide = (ROOT / "references/anti-slop.md").read_text(encoding="utf-8")
+        image = guide.split("**Screenshot only**", 1)[1].split("**Source**", 1)[0].lower()
+        for check in ("keep", "scroll", "source", "focus", "outcome", "provenance"):
+            with self.subTest(check=check):
+                self.assertIn(check, image)
+        self.assertIn("unverified", image)
+        self.assertIn("next check", image)
+
     def test_identical_mechanical_results_do_not_settle_the_task(self):
         inputs = cases_for(222)
         self.assertEqual(inputs["photo"]["files"], [])
