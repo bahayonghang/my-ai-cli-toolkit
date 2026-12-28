@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "canvas-design",
+  "entry": "index.html",
+  "preview": "index.html",
+  "fallback": "index.html",
+  "files": ["index.html", "poster.js", "README.md"],
+  "parameters": {
+    "edition": 1,
+    "width": 1080,
+    "height": 1440,
+    "sun": "#d74c2d",
+    "cranes": 1,
+    "safeInset": "5% of width",
+    "copy": "index.html article"
+  },
+  "source": "Original Design Atlas drawing and fictional exhibition In Passage. Method reference only: https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/canvas-design/SKILL.md",
+  "license": "Original files: MIT (my-ai-cli-toolkit/LICENSE). Method reference: Apache-2.0. Locally installed fonts under their respective licences, no font files or upstream assets included.",
+  "runtime": "Open index.html offline with local Chinese fonts. Text works without scripts. Drawing and download need JavaScript, Canvas 2D, Path2D and PNG encoding.",
+  "libraries": [],
+  "export": "Edit the article and canvas in index.html. Reload, inspect and select 导出 PNG. Reopen the downloaded PNG outside the preview folder. See README.md."
+}

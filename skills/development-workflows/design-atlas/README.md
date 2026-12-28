@@ -66,6 +66,7 @@ npx skills add https://github.com/bahayonghang/my-ai-cli-toolkit --skill design-
 
 - 只查图片被鼠标扫过时的水波效果。什么时候应该保留原图？
 - 单独画一幅可编辑的设备剖面 SVG，别改项目。见[部件表和剖面绘制](references/effects/anatomy.md)与[错接复核](reports/234.md)。
+- 给带链接的版画加局部拖尾或图片水波。见[原图裁切与指针输入](references/effects/pointer.md)和[两份成品的 WebGL 2 回放](reports/240.md)。
 - 只审核嵌入 3D 展厅的产品页，检查键盘能否离开画布。
 - Fix the object floating above the floor in our 3D web scene. Preserve the rest of the page.
 
@@ -110,6 +111,10 @@ Preserve the existing design and component system, select only applicable polish
 已有产品接入视觉作品前，按[四种授权与撤销](references/effects/integration.md)核对写入范围。查看[夜航灯实测](reports/243.md)，复查三模块引用、无增强入口、加载失败和原生窗口边界。
 
 从仓库根目录可用 `python skills/development-workflows/design-atlas/scripts/design_catalog.py effects --help` 查看查询与创作示例。安装后用[实际加载路径](references/commands.md)。要在已有父目录创建独立作品，用 `effects scaffold algorithmic-art --out "作品 01"`。生成后打开 `index.html`，调节参数并导出 SVG。起步文件与成品分别验收，见[起步约定](references/effects.md#start-a-work)和[离线重放](reports/230.md)。
+
+用 `effects scaffold canvas-design --out "海报 01"` 创建[可编辑海报](references/effects/canvas-design.md)。在 `index.html` 改画幅和展讯，导出后独立重开 PNG。见[成品与网页嵌入复测](reports/235.md)。
+
+制作[网页动标](references/effects/pixel2motion.md)可用 `effects scaffold pixel2motion --out "回羽"`。网页和静态稿共用一份 SVG，见[中断、归位与位图描摹复测](reports/236.md)。
 
 ```bash
 python skills/development-workflows/design-atlas/scripts/design_catalog.py list
