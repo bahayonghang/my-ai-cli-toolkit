@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>湿地展讯 · 海报校样</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; color: #123b3c; background: #e2e5da; font: 16px/1.65 system-ui, sans-serif }
+  main { display: flex; align-items: center; justify-content: center; gap: clamp(30px, 6vw, 100px);
+         min-height: 100svh; padding: 32px }
+  figure { position: relative; margin: 0 }
+  canvas { display: block; max-width: 50vw; max-height: calc(100svh - 64px); width: auto; height: auto }
+  figure.guides::after { content: ""; position: absolute; inset: 0; margin: 5%;
+                         border: 2px dashed white; mix-blend-mode: difference; pointer-events: none }
+  article { width: min(100%, 340px); overflow-wrap: anywhere }
+  #kind { margin: 0; font-weight: 600; color: #963b22; letter-spacing: .12em }
+  h1 { margin: .16em 0 .1em; font: 700 clamp(42px, 5vw, 62px)/1.22 "Source Han Serif SC", SimSun, serif }
+  #english { letter-spacing: .18em; font: 18px Georgia, serif }
+  p { margin: 18px 0 }
+  #visit { padding-top: 14px; border-top: 1px solid #92a39a; font-weight: 600 }
+  #tools { margin-top: 32px }
+  #size, label { font-size: 14px }
+  label { display: inline-flex; align-items: center; min-height: 44px; gap: 6px; cursor: pointer }
+  input { width: 18px; height: 18px; accent-color: #123b3c }
+  #options { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap }
+  button { font: 600 16px/1.5 system-ui, sans-serif; width: 100%; border: none; background: #123b3c;
+           color: white; min-height: 48px; border-radius: 3px; cursor: pointer }
+  button:hover { background: #265453 }
+  button[aria-disabled=true] { cursor: progress; background: #465954 }
+  :focus-visible { outline: 3px solid #963b22; outline-offset: 3px }
+  #status { font-size: 14px; margin-bottom: 0 }
+  @media (max-width: 760px) {
+    main { padding: 16px; flex-direction: column; gap: 20px }
+    canvas { max-width: calc(100vw - 32px); max-height: 53svh }
+    article { width: min(100%, 450px) }
+    h1 { display: inline; font-size: 32px; margin-right: 14px }
+    #english { font-size: 14px }
+    p { margin: 10px 0 }
+    #visit { padding-top: 8px }
+    #tools { margin-top: 0 }
+  }
+</style>
+<main>
+  <figure hidden>
+    <canvas width="1080" height="1440" data-sun="#d74c2d" data-cranes="1"
+            role="img" aria-label="一只丹顶鹤掠过朱红落日，脚下是北岸的芦苇荡。"></canvas>
+  </figure>
+  <article>
+    <p id="kind">湿地观察展</p>
+    <h1>过境</h1>
+    <span id="english" lang="en">IN PASSAGE</span>
+    <p id="description">从芦苇荡到浅滩，沿北岸读懂候鸟的迁徙。</p>
+    <p id="visit"><span id="date">11 月 16 日</span>　<span id="hours">09:00–17:00</span><br>
+      <span id="venue">北岸自然馆</span></p>
+    <div id="tools" hidden>
+      <div id="options">
+        <span id="size"></span>
+        <label><input type="checkbox"> 显示安全区</label>
+      </div>
+      <button type="button">导出 PNG</button>
+    </div>
+    <p id="status" role="status">文字版 · 绘图和导出需要 JavaScript 与 Canvas 2D。</p>
+  </article>
+</main>
+<script src="poster.js"></script>
+</html>

@@ -24,6 +24,8 @@ Start from the copied source, tailor it to the brief and verify the actual resul
 
 Maintainers can [register local files](effect-starters.md). A missing runtime library must be reported separately, with a working static alternative.
 
+For `canvas-design`, [compose a poster and check the downloaded PNG](effects/canvas-design.md). Keep event information and actions in the host HTML when embedding an image.
+
 ## Choose a write boundary
 
 | Requested deliverable | Action and evidence |
