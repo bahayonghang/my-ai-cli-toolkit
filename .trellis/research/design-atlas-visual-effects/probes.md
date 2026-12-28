@@ -4,6 +4,8 @@
 
 ## 触发范围的变化
 
+实际模型验收另见[冻结题面与隔离安装](../../../skills/development-workflows/design-atlas/reports/246-install.md)和[逐对输出](../../../skills/development-workflows/design-atlas/reports/246-models.md)。首轮八个候选目录仅沙箱一侧可读。Windows 起步路径在 `fe228b48` 返修后重测。下表仍是立项时的词法探针。
+
 2026-12-28，从仓库 [2e9ae968](https://github.com/bahayonghang/my-ai-cli-toolkit/tree/2e9ae968b7aceb97d548050ca423e216f6f74d79) 读取 Design Atlas 1.0.0。用 qiaomu-meta-skill 2.8.1 的 trigger_eval 对原有 48 题重放，48 题通过。导出的 Skill IR 与现存报告按 JSON 对象比较一致。
 
 重新按用户确认的范围组织 22 条探索题。保留原有概念表、排除词、0.34 阈值及入口描述，只在临时副本替换三组题目。旧版符合新目标 10/22，漏掉 11 条，误触 1 条。它只比较词语概念的交集，没有调用真实模型。题目是针对边界挑选的，不能作为模型准确率或旧产品缺陷率。初探仅 12 题，曾将所有独立 SVG 和 3D 视作排除项，已按确认范围重定标准。后续评估需保留专用于新旧产品对照的全部原始输入。

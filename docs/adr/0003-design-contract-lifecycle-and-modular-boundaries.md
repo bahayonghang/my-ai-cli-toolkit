@@ -4,7 +4,7 @@ status: accepted
 
 # 0003: Design Contract Lifecycle, CLI Ownership, and Modular Boundaries
 
-[ADR-0015](0015-standalone-artwork-and-visual-modules.md) amends two limits below after 1.0.0. It permits explicitly requested interactive web scenes and shaders and extends the five optional modules with `effects`, `shaders` and `scenes`. The original decision remains the historical contract for 0.13.0 through 1.0.0. Lifecycle, command ownership, faithful reproduction exclusions and rejection of `3d` and `@scenes/*` templates still apply.
+[ADR-0015](0015-standalone-artwork-and-visual-modules.md) amends two limits below in the development tree following the 1.0.0 baseline. It permits explicitly requested interactive web scenes and shaders and extends the five optional modules with `effects`, `shaders` and `scenes`. The [tested commits](../../skills/development-workflows/design-atlas/reports/246.md) distinguish this work from the historical contract for 0.13.0 through 1.0.0. Lifecycle, command ownership, faithful reproduction exclusions and rejection of `3d` and `@scenes/*` templates still apply.
 
 `design-atlas` must support creating, validating, and evolving project-level **Design Contracts** (`DESIGN.md`) without breaking its existing offline catalog, its skill routing boundaries, or its anti-AI-slop mechanical gates. We lock three architectural boundaries for `design-atlas 0.13.0`:
 
