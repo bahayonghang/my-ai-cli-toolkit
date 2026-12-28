@@ -2,6 +2,7 @@
 """List, search, show, and apply design-atlas catalog entries.
 
 Commands:
+  systems {list,search,show,compare}  read offline design system references (systems -h)
   list   [--kind brand|style|theme|scene] [--category ID] [--all] [--format text|json]
   search QUERY [--kind brand|style|theme|scene] [--all] [--format text|json]
   show   ID                      ID is kind:slug, or a slug when it is unique
@@ -2369,6 +2370,33 @@ def main(argv: list[str] | None = None) -> int:
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
+    systems = commands.add_parser(
+        "systems", help="read offline design system references",
+        description="Read offline references. Use catalog IDs separately for apply.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""Examples:
+  %(prog)s list
+  %(prog)s search Garden
+  %(prog)s search --scenario "保存失败和报表"
+  %(prog)s show "IBM Carbon"
+  %(prog)s compare Garden Carbon --format json
+
+Exit 0 for success, 1 for no match, 2 for invalid or ambiguous input.""",
+    )
+    actions = systems.add_subparsers(dest="action", required=True)
+    listing = actions.add_parser("list", help="list references")
+    search = actions.add_parser("search", help="search by exact name or scenario")
+    show = actions.add_parser("show", help="read a uniquely named reference")
+    query = search.add_mutually_exclusive_group(required=True)
+    query.add_argument("name", nargs="?")
+    query.add_argument("--scenario", help="find task phrases in a Chinese or English prompt")
+    show.add_argument("name")
+    compare = actions.add_parser("compare", help="compare two distinct references in argument order")
+    compare.add_argument("names", nargs=2, metavar="NAME")
+    for action in (listing, search, show, compare):
+        action.allow_abbrev = False
+        action.add_argument("--format", choices=("text", "json"), default="text")
+
     list_cmd = commands.add_parser("list", help="list entries grouped by category")
     list_cmd.add_argument("--kind", choices=KINDS)
     list_cmd.add_argument("--category")
@@ -2484,6 +2512,10 @@ def main(argv: list[str] | None = None) -> int:
     init_cmd.add_argument("--force", action="store_true")
 
     args = parser.parse_args(argv)
+    if args.command == "systems":
+        import system_references
+
+        return system_references.run(args, {entry["id"] for entry in load_index()["entries"]})
     if args.command == "validate":
         return run_validate(args)
     if args.command == "init":

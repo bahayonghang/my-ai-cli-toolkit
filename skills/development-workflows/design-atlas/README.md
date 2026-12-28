@@ -12,6 +12,8 @@ For product UI, start with the [problem index](references/problem-index.md). Dia
 
 当前技能版本为 **1.0.0**。[验收记录](reports/205.md)列出与 0.22.0 的真实模型对照、离线回放、Windows 前台材质与交互实测和未覆盖的平台。[维护与回退](reports/creation-handoff.md)说明版本来源、资源清单和复核方法。
 
+按任务查[离线设计规范](references/systems.md)。例如「客服后台保存失败怎么恢复，报表怎么选图？」用 `systems compare Garden Carbon` 对照 Zendesk 和 IBM 的公开依据与复测办法。查 `theme:garden` 仍走原目录。规范查询不会写入设计契约。见[查询与回放记录](reports/207.md)。
+
 ## 适用场景
 
 - 用品牌 HEX 生成浅深配色，在离线小样里比较，或只读检查现有界面与设计契约

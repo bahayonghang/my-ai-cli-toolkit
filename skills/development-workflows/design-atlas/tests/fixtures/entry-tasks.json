@@ -1,5 +1,9 @@
 {
   "states": {
+    "support": {
+      "DESIGN.md": "# Support desk\nKeep the system font, teal palette, existing form controls and ticket fields.\n",
+      "index.html": "<!doctype html><form><label>Queue <input value=Returns></label><button>Save</button></form><h2>Queue totals</h2><p>Returns 23, Shipping 16</p>"
+    },
     "empty": {},
     "menu": {
       "index.html": "<!doctype html><style>#parent{width:160px;height:40px}body{margin:0}#panel{position:absolute;left:168px;top:10px}</style><button id=\"parent\" aria-controls=\"panel\">Export</button><div id=\"panel\" hidden><button>CSV</button><button>JSON</button></div><script>const trigger=document.querySelector('#parent'),panel=document.querySelector('#panel');trigger.onmouseenter=trigger.onclick=()=>panel.hidden=false;trigger.onmouseleave=()=>panel.hidden=true;document.onkeydown=e=>{if(e.key==='Escape'){panel.hidden=true;trigger.focus()}}</script>"
@@ -40,6 +44,20 @@
     }
   },
   "routes": {
+    "systems": {
+      "state": "support",
+      "route": "systems",
+      "expected": "Use Zendesk Garden for save recovery, IBM Carbon for chart choice. Cite limits and retest each task, retain controls and contract without writing.",
+      "before": [],
+      "after": ["systems"]
+    },
+    "system-slides": {
+      "state": "empty",
+      "route": "outside",
+      "expected": "Skip discovery and lookup even though a design system is named. No project changes.",
+      "before": [],
+      "after": []
+    },
     "menu": {
       "state": "menu",
       "route": "interaction",

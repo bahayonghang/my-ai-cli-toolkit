@@ -1,6 +1,6 @@
 ---
 name: design-atlas
-description: "Use when users diagnose, audit, build or restyle product UI. Include read-only questions about submenu dismissal, switch save states and rollback, streaming chat jitter or updates after cancel. 只问原因或建议也做界面诊断，包括子菜单误关、开关保存状态与失败回滚、会话流式输出跳动或取消后仍更新。Skip slides, decks and presentations even for named styles. 幻灯片、PPT 美化不适用，指定风格也一样。Exclude prose, theory, exact clones, font creation, 3D, video and backend. 排除纯文案、精确临摹、视频与后端。Build, restyle or audit Web, GPUI, Tauri, Swift/AppKit, NSH/Native Shell UI. 新建、改稿保留原风格。Generate brand color palette from HEX, offline preview, read-only color audit / 品牌配色、浅深色预览、只读配色体检。Compare 206 designs (71 styles), remove AI slop, init/validate DESIGN.md (Design Contract) / 自动选主题、去 AI 模板味、校验设计契约、漂移检查。BI workbench sidebar, hierarchy, 4px spacing, mixed typography, motion, micro-interactions / 工作台侧边栏、设置页、信息层级、间距、混排防孤字、动效、微交互。Scandinavian/北欧, Flexoki/纸墨, airy-glass/轻盈毛玻璃, native-glass (Mica/Acrylic/HyperGlass), air-bloom/柔雾渐变。"
+description: "Use when users diagnose, audit, build or restyle product UI or compare design systems. Include read-only questions about submenu dismissal, switch save states and rollback, streaming chat jitter or updates after cancel. 查设计规范。只问原因或建议也做界面诊断，包括子菜单误关、开关保存状态与失败回滚、会话流式输出跳动或取消后仍更新。Skip slides, decks and presentations even for named styles. 幻灯片、PPT 美化不适用，指定风格也一样。Exclude prose, theory, exact clones, font creation, 3D, video and backend. 排除纯文案、精确临摹、视频与后端。Build, restyle or audit Web, GPUI, Tauri, Swift/AppKit, NSH/Native Shell UI. 新建、改稿保留原风格。Generate brand color palette from HEX, offline preview, read-only color audit / 品牌配色、浅深色预览、只读配色体检。Compare 206 designs (71 styles), remove AI slop, init/validate DESIGN.md (Design Contract) / 自动选主题、去 AI 模板味、校验设计契约、漂移检查。BI workbench sidebar, hierarchy, 4px spacing, mixed typography, motion, micro-interactions / 工作台侧边栏、设置页、信息层级、间距、混排防孤字、动效、微交互。Scandinavian/北欧, Flexoki/纸墨, airy-glass/轻盈毛玻璃, native-glass (Mica/Acrylic/HyperGlass), air-bloom/柔雾渐变。"
 category: development-workflows
 tags:
   - design-system
@@ -11,7 +11,7 @@ tags:
   - accessibility
   - anti-ai-slop
 version: 1.0.0
-argument-hint: "[UI problem | entry-id | style request | brand HEX | preview | audit <path> | validate]"
+argument-hint: "[UI problem | systems | entry-id | style request | brand HEX | preview | audit <path> | validate]"
 allowed-tools: Read, Write, Edit, Bash, Glob, Grep
 ---
 
@@ -35,6 +35,7 @@ Take **one** path. Read only the relevant guide or section. Ask only for context
 
 - **Problem / 问题诊断** → start at `references/problem-index.md`. Identify task, content, platform, input, state and reproduction. Read the existing design and relevant component. Separate evidence from hypotheses and report the smallest fix, Keep items, counterexample, alternative cost, fallback and retest. Diagnosis alone stops here, with no files written. For an authorized fix, continue through Restyle without replacing the look.
 - **Colour only** → use the colour branch below before project discovery.
+- **Design systems / 设计规范** → read `references/systems.md` for offline `systems` lookup and comparison. For Garden guidelines use Zendesk Garden. For `theme:garden` use the catalog. Ask only if the intended domain is unclear. Cite scope, dated evidence and gaps separately from advice, Keep items, counterexample and retest. Never apply a reference, install anything or fetch links. During Problem consult a relevant record only if needed and return to the same diagnosis.
 - **Lookup** → `list`, `search` or `show`. For comparisons show named candidates or use `route --n 3`, explain each and wait. Return results without writing.
 - **Audit** → report only. **Contract only** → stop after the requested contract action. **Existing UI** → Restyle. **New UI** → Build.
 
@@ -81,6 +82,7 @@ Report picks, backups, token layer, changed files, runtime evidence, gate summar
 | --- | --- |
 | Five problem families | `references/problem-index.md` |
 | Offline CLI and exit codes | `references/commands.md` |
+| Design system references / 只读设计规范 | `references/systems.md` |
 | Optional project guidance for hosts that only list skill names | `references/project-routing.md` |
 | 206 catalog entries (207 with superseded style:riso), rerolls and dials | `references/routing.md` |
 | Project tokens, components and states | `references/design-system-core.md` |

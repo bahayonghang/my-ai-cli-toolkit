@@ -4,6 +4,8 @@ Use the user's words to pick the **first failing step** below. Start with one gu
 
 For diagnosis or lookup, write nothing. Give evidence and impact, separate the suspected cause from observed facts, name what stays, the smallest intervention, when to skip it, a cheaper fallback and a reproducible check with expected and actual outcomes. Label any missing observation. For edits return to [Restyle](../SKILL.md#restyle-branch) or [Build](../SKILL.md#build-and-contract).
 
+If the question names a design system or needs a published guideline, consult the relevant [offline reference](systems.md). Resume diagnosis with its scope and limits. Skip this lookup for ordinary questions.
+
 For multiple symptoms in the same task, compare the offline [workbench](../assets/reference/field-studio/workbench.html) or [conversation](../assets/reference/field-studio/conversation.html). Use [the replay steps](../reports/204.md) to isolate layout shifts and stale replies. These Web examples simulate requests and use local data.
 
 ## Motion

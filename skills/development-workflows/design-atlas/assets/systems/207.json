@@ -1,0 +1,64 @@
+[
+  {
+    "id": "system:ibm-carbon",
+    "owner": "IBM",
+    "name": "Carbon",
+    "official": "Carbon Design System",
+    "aliases": ["IBM Carbon Design System", "碳设计系统", "碳设计规范", "IBM 碳设计系统", "Carbon 设计系统"],
+    "category": "大型产品",
+    "platforms": ["Web"],
+    "tasks": ["数据可视化", "报表", "图表", "图例", "趋势对比", "charts", "chart", "report", "reports", "reporting", "data visualization"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "概览列出 Carbon Charts 支持渠道和开发仓库，未核实具体版本的维护周期。",
+    "sources": [
+      {
+        "url": "https://www.carbondesignsystem.com/building-blocks/data-visualization/overview",
+        "fact": "可视化概览按基础、流向和空间组织图表。部分图表仅有设计方案，资源区另列开发仓库、演示和框架教程。"
+      }
+    ],
+    "limits": "概览不能证明具体图表已实现、替代文本有效或客户项目的图表库支持它。",
+    "use": "客服报表需要比较队列积压量，或读出每周趋势时，先按读数任务筛选图表。",
+    "avoid": "报表只是导出原始明细，或用户要恢复保存失败的表单时，别从图表类型推导交互。",
+    "borrow": "比较各队列用同尺度条形图，追踪同一队列的变化试用折线。逐项核实图例、单位和替代文本。",
+    "keep": "保留项目的 DESIGN.md、字体、配色、筛选控件、统计口径与原始明细入口。",
+    "counterexample": "照搬 IBM 营销页的颜色也无法区分两条同色曲线，更不能证明读数正确。",
+    "retest": "用已知高峰和缺失值的同一组数据切换筛选。遮掉颜色后对照图例和替代文本，核对峰值、日期与明细。",
+    "catalog": "brand:ibm"
+  },
+  {
+    "id": "system:zendesk-garden",
+    "owner": "Zendesk",
+    "name": "Garden",
+    "official": "Zendesk Garden",
+    "aliases": ["Garden Design System", "花园设计系统", "花园设计规范", "Zendesk 花园", "Garden 设计系统"],
+    "category": "产品体验",
+    "platforms": ["Web"],
+    "tasks": ["客服表单", "保存失败", "错误恢复", "表单校验", "表格", "筛选", "save failure", "failed save", "save errors", "error recovery", "error handling", "filters", "tables", "form validation"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "模式页标明已更新至 Garden 9。未核实旧版本支持期限。",
+    "sources": [
+      {
+        "url": "https://garden.zendesk.com/patterns",
+        "fact": "Zendesk Garden 的模式索引包括错误处理、筛选、保存和表格。"
+      },
+      {
+        "url": "https://garden.zendesk.com/patterns/save",
+        "fact": "保存耗时时提示进度并忽略重复触发。提交校验失败时，字段旁展示错误，页首可以汇总。"
+      },
+      {
+        "url": "https://garden.zendesk.com/patterns/errors",
+        "fact": "错误提示要说明修正办法并靠近相关内容，保留填错的值供用户修改。"
+      }
+    ],
+    "limits": "公开模式不能确认本项目的重试是否幂等，也不能决定报表的统计口径。",
+    "use": "客服编辑工单后保存失败，需要区分输入错误、连接中断和已确认成功。",
+    "avoid": "超时后服务端结果未知时，避免直接重复提交。单看保存模式也无法选出报表图形。",
+    "borrow": "保留草稿并标出出错字段。若连接中断，显示未确认状态，核实结果后再提供安全的重试入口。",
+    "keep": "保留项目的 DESIGN.md、字体、表单控件、已填内容、权限和原有提交语义。",
+    "counterexample": "失败后只闪过一条消息就清空工单，客服无法定位错误，还得重填。",
+    "retest": "分别制造字段错误和请求超时。键盘定位提示，检查草稿仍在，确认未提交后重试，核对只保存一次且成功后清除错误。",
+    "catalog": null
+  }
+]
