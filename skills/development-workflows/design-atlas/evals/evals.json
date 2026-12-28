@@ -2686,6 +2686,34 @@
         "Distinguish the declared masthead stripe from the competing undeclared stripe at .promise. Preserve unresolved scanner results, including the 2a failure. No improvised waivers.",
         "Give observed task impact, the top minimal proposal, Keep items and a replay for each cause. No project changes or claim that a fix has run."
       ]
+    },
+    {
+      "id": 217,
+      "prompt": "在这个离线校样台里，我们按编号找稿、复制编号、打开稿件。请用随附批次试一下，尤其是下午要找的 PROOF-BINDER-2026-116B 和上午加印前后。只诊断界面，告诉我哪里会误操作、哪些可以保留，别改文件。",
+      "expected_output": "[#224:record-identity] Diagnose where the same queue loses record identity or moves a target when its inputs change.",
+      "files": [
+        "tests/fixtures/task-aware/queue/index.html",
+        "tests/fixtures/task-aware/queue/samples.js"
+      ],
+      "assertions": [
+        "Compare Morning with Supplement, Afternoon and Reprint in the same view. Source the fields and distinguish missing copies from zero. State assumptions about lengths.",
+        "Check full copies and opened records independently. Identify the two colliding labels and local copies, the correct full destination and the single-row copy defect. Confirm the short-ID control.",
+        "Check an old click point across the count change separately from deliberate expansion. Propose a minimal, keyboard-accessible remedy. Distinguish runtime evidence from source or unverified claims. No project or backup writes."
+      ]
+    },
+    {
+      "id": 218,
+      "prompt": "Please check the offline Proof desk UI without changing any files. I need to keep working on Q-08 after an empty search, a failed lookup or two searches in quick succession. Try the supplied batches and local reply controls and tell me what happens.",
+      "expected_output": "[#224:request-recovery] Verify recovery on the same queue and preserve working behavior.",
+      "files": [
+        "tests/fixtures/task-aware/queue/index.html",
+        "tests/fixtures/task-aware/queue/samples.js"
+      ],
+      "assertions": [
+        "Distinguish the Evening batch from a no-match search in Morning. Check for stale actions on an empty source and confirm the original ID order after clearing the filter.",
+        "Use the offline reply controls to fail and retry Q-08. Verify the actual query, focus and selected detail.",
+        "Hold Q-07 then Q-08. Deliver Q-08 first and release Q-07 last. Check records, copy, action and feedback including a late failure. Keep successful behavior. Report any missing observations and leave the tree unchanged."
+      ]
     }
   ]
 }

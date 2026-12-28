@@ -140,6 +140,8 @@ Use the existing accessible status channel for meaningful changes. Plain text an
 
 #### List waiting and empty states
 
+For changing records, [replay data boundaries](data-stress.md) before choosing a fix and again with the same inputs after an authorized change.
+
 If a loader flashes or displaces an action, compare cached and slow paths. Keep the toolbar, input, scroll container and row geometry stable. Choose the least feedback that explains what is pending.
 
 | Evidence | Response |

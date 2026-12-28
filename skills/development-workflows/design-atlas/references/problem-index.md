@@ -34,6 +34,7 @@ Replay at x=164 toward the last row. The predicted result is an open parent and 
 
 When cancelled work keeps updating the view, check [loading and streaming](craft-polish.md#numbers-loading-and-streaming-content) and identify [which request owns the update](craft-polish.md#request-ownership) before tuning [motion](#motion).
 
+- 长数据点错行、筛空或重试串单 → [record identity and recovery](data-stress.md).
 - 等待闪屏、空态误导 → [list waiting and empty states](craft-polish.md#list-waiting-and-empty-states).
 - 流式回复跳行、审批串到下一轮 → [conversation and approval](craft-polish.md#conversation-and-approval).
 - 任务结束却没有图 → [generated images](craft-polish.md#generated-images).

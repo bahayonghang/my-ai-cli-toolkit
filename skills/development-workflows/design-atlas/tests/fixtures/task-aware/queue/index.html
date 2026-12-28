@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof desk</title>
+<style>
+  :root {
+    --ink:#182f3e; --paper:#fbfaf4; --field:#fffefa; --line:#54717d;
+    --divider:#adb9bb; --highlight:#e2edea; --focus:#005ea4;
+  }
+  html, body { overflow-x:clip }
+  * { box-sizing:border-box }
+  body { margin:auto; max-width:42rem; padding:18px; font:16px/1.5 system-ui; color:var(--ink); background:var(--paper) }
+  h1, h2, p, ul { margin:0 }
+  h1 { font: bold 32px/1.5 Georgia,serif }
+  h2 { font-size:18px; font-weight:600 }
+  aside, form, li { padding-block:10px; border-bottom:1px solid var(--divider) }
+  ul { padding:0; list-style:none }
+  form, .tools, .service { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+  button, select, input { font:inherit; color:inherit; background:var(--field); border:1px solid var(--line); border-radius:6px; padding:6px 12px; min-height:44px }
+  button { cursor:pointer }
+  button:disabled { cursor:not-allowed; color:var(--line); border-style:dashed }
+  button:hover, button:active { background:var(--highlight) }
+  input[type=search] { flex:1; width:8rem; min-width:6rem }
+  input[type=checkbox] { min-height:0 }
+  :focus-visible { outline:3px solid var(--focus); outline-offset:2px }
+  code { display:block; padding-block:4px; font-size:16px }
+  article { padding:12px; margin-top:10px; background:var(--highlight); overflow-wrap:anywhere }
+  p { margin-top:6px }
+</style>
+<h1>Proof desk</h1>
+<aside aria-label="Offline demo">
+  <div class="service">
+    <label>Batch <select id="batch"></select></label>
+    <label><input type="checkbox" id="hold"> Hold replies</label>
+  </div>
+  <div id="pending"></div>
+  <p>Local copy buffer <span id="buffer"></span></p>
+</aside>
+<main>
+  <form>
+    <input type="search" aria-label="Job ID" placeholder="Job ID">
+    <button>Find</button>
+    <button type="button" id="clear">Clear</button>
+    <button type="button" id="retry" hidden>Retry</button>
+  </form>
+  <p role="status"></p>
+  <ul></ul>
+</main>
+<template>
+  <li>
+    <h2></h2>
+    <code></code>
+    <div class="tools">
+      <span></span>
+      <button class="open" aria-expanded="false">Open</button>
+      <button class="copy">Copy ID</button>
+    </div>
+    <article hidden></article>
+  </li>
+</template>
+<script src="samples.js"></script>
+<script>
+  const search = document.querySelector('input[type=search]')
+  const list = document.querySelector('ul')
+  const feedback = document.querySelector('[role=status]')
+  const retry = document.querySelector('#retry')
+  let selected = null
+  let attempt = 0
+
+  function row(job) {
+    const item = document.querySelector('template').content.firstElementChild.cloneNode(true)
+    const code = item.querySelector('code')
+    const open = item.querySelector('.open')
+    const detail = item.querySelector('article')
+    item.querySelector('h2').textContent = job.title
+    item.querySelector('span').textContent = 'Copies ' + (job.copies ?? 'unknown')
+    code.textContent = job.id.length <= 16 ? job.id : job.id.slice(0, 15) + '…'
+    item.querySelector('.copy').onclick = () => {
+      document.querySelector('#buffer').textContent = code.textContent
+    }
+    detail.textContent = job.id + ' / ' + job.title
+    open.onclick = () => {
+      selected = selected === job.id ? null : job.id
+      for (const entry of list.children) entry.showSelection()
+    }
+    item.showSelection = () => {
+      detail.hidden = selected !== job.id
+      open.setAttribute('aria-expanded', String(!detail.hidden))
+    }
+    item.showSelection()
+    return item
+  }
+
+  async function load() {
+    const request = ++attempt
+    feedback.textContent = 'Loading'
+    try {
+      const { rows, total } = await readJobs(search.value)
+      if (request !== attempt) return
+      if (!rows.some(job => job.id === selected)) selected = null
+      list.replaceChildren(...rows.map(row))
+      feedback.textContent = !total ? 'Empty batch' : rows.length ? rows.length + ' found' : 'No matches'
+      if (document.activeElement === retry) search.focus()
+      retry.hidden = true
+    } catch {
+      if (request !== attempt) return
+      feedback.textContent = 'Could not load'
+      retry.hidden = false
+      retry.focus()
+    }
+  }
+
+  document.querySelector('form').onsubmit = event => {
+    event.preventDefault()
+    load()
+  }
+  document.querySelector('#clear').onclick = () => {
+    search.value = ''
+    search.focus()
+    load()
+  }
+  batch.onchange = retry.onclick = load
+  load()
+</script>
+</html>

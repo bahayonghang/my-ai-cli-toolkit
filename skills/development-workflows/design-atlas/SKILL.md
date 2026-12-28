@@ -68,6 +68,8 @@ Fix Floor failures first, then task blockers, House, Reflex and Finish. Apply th
 
 Follow [read-only diagnosis](references/anti-slop.md#read-only-diagnosis). Preserve the tree, bytes and backups. Screenshot only → visible evidence, no scan. If runnable, record the initial viewport then try the task. For Web source run `node "<skill-dir>/scripts/slop_check.mjs" <path> --json` (Node 20+, 33 Web gates). Read stderr on exit 2. Walk applicable clauses manually. For `nsh` run Web checks only on explicit Web outputs.
 
+For lists and requests, [check the target and recovery](references/data-stress.md) with isolated inputs.
+
 Use `references/anti-slop.md` §§3,6 for mechanics and judged DA1–DA15, including DA9 spacing, DA10 focus, DA11 metrics, DA12 Workbench Sidebar Anatomy, DA13 motion, DA14 type and DA15 desktop boundaries. Never infer authorship. Return evidence, Keep, impact and proposed fixes. Stop without editing.
 
 ## Verification and output
@@ -105,6 +107,7 @@ Report picks, backups, token layer, changed files, runtime evidence, gate summar
 | Existing UI | `references/restyle.md` |
 | Colour audit and translucent contrast / 半透明最差对比度 | `references/color-audit.md` |
 | Feedback, overlays and changing content | `references/craft-polish.md` |
+| Record identity, empty results and retries | `references/data-stress.md` |
 | Independent review | `references/review-prompt.md` |
 | Texture recipes | `references/texture.md` |
 | Every brand entry, no protected assets | `references/brand-boundary.md` |

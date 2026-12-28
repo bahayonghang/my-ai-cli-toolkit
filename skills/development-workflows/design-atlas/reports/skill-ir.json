@@ -90,6 +90,7 @@
       "references\\color-audit.md",
       "references\\commands.md",
       "references\\craft-polish.md",
+      "references\\data-stress.md",
       "references\\design-md-format.md",
       "references\\design-modules.md",
       "references\\design-system-core.md",
@@ -164,6 +165,7 @@
       "reports\\217.md",
       "reports\\219.md",
       "reports\\222.md",
+      "reports\\224.md",
       "reports\\creation-handoff.md",
       "reports\\skill-ir.json",
       "reports\\trigger-eval.json"
