@@ -107,6 +107,8 @@ Preserve the existing design and component system, select only applicable polish
 
 从仓库根目录可用 `python skills/development-workflows/design-atlas/scripts/design_catalog.py effects --help` 查看查询与创作示例。安装后用[实际加载路径](references/commands.md)。要在已有父目录创建独立作品，用 `effects scaffold algorithmic-art --out "作品 01"`。生成后打开 `index.html`，调节参数并导出 SVG。起步文件与成品分别验收，见[起步约定](references/effects.md#start-a-work)和[离线重放](reports/230.md)。
 
+制作[网页动标](references/effects/pixel2motion.md)可用 `effects scaffold pixel2motion --out "回羽"`。网页和静态稿共用一份 SVG，见[中断、归位与位图描摹复测](reports/236.md)。
+
 ```bash
 python skills/development-workflows/design-atlas/scripts/design_catalog.py list
 python skills/development-workflows/design-atlas/scripts/design_catalog.py list --kind theme
