@@ -1,16 +1,9 @@
 """Public Restyle decisions and the paired project inputs for #223."""
-import json
 from pathlib import Path
 import tempfile
 import unittest
 
-from test_read_only_222 import ROOT, snapshot, stage
-
-
-def inputs():
-    rows = json.loads((ROOT / "evals/evals.json").read_text(encoding="utf-8"))["evals"]
-    return {row["expected_output"].split("]", 1)[0].split(":", 1)[1]: row
-            for row in rows if row["expected_output"].startswith("[#223:")}
+from _task_fixtures import ROOT, cases_for, snapshot, stage
 
 
 class Polish(unittest.TestCase):
@@ -27,7 +20,7 @@ class Polish(unittest.TestCase):
         self.assertIn("restyle.md#before-writing", craft)
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)
-            stage(project, inputs()["conditional"])
+            stage(project, cases_for(223)["conditional"])
             self.assertEqual(set(snapshot(project)), {Path("index.html"), Path("notebook.css")})
 
     def test_approved_layout_stays_within_one_object_and_keeps_required_copy(self):
@@ -38,7 +31,7 @@ class Polish(unittest.TestCase):
         self.assertIn("Spec-First", guide.split("## 6. Fix order")[1].split("## 7.")[0])
         craft = (ROOT / "references/craft-polish.md").read_text(encoding="utf-8")
         self.assertRegex(craft, r"(?i)before removing.*(lose|lost|loss)")
-        pair = inputs()
+        pair = cases_for(223)
         self.assertEqual(pair["inspect"]["files"], pair["edit"]["files"])
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)

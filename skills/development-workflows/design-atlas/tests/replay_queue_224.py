@@ -4,6 +4,7 @@ from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory
 
+from _task_fixtures import snapshot_regular_files as snapshot
 from browser_replay import browser_replay, log
 
 
@@ -11,10 +12,6 @@ FIXTURE = Path(__file__).resolve().parent / "fixtures/task-aware/queue"
 SHORT = ["Q-07", "Q-08"]
 AT_LIMIT = ["PROOF-BINDER-20A", "PROOF-BINDER-20B"]
 LONG = ["PROOF-BINDER-2026-116A", "PROOF-BINDER-2026-116B"]
-
-
-def snapshot(project):
-    return {p.relative_to(project): p.read_bytes() if p.is_file() else None for p in project.rglob("*")}
 
 
 def observe(page, selector):

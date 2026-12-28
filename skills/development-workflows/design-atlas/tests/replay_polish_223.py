@@ -5,9 +5,9 @@ import subprocess
 import sys
 import tempfile
 
+from _task_fixtures import ROOT, cases_for, snapshot, stage
 from browser_replay import browser_replay, log
 from replay_audit_222 import lookup
-from test_polish_223 import ROOT, inputs, snapshot, stage
 
 
 def scan(project):
@@ -119,7 +119,7 @@ def run(options, parent):
         browser = runtime.chromium.launch(headless=True, **options)
         log("Chromium", browser.version)
         projects = {}
-        rows = inputs()
+        rows = cases_for(223)
         for name in ("inspect", "edit", "conditional"):
             project = Path(tmp) / name
             (project / ".data/empty").mkdir(parents=True)

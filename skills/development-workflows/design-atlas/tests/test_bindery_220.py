@@ -82,7 +82,10 @@ class BinderyTests(unittest.TestCase):
                     self.assertEqual(re.findall("^## (.+)$", addition, re.M), [page.name])
                     for name in ("notebook.css", "facts.json"):
                         self.assertEqual((root / name).read_bytes(), inputs[name])
-                    html = page.read_text(encoding="utf-8")
+                    output = page.read_bytes()
+                    self.assertIn(b"\n", output)
+                    self.assertNotIn(b"\r", output)
+                    html = output.decode("utf-8")
                     if task == "lookup":
                         self.assertIn("Guide the awl", html)
                         self.assertNotIn("Reserve a seat", html)

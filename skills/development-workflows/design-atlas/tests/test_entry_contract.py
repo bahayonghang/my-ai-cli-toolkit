@@ -38,8 +38,15 @@ class EntryContractTests(unittest.TestCase):
         description = json.loads(re.search(r"^description: (.+)$", SKILL, re.M)[1])
         for term in ("website", "first action", "网站", "首屏"):
             self.assertIn(term, description)
+        self.assertRegex(INTERFACE, r"For new pages, [^.]*alternative")
         for term in ("first action", "content", "alternative"):
             self.assertIn(term, INTERFACE.lower())
+
+    def test_review_is_visible_before_reading_the_guide(self):
+        description = re.search(r"^description: (.+)$", SKILL, re.M)[1]
+        self.assertRegex(description, r"\breview\b")
+        self.assertIn("独立复核", description)
+        self.assertIn("independent review", INTERFACE.lower())
 
     def test_prose_exclusion_does_not_require_an_external_skill(self):
         for page in (SKILL, (ROOT / "README.md").read_text(encoding="utf-8")):

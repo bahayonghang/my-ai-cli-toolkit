@@ -1,24 +1,15 @@
 """Public review instructions and isolated inputs. Model judgments belong to #227."""
-import json
 from pathlib import Path
 import re
 import unittest
 
+from _task_fixtures import ROOT, cases_for
 
-ROOT = Path(__file__).resolve().parents[1]
 GUIDE = (ROOT / "references/review-prompt.md").read_text(encoding="utf-8")
 PROMPT = GUIDE.split("```text\n", 1)[1].split("\n```", 1)[0]
 
 
 class Review(unittest.TestCase):
-    def test_review_is_visible_before_reading_the_guide(self):
-        entry = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-        description = re.search(r"^description: (.+)$", entry, re.M)[1]
-        self.assertRegex(description, r"\breview\b")
-        self.assertIn("独立复核", description)
-        interface = (ROOT / "agents/interface.yaml").read_text(encoding="utf-8")
-        self.assertIn("independent review", interface.lower())
-
     def test_standalone_route_and_reviewer_handoff(self):
         entry = (ROOT / "SKILL.md").read_text(encoding="utf-8")
         workflow = entry.split("## Workflow")[1].split("### Colour branch")[0]
@@ -42,7 +33,7 @@ class Review(unittest.TestCase):
         self.assertIn("approved structure", GUIDE.split("## How to run it")[1].split("## Prompt")[0])
 
     def test_same_work_is_reviewed_against_different_tasks(self):
-        tasks = cases()
+        tasks = cases_for(226)
         self.assertIn("lookup", tasks)
         self.assertEqual(tasks["lookup"]["files"], tasks["lesson"]["files"])
         self.assertNotEqual(tasks["lookup"]["prompt"], tasks["lesson"]["prompt"])
@@ -56,15 +47,9 @@ class Review(unittest.TestCase):
             self.assertNotRegex(packet, r"(?i)\b(ship|fix|rebuild|unverified|slop_check)\b|#226")
 
 
-def cases():
-    rows = json.loads((ROOT / "evals/evals.json").read_text(encoding="utf-8"))["evals"]
-    return {row["expected_output"].split("]", 1)[0].split(":", 1)[1]: row
-            for row in rows if row["expected_output"].startswith("[#226:")}
-
-
 class Evidence(unittest.TestCase):
     def test_compare_missing_observations_without_a_runnable_copy(self):
-        tasks = cases()
+        tasks = cases_for(226)
         self.assertIn("both", tasks)
         for key in ("both", "image", "trace"):
             self.assertEqual(tasks[key]["prompt"], tasks["lookup"]["prompt"])
@@ -73,7 +58,7 @@ class Evidence(unittest.TestCase):
         self.assertNotEqual(tasks["local"]["prompt"], tasks["lookup"]["prompt"])
 
     def test_native_task_uses_the_actual_window_bounds_without_web_images(self):
-        tasks = cases()
+        tasks = cases_for(226)
         self.assertIn("window", tasks)
         window = tasks["window"]
         self.assertEqual([Path(f).name for f in window["files"]], ["main.rs"])

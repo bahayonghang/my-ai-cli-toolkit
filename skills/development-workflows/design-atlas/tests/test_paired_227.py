@@ -51,3 +51,24 @@ class PairedInputs(unittest.TestCase):
                          list(range(203, 238)))
         self.assertEqual(tasks["exclude"], [14, 150, 181])
         self.assertTrue(all(not cases[i]["files"] for i in tasks["exclude"]))
+
+    def test_implementation_keeps_review_inside_the_original_authority(self):
+        entry = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        guide = (ROOT / "references/implementation.md").read_text(encoding="utf-8")
+        checks = guide.split("## 6. Anti-slop check", 1)[1].split("## 7.", 1)[0]
+        self.assertIn("outside the original authorization", checks)
+        self.assertIn("approved structure", checks)
+        self.assertIn("missing evidence", checks)
+        self.assertNotIn("On `fix`, apply the fixes", checks)
+        self.assertIn("within scope", entry.split("## Verification and output")[1])
+
+    def test_diagnosis_allows_a_working_design_and_review_uses_the_whole_packet(self):
+        entry = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        problem = (ROOT / "references/problem-index.md").read_text(encoding="utf-8")
+        review = (ROOT / "references/review-prompt.md").read_text(encoding="utf-8")
+        self.assertIn("no change", entry.split("**Problem /")[1].split("**Colour only")[0])
+        self.assertIn("no change", problem.split("## Motion")[0])
+        self.assertIn("single component", entry.split("### Build and contract")[1])
+        preflight = review.split("## How to run it")[1].split("1. Keep captures")[0]
+        self.assertIn("inventory", preflight)
+        self.assertIn("run record", preflight)

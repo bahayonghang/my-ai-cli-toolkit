@@ -4,7 +4,7 @@ Use the user's words to pick the **task step** below. Start with one guide. Foll
 
 **模板味、太 AI / looks generic** → use [read-only diagnosis](anti-slop.md#read-only-diagnosis) for the task in question. A familiar layout can be worth keeping.
 
-For diagnosis or lookup, write nothing. Give evidence and impact, separate the suspected cause from observed facts, name what stays, the smallest intervention, when to skip it, a cheaper fallback and a reproducible check with expected and actual outcomes. Label any missing observation. For edits return to [Restyle](../SKILL.md#restyle-branch) or [Build](../SKILL.md#build-and-contract).
+For diagnosis or lookup, write nothing. Separate the suspected cause from observed facts. Give evidence, impact, what stays and a reproducible check with expected and actual outcomes. Label any missing observation. If the task works, explain why no change is needed. For a defect, give the smallest intervention, when to skip it and a cheaper fallback. For edits return to [Restyle](../SKILL.md#restyle-branch) or [Build](../SKILL.md#build-and-contract).
 
 If the question names a design system or needs a published guideline, consult the relevant [offline reference](systems.md). Resume diagnosis with its scope and limits. Skip this lookup for ordinary questions.
 

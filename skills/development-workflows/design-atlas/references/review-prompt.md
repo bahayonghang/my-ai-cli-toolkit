@@ -4,7 +4,7 @@ For a build or restyle, use this prompt after `slop_check` reports no open FAIL 
 
 ## How to run it
 
-For standalone review, carry over the [evidence boundaries](anti-slop.md#read-only-diagnosis) and [Keep list](anti-slop.md#keep-list). If you receive frozen inputs as the reviewer, use the prompt directly. Stay within those inputs. A review does not replace delivery checks. Keep scan results, judged checklist and verdict separate.
+For standalone review, carry over the [evidence boundaries](anti-slop.md#read-only-diagnosis) and [Keep list](anti-slop.md#keep-list). As the reviewer, first inventory the supplied files, including those alongside the attachments. Read the original task, constraints, run record and relevant source. Match each capture to its viewport and state. Use measured bounds for that start. A full-page capture at another size cannot supply them. Stay within the frozen inputs. Apply the prompt and its answer format directly. A review does not replace delivery checks. Keep scan results, judged checklist and verdict separate.
 
 For an independent read-only [colour audit](color-audit.md), supply the original request and available inputs below. This review can run with open findings, no contract or only a screenshot. Use existing captures if the view cannot run. Stop after reporting.
 

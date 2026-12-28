@@ -3,9 +3,8 @@ from pathlib import Path
 import sys
 import tempfile
 
+from _task_fixtures import ROOT, cases_for, snapshot, stage
 from browser_replay import browser_replay, log
-from test_read_only_222 import ROOT, snapshot, stage
-from test_review_226 import cases
 
 
 def observe(page, name):
@@ -102,7 +101,7 @@ def run(options, folder):
     assert folder.is_dir() and not folder.is_relative_to(ROOT) and not any(folder.iterdir())
     from playwright.sync_api import sync_playwright
 
-    tasks = cases()
+    tasks = cases_for(226)
     for name, row in tasks.items():
         target = folder / name
         target.mkdir()

@@ -6,25 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-
-ROOT = Path(__file__).resolve().parents[1]
-
-
-def cases():
-    rows = json.loads((ROOT / "evals/evals.json").read_text(encoding="utf-8"))["evals"]
-    return {row["expected_output"].split("]", 1)[0].split(":", 1)[1]: row
-            for row in rows if row["expected_output"].startswith("[#222:")}
-
-
-def snapshot(project):
-    return {p.relative_to(project): None if p.is_dir() else p.read_bytes()
-            for p in project.rglob("*")}
-
-
-def stage(project, case):
-    for name in case["files"]:
-        source = ROOT / name
-        (project / source.name).write_bytes(source.read_bytes())
+from _task_fixtures import ROOT, cases_for, snapshot, stage
 
 
 class Diagnosis(unittest.TestCase):
@@ -53,7 +35,7 @@ class Diagnosis(unittest.TestCase):
         self.assertRegex(before_scan, r"(?i)screenshot[^.]*no scan")
 
     def test_identical_mechanical_results_do_not_settle_the_task(self):
-        inputs = cases()
+        inputs = cases_for(222)
         self.assertEqual(inputs["photo"]["files"], [])
         for slug, page in (("lookup", "index.html"), ("workshop", "workshop.html")):
             with self.subTest(case=slug), tempfile.TemporaryDirectory() as tmp:
@@ -71,7 +53,7 @@ class Diagnosis(unittest.TestCase):
     def test_no_contract_replay_starts_without_scaffolding(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)
-            stage(project, cases()["no-contract"])
+            stage(project, cases_for(222)["no-contract"])
             self.assertEqual(set(snapshot(project)), {Path("workshop.html"), Path("notebook.css")})
 
     def test_unscannable_input_is_distinct_from_an_invalid_invocation(self):
@@ -87,7 +69,7 @@ class Diagnosis(unittest.TestCase):
     def test_same_page_has_declared_and_open_gradient_findings(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)
-            stage(project, cases()["paper"])
+            stage(project, cases_for(222)["paper"])
             with (project / "orders.csv").open(encoding="utf-8", newline="") as data:
                 rows = list(csv.DictReader(data))
             self.assertEqual([row["week"] for row in rows], ["Jun 01", "Jun 08", "Jun 15", "Jun 22"])

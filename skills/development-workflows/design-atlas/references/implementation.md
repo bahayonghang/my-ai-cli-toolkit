@@ -184,10 +184,12 @@ node "<skill-dir>/scripts/slop_check.mjs" <page-or-src-dir> [--scope page|compon
 
 The script finds `DESIGN.md` by walking up from the first path; pass `--design <path>` to override. Exit 0 means no open FAIL or REFLEX. Exit 2 means bad input, or that the paths hold no file the script reads (`.css`, `.html`, `.jsx`, `.tsx`, `.vue`, `.svelte`, `.astro`, `tailwind.config.*`); the mechanical gates did not run, and that is not a pass.
 
-1. Fix every FAIL and rerun until the count is 0. Floor findings cannot be waived.
+Apply the steps below only to authorized changes. Preserve the approved structure and Keep items. For any finding outside the original authorization, report the unresolved blocker and stop that edit. With missing evidence, request the specific observation and withhold clearance. A review never expands permission.
+
+1. Fix in-scope FAIL findings and rerun. An open FAIL blocks delivery. Floor findings cannot be waived.
 2. Resolve every REFLEX: fix it, or add one line under `## Anti-slop Waivers` in `DESIGN.md` with evidence and a reason about this page (`anti-slop.md` section 5). A rejected waiver shows up as a NOTE; the finding stays open.
 3. Walk the judged checklist in `anti-slop.md` section 6 against the screenshots from section 5. Fix what fails.
-4. Run the fresh-context review in `review-prompt.md`. On `fix`, apply the fixes and repeat from step 1; on `rebuild`, return to section 4.
+4. Run the fresh-context review in `review-prompt.md`. For `fix`, repeat from step 1 after the authorized repair. For `rebuild`, return to section 4 only if the original brief permits a new composition. Stop after three review rounds and record what remains.
 
 WARN lines are worth a look but do not block. When `DESIGN.md` still has open `omitted` entries or `status: seed` / `draft`, `slop_check.mjs` also prints non-blocking `NOTE` lines (`design-omitted`, `design-status`). Before promoting `status` to `verified` for final delivery, resolve open `omitted` items and run `python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>" --check-drift --strict`. The mechanical gates do not run in three cases: Node 20 or later is not available, the script exits 2 with `no scannable files` (such as a Rust-only GPUI or pure Rust NSH source directory), or the target is non-Web native NSH TSX (which contains `.tsx` files and must explicitly skip Web `slop_check.mjs`, running `slop_check.mjs` only on explicit Web HTML/CSS build outputs; see [implementation-nsh.md](implementation-nsh.md)). In every skipped case, write in the report that the mechanical gates did not run and why, then walk applicable gates in `anti-slop.md` section 3 by hand (paired with `nsh check/build/test` on NSH targets). Native desktop targets use the native-window variant in `review-prompt.md`.
 

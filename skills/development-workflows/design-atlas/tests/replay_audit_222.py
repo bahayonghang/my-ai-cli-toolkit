@@ -3,8 +3,8 @@ from pathlib import Path
 import sys
 import tempfile
 
+from _task_fixtures import ROOT, cases_for, snapshot, stage
 from browser_replay import browser_replay, log
-from test_read_only_222 import ROOT, cases, snapshot, stage
 
 
 def bounds(page, selector):
@@ -69,7 +69,7 @@ def run(options, folder):
     with sync_playwright() as runtime:
         browser = runtime.chromium.launch(headless=True, **options)
         log("Chromium", browser.version)
-        inputs = cases()
+        inputs = cases_for(222)
         for name in ("lookup", "workshop", "no-contract", "paper"):
             with tempfile.TemporaryDirectory() as tmp:
                 project = Path(tmp)

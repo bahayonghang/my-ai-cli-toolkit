@@ -9,16 +9,13 @@ import subprocess
 import sys
 import tempfile
 
+from _task_fixtures import snapshot_regular_files as snapshot
 from browser_replay import browser_replay, log
 
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests/fixtures/task-aware"
 REFERENCE = FIXTURES / "bindery/reference"
-
-
-def snapshot(root):
-    return {p.relative_to(root): p.read_bytes() if p.is_file() else None for p in root.rglob("*")}
 
 
 def validate(root, *options):
@@ -72,7 +69,7 @@ def build(root):
     else:
         terms = {"fee": "Fee pending", **facts["workshop"]}
         html = template.substitute(studio=escape(facts["studio"]), **{k: escape(v) for k, v in terms.items()})
-    (root / page).write_text(html, encoding="utf-8")
+    (root / page).write_text(html, encoding="utf-8", newline="\n")
     validate(root, "--strict", "--check-drift")
     actual = snapshot(root)
     assert actual.pop(Path(page))

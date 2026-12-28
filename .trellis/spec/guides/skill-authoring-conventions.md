@@ -636,9 +636,11 @@ results, source checks and foreground GPUI measurements.
   examples out of the design catalog. The current entry test owns the
   version and interface assertions. Earlier release suites cover their
   historical behaviors and digests. For #218 preserve cases 1–202, including the earlier
-  digests. See `reports/227.md` for task inputs, isolation and observable
-  results. Append continuous
-  numeric IDs, unique by ticket and scenario, after that frozen prefix.
+  digests. Append continuous numeric IDs, unique by ticket and scenario,
+  after that frozen prefix. The protected anti-slop research describes the
+  planning baseline. The guides and replays for #219–#226 are implemented.
+  Use [#227](../../../skills/development-workflows/design-atlas/reports/227.md)
+  for the current acceptance status, isolated inputs and observed results.
 - Check existing Design Contract and user choice first. An ordinary desktop
   glass request prefers a supported system backdrop. Explicit or contracted
   airy glass retains the synthesized route. HyperGlass needs affirmative
