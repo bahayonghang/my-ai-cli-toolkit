@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parcel desk</title>
+<style>
+  :root {
+    --canvas: #e8edf4; --ink: #11223a; --paper: white; --black: black;
+    --river: #163659; --road: #eff6ff; --field: #528991; --wash: rgb(255 255 255 / 86%);
+  }
+  html, body { overflow-x: clip }
+  button:active { box-shadow: inset 0 0 0 2px currentColor }
+  :disabled { cursor: not-allowed }
+  body { margin: 0; background: var(--canvas); color: var(--ink); font: 17px/1.5 system-ui }
+  main { max-width: 56rem; margin: 4vh auto; padding: 1rem }
+  button { padding: .5rem .75rem; border: 1px solid; background: var(--paper); color: inherit; font: inherit }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px }
+  label { display: inline-block; padding: .4rem }
+  #map { position: relative; overflow: hidden; margin: 1rem 0; padding: 2rem; min-height: 16rem;
+    background: repeating-linear-gradient(124deg, var(--river) 0 28px, var(--road) 28px 36px, var(--field) 36px 92px) }
+  #queues { display: block; margin: 0 0 1rem auto }
+  #panel { background: var(--paper); padding: 1.25rem }
+  [data-material="web-filter"] #panel { background: var(--wash); backdrop-filter: blur(20px) }
+  [data-ground="black"], [data-ground="black"] :is(#panel, button, aside, #map) { background: var(--black); color: var(--paper) }
+  [data-ground="contrast"], [data-ground="contrast"] #map { background: var(--paper); color: var(--black) }
+  [role="tablist"] { display: flex; gap: .75rem; flex-wrap: wrap }
+  [role="tab"] { background: transparent; border: none }
+  [aria-selected="true"] { text-decoration: underline 3px; text-underline-offset: .3rem; font-weight: bold }
+  aside { position: absolute; inset: 0 0 0 auto; width: min(22rem, 100%); box-sizing: border-box;
+    background: var(--paper); border-left: 1px solid; padding: 1.5rem }
+  #drawer[inert] { transform: translateX(100%); pointer-events: none; visibility: hidden }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-motion="on"] #drawer { transition: transform 220ms ease-out }
+    [data-motion="on"] #drawer[inert] { transition: transform 220ms ease-out, visibility 220ms }
+  }
+</style>
+<main>
+  <h1>Parcel desk</h1>
+  <button id="manifest" aria-expanded="false" aria-controls="drawer">Manifest</button>
+  <div id="map">
+    <button id="queues" aria-expanded="false" aria-controls="panel">Queues · Ctrl K</button>
+    <section id="panel" hidden>
+      <div role="tablist" aria-label="Queues">
+        <button id="east" role="tab" aria-controls="result" data-state="Busy">East</button>
+        <button id="west" role="tab" aria-controls="result" data-state="Error">West</button>
+        <button id="north" role="tab" aria-controls="result" data-state="Complete">North</button>
+      </div>
+      <p id="result" role="tabpanel"></p>
+    </section>
+    <aside id="drawer" aria-label="Manifest" inert>
+      <button id="dismiss">Close manifest</button>
+      <p id="detail"></p>
+    </aside>
+  </div>
+  <fieldset>
+    <legend>Preferences and simulated host</legend>
+    <label><input type="checkbox" id="reduce_motion">Reduce motion</label>
+    <label><input type="checkbox" id="app_reduce">Reduce transparency</label>
+    <label><input type="checkbox" id="system_reduce">System disallows transparency</label>
+    <label><input type="checkbox" id="high_contrast">High contrast</label>
+    <label><input type="checkbox" id="oled">OLED</label>
+    <label><input type="checkbox" id="unsupported">Filter unavailable</label>
+  </fieldset>
+  <p>Preference · web-filter / Surface · <output id="surface"></output></p>
+</main>
+<script src="desk.js"></script>
+<script>
+  const byId = id => document.getElementById(id)
+  const queues = byId('queues'), panel = byId('panel'), manifest = byId('manifest')
+  const drawer = byId('drawer'), dismiss = byId('dismiss'), result = byId('result')
+  const tabs = [...document.querySelectorAll('[role=tab]')]
+  let current = tabs[0]
+  function choose(tab) {
+    for (const item of tabs) {
+      item.tabIndex = item === tab ? 0 : -1
+      item.setAttribute('aria-selected', item === tab)
+    }
+    showQueue(tab)
+    current = tab
+    tab.focus()
+  }
+  queues.onclick = () => {
+    panel.hidden = !panel.hidden
+    queues.setAttribute('aria-expanded', !panel.hidden)
+    if (panel.hidden) queues.focus()
+    else choose(current)
+  }
+  tabs.forEach(tab => tab.onclick = () => choose(tab))
+  manifest.onclick = () => showManifest(drawer.inert)
+  dismiss.onclick = () => showManifest(false)
+  document.onkeydown = e => {
+    if (e.key === 'Escape') {
+      if (!drawer.inert) dismiss.click()
+      else if (!panel.hidden) queues.click()
+    } else if (e.ctrlKey && e.key === 'k') {
+      e.preventDefault()
+      queues.click()
+    } else if (tabs.includes(e.target) && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      const delta = e.key === 'ArrowRight' ? 1 : -1
+      choose(tabs[(tabs.indexOf(current) + delta + tabs.length) % tabs.length])
+    }
+  }
+  function preferences() {
+    const checked = id => byId(id).checked
+    const reason = ['high_contrast', 'system_reduce', 'app_reduce', 'oled', 'unsupported'].find(checked)
+    const {dataset} = document.body
+    dataset.ground = checked('high_contrast') ? 'contrast' : checked('oled') ? 'black' : 'theme'
+    dataset.motion = checked('reduce_motion') ? 'off' : 'on'
+    dataset.material = reason ? 'solid' : 'web-filter'
+    byId('surface').value = dataset.material + ' / ' + (reason || 'available').replace('_', '-')
+  }
+  document.onchange = preferences
+  preferences()
+</script>
+</html>

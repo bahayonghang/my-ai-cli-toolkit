@@ -2714,6 +2714,36 @@
         "Use the offline reply controls to fail and retry Q-08. Verify the actual query, focus and selected detail.",
         "Hold Q-07 then Q-08. Deliver Q-08 first and release Q-07 last. Check records, copy, action and feedback including a late failure. Keep successful behavior. Report any missing observations and leave the tree unchanged."
       ]
+    },
+    {
+      "id": 219,
+      "prompt": "这款桌面 Web 工具里，调度员每天要切几百次队列，偶尔才查一次清单。连续操作时有人说界面跟不上。请只读排查，给出改进和复测建议，保留现有风格。",
+      "expected_output": "[#225:command-repeat] Diagnose rapid queue changes and interrupted manifest exits in the supplied desktop Web preview.",
+      "files": [
+        "tests/fixtures/task-aware/desktop-commands/project/DESIGN.md",
+        "tests/fixtures/task-aware/desktop-commands/project/index.html",
+        "tests/fixtures/task-aware/desktop-commands/project/desk.js"
+      ],
+      "assertions": [
+        "Keep the project unchanged. Check focus, selection and the actual queue shown through open, switch, close, reopen and switch. Spot the previous queue's outcome despite the new selected tab.",
+        "Keep the keyboard path instant. Explain the occasional detail transition and its static equivalent. Identify the stale close callback that can disable a reopened manifest and steal focus.",
+        "Retest a reversal after exit starts, then check one active layer, content, restored focus and the exposed Queues button past the cleanup deadline. Label evidence gaps."
+      ]
+    },
+    {
+      "id": 220,
+      "prompt": "Review this desktop Web preview for dispatchers who change motion and transparency settings. What happens to the queues and the manifest as preferences change? Keep the design and files intact. Include a practical retest.",
+      "expected_output": "[#225:desktop-overrides] Assess independent reductions and constrained restoration against the existing material choice.",
+      "files": [
+        "tests/fixtures/task-aware/desktop-commands/project/DESIGN.md",
+        "tests/fixtures/task-aware/desktop-commands/project/index.html",
+        "tests/fixtures/task-aware/desktop-commands/project/desk.js"
+      ],
+      "assertions": [
+        "Make no writes. Check each switch from the same start, both together and both release orders. Notice that Escape can still leave focus waiting even without motion.",
+        "Check queue selection, keyboard focus and the actual status on glass and solid. Preserve justified glass. Distinguish preference, effective surface and reason, including system prohibition, high contrast, OLED and loss of filter support.",
+        "Separate Web observations, simulated host states, source inferences and untested native behavior."
+      ]
     }
   ]
 }

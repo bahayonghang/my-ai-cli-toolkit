@@ -58,6 +58,16 @@ Evaluate interaction frequency **before** adding any animated component, and rec
 - **Do:** Keep `Cmd+K` command palettes and `100+/day` workbench tab switches at `0ms`, reserve `150–260ms` interruptible transitions for `occasional` dialogs/drawers, and constrain `AI-waiting` `thinking-orbs` or `border-beam` to `<= 1` active focal surface that stops cleanly when generation finishes.
 - **Don't:** Add a `350ms` bouncing spring entrance to a `100+/day` command palette, animate every table row on every filter keystroke, or run unmotivated ambient effects with no named purpose.
 
+### Desktop replay
+
+For a command palette, list or drawer, pair the two paths below in the same tool. Apply DA6 to purpose, DA13 to frequency and interruption, DA15 to desktop behavior. Start closed. Note the trigger, input order and intended last object. Compare actual content, selection and keyboard focus separately.
+
+- **Frequent commands.** Open → switch quickly → dismiss → reopen → switch again. At each key check the active object, displayed content and focus immediately (`0ms`). Never await an animation event or stagger results. Dismissal restores the invoker.
+- **Occasional change.** Name what the existing transition explains, such as where a detail pane belongs. Open it, start dismissal, observe an intermediate frame and reverse by reopening before exit completes. Check again past the old completion time. Check for one active layer, no duplicate content and no stale focus or dismissal callbacks. Close it, check focus return and operate the control underneath. If no transition qualifies, keep it instant and mark reversal inapplicable.
+- **Reduce Motion.** Repeat without travel or delay. Keep the same selected object, expanded state and explicit status (busy, error or complete where applicable). For glass, repeat the [material decision](desktop-materials.md#material-decision) independently.
+
+Record expected vs observed at the failing step and after recovery. Use the actual stack. A desktop-size Web run cannot verify native behavior. Use the window and keyboard checks for the affected adapter ([GPUI](implementation-gpui.md), [Tauri](implementation-tauri.md), [AppKit](implementation-macos.md) or [Native Shell](implementation-nsh.md)). Run Web scans only on Web output.
+
 ## 4. Pre-Install Overwrite Guard & 6-Step Post-Install Token Sanitation
 
 ### Pre-install overwrite guard
