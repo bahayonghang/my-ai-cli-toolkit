@@ -15,8 +15,8 @@ Commands:
   signals [--root DIR] [--prompt TEXT]
   route  --prompt TEXT [--root DIR] [--n 3] [--reroll N] [--kind K ...]
          [--include-brands] [--format text|json]
-  validate [--design PATH] [--root DIR] [--check-drift] [--check-color-roles] [--strict]
-         [--format text|json]
+  validate [--design PATH] [--root DIR] [--check-drift] [--check-color-roles]
+         [--check-visual-modules] [--strict] [--format text|json]
   init   --mode MODE [--root DIR] [--name TEXT] [--source ID_OR_DESC]
          [--modules LIST] [--force]
   init   --add-modules LIST [--root DIR]
@@ -38,6 +38,7 @@ validate checks DESIGN.md without changing it. --check-color-roles tests
 pairs by mode, state and surface. A warning (exit 0; --strict: error, exit 1)
 can mean missing evidence or zero coverage, not just low contrast. Add
 --check-drift to compare declared tokens to CSS, not to verify rendered UI.
+--check-visual-modules checks only mounted effects, shaders and scenes.
 
 Four styles have a colourway dial: airy-glass, ink-paper, native-glass and
 air-bloom. apply writes both light and dark groups. Auto-pick uses a chromatic
@@ -2246,6 +2247,7 @@ def run_validate(args: argparse.Namespace) -> int:
             root=root,
             check_drift=args.check_drift,
             check_color_roles=args.check_color_roles,
+            check_visual_modules=args.check_visual_modules,
             strict=args.strict,
             catalog_dir=CATALOG,
         )
@@ -2346,7 +2348,7 @@ def _plan_additions(root: Path, modules: tuple[str, ...], existing: dict[Path, P
     import design_doc
 
     main = root / "DESIGN.md"
-    result = design_doc.validate_design_file(main, root=root)
+    result = design_doc.validate_design_file(main, root=root, adding_visual_modules=True)
     if result["errors"]:
         raise ValueError(f"invalid DESIGN.md: {result['errors'][0]['message']}")
     original = main.read_bytes()
@@ -2580,7 +2582,8 @@ Exit 0 for success, 1 for no match, 2 for invalid or ambiguous input.""",
             "  python design_catalog.py validate --root . --check-color-roles --format json\n"
             "Include CSS drift and fail on warnings:\n"
             "  python design_catalog.py validate --root . --check-color-roles --check-drift --strict --format json\n"
-            "Neither verifies the rendered UI."
+            "Add --check-visual-modules to inspect mounted visual contracts.\n"
+            "These checks cannot verify rendered UI, GPU support or asset rights."
         ),
     )
     validate_cmd.add_argument("--design", type=Path, help="path to DESIGN.md")
@@ -2594,6 +2597,11 @@ Exit 0 for success, 1 for no match, 2 for invalid or ambiguous input.""",
         "--check-color-roles",
         action="store_true",
         help="report contrast and missing evidence by declared colour role, state and mode",
+    )
+    validate_cmd.add_argument(
+        "--check-visual-modules",
+        action="store_true",
+        help="check versioned effects, shaders and scenes, typed references and fallbacks",
     )
     validate_cmd.add_argument(
         "--strict",

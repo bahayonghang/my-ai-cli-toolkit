@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 490" role="img" aria-labelledby="title">
+  <title id="title">落日声谱 · 橙色暮光与层叠蓝色山峦</title>
+  <defs>
+    <radialGradient id="sky" cx=".545" cy=".53" r=".54">
+      <stop stop-color="#ffb86a"/><stop offset=".28" stop-color="#ef6243"/>
+      <stop offset=".65" stop-color="#473456"/><stop offset="1" stop-color="#0b1a3c"/>
+    </radialGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffffcc"/><stop offset="1" stop-color="#ff8737"/>
+    </linearGradient>
+    <linearGradient id="ridge" x2="0" y2="1">
+      <stop stop-color="#318eae"/><stop offset=".36" stop-color="#142e55"/>
+      <stop offset="1" stop-color="#07162e"/>
+    </linearGradient>
+    <path id="crest" d="M-80 170Q80 110 250 196T520 235Q625 205 756 225T990 188T1280 110V640H-80Z"/>
+    <g id="hill" fill="url(#ridge)" stroke="#f5af76" stroke-width="1.4">
+      <use href="#crest"/><use href="#crest" y="6" stroke="#60abbc"/><use href="#crest" y="12" stroke="#4c8fb1"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v490H0z"/>
+  <g fill="none" stroke="#ffb473" opacity=".42">
+    <circle cx="650" cy="184" r="135"/><circle cx="650" cy="184" r="180"/><circle cx="650" cy="184" r="225"/>
+  </g>
+  <circle cx="650" cy="184" r="87" fill="url(#sun)"/>
+  <use href="#hill"/><use href="#hill" transform="translate(1200 30) scale(-1 1)"/>
+  <use href="#hill" x="48" y="72"/><use href="#hill" transform="translate(1160 117) scale(-1 1)"/>
+  <use href="#hill" y="154"/><use href="#hill" transform="translate(1240 194) scale(-1 1)"/>
+  <use href="#hill" x="-72" y="247"/>
+</svg>

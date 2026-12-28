@@ -22,6 +22,8 @@ Success (0) lists the directory, editable entry, preview, runtime, libraries, fa
 
 Start from the copied source, tailor it to the brief and verify the actual result. For `algorithmic-art`, open `index.html` locally. Edit the composition in `tide.js`. Vary seed, swell and frame independently. Save the selected SVG, reopen it and reproduce the same frame at the same size and algorithm edition. Test reset, pause, reduced motion and the script-free `still.svg`. Preserve the selected parameters alongside the final output. A starter alone does not fulfil a request for finished artwork.
 
+For `shader-dev` and `liquid-metal`, use [the shader guide](effects/shaders.md) to inspect coordinates or glyph coverage, export a frame and verify recovery.
+
 For `threejs-shaders` or `threejs-postprocessing`, [compare the same harbour lamp](effects/beacon.md) with each layer off and on, then verify the edited scene and its fallback.
 
 Maintainers can [register local files](effect-starters.md). A missing runtime library must be reported separately, with a working static alternative.
