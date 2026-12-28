@@ -34,6 +34,7 @@ lookup, cross-project log or contract fields. For authorized builds, preserve
 existing clauses and record only necessary new rules in the working contract
 or relevant mounted module before coding. Check the initial view and follow
 the action through to its result against [the existing gates](anti-slop.md).
+For a searchable reference or a booking flow, see [Web tasks](implementation.md#web-tasks).
 
 ## Commands
 

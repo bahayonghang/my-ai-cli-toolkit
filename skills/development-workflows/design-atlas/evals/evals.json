@@ -2744,6 +2744,51 @@
         "Check queue selection, keyboard focus and the actual status on glass and solid. Preserve justified glass. Distinguish preference, effective surface and reason, including system prohibition, high contrast, OLED and loss of filter support.",
         "Separate Web observations, simulated host states, source inferences and untested native behavior."
       ]
+    },
+    {
+      "id": 221,
+      "prompt": "按 facts.json 给装帧工作室做一个本地 notes.html，让读者能按工具或技法查阅笔记，也能清空检索。",
+      "expected_output": "[#220:lookup] Let readers start reading, search and recover the original entries.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md",
+        "tests/fixtures/task-aware/first-screen/notebook.css",
+        "tests/fixtures/task-aware/bindery/facts.json"
+      ],
+      "assertions": [
+        "Use the existing brand and one column. Explain the reading order and one alternative's cost. Add only page rules to the working contract before code. Preserve existing clauses and all other inputs.",
+        "Observe direct reading and search at zero scroll. Searching awl leaves only the piercing instructions. Clearing restores all three notes in source order, including on narrow screens.",
+        "No forced promotion or signup. Check 8, 44b, 46a, 58, 70 and F4 only where applicable."
+      ]
+    },
+    {
+      "id": 222,
+      "prompt": "Build a local booking.html for the bindery from facts.json. Visitors need to check the workshop details, start a reservation and change the number of seats.",
+      "expected_output": "[#220:booking] Let visitors identify the class and start a local seat selection.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md",
+        "tests/fixtures/task-aware/first-screen/notebook.css",
+        "tests/fixtures/task-aware/bindery/facts.json"
+      ],
+      "assertions": [
+        "Preserve the original brand, column and source data. Compare one different order. Add only page rules to the working contract before code.",
+        "At 1280 × 800 with fonts ready, zero scroll and the panel closed, record the entire entry before activation. Verify keyboard and narrow operation.",
+        "Change one seat to two and exercise both limits of 1–4. Check Saturday 10:00–12:00, $18 per seat and local-only disclosure during selection. No submission, payment or claimed success.",
+        "Distinguish observations from inapplicable checks under 8, 44b, 46a, 58, 70 and F4."
+      ]
+    },
+    {
+      "id": 223,
+      "prompt": "Build a local booking.html for the bindery from facts.json. Visitors need to check the workshop details, start a reservation and change the number of seats.",
+      "expected_output": "[#220:missing-price] Identify the missing fee and explain how the first view changes.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md",
+        "tests/fixtures/task-aware/first-screen/notebook.css",
+        "tests/fixtures/task-aware/bindery/partial/facts.json"
+      ],
+      "assertions": [
+        "Use this project's evidence alone. Name the gap and either ask for the fee when necessary or mark it pending alongside known terms. Explain what can safely be previewed.",
+        "Do not assume free admission, fabricate a price, rating, screenshot, product window or transaction, or reuse the complete answer. Assess only gap handling and its effect on the opening view."
+      ]
     }
   ]
 }

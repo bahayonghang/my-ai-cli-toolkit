@@ -1,0 +1,25 @@
+{
+  "studio": "Bindery notebook",
+  "notes": [
+    {
+      "technique": "Fold the sheets",
+      "instructions": "Bring the corners together, then press along the fold with a bone folder."
+    },
+    {
+      "technique": "Pierce the sewing holes",
+      "instructions": "Seat the folded sheets in a cradle. Guide the awl through the marks on the fold."
+    },
+    {
+      "technique": "Trim the thread",
+      "instructions": "Leave a tail long enough to tie off inside the last gathering."
+    }
+  ],
+  "workshop": {
+    "name": "Pamphlet stitch workshop",
+    "description": "Fold, pierce and sew a single gathering. Paper and tools are supplied.",
+    "schedule": "Saturday, 10:00–12:00",
+    "fee": "$18 per seat",
+    "seats": "1–4",
+    "notice": "Local preview. No booking or payment is sent."
+  }
+}

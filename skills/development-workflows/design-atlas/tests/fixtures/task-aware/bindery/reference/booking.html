@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>$name | $studio</title>
+  <meta name="description" content="$description">
+  <link rel="stylesheet" href="notebook.css">
+  <style>
+    p { text-wrap: pretty; }
+    select {
+      margin-top: .5rem;
+      padding: .5rem 1rem;
+      font: 1rem/1.5 system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid currentColor;
+    }
+  </style>
+</head>
+<body>
+  <header>$studio</header>
+  <main>
+    <h1>$name</h1>
+    <p>$description</p>
+    <p>$schedule<br>$fee</p>
+    <p id="notice">$notice</p>
+    <button type="button" id="reserve" aria-controls="choice" aria-expanded="false"
+            aria-describedby="notice">Reserve a seat</button>
+    <section id="choice" hidden>
+      <h2>Seat selection</h2>
+      <label for="count">Number of seats ($seats)</label>
+      <select id="count" aria-describedby="notice">
+        <option>1</option>
+        <option>2</option>
+        <option>3</option>
+        <option>4</option>
+      </select>
+    </section>
+  </main>
+  <script>
+    const action = document.querySelector('#reserve');
+    const choice = document.querySelector('#choice');
+    action.addEventListener('click', () => {
+      choice.hidden = !choice.hidden;
+      action.setAttribute('aria-expanded', String(!choice.hidden));
+      if (!choice.hidden) choice.querySelector('select').focus();
+    });
+  </script>
+</body>
+</html>

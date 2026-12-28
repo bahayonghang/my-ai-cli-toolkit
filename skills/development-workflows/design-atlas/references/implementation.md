@@ -107,9 +107,35 @@ Example (plain CSS):
 - When the view includes a desktop or Web workbench sidebar or translucent navigation rail, apply [sidebar-architecture.md](sidebar-architecture.md) for four-zone **Workbench Sidebar Anatomy**, **Ballast Widget** discipline, **Badge-Count Decoupling**, and translucent sidebar regimes.
 - For responsive type scales (**Fluid Convergence Guard**), Measure × Leading × Size coupling, narrow-slot overflow order, and mixed CJK/Latin **Orphan-Unit Binding** (`390px` → `320px`), follow [typography-system.md](typography-system.md).
 - Use real or clearly marked placeholder content. Do not invent customers, metrics, or testimonials.
-- Use the entry's imagery rules. Without real images, use neutral placeholders with correct aspect ratios.
-- When the request covers more than one page, build and verify the main page's first screen before spreading the same treatment. Do not wait for approval of that screen unless the user asked to review it first.
+- Follow the imagery rules. Omit missing images or mark a slot of the right aspect ratio if placement matters. Never draw a fake product or browser to suggest proof.
+- When the request covers several pages, verify the main page's first screen first. Carry over brand cues such as type scale, colour roles, voice and column limits. Choose the order again for each task. Wait for approval only if requested.
 - A 3D canvas, video, code animation, or illustration on the page is content: House and Reflex judgements apply to the UI around it, Floor gates still apply to the embed element, and modelling, lighting, and drawing inside the embed stay out of scope (`references/restyle.md`).
+
+### Web tasks
+
+Before coding, add only the new page's necessary behaviour to the working
+contract. Keep existing clauses, source materials and unrelated pages intact.
+For a legacy contract without machine-readable tokens, compare the rendered
+styles with the original rules and stylesheet even when drift checks are quiet.
+
+- **Look up or read.** Start with usable entries and their lookup control.
+  Keep tools beside the instructions they serve. Let readers browse without
+  querying. Test a distinctive term, no matches and clearing back to the
+  original order. Skip a sales pitch, signup or conversion button unless it
+  serves the task. Zero filled primaries can be right.
+- **Book.** Let visitors identify the offering, terms and next action before
+  scrolling. Keep timing, cost and any preview limits available while they
+  change quantity. Try both limits and an invalid choice. If a deciding term
+  is missing, show what is known and mark the gap or ask for it before a
+  commitment. A local preview can demonstrate selection without submitting
+  anything. Disclose that boundary and never report a transaction.
+
+On a fresh load with fonts ready, record the viewport, zero scroll offset
+and entire control bounds before focus or click can scroll it into view.
+Start with an empty query or closed panel. Check [44b](anti-slop.md) at
+1280 × 800, then exercise the action and verify its result. Repeat at the
+narrow widths in §5 with the keyboard. Report initial visibility separately
+from successful operation.
 
 ### Motion spec
 
