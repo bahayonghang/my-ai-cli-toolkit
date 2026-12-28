@@ -71,6 +71,77 @@ function withProject(files, fn) {
 const check = (dir, extra = []) => run([dir, ...extra], { cwd: dir });
 const hits = (r, gate, grades = ['FAIL', 'REFLEX', 'WARN']) => r.findings.filter((f) => f.gate === gate && grades.includes(f.grade));
 
+test('30b CLI catches Kubai React and Lucide in one toolbar, like Heroicons and Lucide', () => {
+  for (const [pkg, name] of [['kubai-icons-react', 'kubai'], ['@heroicons/react/24/outline', 'heroicons']]) {
+    withProject({ 'Toolbar.tsx': `
+      import { ${name === 'kubai' ? 'Folder' : 'FolderIcon'} as FolderIcon } from '${pkg}';
+      import { Search } from 'lucide-react';
+      export const Toolbar = () => <nav><FolderIcon/><Search/></nav>;
+    ` }, (dir) => {
+      const result = spawnSync(process.execPath, [SCRIPT, 'Toolbar.tsx', '--json'], { cwd: dir, encoding: 'utf8' });
+      const mixed = hits(JSON.parse(result.stdout), '30b');
+      assert.equal(mixed.length, 1, pkg);
+      assert.match(mixed[0].message, new RegExp(name));
+      assert.match(mixed[0].message, /lucide/);
+      assert.equal(result.status, 1);
+    });
+  }
+});
+
+test('30b groups Web entry points, ignoring comments, examples, prose and near names', () => {
+  const source = `
+    import { Folder } from "kubai-icons-react";
+    import { CalendarCheck } from "kubai-icons-react/line";
+    import { render } from "kubai-icons";
+    import type { LucideIcon } from 'lucide-react';
+    // import { Search } from "lucide-react";
+    const example = "import { FolderIcon } from '@heroicons/react/24/solid'";
+    export default () => <main><Folder/><CalendarCheck/>Lucide or Heroicons?</main>;`;
+  for (const files of [
+    { 'App.tsx': source },
+    { 'App.tsx': `import { Search } from 'lucide-react';
+        import { Local } from './kubai-icons-react';
+        import { Other } from 'kubai-icons-style';
+        export default () => <p title="Heroicons">Kubai Icons or kubai-icons-react?</p>;` },
+    { 'index.html': page({ body: '<code>import "kubai-icons-react"</code> Lucide Heroicons <i data-lucide="search"></i>' }) },
+    { 'index.html': page({ body: '<!-- <script>import "kubai-icons"</script> --><i data-lucide="search"></i>' }) },
+    { 'App.tsx': 'import { type LucideIcon } from "lucide-react"; import { Folder } from "kubai-icons-react"' },
+  ]) {
+    const result = withProject(files, check);
+    assert.equal(hits(result, '30b').length, 0, result.output);
+  }
+});
+
+test('30b recognizes other Kubai Web adapters, the custom element and CDN assets', () => {
+  for (const [name, src] of [
+    ['App.vue', '<script setup>import { Folder } from "kubai-icons-vue/line"; import { Search } from "lucide-vue-next"</script>'],
+    ['App.svelte', '<script>import { Folder } from "kubai-icons-svelte"; import { Search } from "@lucide/svelte"</script>'],
+    ['App.tsx', 'const a = require("kubai-icons-solid"); const b = import("lucide-solid")'],
+    ['index.html', '<kubai-icon name="folder"></kubai-icon><i class="fa-solid fa-ship"></i>'],
+    ['index.html', '<img src="https://cdn.jsdelivr.net/npm/kubai-icons-static@0.36.0/svg-line/folder.svg"><i data-lucide="search"></i>'],
+    ['App.tsx', 'import { Folder } from "kubai-icons-react"; import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"'],
+    ['index.html', page({ css: '@import url("https://cdn.jsdelivr.net/npm/bootstrap-icons@1/font/bootstrap-icons.css");',
+                         body: '<kubai-icon name="folder"></kubai-icon>' })],
+  ]) {
+    const result = withProject({ [name]: src }, check);
+    assert.equal(hits(result, '30b').length, 1, name);
+  }
+});
+
+test('30b skips native Rust and Native Shell TSX, including in a mixed checkout', () => {
+  const native = {
+    'src/main.rs': 'use kubai_icons::Icon;',
+    'src/View.tsx': 'import { View } from "nsh"; import { TrashIcon } from "kubai-icons-nsh/line";',
+    'src/Menu.tsx': 'import { Button } from "nsh/base"; export const Menu = () => <Button>🚢</Button>;',
+  };
+  const only = withProject(native, check);
+  assert.equal(only.code, 2);
+  assert.equal(only.output, '');
+  const mixed = withProject({ ...native, 'index.html': page({ body: '<i data-lucide="ship"></i>' }) }, check);
+  assert.equal(mixed.summary.files, 1);
+  assert.equal(hits(mixed, '30b').length, 0);
+});
+
 // Every implemented gate: one page that trips it, one that does not.
 const CASES = {
   '1': [{ tokens: '--font-display: "Inter", sans-serif;' }, {}],

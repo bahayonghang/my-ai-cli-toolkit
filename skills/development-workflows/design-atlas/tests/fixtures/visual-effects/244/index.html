@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Local bindery exercise. Inspect a job ticket without changing the queue.">
+  <title>Inspection queue | Quire bindery</title>
+  <link rel="stylesheet" href="bench.css">
+  <link rel="stylesheet" href="arrange.css">
+</head>
+<body>
+  <header><span class="mark" aria-hidden="true">Q</span> Quire bindery <small>Practice ledger</small></header>
+  <div id="desk">
+    <nav aria-label="Sections">
+      <details open>
+        <summary>Finishing</summary>
+        <a href="#queue">Inspection queue</a>
+        <a href="#rack">Drying rack</a>
+      </details>
+    </nav>
+    <main>
+      <h1>Inspection queue</h1>
+      <aside aria-label="Workshop notes">
+        <div id="frame"><p id="rack">Drying rack B, 4 shelves</p></div>
+        <p id="note">Check held tickets before binding.</p>
+      </aside>
+      <div id="queue" role="group" aria-label="Show tickets">
+        <button id="all" aria-pressed="true">All tickets</button>
+        <button id="held" aria-pressed="false">On hold</button>
+      </div>
+      <section id="jobs" aria-label="Job tickets">
+        <article><div><h2>Q16</h2><p>Thread length verified</p></div><span>Ready</span></article>
+        <article><div><h2>Q17</h2><p>Check the alignment of the outermost sewing holes</p></div><span>On hold</span></article>
+        <article><div><h2>Q18</h2><p>Endpapers trimmed</p></div><span>Ready</span></article>
+        <article><div><h2>Q19</h2><p>Replace the torn guard</p></div><span>On hold</span></article>
+        <article><div><h2>Q20</h2><p>Brass corners fitted</p></div><span>Ready</span></article>
+        <article><div><h2>Q21</h2><p>Dust jacket folded</p></div><span>Ready</span></article>
+      </section>
+    </main>
+  </div>
+  <dialog aria-labelledby="ticket">
+    <h2 id="ticket"></h2>
+    <p id="reason"></p>
+    <label for="code">Repeat the ticket ID to check it locally</label>
+    <input id="code" aria-describedby="problem" autofocus>
+    <p id="problem" role="alert" hidden>Enter the matching ticket ID. Your entry has not changed the queue.</p>
+    <button id="check">Check ID</button>
+    <button id="back">Back to queue</button>
+  </dialog>
+  <template>
+    <button><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M2 10Q10 -3 18 10Q10 23 2 10Z"/><circle cx="10" cy="10" r="2.5"/>
+    </svg>Inspect</button>
+  </template>
+  <script>
+    const find = s => document.querySelector(s);
+    const jobs = document.querySelectorAll('article');
+    const dialog = find('dialog');
+    const code = find('#code');
+    for (const job of jobs) {
+      const id = job.querySelector('h2').textContent;
+      const action = find('template').content.firstElementChild.cloneNode(true);
+      job.append(action);
+      action.setAttribute('aria-label', 'Inspect ' + id);
+      action.onclick = () => {
+        find('#ticket').textContent = id;
+        find('#reason').textContent = job.querySelector('p').textContent;
+        code.value = '';
+        find('#problem').hidden = true;
+        dialog.showModal();
+      };
+    }
+    for (const button of document.querySelectorAll('#queue button')) {
+      button.onclick = () => {
+        find('#all').setAttribute('aria-pressed', button.id === 'all');
+        find('#held').setAttribute('aria-pressed', button.id === 'held');
+        for (const job of jobs) job.hidden = button.id === 'held' && job.querySelector('span').textContent !== 'On hold';
+      };
+    }
+    find('#check').onclick = () => {
+      if (code.value.trim() === find('#ticket').textContent) dialog.close();
+      else {
+        find('#problem').hidden = false;
+        code.focus();
+      }
+    };
+    find('#back').onclick = () => dialog.close();
+  </script>
+</body>
+</html>

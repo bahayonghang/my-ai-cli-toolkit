@@ -8,7 +8,7 @@ For standalone review, carry over the [evidence boundaries](anti-slop.md#read-on
 
 For an independent read-only [colour audit](color-audit.md), supply the original request and available inputs below. This review can run with open findings, no contract or only a screenshot. Use existing captures if the view cannot run. Stop after reporting.
 
-1. Keep captures outside the project. Record the 1280 × 800 task start for 44b, first screens at about 1440px and 390px wide and a full desktop page. When typography wrapping, fluid `clamp()` scaling, or Web font loading is in scope, optionally add on demand a `320px` narrow-mobile capture, a `768px–1024px` intermediate viewport capture, and actual font-loading/transfer evidence (loaded/fallback faces and total initial transfer bytes against the `<= 200 KB` budget, `1 KB = 1024 B`). Note the file paths. For a native window, use the inputs in "Native window variant" below.
+1. Keep captures outside the project. Follow [Rendered evidence](implementation.md#rendered-evidence) for nine observations and tablet triggers. Record the 1280 × 800 task start for 44b, first screens at about 1440px and 390px wide and a full desktop page. Check 320px overflow. Include intermediate widths for a layout switch, risk or request. When typography wrapping, fluid `clamp()` scaling, or Web font loading is in scope, optionally add on demand a `320px` narrow-mobile capture, a `768px–1024px` intermediate viewport capture, and actual font-loading/transfer evidence (loaded/fallback faces and total initial transfer bytes against the `<= 200 KB` budget, `1 KB = 1024 B`). Note the file paths. For a native window, use the inputs in "Native window variant" below.
 2. Give an uninvolved reviewer in a fresh context only the prompt below with the original brief, constraints and neutral evidence. Keep author reasoning, assumptions, build history, expected answers, previous verdicts, checklist findings and `slop_check` output out of reach, including in filenames and links.
 3. Without a separate, uninvolved reviewer, skip the opening claim of non-involvement. Use the same questions in a clean pass and label the report `自检，非独立复核`. Disclose shared context or access to answers. A compromised review cannot count as independent.
 4. The reviewer reports and stops. Only the original edit authority lets the implementer apply a local `fix` or revisit composition after `rebuild`. Neither overrides approved structure, Keep items or a read-only request. For authorized changes repeat delivery checks and review from the same state. Stop after three review rounds and report what remains open.
@@ -32,7 +32,7 @@ Inputs
 - Platform: <Web or native host and stack>
 - Initial state: <available data, query, selection, scroll, viewport, theme and input method>
 - Run: <available view or recorded actions and observations, with state changes, or unavailable>
-- Screenshots: <available paths: 1280 × 800 start, desktop first screen, mobile first screen (390px), desktop full page; optional on demand: 320px narrow mobile and 768px–1024px intermediate viewport>
+- Screenshots: <available paths for 1280 × 800 start, desktop first screen, mobile first screen (390px), desktop full page, 320px overflow result, intermediate widths (e.g. 768px–1024px) and trigger or reason to skip>
 - Contract: <path to DESIGN.md or absent>
 - Page source: <paths to the page files or unavailable>
 - For colour review: <original request, path to references/color-audit.md, available view or captures by mode and state>

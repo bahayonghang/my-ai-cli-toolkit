@@ -1,0 +1,13 @@
+aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#note { background: var(--wash); padding: 12px; border-radius: 12px; }
+#rack { border-radius: 12px; }
+#jobs { margin-top: 552px; gap: 4px; }
+article div { gap: 17px; }
+article p { margin-left: 12px; }
+article button, article span { border-radius: var(--pill); }
+article span { text-align: center; padding: 4px; background: var(--wash); }
+article button { gap: 2px; }
+article:nth-child(even) button { border-radius: 2px; gap: 12px; }
+svg { stroke-width: 1; }
+article:nth-child(even) svg { stroke-width: 3; }
+#problem { height: 22px; overflow: clip; margin-inline: -16px; }

@@ -1,0 +1,92 @@
+:root {
+  --paper: #faf8ef;
+  --ink: #27231f;
+  --seal: #763740;
+  --wash: #eee9dd;
+  --rule: #bfb6a8;
+  --shade: rgb(39 35 31 / 32%);
+  --serif: Georgia, serif;
+  --sans: system-ui, sans-serif;
+  --pill: 999px;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body {
+  margin: auto;
+  padding: 0 20px 40px;
+  max-width: 1120px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.4 var(--sans);
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  font: 22px var(--serif);
+  border-bottom: 2px solid;
+}
+small { margin-left: auto; font: 14px var(--sans); }
+.mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--seal);
+  color: var(--paper);
+}
+#desk { display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: 32px; margin-top: 24px; }
+summary { font-weight: 650; cursor: pointer; padding-block: 8px; }
+a { display: block; padding: 8px 0; color: var(--seal); text-underline-offset: 4px; }
+h1, h2, p { margin: 0; }
+h1 { font: 36px/1.1 var(--serif); margin-bottom: 16px; }
+h2 { font: bold 20px/1.2 var(--serif); }
+aside { display: grid; align-items: center; gap: 16px; margin-bottom: 20px; }
+#frame { border: 1px solid var(--rule); padding: 3px 7px 3px 3px; border-radius: 12px; }
+#rack { padding: 8px 12px; background: var(--wash); }
+#queue {
+  display: flex;
+  width: max-content;
+  gap: 4px;
+  background: var(--wash);
+  padding: 4px;
+  border-radius: var(--pill);
+}
+#queue button { border-radius: var(--pill); }
+button, input {
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.25 var(--sans);
+  border: 1px solid;
+  border-radius: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+button { cursor: pointer; }
+button[aria-pressed=true] { color: var(--paper); background: var(--seal); box-shadow: inset 0 0 0 2px currentColor; }
+:focus-visible { outline: 3px solid var(--seal); outline-offset: 2px; }
+button:hover, summary:hover, a:hover { text-decoration: underline; }
+button:active, summary:active, a:active { opacity: .9; }
+button:disabled { background: var(--wash); border-style: dashed; cursor: not-allowed; }
+#jobs, article div { display: grid; }
+article:not([hidden]) { display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) 96px auto; gap: 12px; }
+article span { color: var(--seal); font-weight: 600; font-size: 14px; }
+article button { display: flex; align-items: center; justify-content: center; width: 116px; }
+svg { fill: none; stroke: currentColor; stroke-linejoin: round; transform: translateY(-1px); }
+dialog { width: min(400px, 100% - 32px); border: 1px solid; border-radius: 12px; background: var(--paper); color: var(--ink); }
+dialog::backdrop { background: var(--shade); }
+dialog p, input { margin-block: 12px; }
+input { width: 100%; }
+dialog button { margin-top: 8px; }
+#problem { color: var(--seal); }
+@media (max-width: 800px) {
+  #desk { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 8px; }
+  h1 { font-size: 28px; }
+  header { gap: 8px; font-size: 18px; }
+  small { max-width: 72px; }
+  article:not([hidden]) { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  article div { grid-row: span 2; }
+  article span { text-align: center; }
+}

@@ -41,6 +41,8 @@ When cancelled work keeps updating the view, check [loading and streaming](craft
 
 ## Typography and layout
 
+内外圆角别扭、文字贴边、菜单层级不清、图标轻重不一、首屏记录太少 / [compare like roles](spacing-gestalt.md#compare-like-roles). Match size and state, locate the task cost and keep differences that explain a choice.
+
 **排版与布局** · 混排断行、单位落单 / [mixed-script line breaks](typography-system.md#mixed-script-line-breaks) · 文件名难辨、金额被截 / [similar identifiers and clipped prices](typography-system.md#distinguishing-similar-identifiers) · 加载后点错行 / [moving click targets](typography-system.md#moving-click-targets) · 密表扫读困难 / [dense records](information-hierarchy.md#dense-records).
 
 全角句号偏心、短语拆行、间距重复 / [offline comparison](../assets/reference/mixed-script/index.html).
