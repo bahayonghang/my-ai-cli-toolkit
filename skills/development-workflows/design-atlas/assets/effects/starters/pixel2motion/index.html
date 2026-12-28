@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回羽 · 网页动标</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #f9f7f0; color: #15353c; font: 16px/1.5 system-ui, sans-serif }
+  main { width: min(960px, 90%); min-height: 100svh; margin: auto; padding: 4vh 0;
+         display: grid; grid-template-rows: auto minmax(192px, 1fr) auto; gap: 16px }
+  header, footer, .controls { display: flex; align-items: center; gap: 16px }
+  header, footer { justify-content: space-between }
+  header { padding-bottom: 16px; border-bottom: 1px solid #a7b1aa }
+  h1 { font: bold 36px/1.25 "Songti SC", SimSun, serif; letter-spacing: .14em; margin: 0 }
+  a { color: inherit; text-underline-offset: 5px; padding: 10px 0 }
+  .stage { display: grid; container-type: size; overflow: clip; margin-inline: -5vw }
+  figure { width: min(40vh, 78vw, 520px); width: min(78cqh, 78vw, 520px);
+           margin: auto; position: relative; aspect-ratio: 1 }
+  img { width: 100%; height: 100%; display: block }
+  .wing { position: absolute; inset: 0 }
+  footer { min-height: 76px; padding-top: 20px; border-top: 1px solid #a7b1aa }
+  button { min-width: 92px; height: 46px; background: transparent; color: inherit;
+           font: inherit; border: 1px solid #15353c; cursor: pointer; border-radius: 3px }
+  #play { background: #15353c; color: #fff }
+  button:hover, #play:hover { background: #2d545d; color: white }
+  :focus-visible { outline: 3px solid #c03319; outline-offset: 4px }
+  input { flex: 1; min-width: 0; margin: 0; height: 44px; accent-color: #b4391e; cursor: pointer }
+  .controls { flex: 1 }
+  .clock { font: 15px/1.5 ui-monospace, monospace }
+  [role=status] { min-width: 5em; margin-left: auto; text-align: right }
+  [hidden] { display: none }
+  @media (prefers-reduced-motion: reduce) {
+    .controls, .wing { display: none }
+    figure img:first-child { opacity: 1 !important }
+  }
+  @media (max-width: 640px) {
+    footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-height: 140px; padding-top: 8px }
+    .controls:not([hidden]) { display: contents }
+    input { grid-row: 1; grid-column: 1 / -1; width: 100% }
+    [role=status] { grid-column: 2 }
+    .controls[hidden] + span { grid-column: 1 / -1 }
+  }
+</style>
+<main>
+  <header><h1>回羽</h1><a href="mark.svg">静态原稿 SVG</a></header>
+  <div class="stage">
+    <figure>
+      <img src="mark.svg" alt="一片朱红与三片墨青色的弯羽，沿中心顺时针排列。">
+    </figure>
+  </div>
+  <footer>
+    <div class="controls" hidden>
+      <button id="play">播放</button>
+      <button id="restart">重播</button>
+      <input type="range" min="0" value="0" aria-label="逐帧检查（毫秒）">
+      <span class="clock"></span>
+    </div>
+    <span role="status">静态展示</span>
+  </footer>
+</main>
+<script src="motion.js"></script>
+</html>

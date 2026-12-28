@@ -24,7 +24,11 @@ Start from the copied source, tailor it to the brief and verify the actual resul
 
 For `canvas-design`, [compose a poster and check the downloaded PNG](effects/canvas-design.md). Keep event information and actions in the host HTML when embedding an image.
 
+For `pixel2motion`, [prepare the approved silhouette](effects/pixel2motion.md), choreograph the parts and verify interruption, return and static handoff.
+
 For `shader-dev` and `liquid-metal`, use [the shader guide](effects/shaders.md) to inspect coordinates or glyph coverage, export a frame and verify recovery.
+
+For `add-shader-cursor-trail` or `shaders-cursor-ripples`, [test the linked print](effects/pointer.md) through pointer movement, keyboard navigation, touch and device loss.
 
 For `threejs-shaders` or `threejs-postprocessing`, [compare the same harbour lamp](effects/beacon.md) with each layer off and on, then verify the edited scene and its fallback.
 
@@ -47,6 +51,8 @@ Maintainers can [register local files](effect-starters.md). A missing runtime li
 | Explicit internal change or authorized integration | Identify the requested target. Follow the host Design Contract before code. Preserve other layers, real state and navigation. Reuse dependencies. New project dependencies require approval. Verify the changed behaviour, its static alternative, recovery and rollback. |
 
 For mixed requests name each affected file group and keep all others read-only. A request for a separate illustration plus a page review never licenses insertion. If it matters and remains unclear, clarify which output the user wants before writing.
+
+For an existing product, [separate the four permissions, check the contract and undo the integration](effects/integration.md). Distinguish WebView content from the native window.
 
 An authorized logo animated on a web page stays here even if video export is expressly excluded. Audio and video production go elsewhere. Draw technical relationships from supplied facts, flag assumptions and leave paper image prompts and statistical plots to their own workflows. Interactive browser scenes are in scope. General modelling, games and offline cinematic rendering are outside. For native UI follow [cross-stack motion guidance](motion-libraries.md). Do not transplant a WebGL effect.
 
