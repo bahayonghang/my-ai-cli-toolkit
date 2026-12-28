@@ -1,22 +1,27 @@
 #!/usr/bin/env python3
-"""Tests for DESIGN.md init scaffolding (scratch / adapt / capture) and 1+5 module stubs."""
+"""Test 1+8 Design Contract creation and incremental mounting through the CLI."""
 
 from __future__ import annotations
 
 import contextlib
 import io
 import json
+import os
 import re
 import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = SKILL_ROOT / "scripts"
 CLI = SCRIPTS / "design_catalog.py"
+LEGACY = ("routes", "components", "icons", "motion", "interaction")
+VISUAL = ("effects", "shaders", "scenes")
 
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
@@ -93,8 +98,9 @@ class ParseModulesArgTests(unittest.TestCase):
         )
         self.assertEqual(
             dd.parse_modules_arg("routes,components,icons,motion,interaction"),
-            dd.COMPANION_MODULES,
+            LEGACY,
         )
+        self.assertEqual(dd.COMPANION_MODULES, LEGACY + VISUAL)
 
     def test_rejects_empty_and_trailing_comma(self) -> None:
         for bad in ("", "   ", "routes,", ",routes", "routes,,motion"):
@@ -106,9 +112,9 @@ class ParseModulesArgTests(unittest.TestCase):
         cases = (
             "3d",
             "scene",
-            "scenes",
+            "3d,scenes",
             "shader",
-            "shaders",
+            "shaders,lighting",
             "lighting",
             "webgl",
             "three",
@@ -415,7 +421,7 @@ class InitCliModesAndStructureTests(unittest.TestCase):
             )
             self.assertEqual(proc_all.returncode, 0, proc_all.stderr)
             all_text = assert_clean_utf8_lf(self, root_all / "DESIGN.md")
-            for mod in dd.COMPANION_MODULES:
+            for mod in LEGACY:
                 self.assertIn(f"@design/{mod}.md", all_text)
                 stub_path = root_all / "design" / f"{mod}.md"
                 self.assertTrue(stub_path.is_file())
@@ -427,6 +433,44 @@ class InitCliModesAndStructureTests(unittest.TestCase):
             self.assertEqual(payload_all["summary"]["errors"], 0)
             warn_rules = {d["rule"] for d in payload_all["warnings"]}
             self.assertTrue(warn_rules.issubset({"lifecycle-status", "omitted-items"}))
+
+    def test_three_modes_render_ordered_distinct_visual_examples(self) -> None:
+        # ADR-0015 supersedes only 1.0.0's rejection of standalone scenes and shaders.
+        fields = {
+            "effects": {"purpose", "target", "trigger", "stop", "input"},
+            "shaders": {"backend", "parameters", "textures", "output"},
+            "scenes": {"space", "camera", "chapters", "resources", "budget"},
+        }
+        for mode in ("scratch", "adapt", "capture"):
+            for names in (("effects",), ("shaders",), ("scenes",), VISUAL, VISUAL + LEGACY):
+                with self.subTest(mode=mode, names=names), tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    result = run_cli("init", "--mode", mode, "--root", tmp, "--modules",
+                                     ",".join((*names, names[0].upper())))
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    text = assert_clean_utf8_lf(self, root / "DESIGN.md")
+                    mounts = re.findall(r"^- @design/(\w+)\.md — (.+)$", text, re.M)
+                    self.assertEqual([name for name, _ in mounts], list(names))
+                    self.assertEqual(len({summary for _, summary in mounts}), len(names))
+                    self.assertEqual({p.stem for p in (root / "design").iterdir()}, set(names))
+                    ids, refs = set(), []
+                    for name in names:
+                        body = assert_clean_utf8_lf(self, root / "design" / f"{name}.md")
+                        if name in LEGACY:
+                            self.assertNotIn("## Visual contract", body)
+                            continue
+                        self.assertNotIn("## Keyboard & Focus Discipline", body)
+                        self.assertEqual(body.count("## Visual contract"), 1)
+                        for owner in ("icons", "motion", "interaction"):
+                            self.assertIn(f"{owner}.md", body)
+                        data = json.loads(body.split("## Visual contract\n\n```json\n")[1].split("\n```")[0])
+                        self.assertEqual((data["version"], data["module"]), (1, name))
+                        item, = data["items"]
+                        ids.add((name, item["id"]))
+                        self.assertTrue(all(item[k] for k in fields[name] | {"id", "fallback"}))
+                        refs.extend((r["module"], r["id"]) for r in item["refs"])
+                    self.assertEqual(set(refs), ids if len(names) > 1 else set())
+                    self.assertEqual(run_cli("validate", "--root", tmp).returncode, 0)
 
     def test_init_capture_roundtrip_zero_drift_then_detects_mutation(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -810,7 +854,208 @@ class InitCliModesAndStructureTests(unittest.TestCase):
             )
 
 
+def snapshot(root: Path) -> dict[str, bytes | None]:
+    return {p.relative_to(root).as_posix(): p.read_bytes() if p.is_file() else None
+            for p in root.rglob("*")}
+
+
+class IncrementalInitTests(unittest.TestCase):
+    def test_help_and_backup_allow_manual_restoration_after_success(self) -> None:
+        help_text = run_cli("init", "--help")
+        self.assertEqual(help_text.returncode, 0)
+        for token in (*LEGACY, *VISUAL, "--mode", "--add-modules", "--force", "--modules"):
+            self.assertIn(token, help_text.stdout)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "app"
+            main = write_utf8(root / "DESIGN.md", "# Chapter reader\n@design/icons.md\n")
+            write_utf8(root / "design/icons.md", "Keep icons")
+            before = snapshot(root)
+            proc = run_cli_subprocess("init", "--root", str(root), "--add-modules", ",".join(VISUAL))
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            lines = proc.stdout.splitlines()
+            backup, = [Path(line.removeprefix("backup: ")) for line in lines if line.startswith("backup: ")]
+            created = {Path(line.removeprefix("wrote: ")) for line in lines if line.startswith("wrote: ")}
+            self.assertEqual(created, {main, *(root / f"design/{name}.md" for name in VISUAL)})
+            self.assertEqual(run_cli("validate", "--root", str(root), "--strict").returncode, 0)
+            # Retain the added files outside the project while checking the restored tree.
+            for path in created:
+                path.rename(Path(tmp) / path.name)
+            backup.rename(main)
+            self.assertEqual(snapshot(root), before)
+            self.assertEqual(run_cli("validate", "--root", str(root), "--strict").returncode, 0)
+
+    def test_version_one_examples_match_incremental_cli_output(self) -> None:
+        fixtures = SKILL_ROOT / "tests/fixtures/visual-effects/modules"
+        for label in (*VISUAL, "linked"):
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp) / label
+                write_utf8(root / "DESIGN.md", "---\nstatus: verified\n---\n# Chapter reader\n")
+                names = ",".join(VISUAL) if label == "linked" else label
+                proc = run_cli("init", "--root", str(root), "--add-modules", names)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                expected = {p.relative_to(fixtures / label): p.read_text(encoding="utf-8")
+                            for p in (fixtures / label).rglob("*.md")}
+                self.assertEqual({p.relative_to(root): p.read_text(encoding="utf-8")
+                                  for p in root.rglob("*.md")}, expected)
+                self.assertEqual(run_cli("validate", "--root", str(root), "--strict").returncode, 0)
+
+    def test_preserve_old_bytes_and_files_and_skip_repeated_add(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            main = root / "DESIGN.md"
+            main.write_bytes((
+                "\ufeff---\r\nstatus: verified\r\n---\r\n# 手写设计\r\n"
+                "Keep @notes/custom.md and @design/icons.md\r\n"
+                "`@design/effects.md` <!-- @design/shaders.md -->\r\n"
+                "```md\r\n@design/scenes.md\r\n```\r\nFinal  "
+            ).encode())
+            write_utf8(root / "notes/custom.md", "Custom module")
+            write_utf8(root / "design/icons.md", "Do not substitute the icon set")
+            write_utf8(root / "design/shaders.md", "Preserve the hand-authored shader")
+            before = snapshot(root)
+            args = ("init", "--root", tmp, "--add-modules", "scenes,effects,scenes,shaders")
+            proc = run_cli_subprocess(*args)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            after = snapshot(root)
+            backup, = root.glob("DESIGN.md.bak-*")
+            self.assertEqual(backup.read_bytes(), before["DESIGN.md"])
+            self.assertEqual(after.keys() - before.keys(),
+                             {backup.name, "design/effects.md", "design/scenes.md"})
+            for path in before.keys() - {"DESIGN.md"}:
+                self.assertEqual(after[path], before[path])
+            self.assertTrue(main.read_bytes().startswith(before["DESIGN.md"]))
+            appended = main.read_bytes()[len(before["DESIGN.md"]):].decode()
+            self.assertEqual(re.findall(r"@design/(\w+)\.md", appended), ["scenes", "effects", "shaders"])
+            self.assertNotIn("\n", appended.replace("\r\n", ""))
+            self.assertIn('"refs": []', after["design/effects.md"].decode())
+            self.assertEqual(run_cli("validate", "--root", tmp, "--strict").returncode, 0)
+            repeat = run_cli(*args)
+            self.assertEqual(repeat.returncode, 0, repeat.stderr)
+            self.assertNotIn("backup:", repeat.stdout)
+            self.assertEqual(snapshot(root), after)
+
+    def test_additions_require_valid_main_and_only_canonical_visual_names(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            args = ("init", "--root", tmp, "--add-modules")
+            self.assertEqual(run_cli(*args, "effects").returncode, 2)
+            self.assertEqual(snapshot(root), {})
+            for text in ("", "---\nstatus: unknown\n---", "# A\n@missing.md", "---\n# No end",
+                         "# A\n```text\n", "# A\n<!--", "# A\n@../escape.md"):
+                with self.subTest(text=text):
+                    write_utf8(root / "DESIGN.md", text)
+                    before = snapshot(root)
+                    self.assertEqual(run_cli(*args, "effects").returncode, 2)
+                    self.assertEqual(snapshot(root), before)
+            write_utf8(root / "DESIGN.md", "# Existing")
+            before = snapshot(root)
+            for extra in (("",), ("effects,",), ("motion",), ("scenes,3d",), ("@scenes/hero",),
+                          ("./design/scenes.md",), ("../effects",), ("scenes", "--mode", "capture"),
+                          ("shaders", "--source", ""), ("shaders", "--name", "x"),
+                          ("scenes", "--modules", "scenes"), ("effects", "--force")):
+                with self.subTest(extra=extra):
+                    self.assertEqual(run_cli(*args, *extra).returncode, 2)
+                    self.assertEqual(snapshot(root), before)
+
+    def test_conflicting_mount_alias_or_incremental_backup_is_not_overwritten(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, patch("design_catalog.datetime") as clock:
+            clock.now.return_value = datetime(2026, 12, 28, 10, 0, 0, 123456)
+            root = Path(tmp)
+            write_utf8(root / "design/scenes.md", "My scene")
+            for mount in ("@./design/scenes.md", "@design/Scenes.md", "@design/scenes.MD",
+                          "@design/scenes.md @design/scenes.md", ""):
+                with self.subTest(mount=mount):
+                    if not mount:
+                        write_utf8(root / "DESIGN.md.bak-20261228-100000-123456", "Keep me")
+                    write_utf8(root / "DESIGN.md", "# Existing\n" + mount)
+                    before = snapshot(root)
+                    self.assertEqual(run_cli("init", "--root", tmp, "--add-modules",
+                                             "effects,scenes").returncode, 2)
+                    self.assertEqual(snapshot(root), before)
+
+
 class InitRejectionsAndOverwriteTests(unittest.TestCase):
+    def test_write_failure_restores_entire_tree(self) -> None:
+        for args in (("--add-modules",), ("--mode", "scratch", "--force", "--modules"),
+                     ("--mode", "scratch", "--modules")):
+            with self.subTest(args=args), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                if args[0] == "--add-modules" or "--force" in args:
+                    write_utf8(root / "DESIGN.md", "# Original\n")
+                if "--force" in args:
+                    write_utf8(root / "design/effects.md", "Restore this too")
+                before = snapshot(root)
+                real_open = Path.open
+
+                def interrupted_open(path, mode="r", *params, **kwargs):
+                    stream = real_open(path, mode, *params, **kwargs)
+                    if path == root / "design/shaders.md" and "x" in mode:
+                        def interrupted_write(data):
+                            self.assertTrue((root / "design/effects.md").is_file())
+                            with stream:
+                                stream.write(data[:10])
+                            raise OSError("storage full")
+                        return contextlib.nullcontext(SimpleNamespace(write=interrupted_write))
+                    return stream
+
+                with patch.object(Path, "open", interrupted_open):
+                    proc = run_cli("init", "--root", tmp, *args, "effects,shaders")
+                self.assertEqual(proc.returncode, 2, proc.stdout)
+                self.assertIn("storage full", proc.stderr)
+                self.assertEqual(snapshot(root), before)
+
+    def test_conflicts_are_detected_before_backups_or_missing_module_writes(self) -> None:
+        for conflict in ("design/Effects.md", "Design/scenes.md", "design/effects.md/", "design/"):
+            with self.subTest(conflict=conflict), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                write_utf8(root / "DESIGN.md", "# Prior contract")
+                if conflict == "design/":
+                    write_utf8(root / "design", "not a directory")
+                elif conflict.endswith("/"):
+                    (root / conflict).mkdir(parents=True)
+                else:
+                    write_utf8(root / conflict, "Case conflict")
+                before = snapshot(root)
+                for args in (("--add-modules",), ("--mode", "scratch", "--force", "--modules")):
+                    proc = run_cli("init", "--root", tmp, *args, "scenes,effects")
+                    self.assertEqual(proc.returncode, 2, proc.stdout)
+                    self.assertEqual(snapshot(root), before)
+
+    def test_linked_targets_and_outside_directory_are_never_written(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "project"
+            outside = write_utf8(Path(tmp) / "private", "outside")
+            write_utf8(root / "DESIGN.md", "# Keep")
+            (root / "design").mkdir()
+            (root / "design/effects.md").hardlink_to(outside)
+            other = Path(tmp) / "linked"
+            write_utf8(other / "DESIGN.md", "# Keep")
+            if os.name == "nt":
+                # Junctions do not require Developer Mode on Windows.
+                subprocess.run(["cmd", "/c", "mklink", "/J", str(other / "design"), str(root)],
+                               capture_output=True, check=True)
+            else:
+                (other / "design").symlink_to(root, target_is_directory=True)
+            for project in (root, other, other / "design"):
+                for args in (("--add-modules",), ("--mode", "scratch", "--force", "--modules")):
+                    with self.subTest(project=project, args=args):
+                        before = snapshot(Path(tmp))
+                        proc = run_cli("init", "--root", str(project), *args, "scenes,effects")
+                        self.assertEqual(proc.returncode, 2)
+                        self.assertEqual(snapshot(Path(tmp)), before)
+
+    def test_force_backup_collision_refuses_every_write(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, patch("design_catalog.datetime") as clock:
+            clock.now.return_value = datetime(2026, 12, 28, 10, 0, 0)
+            root = Path(tmp)
+            write_utf8(root / "DESIGN.md", "# Prior")
+            write_utf8(root / "design/scenes.md", "Old scene")
+            write_utf8(root / "design/Scenes.md.bak-20261228-100000", "Older scene")
+            before = snapshot(root)
+            proc = run_cli("init", "--root", tmp, "--mode", "scratch", "--modules", "effects,scenes", "--force")
+            self.assertEqual(proc.returncode, 2, proc.stderr)
+            self.assertEqual(snapshot(root), before)
+
     def test_rejections_exit_2_with_zero_disk_writes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -823,7 +1068,9 @@ class InitRejectionsAndOverwriteTests(unittest.TestCase):
             for argv in (
                 ("init", "--mode", "bogus", "--root", str(root)),
                 ("init", "--mode", "scratch", "--root", str(root), "--modules", "3d"),
-                ("init", "--mode", "scratch", "--root", str(root), "--modules", "scenes"),
+                ("init", "--mode", "scratch", "--root", str(root), "--modules", "3d,scenes"),
+                ("init", "--mode", "scratch", "--root", str(root), "--modules", "@scenes/hero"),
+                ("init", "--mode", "scratch", "--root", str(root), "--modules", "design/scenes.md"),
                 ("init", "--mode", "scratch", "--root", str(root), "--modules", "routes,shader"),
                 ("init", "--mode", "scratch", "--root", str(root), "--modules", "unknown"),
                 ("init", "--mode", "scratch", "--root", str(root), "--modules", ""),

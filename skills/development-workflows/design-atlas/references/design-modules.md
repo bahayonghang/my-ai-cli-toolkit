@@ -1,4 +1,4 @@
-# Modular Design Contract Guide (1+5 Companion Modules)
+# Modular Design Contract Guide (1+8 Companion Modules)
 
 Use this file when scaling a project-root **Design Contract** (`DESIGN.md`) with opt-in **Companion Modules**, setting an **Adaptation Boundary**, resolving rule conflicts, managing contract lifecycle (`seed -> draft -> verified`), or running layered verification.
 
@@ -10,12 +10,12 @@ Keep these boundaries strict across every project:
 
 - **Project-scoped only (`theme:*` material invariance)**: Modular specs extend a project's root **Design Contract** (`DESIGN.md`) only. Never modify or redefine catalog `theme:*` **Design Language Entries**. A `theme:*` entry remains a **material** definition (paper, ink, faces, rules, depth, texture, voice) and never becomes a page outline (see [design-md-format.md](design-md-format.md) section 1.1).
 - **No `reproduce` website or screenshot cloning**: Faithful recreation of an existing website, screenshot, or mockup is owned by `image-to-ui-skill`. `design-atlas` only supports borrowing named structural attributes via `mode: adapt`. Running `python "<skill-dir>/scripts/design_catalog.py" init --mode reproduce --root "<project-root>"` exits `2`.
-- **No 3D scene modeling or `@scenes/*` templates**: 3D scene modeling, lighting, shaders, and `@scenes/*` templates are out of scope. A 3D canvas on a page stays embedded content governed by [restyle.md](restyle.md) section 7. Passing out-of-scope modules such as `--modules 3d` or `--modules scenes` to `design_catalog.py init` exits `2`.
+- **Respect the requested surface.** A page review covers the canvas container, input access and fallback. Edit a shader or interactive web scene only on an explicit request. Keep Standalone Artwork in its own directory. Obtain permission to integrate it before changing a host contract. General 3D modelling, `@scenes/*` templates and a bare `--modules 3d` remain outside this workflow.
 - **Single colourway ownership**: Palette switching stays owned by the existing **Colourway Dial** (`python "<skill-dir>/scripts/design_catalog.py" apply` and `palette`) and the project's single token layer. Never duplicate palette tables into a separate colour-card module.
 
-## 2. The 1+5 Companion Module System
+## 2. The 1+8 Companion Module System
 
-A small app or single page can keep all rules in the root `DESIGN.md` (1). When a project grows across multiple routes, shared primitives, or richer interaction rules, opt into any subset of the 5 in-scope **Companion Modules** under `design/`:
+A small app can keep all rules in the root `DESIGN.md`. Select any subset of the eight **Companion Modules** under `design/`. Existing 1+5 projects need no migration.
 
 | Module | File | When to split out | Core rules owned | Minimal structure | Mount syntax |
 | --- | --- | --- | --- | --- | --- |
@@ -24,14 +24,53 @@ A small app or single page can keep all rules in the root `DESIGN.md` (1). When 
 | `icons` | `design/icons.md` | Custom SVG set or strict iconography consistency rules | Shared `viewBox`, stroke weight, caps/joins, sizing scale, `currentColor`, a11y naming | `## Geometry & Scale` + `## Accessibility & Hygiene` | `@design/icons.md` |
 | `motion` | `design/motion.md` | Shared transition tiers, overlays, drawers, or scroll-linked motion | Duration/easing tiers, GPU-composited properties (`transform`, `opacity`), interruption, `prefers-reduced-motion`, pre-coding **Motion Inventory**, and curated Web library/frequency/sanitation rules ([motion-libraries.md](motion-libraries.md)) | `## Duration & Easing Scale` + `## Motion Inventory` + `## Performance & Reduced Motion` | `@design/motion.md` |
 | `interaction` | `design/interaction.md` | Multi-step forms, dialogs, async loading, or dense keyboard workflows | Tab order, `:focus-visible` ring, hit targets, async feedback thresholds, inline error recovery | `## Keyboard & Focus Discipline` + `## Async Feedback & Error Recovery` | `@design/interaction.md` |
+| `effects` | `design/effects.md` | An effect communicates a state | Purpose, target, trigger, stop, input and accessible fallback | Visual contract, e.g. a visible chapter focus cue | `@design/effects.md` |
+| `shaders` | `design/shaders.md` | A render pass needs configurable inputs | Backend, parameters, texture provenance, colour output and failure response | Visual contract, e.g. an edge pass with CSS fallback | `@design/shaders.md` |
+| `scenes` | `design/scenes.md` | A web scene conveys ordered information | Space, camera, chapters, resources, budget and alternate route | Visual contract, e.g. a tour with equivalent HTML chapters | `@design/scenes.md` |
 
 Scaffold the root contract and any requested stubs together:
 
 ```bash
-python "<skill-dir>/scripts/design_catalog.py" init --mode scratch --root "<project-root>" --modules routes,components,icons,motion,interaction
+python "<skill-dir>/scripts/design_catalog.py" init --mode scratch --root "<project-root>" --modules routes,components,icons,motion,interaction,effects,shaders,scenes
 ```
 
 Companion files consume tokens from root `DESIGN.md` (following the two-layer spacing roles in [spacing-gestalt.md](spacing-gestalt.md)); they never declare a parallel token layer.
+
+### Add modules to an existing project
+
+Use the following command only after the user authorizes these specific additions. Select a subset by removing unwanted names.
+
+```bash
+python "<skill-dir>/scripts/design_catalog.py" init --root "<project-root>" --add-modules effects,shaders,scenes
+```
+
+Start with a nonempty UTF-8 `DESIGN.md` that passes default validation. Fix missing mounts first. Both lists accept comma-separated names in first-use order and ignore repeated names. Only the three visual names are valid for additions. Omit `--mode`, `--name`, `--source`, `--modules` and `--force`. The command appends missing mounts, keeps the original bytes, preserves existing module files and creates missing files. Repeating an unchanged request writes nothing. Review the examples and replace them with project decisions before implementation. Preserve the existing icon system in `icons`, transition timing in `motion` and keyboard behaviour in `interaction`.
+
+Save the `backup:` and `wrote:` lines. To undo an addition, compare later edits first. Restore the original `DESIGN.md` from that run's `DESIGN.md.bak-YYYYMMDD-HHMMSS-ffffff`, then remove only the new module files listed by `wrote:` after checking that nobody changed them. Keep all reused files. Remove the empty `design/` directory only if this run created it. Run default validation again. Creation with `--force` keeps its original per-file `.bak-YYYYMMDD-HHMMSS` convention.
+
+### Visual contract v1
+
+In each mounted visual module, write human guidance and one independent `## Visual contract` section with one fenced `json` object. Only the JSON carries structured data. Do not duplicate keys. A single effect can stand alone.
+
+```json
+{"version":1,"module":"effects","items":[{"id":"focus","purpose":"Identify keyboard focus","target":"chapter navigator","trigger":"focus-visible","stop":"blur","input":"keyboard","fallback":"Native outline and visible title","refs":[]}]}
+```
+
+- `version` is the integer 1. `module` matches the filename stem. `items` is an array. An empty `items` array explicitly marks an unfinished draft. Every populated record needs a unique module-local `id`, a nonempty text `fallback` and an array `refs`. Use stable lower-case identifiers matching `[a-z][a-z0-9-]*` for IDs and parameter names.
+- A reference such as `{"module":"shaders","id":"edge"}` resolves only to that ID in that mounted visual module. An ID in another module cannot satisfy it. Cycles are valid and require no recursive expansion. Creating all three examples together links `effects/focus` → `shaders/edge` → `scenes/tour` → `effects/focus`. Otherwise the generated references start empty to avoid guessing existing IDs.
+- Effects require nonempty text `purpose`, `target`, `trigger`, `stop` and `input`. Shaders require nonempty text `backend` and `output` (include colour conversion), and arrays `parameters` and `textures`. Scenes require nonempty text `space` and `camera`, an ordered nonempty array of distinct chapter names in `chapters`, a `resources` array and a nonempty `budget` array. Specify the alternate reading route in the scene fallback.
+- For `textures` and `resources`, use `[]` when none are needed. A local asset has a nonempty `source` and a project-relative file `path`, e.g. `{"source":"project illustration","path":"assets/cover.svg"}`. Never fetch a source, execute a generator or follow a path outside the project. Procedural resources have `"source":"generated"` and a nonempty `parameters` array instead of a path.
+- Each parameter or budget supplies a unique `name` within its list, a `type` of `integer` or `number`, a finite JSON numeric `value` and an explicit `unit`, e.g. `{"name":"frame","type":"number","value":16.7,"unit":"ms"}`. Booleans are invalid. Budgets must be positive. The inclusive ranges below define valid data. Measure runtime performance separately.
+
+| Unit | Range |
+| --- | --- |
+| `unitless` | −1,000,000,000 to 1,000,000,000 |
+| `ratio` | 0 to 1 |
+| `deg` | −360 to 360 |
+| `px` | 0 to 65,536 |
+| `ms` | 0 to 60,000 |
+| `count` | 0 to 1,000,000,000, integer only |
+| `bytes` | 0 to 1,099,511,627,776, integer only |
 
 ### Mount Security Rules
 
@@ -39,6 +78,7 @@ Companion files consume tokens from root `DESIGN.md` (following the two-layer sp
 
 - Every mounted target must exist on disk and resolve strictly inside `<project-root>`.
 - Absolute paths (e.g. `/etc/passwd`, `C:/...`), parent traversal (`..`), and symlinks resolving outside `<project-root>` fail with `ERROR` (exit `1`).
+- Existing custom mounts remain valid under those rules. `init` never accepts arbitrary paths as module names. It checks target types, aliases, links and backup collisions before writing and rolls back completed steps on ordinary write failure. Run with exclusive access to the project files. Recovery after a process kill or power loss may require the backups.
 
 ## 3. Unified 5-Level Conflict Priority Order (统一 5 级冲突取舍顺序)
 

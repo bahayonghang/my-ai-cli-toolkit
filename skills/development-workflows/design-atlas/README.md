@@ -4,7 +4,7 @@
 
 先说界面哪里不好用。例如「子菜单斜着移过去就关闭」「只查深色配色」「保留工作台原风格，修复混排截断」。沿[五类问题索引](references/problem-index.md)查动效、交互、组件、排版与布局、视觉效果，按需读对应指南。诊断、查找、审核、生成配色与预览都不改项目。报告给出依据、保留项、最小改法、回退与复测动作。
 
-For product UI, start with the [problem index](references/problem-index.md). Diagnosis, lookup, audit, palette generation and preview are read-only. For an authorized build or restyle, follow the existing Design Contract (`DESIGN.md`) and optional 1+5 modules. Keep the current style unless a change is requested. See [offline commands](references/commands.md) for catalog selection, validation and backups. Exclude prose, slides, exact clones, video and backend work.
+For product UI, start with the [problem index](references/problem-index.md). Diagnosis, lookup, audit, palette generation and preview are read-only. For an authorized build or restyle, follow the existing Design Contract (`DESIGN.md`) and optional 1+8 modules. Keep the current style unless a change is requested. See [offline commands](references/commands.md) for catalog selection, validation and backups. Exclude prose, slides, exact clones, video and backend work.
 
 目录共 206 个可见条目：84 个受真实产品启发的品牌、71 个通用风格、50 个材质主题（来自 hallmark）、1 个业务场景。用 `list --all` 可查看含旧 `style:riso` 的全部 207 项，其中有 72 个通用风格。
 
@@ -15,6 +15,8 @@ For product UI, start with the [problem index](references/problem-index.md). Dia
 按任务查 [30 项离线设计规范](references/systems.md)。例如「客服后台保存失败怎么恢复，报表怎么选图？」用 `systems compare Garden Carbon` 对照 Zendesk 和 IBM 的公开依据与复测办法。查 `theme:garden` 仍走原目录。规范查询不会写入设计契约。见[查询与回放记录](reports/207.md)。
 
 从[问题索引](references/problem-index.md)进入排版诊断。用[视觉字号](reports/213.md)、[中文断行](reports/214.md)、[密集层级](reports/215.md)和[字体加载](reports/216.md)的本地样例对照最小改动。保留原文、控件和项目字体。浏览器测量与预算边界分别核对。见[隔离安装验收](reports/217.md)和[双语模型对照](reports/217-models.md)。
+
+按名称或现象查 [16 种视觉做法](references/effects.md)。例如 `effects search 偏色` 会返回材质与后处理两条线索。`effects show ai-lights` 说明边光的适用条件、反例和退路。查询与[起步可用性](reports/229.md)分开报告，查到资料不能证明成品已运行。独立创作交付单独目录，普通页面审核只看嵌入容器和周围界面。改场景内部或接入产品需要相应授权。新选图标库优先 Kubai Icons，尊重用户指定和已有统一体系。
 
 ## 适用场景
 
@@ -31,7 +33,7 @@ For product UI, start with the [problem index](references/problem-index.md). Dia
 - [只读诊断界面模板味](references/anti-slop.md#read-only-diagnosis)。先核对事实和任务，再看结构与表现。指出最影响任务的一处和保留理由，也可以说明无需改动。仅有截图时标明仍需运行核实的部分。
 - 在 GPUI 原生应用里按 `DESIGN.md` 实施界面：`signals` 报出 `gpui`（或对多层 Rust workspace 成员输出 `--root` 提示）时改走 `references/implementation-gpui.md`（Windows 目标按需加载 `references/gpui-windows.md`），支持不透明/双模 `semantic-ink`（如 `style:ink-paper`）、`style:airy-glass` 与 `gpui-kit` 单源主题，成品在原生窗口里验证
 
-不适用：纯色彩理论、幻灯片套主题；文案或段落的去 AI 味改写（使用当前环境可用的写作流程）；HTML 报告、计划、幻灯片式产出物（用 `html-artifact`）；截图或设计稿的忠实复刻（使用可用的专门流程，如 `image-to-ui-skill`。只借鉴点名的网格、字号比例等属性仍用本技能）；自定义造字/字形拟合管线（`make-font` 类）与单一创意文字动效模板（`kinetic-typography` 类）；3D 场景建模与灯光、独立 SVG 资产优化、代码动画或视频；非 UI 任务。
+不适用的交付物包括纯色彩理论、幻灯片、纯文案、HTML 报告、忠实复刻、自定义造字、单一创意文字动效模板、通用三维建模、游戏、影视或音频、论文生图提示、统计绘图与后端任务。只借鉴点名的网格或字号仍可使用。
 
 ## 安装
 
@@ -59,6 +61,11 @@ npx skills add https://github.com/bahayonghang/my-ai-cli-toolkit --skill design-
 已有平铺链接原地复用，其他宿主的专用目录仍平铺。第三方 `npx skills add` 有自己的安装布局。只扫描一层目录的宿主请使用平铺安装。如果清单连路径也隐藏，模型仍可能漏选或误选。需要确定调用时可点名 `design-atlas`。[项目路由示例](references/project-routing.md) 供有常驻指令的团队选用。
 
 ## 示例请求
+
+- 只查图片被鼠标扫过时的水波效果。什么时候应该保留原图？
+- 单独画一幅可编辑的设备剖面 SVG，别改项目。
+- 只审核嵌入 3D 展厅的产品页，检查键盘能否离开画布。
+- Fix the object floating above the floor in our 3D web scene. Preserve the rest of the page.
 
 - 帮我给精酿啤酒厂做个官网（没有 DESIGN.md 时自动选主题，并给出两个备选）
 - 我在做儿童编程夏令营报名页，推荐三个主题比较一下，我自己选
@@ -98,6 +105,8 @@ Preserve the existing design and component system, select only applicable polish
 
 ## 命令
 
+从仓库根目录可用 `python skills/development-workflows/design-atlas/scripts/design_catalog.py effects --help` 查看查询示例。安装后用[实际加载路径](references/commands.md)。
+
 ```bash
 python skills/development-workflows/design-atlas/scripts/design_catalog.py list
 python skills/development-workflows/design-atlas/scripts/design_catalog.py list --kind theme
@@ -128,7 +137,8 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 ```
 
 - `apply` 写入 `<root>/DESIGN.md`（UTF-8、LF），并在 frontmatter 后加一行来源注释。根目录已有任何大小写形式的 `design.md` 时拒绝写入（退出码 3）；加 `--force` 会先把旧文件改名为 `design.md.bak-<时间戳>`。
-- `init` 在内存中完成参数校验与模板渲染后再落盘（UTF-8、LF）：支持 `--mode scratch|adapt|capture` 与可选 1+5 伴生模块 `--modules routes,components,icons,motion,interaction`（写入 `design/<mod>.md` 并在主文档以 `@design/<mod>.md` 挂载；其中 `@design/components.md` 存根含 `## UI Layer Boundary` 窄接口封装契约，`@design/motion.md` 存根含 `## Motion Inventory` 编码前动效台账，保持根 `DESIGN.md` frontmatter 轻量不变）。退出码 0 表示成功；退出码 2 表示非法参数（包括越界的 `--mode reproduce`——忠实复刻统一分流 `image-to-ui-skill`——或 `3d` / `scenes` 等 3D 模块）；退出码 3 表示目标 `DESIGN.md` 或 `design/<mod>.md` 已存在且未传 `--force`（加 `--force` 会先按时间戳备份全部冲突文件）。
+- `init --mode scratch|adapt|capture` 先校验和渲染再写入。可选 1+8 伴生模块 `--modules routes,components,icons,motion,interaction,effects,shaders,scenes` 按顺序去重，在主文档以 `@design/<mod>.md` 挂载。`@design/components.md` 含 `## UI Layer Boundary`，`@design/motion.md` 含 `## Motion Inventory`。成功退出 0，非法输入退出 2，包括 `3d` 和 `--mode reproduce`。忠实复刻另走 image-to-ui-skill。目标已存在退出 3，只有显式 `--force` 才先备份并替换。
+- 已有契约用 `init --root . --add-modules effects,shaders,scenes` 选取获准项目，保留既有内容与已挂载模块。撤销见[模块说明](references/design-modules.md)。
 - `validate` 纯标准库只读静态校验 `DESIGN.md`（支持 `stitch` / `theme` / `legacy` 三类格式，兼容全部 `206` 条可见 / `207` 条全量离线目录含 `style:riso` 及色盘渲染预设），除 3 条非阻塞排版告警（`typography-fixed-line-height`、`typography-scale-inversion`、`typography-body-floor`，按 Web `1rem = 16px` 静态换算、安全跳过 `clamp()`/`em`/`%` 并兼容正文裸写 `<bdi>`）外，0.21.0 新增 2 条默认非阻塞半透明/透明度告警：`translucent-contrast-below-aa`（将 `bg_alpha < 1.0` 背景分别叠纯白 `#FFFFFF` 与纯黑 `#000000` 计算最差未舍入 WCAG 2.1 对比度，在 `0.01` 网格倒扫给出严格安全后缀起点 `a*` 或非单调场景 `min_safe_alpha = null`）与 `ambiguous-hex-alpha`（拦截 `#RGBA`/`#RRGGBBAA` 跨端通道歧义并建议改用 `rgba(r, g, b, a)`），通过 `(fg_value, bg_value)` 成对目录/色盘基线豁免保持全部 `207` 条目录与 `style:air-bloom` 全部 10 套预设默认 `0 ERROR` 与新规则 `0 WARN`，可附加 `--check-drift`（复用只读 CSS token 扫描器比对亮/暗双模漂移）、`--strict`（将 `WARN` 升级为 `ERROR`）与 `--format json`。退出码 0 表示无 `ERROR`，1 表示存在 `ERROR`（或 `--strict` 升级的 `WARN`），2 表示缺少 `DESIGN.md` 或参数非法。
 - `signals` 只读扫描项目元数据、框架与 CSS/字体/动效信号，严守 9 顶层键（带非空 `--prompt` 保留第 10 键 `prompt`）与 `route()` 打分零扰动；0.21.0 补齐严格 `nsh` 探测（根 `nsh.json` 须为合法 JSON 对象，否则记 `nsh.json skipped:` 不触发；`Cargo.toml` 匹配精确四包白名单 `nsh`/`nsh-core`/`nsh-base`/`nsh-longbridge` 且显式 `package` 字段优先、与 `GPUI_PATCH_PACKAGES` 不相交）。
 - `palette <id>` 只读：打印某个项目会得到的色板、选择理由，以及浅色和深色两组的色值和对比度表（`--format json` 输出 JSON，深色组在 `dark` 字段里；`--format css` 输出可直接落入 token 层的 `:root`、系统暗色与 `[data-theme="dark"]` 变量块，`style:native-glass` 额外输出 OLED Pure Black 与 opaque-fallback 组，`style:air-bloom` 额外输出 `--bg-air-bloom` 柔雾径向网格配方与减透明不透明回退规则）。`--format css` 在任一对比度门禁失败时 **stdout 严格留空**、stderr 输出全部失败门禁并以退出码 1 结束，不要直接重定向到在用样式表。目前 `style:airy-glass`、`style:ink-paper`、`style:native-glass` 与 `style:air-bloom` 有色板拨盘；对无拨盘条目使用 `palette` / `--palette` / `apply --prompt`，或对 curated-only 的 `style:ink-paper` / `style:air-bloom` 传入 `--palette hue:<0-359>`，均以退出码 2 结束且不写文件。
