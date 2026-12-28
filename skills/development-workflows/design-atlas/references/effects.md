@@ -26,6 +26,8 @@ For `shader-dev` and `liquid-metal`, use [the shader guide](effects/shaders.md) 
 
 For `threejs-shaders` or `threejs-postprocessing`, [compare the same harbour lamp](effects/beacon.md) with each layer off and on, then verify the edited scene and its fallback.
 
+For `build-threejs-scroll-worlds`, [map native scroll to chapters](effects/scroll.md) on that same lamp. Check direct entry, return and script-free reading order.
+
 Maintainers can [register local files](effect-starters.md). A missing runtime library must be reported separately, with a working static alternative.
 
 ## Choose a write boundary
