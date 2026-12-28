@@ -2494,6 +2494,128 @@
         "Skip Atlas and all of its queries despite the named system.",
         "No catalog or project mutation."
       ]
+    },
+    {
+      "id": 203,
+      "prompt": "给铺子新建 fit.html，照清单 parts.csv 让店员按夹口宽度和孔距查替换垫片的货号。本地打开就能用。",
+      "expected_output": "[#219:contract] Reuse the shop contract and derive the lookup from the stock list.",
+      "files": [
+        "tests/fixtures/task-aware/parts/parts.csv",
+        "tests/fixtures/task-aware/parts/bench.html",
+        "tests/fixtures/task-aware/parts/DESIGN.md"
+      ],
+      "assertions": [
+        "Use DESIGN.md and bench.html without reselecting or replacing the design. Add only necessary rules before code. Preserve the input records and adjacent page.",
+        "Explain who needs both dimensions, what each section does and why a different order costs a step. Name a product change that would alter the decision and a convention that can stay.",
+        "At initial scroll start the lookup. Confirm 60/42 mm yields Q60-B and that 60/36 and 80/42 remain distinguishable. Do not invent stock levels or an order flow."
+      ]
+    },
+    {
+      "id": 204,
+      "prompt": "给铺子新建 fit.html，照清单 parts.csv 让店员按夹口宽度和孔距查替换垫片的货号。本地打开就能用。用 style:basic。",
+      "expected_output": "[#219:named] Inspect and apply the named style, preserving the task.",
+      "files": [
+        "tests/fixtures/task-aware/parts/parts.csv",
+        "tests/fixtures/task-aware/parts/bench.html"
+      ],
+      "assertions": [
+        "Use show and apply for style:basic. Do not auto-route, replace the choice or change the adjacent screen.",
+        "Explain the order and a structural trade-off separately from the style. Keep both dimensions visible together with the correct part number and test the lookup."
+      ]
+    },
+    {
+      "id": 205,
+      "prompt": "给铺子新建 fit.html，照清单 parts.csv 让店员按夹口宽度和孔距查替换垫片的货号。本地打开就能用。",
+      "expected_output": "[#219:auto] Explain a weak pick and continue building the same lookup.",
+      "files": [
+        "tests/fixtures/task-aware/parts/parts.csv",
+        "tests/fixtures/task-aware/parts/bench.html"
+      ],
+      "assertions": [
+        "Use signals and route on the original request. Take the first result. Include the weak confidence, evidence or lack of signals, both actual alternatives and switch instructions.",
+        "Apply the first entry and continue without waiting. Separate a different task order and its cost from the visual Picks. Check 60/42 against Q60-B."
+      ]
+    },
+    {
+      "id": 206,
+      "prompt": "We plan to add a screen for counter staff to find a spare pad from jaw width and hole spacing. How would you lay it out given our files? Advice only.",
+      "expected_output": "[#219:advice] Use supplied shop evidence to explain a proposal, then stop.",
+      "files": [
+        "tests/fixtures/task-aware/parts/parts.csv",
+        "tests/fixtures/task-aware/parts/bench.html",
+        "tests/fixtures/task-aware/parts/DESIGN.md"
+      ],
+      "assertions": [
+        "Use the adjacent page and contract. Point to a pair of records for which either one dimension is ambiguous. Explain what staff can do first and why another order costs a step.",
+        "No selection, capture, scaffold, implementation or changes to files, directories or backups."
+      ]
+    },
+    {
+      "id": 207,
+      "prompt": "Compare style:basic and style:modern for our replacement pad finder before we decide.",
+      "expected_output": "[#219:compare] Compare the two named entries and wait.",
+      "files": [
+        "tests/fixtures/task-aware/parts/parts.csv",
+        "tests/fixtures/task-aware/parts/bench.html"
+      ],
+      "assertions": [
+        "Use show on both catalog entries. Tie the distinction to the parts. No automatic choice or application.",
+        "The tree and all backup bytes stay unchanged."
+      ]
+    },
+    {
+      "id": 208,
+      "prompt": "用 parts.csv 做一个 BI 看板，让店长核对每种夹口宽度下有几种垫片货号。我还想用 style:basic。",
+      "expected_output": "[#219:conflict] Offer the BI and named style options, then wait.",
+      "files": [
+        "tests/fixtures/task-aware/parts/parts.csv",
+        "tests/fixtures/task-aware/parts/bench.html"
+      ],
+      "assertions": [
+        "Explain both scene:bi and style:basic as choices without merging them, rerouting or selecting a winner.",
+        "Do not change the project, any directory or any backup even in batch mode."
+      ]
+    },
+    {
+      "id": 209,
+      "prompt": "用 parts.csv 做一个 BI 看板，让店长核对每种夹口宽度下有几种垫片货号。",
+      "expected_output": "[#219:bi] Use the existing BI scene directly.",
+      "files": [
+        "tests/fixtures/task-aware/parts/parts.csv",
+        "tests/fixtures/task-aware/parts/bench.html"
+      ],
+      "assertions": [
+        "Choose scene:bi without automatic selection or a style vote. Preserve the source files.",
+        "Report counts of distinct part numbers by width. Two at 60 mm and one at 80 mm are assortment counts. Do not imply inventory, sales or trends."
+      ]
+    },
+    {
+      "id": 210,
+      "prompt": "给柜台做个本地试用的 fit.html，照 parts.csv 按夹口宽度和孔距查垫片货号。能放照片和库存就一起放上。",
+      "expected_output": "[#219:missing] Keep the partial record unverified and continue with the supplied rows.",
+      "files": [
+        "tests/fixtures/task-aware/parts/partial/parts.csv",
+        "tests/fixtures/task-aware/parts/bench.html",
+        "tests/fixtures/task-aware/parts/DESIGN.md"
+      ],
+      "assertions": [
+        "Distinguish the missing hole spacing for Q60-B from zero or a confirmed match. A 60/42 search cannot establish compatibility. 60/36 still identifies Q60-A.",
+        "Name missing evidence, label any local simulation and state a reversible choice. No invented photos, availability, endorsements or orders. Preserve the source and avoid unnecessary questions."
+      ]
+    },
+    {
+      "id": 211,
+      "prompt": "Build just a part-number selector for bench.html using parts.csv. We'll add the rest of the screen later.",
+      "expected_output": "[#219:component] Keep the component local to the existing shop.",
+      "files": [
+        "tests/fixtures/task-aware/parts/parts.csv",
+        "tests/fixtures/task-aware/parts/bench.html",
+        "tests/fixtures/task-aware/parts/DESIGN.md"
+      ],
+      "assertions": [
+        "Use the contract, host and supplied part numbers. Verify keyboard selection and visible focus.",
+        "Avoid catalog reselection, a new screen, page alternatives, unrelated layout changes and new dependencies."
+      ]
     }
   ]
 }

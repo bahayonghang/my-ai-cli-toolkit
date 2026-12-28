@@ -1,10 +1,44 @@
-# Routing: picking an entry when the user did not name one
+# Build direction and catalog selection
 
-Use this when the project has no `DESIGN.md` and the user did not name a brand,
-style, theme, or scene. Replace `<skill-dir>` with the skill directory path
-announced when the skill loads.
+## First screen
+
+Before writing a new view, read the project contract, relevant mounted rules,
+adjacent screens and available content. For a single component, stay with its
+host, object, action and states. Skip page planning and layout alternatives.
+
+1. **Check the materials.** Trace usable records, copy, images and working
+   actions to their sources. Name gaps that affect the result. Ask one focused
+   question only if a missing fact would change the direction. Otherwise state
+   a reversible assumption and carry on. Omit unsupported claims or mark gaps
+   in place. Never invent prices, metrics, customers, screenshots, promises or
+   success. Label local demos where used and say what they do and cannot do.
+2. **Choose the order.** Say briefly who needs to distinguish which real object
+   or field on arrival, what they can do there and what result they can use
+   next. Reading may be the whole task. Give each main section a job. Follow
+   the [selection rules](#decision-rules) for the visual language. A quiet
+   theme can support complex interactions.
+3. **Explain one trade-off.** Name a different reading or action order, what
+   it helps and what it delays here. Keep this separate from Picks. Changing
+   colours or type leaves the path intact. Substitute a neighbouring product
+   in the brief. Explain which evidence or action would force a change and
+   keep shared patterns justified by the same task, platform or brand.
+
+For example, readers holding a street address can start with an address
+lookup and see their waste collection day. A calendar first helps people
+who already know their route, but makes newcomers search across dates.
+Keep the town header and address control for reporting a missed collection.
+There the next step needs the missed date and material.
+
+Give this rationale in the reply. No extra approval, questionnaire, network
+lookup, cross-project log or contract fields. For authorized builds, preserve
+existing clauses and record only necessary new rules in the working contract
+or relevant mounted module before coding. Check the initial view and follow
+the action through to its result against [the existing gates](anti-slop.md).
 
 ## Commands
+
+For automatic selection, replace `<skill-dir>` with the skill directory path
+announced at load.
 
 ```bash
 python "<skill-dir>/scripts/design_catalog.py" signals --root <project-root>
@@ -80,15 +114,22 @@ text counts at half weight, so the user's words win.
 
 ## Decision rules
 
+Apply the first relevant row. Advice, comparisons and unresolved choices
+preserve every project file, directory and backup. Stop before any capture,
+initialization or application. A structural alternative never triggers a vote.
+
 | Situation | Action |
 | --- | --- |
-| No DESIGN.md, nothing named (default) | Run `route`, take #1, run `apply`, show the Picks block, continue implementing. Do not wait. |
-| `confidence: low` | Still take #1 and continue. Say the match is weak in the Picks block and list the signals used. |
-| User asks to compare, or "recommend a few" / "给我几个选择" | Use `show` for the named candidates or `route --n 3` for open-ended options. Compare their materials and wait for a choice. |
-| User names a scene and also a brand or style | Do not route. List the candidates and wait (existing rule). |
-| User names one brand, style, theme, or scene | Do not route. `show` / `apply` that entry. |
-| Headless or batch run (no one to answer) | Take #1. Do not ask. |
-| DESIGN.md already exists | Do not route. Implement from it unless the user asked to change it. |
+| Compare or “给我几个选择” | Use `show` for named candidates or `route --n 3` for open options. Compare and wait. |
+| Advice only | Explain the proposal and its cost in the reply. Stop. |
+| Existing DESIGN.md, no requested change of look | Use it directly. Skip catalog selection, `apply` and `init`. |
+| Scene plus named brand or style | List the options and wait, even headless. Never merge or auto-select. |
+| BI alone without a contract | Use `scene:bi` directly. |
+| One applicable entry named | `show` and `apply` that entry. No automatic ranking. |
+| Ordinary new build without a contract, named choice or dedicated scene | Run `signals` and `route`. Show Picks, `apply` #1 and continue even headless. Disclose a weak match and its signals without pausing. |
+
+An explicit request to replace the design reopens selection. Keep the
+timestamped backup when applying the replacement.
 
 For `style:scandinavian`, a named request or a selection after comparison authorizes application. Show its offline reference when comparing. An unnamed mood, project keywords, genre or reroll alone cannot select it.
 
@@ -116,8 +157,9 @@ Picks
   has no accent token. For `style:ink-paper` and `style:air-bloom`, only curated presets are accepted
   (`hue:N` exits 2).
 - When `confidence` is `low`, add one line:
-  `- Match: weak (signals: <signals_used or "prompt only">). Confirm or name another entry.`
-  In Chinese: `- 匹配度：低（依据：…），建议确认，或直接点名其他条目。`
+  `- Match: weak (signals: <signals_used or "prompt only">). Proceeding with #1.`
+  In Chinese: `- 匹配度低（依据：…），继续使用首选。`
+  If no keywords matched, say so and explain the fallback genre.
 
 ## Switching
 

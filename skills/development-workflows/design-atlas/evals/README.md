@@ -21,4 +21,8 @@ For the bilingual `systems` trigger pair and `#207:support-references`, create t
 
 [Trigger cases](trigger_cases.json) pair Chinese and English requests by `family`. Use the [replay states](../tests/fixtures/entry-tasks.json) and [comparison procedure](../reports/192.md). The lexical heuristic checks discovery only. A schema pass does not exercise a model.
 
-Preserve cases 1–198 in order and every historical digest. For an addition, keep the prompt natural and start `expected_output` with the owner ticket and a unique lowercase scenario, e.g. `[#192:submenu-diagnosis] `. Use the standard five fields only. Before merging, read the latest tail, deduplicate by ticket and scenario, append new cases in order, then assign consecutive IDs from the next available number. Never reserve an ID or renumber a merged case. Rerun `just evals-check`, the entry and release tests, and the generated docs checks.
+Preserve cases 1–202 in order and every historical digest. For an addition, keep the prompt natural and start `expected_output` with the owner ticket and a unique lowercase scenario, e.g. `[#192:submenu-diagnosis] `. Use the standard five fields only. Before merging, read the latest tail, deduplicate by ticket and scenario, append new cases in order, then assign consecutive IDs from the next available number. Never reserve an ID or renumber a merged case. Rerun `just evals-check`, the entry and release tests, and the generated docs checks.
+
+## Task and first-screen evidence
+
+For [#219](../reports/219.md), start each case in a fresh directory named `shop`. Copy only the listed inputs by basename. Use the original prompt, keeping expected output, assertions, reports, earlier answers and finished examples away from the session. Compare the chosen design and the order of actions separately. For advice, comparison and unresolved choices, include empty directories and backups when checking the tree.

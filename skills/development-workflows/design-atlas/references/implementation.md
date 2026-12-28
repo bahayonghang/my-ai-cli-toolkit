@@ -100,6 +100,7 @@ Example (plain CSS):
 
 ## 4. Compose pages
 
+- Build around the [first screen](routing.md#first-screen) chosen from the brief. Check what the user can distinguish before scrolling, then verify the action and its result.
 - Follow the entry's Layout, Do's and Don'ts, and Responsive Behavior sections, and keep nested proximity and container-padding hierarchy consistent with [spacing-gestalt.md](spacing-gestalt.md). Rhythm rules (for example, alternating light and dark bands) are part of the design.
 - For `scene:bi`, the page follows the four information-architecture layers, the chart section, the table section, the accessibility section, and the delivery order in section 12. The opening 「角色与设计目标」 note is part of the design source. It is not a second skill workflow; keep following this file and `SKILL.md`. Component states still come from `design-system-core.md`.
 - For B-end workbenches, dashboards, and dense product views (including `scene:bi` builds without editing the catalog file), apply [information-hierarchy.md](information-hierarchy.md) for **Surface Tier** (`canvas` → `card` → `inset`), **Focal Budget**, **Metric Context**, **Explanation Chain**, row templates, and reference-faint / current-solid charts.

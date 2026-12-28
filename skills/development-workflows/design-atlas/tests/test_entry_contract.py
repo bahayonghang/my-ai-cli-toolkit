@@ -34,6 +34,13 @@ class EntryContractTests(unittest.TestCase):
         for term in ("子菜单", "开关", "会话", "取消", "幻灯片"):
             self.assertIn(term, description)
 
+    def test_discovery_includes_task_led_sites_before_style_selection(self):
+        description = json.loads(re.search(r"^description: (.+)$", SKILL, re.M)[1])
+        for term in ("website", "first action", "网站", "首屏"):
+            self.assertIn(term, description)
+        for term in ("first action", "content", "alternative"):
+            self.assertIn(term, INTERFACE.lower())
+
     def test_prose_exclusion_does_not_require_an_external_skill(self):
         for page in (SKILL, (ROOT / "README.md").read_text(encoding="utf-8")):
             self.assertNotIn("`write`", page)
@@ -44,6 +51,8 @@ class EntryContractTests(unittest.TestCase):
         rule = (ROOT / path).read_text(encoding="utf-8")
         self.assertIn("design-atlas", rule)
         self.assertIn("read-only", rule)
+        self.assertIn("website", rule)
+        self.assertIn("first action", rule)
         self.assertRegex(rule, r"(?i)\b(?:skip|exclude|do not)[^.]*slides")
         cases = json.loads((ROOT / "evals/trigger_cases.json").read_text(encoding="utf-8"))
         for bucket in ("should_trigger", "should_not_trigger", "near_neighbor"):
@@ -124,6 +133,9 @@ class EntryContractTests(unittest.TestCase):
 
     def test_evals_are_append_only_and_unique_by_ticket_and_scenario(self):
         cases = json.loads((ROOT / "evals/evals.json").read_text(encoding="utf-8"))["evals"]
+        previous = json.dumps(cases[:202], sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        self.assertEqual(hashlib.sha256(previous.encode("utf-8")).hexdigest(),
+                         "f1329cc5c4783589db41399658690eb354082cdca60735be5ed8c23df1e97e3c")
         baseline = json.dumps(cases[:198], sort_keys=True, ensure_ascii=False, separators=(",", ":"))
         self.assertEqual(hashlib.sha256(baseline.encode("utf-8")).hexdigest(),
                          "8eebaf5dcbf075212a344aa18e553ec93663bccbf1ae87fd6bee26e46b19cd5d")
