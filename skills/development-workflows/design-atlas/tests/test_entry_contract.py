@@ -19,6 +19,15 @@ class EntryContractTests(unittest.TestCase):
     def test_current_release(self):
         self.assertRegex(SKILL, r"(?m)^version: 1\.0\.0$")
 
+    def test_archive_focus_is_visible_before_platform_details(self):
+        build = SKILL.split("### Build and contract", 1)[1].split("### Restyle", 1)[0]
+        self.assertRegex(build, r"归档.*聚焦.*相邻行")
+        guide = (ROOT / "references/implementation.md").read_text(encoding="utf-8")
+        preflight = guide.split("## Apply a seed palette", 1)[0]
+        self.assertIn("archive", preflight)
+        self.assertIn("Undo", preflight)
+        self.assertIn("selected", preflight)
+
     def test_diagnosis_and_deck_boundaries_are_visible_before_opening_the_skill(self):
         # These are the public discovery surfaces. Reading Scope is already
         # a false activation for a presentation-only request.

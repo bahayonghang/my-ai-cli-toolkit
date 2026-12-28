@@ -2,6 +2,8 @@
 
 Implement from the project’s `DESIGN.md`. Follow **Spec-First**: update the contract and affected mounted `@design/<mod>.md` before code. Promote `status` only as `omitted` items close and verification passes (see [design-modules.md](design-modules.md)).
 
+For a requested **archive from detail**, write both outcomes in the contract before code. On ordinary return, keep the record visibly selected after focus moves away. On archive, select and focus the next surviving filtered row in place, or the preceding row if last. Keep the focused control fully visible. Announce the removed item and offer Undo without focusing it. If no row remains, focus a recovery action. Test both paths with the keyboard from a scrolled list, even if a summary opens the same detail. Record the actual focus ID before pressing Tab. See [Web tasks](#web-tasks).
+
 ## Apply a seed palette to a project
 
 Use the existing package lock and token conventions. The [component baseline](../assets/upstream-versions.json) records separate Tailwind v3 and v4 lines, the shadcn CLI and its theming documentation. A tooling update alone gives no reason to rewrite an existing theme. For a requested migration, preserve the old lock and CSS entry point, check generated tokens and interaction states in both modes, and restore both on regression.

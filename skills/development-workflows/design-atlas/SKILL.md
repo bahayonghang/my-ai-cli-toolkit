@@ -56,7 +56,7 @@ Take **one** path. Read its guide. For runnable Web UI, measure at 1280 × 800, 
 4. For new selections run `apply`, then read back the project’s `DESIGN.md` from disk. For dials pass the request, specify only a named palette, report the printed palette and never edit HEX. For bespoke scaffolding use `init --mode scratch|adapt|capture` with optional 1+5 Companion Modules. No `reproduce` or 3D modules.
 5. **Spec-First**. Add missing behavior to the working contract or mounted module before code. Run `validate --root "<project-root>"` after edits and `--check-drift` after token sync. Resolve `omitted` and use `--strict` before promotion (`seed -> draft -> verified`). Keep existing components, one token layer and all states. Follow `references/implementation.md` and the applicable platform.
 6. For desktop glass follow the [material decision](references/desktop-materials.md#material-decision) and its read-only `scripts/materials.py` resolver. Honor the existing contract. Ordinary desktop glass defaults to a system backdrop when supported. Keep synthesized glass when style:airy-glass is named or already chosen. Even in a proposal, explain how to check selected text and keyboard focus on real backgrounds. Repeat both checks on the fully opaque fallback with reduced transparency. Clear the override and restore the chosen material only if still permitted. For GPUI use native verification, Windows dual-track checks and Rust gates including two-chain contrast. For **all** Tauri apps, read `references/implementation-tauri.md` before coding (WKWebView/WebView2). Native effects are conditional. Load `references/implementation-nsh.md` for Native Shell (`nsh`) only.
-7. Verify and report below.
+7. 归档后原位聚焦相邻行。Verify and report below.
 
 ### Restyle branch
 
