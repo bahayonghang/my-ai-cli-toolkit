@@ -40,6 +40,8 @@ When cancelled work keeps updating the view, check [loading and streaming](craft
 
 For group spacing use [spacing](spacing-gestalt.md). Competing metrics → [hierarchy](information-hierarchy.md).
 
+设置说明归属不清、长回复难读 / [dense workbench hierarchy](typography-system.md#dense-workbench-hierarchy) · [离线交接台](../assets/reference/dense-hierarchy/index.html).
+
 侧栏挤走目标 / collapse moves the active tool → [sidebar geometry](sidebar-architecture.md#sidebar-geometry). 窄屏丢失选择、目录或焦点 / lost selection, outline or focus → [narrow navigation](sidebar-architecture.md#narrow-navigation). If only contrast fails, continue to [visual effects](#visual-effects).
 
 ## Visual effects

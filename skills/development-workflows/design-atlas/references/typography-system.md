@@ -57,6 +57,17 @@ Couple line length (**measure**), unitless `line-height` (**leading**), and font
 - **Heading vs. multi-line description boundary**: A 2-line `32px` section heading at `line-height: 1.2` is **compliant** (no line collision, `>= 1.0` Floor `55a`); a 3-line `14px` card description at `line-height: 1.2` **violates** the `>= 1.4` body / wrapping `>= 3`-line explanatory rule and clips under WCAG 1.4.12 user overrides (`1.5x` line-height, `0.12em` letter-spacing, `0.16em` word-spacing, `2x` paragraph spacing).
 - **Unitless `line-height` always**: Never declare fixed `px`, `rem`, `em`, `pt`, or `%` line-height tokens (fixed values inherit rigidly and collide when text scales or wraps).
 
+### Dense workbench hierarchy
+
+Open the [offline handover desk](../assets/reference/dense-hierarchy/index.html). In a read-only diagnosis, give the observations and smallest proposed change. Leave the project untouched.
+
+1. **Find the owner.** Ask which switch sends only the highest-priority alert. Compare equal and grouped spacing with the arrow keys. Keep text, type, ink, indentation, dividers, controls and current values fixed. Measure title bottom to description top and description bottom to next title top. Record the actual choice, then verify the accessible description and the log after Space. If readers pair the wrong items, try a smaller inner gap and larger outer gap first. Fix a wrong control association separately.
+2. **Respect roles.** Headings identify sections, labels name controls, logs record events, and long replies need room for several lines. Keep readable existing dense scales and DA3 exceptions. A fifth size or equal gaps alone prove no defect. Keep body copy at least `14px`. Preserve native role and weight restrictions, including Windows GPUI, when adapting a Web observation.
+3. **Test the same text.** Change only width, then leading, then paragraph gap. Record rendered widths, actual line counts per script, gaps and any clipped tails in “logging” and “pickup”. For horizontal text, `ch` follows the advance of “0” and `ic` that of “水”, possibly from a fallback face. If metrics are unavailable the estimates are `0.5em` and `1em` respectively. Supply a bounded `rem` or `em` width before unsupported units. Neither unit guarantees a character count. [CSS font-relative lengths](https://www.w3.org/TR/css-values-4/#font-relative-lengths)
+4. **Retest.** At narrow widths, 200% zoom and with text spacing overrides, check the full note, next control and focus. If content clips, let the row grow and wrap before changing size. Press Enter on 复位 and verify the initial values, log, line breaks and focus on 等距. See [browser observations and replay](../reports/215.md).
+
+Report lost content, wrong associations or inaccessible actions as measured failures. Treat a clearer rhythm with both tasks successful as a preference. Without rendering or actual task evidence, mark fit or attribution unverified. Keep native behavior and population-wide reading speed outside the browser result.
+
 ### Modern CSS Typography Hygiene & Quick-Fix Matrix
 
 | Objective Rule | High-Level Standard Mechanism | Anti-Pattern to Avoid |

@@ -1,0 +1,88 @@
+:root {
+  font: 100%/1.5 system-ui, "Microsoft YaHei", sans-serif;
+  color: #183335;
+  background: #fafbf9;
+  accent-color: #01695f;
+  overflow-wrap: anywhere;
+}
+
+main { max-width: 67rem; margin: auto; padding: 0 1rem 2rem; }
+body, h1, h2, h3, p, fieldset, input { margin: 0; }
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .5rem 1rem;
+  padding: 1.5rem 0 1rem;
+  border-bottom: 2px solid;
+}
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1rem; }
+h1, h2, h3 { line-height: 1.25; font-weight: 600; }
+header span, legend, .settings p { font-size: .875rem; color: #445e60; }
+form { display: grid; gap: 2rem; margin-top: 1.5rem; }
+@media (min-width: 55rem) {
+  form { grid-template-columns: minmax(17.5rem, 1fr) minmax(0, 40rem); }
+}
+section, fieldset { min-width: 0; }
+fieldset { border: 0; padding: 0; margin-top: 1rem; }
+legend { padding: 0; margin-bottom: .25rem; }
+label {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  cursor: pointer;
+  min-height: 1.5rem;
+}
+fieldset label { padding: .375rem .625rem; border: 1px solid #a4b2b1; border-radius: .375rem; }
+fieldset label:has(:checked) { background: #dcf3e8; border-color: #01695f; }
+input { width: 1rem; height: 1rem; flex: none; }
+:focus-visible { outline: 3px solid #114cd6; outline-offset: 3px; }
+.settings {
+  display: grid;
+  gap: .75rem;
+  margin-top: 1rem;
+}
+.task { margin-top: 1rem; font-size: .875rem; }
+.settings p { margin: .75rem 0 0 1.5rem; }
+.grouped { gap: 1.5rem; }
+.grouped p { margin-top: .25rem; }
+.log-heading { margin: 1.5rem 0 .5rem; padding-top: 1rem; border-top: 1px solid #a4b2b1; }
+[role="log"] { font: .875rem/1.5 ui-monospace, monospace; }
+output, footer {
+  font-size: .875rem;
+  color: #285758;
+  font-variant-numeric: tabular-nums;
+}
+output { display: block; margin-top: .625rem; word-break: keep-all; }
+footer {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  border-top: 1px solid #a4b2b1;
+  padding-top: 1rem;
+}
+button {
+  font: inherit;
+  background: #01695f;
+  color: white;
+  padding: .625rem 1.5rem;
+  border: 0;
+  border-radius: .375rem;
+  cursor: pointer;
+}
+button:hover { background: #004c45; }
+.adjust { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .75rem; }
+article {
+  width: 27.5rem;
+  max-width: 100%;
+  margin-top: 1.5rem;
+  border-top: 1px solid #a4b2b1;
+  padding-top: 1rem;
+}
+article.loose { line-height: 1.75; }
+article p + p { margin-top: .75em; }
+article.spread p + p { margin-top: 1.5em; }
