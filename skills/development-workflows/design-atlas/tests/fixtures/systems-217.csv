@@ -1,0 +1,31 @@
+ticket,category,owner,name,id,catalog,url,access,maintenance,scenario
+207,大型产品,IBM,Carbon,system:ibm-carbon,brand:ibm,https://www.carbondesignsystem.com/building-blocks/data-visualization/overview,public,支持渠道,运营报表
+207,产品体验,Zendesk,Garden,system:zendesk-garden,,https://garden.zendesk.com/patterns,public,Garden 9,客服表单保存失败
+208,平台,Apple,Human Interface Guidelines,system:apple-hig,brand:apple,https://developer.apple.com/design/human-interface-guidelines/designing-for-macos,public,2026-10-28,Mac 菜单命令
+208,平台,Google,Material Design 3,system:google-material-design-3,style:material,https://m3.material.io/styles/typography/overview,public,2026-08,标题、正文与标签
+208,平台,Microsoft,Fluent 2,system:microsoft-fluent-2,,https://fluent2.microsoft.design/components/web/react/,public,React v9,树形导航和普通列表
+208,平台,Samsung,One UI,system:samsung-one-ui,,https://developer.samsung.com/one-ui/largescreen-and-foldable/designing_for_foldable.html,public,更新日期,折叠屏展开后保留编辑位置
+208,平台,Mozilla,Acorn Design System,system:mozilla-acorn,,https://acorn.firefox.com/latest/desktop/desktop-overview-Bk9yD5aM,public,过时,Firefox 桌面工具栏
+209,开发与云,Vercel,Geist,system:vercel-geist,brand:vercel,https://vercel.com/geist/typography,public,未核实版本,部署页的排版层级
+209,开发与云,GitHub,Primer,system:github-primer,,https://primer.style/product/,public,组件状态,代码评审
+209,开发与云,Radix,Radix Themes,system:radix-themes,,https://www.radix-ui.com/themes/docs/overview/getting-started,public,发布记录,组件选型
+209,开发与云,GitLab,Pajamas,system:gitlab-pajamas,,https://design.gitlab.com/get-started/uik-components/,public,UI Kit,代码评审
+209,开发与云,MongoDB,LeafyGreen,system:mongodb-leafygreen,brand:mongodb,https://www.mongodb.design/component/typography/live-example,public,维护模式,维护已有的 MongoDB 表单
+209,开发与云,HashiCorp,Helios,system:hashicorp-helios,brand:hashicorp,https://helios.hashicorp.design/foundations,public,版本切换,云面板
+209,开发与云,Grafana,Saga,system:grafana-saga,,https://grafana.com/developers/saga/about/overview/,public,React,云面板
+210,大型产品,Adobe,Spectrum,system:adobe-spectrum,,https://spectrum.adobe.com/foundations/attention-hierarchy,public,Spectrum 2,任务主操作
+210,大型产品,Atlassian,Atlassian Design System,system:atlassian-design-system,,https://atlassian.design/foundations/tokens,public,弃用时间未核实,协作状态如何映射到语义角色
+210,大型产品,Uber,Base,system:uber-base,brand:uber,https://base.uber.com/6d2425e9f/p/47a65e-system-principles,partial,待补,出行提示的内容层级
+210,大型产品,Amazon,Cloudscape,system:amazon-cloudscape,,https://cloudscape.design/patterns/,public,未核实,资源表格筛选和错误恢复
+210,大型产品,Salesforce,Lightning 2,system:salesforce-lightning-2,,https://www.lightningdesignsystem.com/2e1ef8501/p/8184ad-transition-to-slds-2,public,SLDS 2,CRM 的样式钩子和局部覆盖
+210,大型产品,eBay,Evo,system:ebay-evo,,https://playbook.ebay.com/design-system/tokens,public,旧令牌支持周期,检查交易状态的文字对比
+210,大型产品,LINE,LINE Design System,system:line-design-system,,https://designsystem.line.me/LDSM/foundation/typography-ex-en,public,v3.5,聊天消息的中文回退与字重
+211,产品体验,Shopify,Polaris,system:shopify-polaris,brand:shopify,https://shopify.dev/docs/api/polaris/using-polaris-web-components#layouts,public,API 版本,商家后台的扩展怎样做输入校验？
+211,产品体验,Wise,Wise Design,system:wise-design,brand:wise,https://wise.design/direction,partial,未核实 Docs,跨境转账页面要查品牌语气和颜色方向
+211,产品体验,Pinterest,Gestalt,system:pinterest-gestalt,brand:pinterest,https://gestalt.pinterest.systems/,partial,未核实内部规范,图片流间距
+211,产品体验,Coinbase,Coinbase Design System,system:coinbase-cds,brand:coinbase,https://cds.coinbase.com/components/typography/Text/,public,9.30.1,交易金额、说明和状态的文字层次
+211,产品体验,Monday.com,Vibe,system:monday-vibe,,https://vibe.monday.com/?path=/docs/catalog--docs,public,4.5.57,协作看板如何区分流程状态和告警？
+212,品牌与公共服务,Porsche,Porsche Design System,system:porsche-design-system,,https://designsystem.porsche.com/v4/,public,较早版本,窄屏组件适配
+212,品牌与公共服务,Dropbox,Dropbox Brand,system:dropbox-brand,,https://brand.dropbox.com/typography,public,未见修订日期,品牌落地页的标题字重
+212,品牌与公共服务,GOV.UK,GOV.UK Design System,system:gov-uk-design-system,,https://design-system.service.gov.uk/styles/typeface/,public,支持期限,公共表单的错误定位
+212,品牌与公共服务,Discord,Discord Branding,system:discord-branding,,https://discord.com/branding,public,修订周期,社区活动页的品牌标识

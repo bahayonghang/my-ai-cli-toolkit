@@ -18,7 +18,9 @@ python "<meta>/scripts/trigger_eval.py" "<skill-dir>" --cases "<absolute-cases-j
 python "<meta>/scripts/export_skill_ir.py" "<skill-dir>" --output "<skill-dir>/reports/skill-ir.json"
 ```
 
-输入为 [trigger_cases.json](../evals/trigger_cases.json)。[触发报告](trigger-eval.json)只衡量描述启发式。[模型实测](205-models.md)另列新会话是否读到入口、实际结论和文件差异。
+输入为 [trigger_cases.json](../evals/trigger_cases.json)。[触发报告](trigger-eval.json)只衡量描述启发式。[1.0.0 模型实测](205-models.md)与[规范和排版复测](217-models.md)分别记录新会话的入口、结论和文件差异。
+
+维护 [30 项规范](../references/systems.md)时，按负责票更新 `assets/systems/`、对应测试及公开核查记录。在[安装复核](217.md)中单独核对身份、来源、状态、关联和旧命令。回查本轮改动可在新目录从 `git archive 911ecd16` 导出 1.0.0 基线。
 
 [原始 Skill IR](skill-ir.json)保留工具输出。版本、所有权、成熟度和生命周期只从包级 manifest 读取，故导出为 null。通用校验器要求的包级 manifest 与 `compatibility.adapter_targets` 均不在本包契约内。保留既有三字段宿主接口、唯一元数据入口和仓库授权边界。未新增清单、适配器或另一套发布流程。导出器的默认用户字段不能代替实际目标用户。输入、排除项、工作流和权限以入口与指南为准，空数组不表示取消限制。Windows 导出的相对路径在其他平台按路径段解析。资源清单只枚举指定类型，验包还须复核样例、测试夹具及目录数据。
 

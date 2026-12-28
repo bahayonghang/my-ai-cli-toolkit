@@ -58,6 +58,8 @@ Use `python`, not `python3`. `just install-projects` with no flags opens an `npx
 
 For [Design Atlas](skills/development-workflows/design-atlas/README.md), run `python scripts/install_projects.py --project <other-repo> --skill design-atlas` and start a fresh session. New links in `.agents/skills/` and detected `.codex/skills/` use `app-ui-interactions-not-slides/design-atlas/`. Codex can then show the scope when it hides descriptions. The installer leaves project instructions and global settings alone and reuses existing flat links.
 
+Compare [30 offline design system references](skills/development-workflows/design-atlas/references/systems.md) with `systems compare Garden Carbon`. This keeps the 206 visible catalog entries and your project unchanged. The [installation checks](skills/development-workflows/design-atlas/reports/217.md) include four interactive examples covering glyph size, Chinese line breaks, dense layouts and font loading.
+
 
 ### Clone for local validation
 

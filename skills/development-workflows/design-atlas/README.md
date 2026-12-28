@@ -10,9 +10,11 @@ For product UI, start with the [problem index](references/problem-index.md). Dia
 
 本地打开[录音工作台](assets/reference/field-studio/workbench.html)或[复核对话](assets/reference/field-studio/conversation.html)，在 Simulation 里对比故障与修复，按 Reset 复位。保存、回复和复制仅在页面内模拟。见[组合复测与证据范围](reports/204.md)。
 
-当前技能版本为 **1.0.0**。[验收记录](reports/205.md)列出与 0.22.0 的真实模型对照、离线回放、Windows 前台材质与交互实测和未覆盖的平台。[维护与回退](reports/creation-handoff.md)说明版本来源、资源清单和复核方法。
+当前技能版本为 **1.0.0**。[1.0.0 验收记录](reports/205.md)列出与 0.22.0 的真实模型对照、离线回放、Windows 前台材质与交互实测和未覆盖的平台。[维护与回退](reports/creation-handoff.md)说明版本来源、资源清单和复核方法。
 
-按任务查[离线设计规范](references/systems.md)。例如「客服后台保存失败怎么恢复，报表怎么选图？」用 `systems compare Garden Carbon` 对照 Zendesk 和 IBM 的公开依据与复测办法。查 `theme:garden` 仍走原目录。规范查询不会写入设计契约。见[查询与回放记录](reports/207.md)。
+按任务查 [30 项离线设计规范](references/systems.md)。例如「客服后台保存失败怎么恢复，报表怎么选图？」用 `systems compare Garden Carbon` 对照 Zendesk 和 IBM 的公开依据与复测办法。查 `theme:garden` 仍走原目录。规范查询不会写入设计契约。见[查询与回放记录](reports/207.md)。
+
+从[问题索引](references/problem-index.md)进入排版诊断。用[视觉字号](reports/213.md)、[中文断行](reports/214.md)、[密集层级](reports/215.md)和[字体加载](reports/216.md)的本地样例对照最小改动。保留原文、控件和项目字体。浏览器测量与预算边界分别核对。见[隔离安装验收](reports/217.md)和[双语模型对照](reports/217-models.md)。
 
 ## 适用场景
 

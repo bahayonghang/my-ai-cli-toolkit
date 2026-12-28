@@ -53,6 +53,8 @@ python scripts/install_projects.py --project <other-repo> --skill git-commit
 
 安装 [Design Atlas](skills/development-workflows/design-atlas/README.md) 可运行 `python scripts/install_projects.py --project <目标项目> --skill design-atlas`，再开新会话。安装器在 `.agents/skills/` 和已检测到的 `.codex/skills/` 下新建 `app-ui-interactions-not-slides/design-atlas/` 链接。Codex 隐藏描述时，路径仍能说明适用范围。已有的平铺链接会原地复用，项目指令与全局配置保持不变。
 
+用 `systems compare Garden Carbon` 对照 [30 项离线设计规范](skills/development-workflows/design-atlas/references/systems.md)中的两项。查询保留原目录的 206 个可见条目和项目文件。[安装复核](skills/development-workflows/design-atlas/reports/217.md)还包括视觉字号、中文断行、密集层级和字体加载四个交互样例。
+
 
 ### 本地校验时再克隆
 

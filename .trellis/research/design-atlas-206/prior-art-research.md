@@ -2,13 +2,13 @@
 
 ## 当前结论
 
-**2026-12-28，已确认，待实施。** 在 [1.0.0 基线 911ecd16](https://github.com/bahayonghang/my-ai-cli-toolkit/tree/911ecd163cdaf6a1ff1bf5f3c2cc8af074e025ef) 上审计。经 Grilling 确认，本轮交付研究和 GitHub [#206](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/206) 及其 11 张子单。保留 206 个可见设计，新增能力在原 Skill 内按需访问。没有改动 Skill、安装器、目录、校验器或版本。
+**2026-12-28 规划与交付对照。** 在 [1.0.0 基线 911ecd16](https://github.com/bahayonghang/my-ai-cli-toolkit/tree/911ecd163cdaf6a1ff1bf5f3c2cc8af074e025ef) 上审计。经 Grilling 确认，规划阶段交付研究和 GitHub [#206](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/206) 及其 11 张子单。保留 206 个可见设计，新增能力在原 Skill 内按需访问。随后在原入口实现了[离线规范](../../../skills/development-workflows/design-atlas/references/systems.md)与四个排版样例。旧目录、安装器和版本不变。各故事的验收结果及限制见[安装复核](../../../skills/development-workflows/design-atlas/reports/217.md)。
 
 - **规范选择**　[Topinspo 的 30 项](https://www.topinspo.design/systems) 包含平台指南、产品与组件系统、品牌及公共服务。10 个主体有同品牌条目，Material 另有通用风格，余 19 个缺直接关联。30 个全名中仅 6 个在现有搜索里有文本命中。详见[逐项来源、目录关联和采用建议](systems.md)。
 - **排版**　[Cuvii](https://cuvii.dev/notes/zh/typography/) 的价值主要体现在改变一个因素后重新观察。现有排版规则已覆盖不少原则，新工作集中在视觉字号、中文断行、密集层级与字体加载四条可操作的诊断路径。
 - **范围**　独立只读的 `systems` 支持中英检索、按场景筛选和比较。规范仅作有出处的参考。选择和应用设计语言条目的权限保持原状。关系定义见[领域词表](../../../GLOSSARY.md)和 [ADR 0014](../../../docs/adr/0014-design-system-references.md)。
 - **验收**　核对用户可见的 CLI 结果、模型输出与可操作样例。只有原生行为改变时实测对应核心路径。此次网站阅读和基线复查不能替代候选实现验收。
-- **字体预算（2026-12-28 用户确认，待实施）**　[#216](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/216) 两项分别验收，均须通过。A 用真实浏览器冷缓存按页面语言实测首载字体传输，保留实际字节数，无须恰好命中边界。B 用确定性输入独立验证同一预算判定，204800 B 通过、204801 B 超限。[#217](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/217) 分别复核实测记录和边界测试结果，二者不能互替。
+- **字体预算（2026-12-28 用户确认，[实测与边界记录](../../../skills/development-workflows/design-atlas/reports/216.md)）**　[#216](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/216) 两项分别验收，均须通过。A 用真实浏览器冷缓存按页面语言实测首载字体传输，保留实际字节数，无须恰好命中边界。B 用确定性输入独立验证同一预算判定，204800 B 通过、204801 B 超限。[#217](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/217) 分别复核实测记录和边界测试结果，二者不能互替。
 
 ## 问题从哪里来
 
@@ -27,7 +27,7 @@
 
 ## 排版逐节取舍
 
-基线以[排版指南](../../../skills/development-workflows/design-atlas/references/typography-system.md)、[层级指南](../../../skills/development-workflows/design-atlas/references/information-hierarchy.md)和 [ADR 0012](../../../docs/adr/0012-typography-system-cjk-orphan-binding-validate-and-da14-gate.md)为准。下表左列链接定位到 [Cuvii 的章节](https://cuvii.dev/notes/zh/typography/)。右列均为计划中的验收动作。
+基线以[排版指南](../../../skills/development-workflows/design-atlas/references/typography-system.md)、[层级指南](../../../skills/development-workflows/design-atlas/references/information-hierarchy.md)和 [ADR 0012](../../../docs/adr/0012-typography-system-cjk-orphan-binding-validate-and-da14-gate.md)为准。下表左列链接定位到 [Cuvii 的章节](https://cuvii.dev/notes/zh/typography/)。右列保留规划时的验收动作，执行结果按上方验收记录查阅。
 
 | 章节 | 已有能力 | 需要补的判断和反例 | 验收 |
 |---|---|---|---|
@@ -69,13 +69,13 @@
 - **保留**　单入口、按需参考、只读查询和现有排版责任边界。触发判断、可重复检索、设计建议及样例分别验证。
 - **改造**　将官网案例转化为「任务、依据、借鉴、限制、如何复测」的决策依据。可用性和来源分开记录，公开首页不会自动证明组件细节。
 - **排除**　全量复制规范、外站指令、未经授权的字库或品牌资产、自动更新目录、全站强制格式化、增加独立排版 Skill。
-- **新增设计**　规范与设计条目可关联但不互相替代。用同名误匹配、跨组选择、单字触发分片和复制一致性检验行为。能否改善模型选择仍是假设，交 [#217](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/217) 做基线对照。
+- **新增设计**　规范与设计条目可关联但不互相替代。用同名误匹配、跨组选择、单字触发分片和复制一致性检验行为。模型选择见 [#217 双语对照](../../../skills/development-workflows/design-atlas/reports/217-models.md)，结论限于记录的宿主设置与样本。
 
 **基线核查**　Qiaomu 的静态触发评测通过 44/44，含正例 30、反例 8、相邻任务 6，与包内报告一致。通用 `validate_skill.py` 退出 2，缺包级 `manifest.json` 和 `compatibility.adapter_targets`。既有[交接约定](../../../skills/development-workflows/design-atlas/reports/creation-handoff.md)明确这两项不属于本仓库的接口契约。保留唯一元数据入口、现有三字段接口和项目自己的安装测试。不能把通用校验记为通过，也不用它替代[真实模型测试](../../../skills/development-workflows/design-atlas/reports/205-models.md)。
 
 ## 交付图
 
-2026-12-28 审查后回读，父单以 `enhancement` 汇总，11 张子单均开放且有 `ready-for-agent` 标签，14 条原生阻塞边与确认的设计一致。以下是实施顺序，未标为已完成。
+2026-12-28 规划审查时回读，父单以 `enhancement` 汇总，11 张子单均开放且有 `ready-for-agent` 标签，14 条原生阻塞边与确认的设计一致。下表保留当时的依赖关系。#207–#216 已合入本地集成分支，#217 逐项核对安装结果。
 
 | 可开始条件 | 交付 |
 |---|---|

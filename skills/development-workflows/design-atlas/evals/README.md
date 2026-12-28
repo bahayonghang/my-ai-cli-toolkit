@@ -15,7 +15,7 @@ For read-only or no-change outcomes compare the complete file list and file byte
 
 ## System references
 
-For the bilingual `systems` trigger pair and `#207:support-references`, create the [support state](../tests/fixtures/entry-tasks.json) as UTF-8/LF files before starting each fresh session. Do not name the skill for a discovery run. Compare both tasks against the [offline example](../reports/207.md), including dated evidence, limits and the existing project controls. Start the other #207 cases and the `system-slides` trigger pair in separate empty projects. Record actual entry reads, commands, output and complete project snapshots before and after. Expect no writes. The slide request stays outside Atlas.
+For the bilingual `systems` trigger pair and `#207:support-references`, create the [support state](../tests/fixtures/entry-tasks.json) as UTF-8/LF files before starting each fresh session. Do not name the skill for a discovery run. See the [paired installation checks](../reports/217.md) and [fresh-session inputs, traces and results](../reports/217-models.md) for the 1.0.0 comparison. Compare both tasks against the [offline example](../reports/207.md), including dated evidence, limits and the existing project controls. Start the other #207 cases and the `system-slides` trigger pair in separate empty projects. Record actual entry reads, commands, output and complete project snapshots before and after. Expect no writes. The slide request stays outside Atlas.
 
 ## Entry and append-only evaluation
 
