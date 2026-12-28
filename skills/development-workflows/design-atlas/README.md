@@ -43,6 +43,14 @@ npx skills add https://github.com/bahayonghang/my-ai-cli-toolkit --skill design-
 
 需要 Python 3.9+；anti-slop 检查脚本需要 Node 20+（零依赖）。
 
+### 新会话怎样选择入口
+
+只问原因也属于界面诊断，例如鼠标移到子菜单时误关、开关保存失败或取消后对话仍更新。先看要交付什么。给演示文稿换风格不调用 Atlas，排查演示编辑器里的菜单可以调用。
+
+如果宿主的技能清单只显示名字和路径，模型在选择前看不到技能描述。本仓库已在项目指令中采用[可选路由规则](references/project-routing.md)。其他项目可将该段加入已有的常驻指令，再开新会话。它只在 Atlas 可用时生效。安装命令不会修改项目指令或全局配置。已展示完整描述的宿主可先用默认安装复测。见[隔离会话对照](reports/205-models.md#入口选择复测)。
+
+For hosts that list only names, the optional [project rule](references/project-routing.md) makes the product UI boundary visible before a skill is selected. Use the same rule for all tasks. Keep presentation styling separate from debugging an editor's own controls.
+
 ## 示例请求
 
 - 帮我给精酿啤酒厂做个官网（没有 DESIGN.md 时自动选主题，并给出两个备选）

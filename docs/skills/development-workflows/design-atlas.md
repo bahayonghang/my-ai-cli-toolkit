@@ -9,8 +9,7 @@ Use when users diagnose, audit, build or restyle product UI.
 ## 触发场景
 
 - users diagnose, audit, build or restyle product UI
-- Examples include a menu that closes too soon, streaming text that jumps and unclear save states. 界面只读诊断、新建、改稿保留原风格，菜单误关、流式回复、保存状态。Generate a brand color palette from HEX, preview offline, run a read-only color audit / 品牌配色、浅深色预览、只读配色体检。Compare 206 designs (71 styles), remove AI slop, init/validate DESIGN.md (Design Contract) / 自动选主题、去 AI 模板味、校验设计契约、漂移检查。Web, GPUI, Tauri, Swift/AppKit, NSH/Native Shell
-- BI workbench sidebar, hierarchy, 4px spacing, mixed typography, motion, micro-interactions / 工作台侧边栏、设置页、信息层级、间距、混排防孤字、动效、微交互。Scandinavian/北欧, Flexoki/纸墨, airy-glass/轻盈毛玻璃, native-glass (Mica/Acrylic/HyperGlass), air-bloom/柔雾渐变。Exclude theory, prose, slides, exact clones, font creation, 3D, video and backend. 排除纯文案、幻灯片、精确临摹、视频与后端。
+- Include read-only questions about submenu dismissal, switch save states and rollback, streaming chat jitter or updates after cancel. 只问原因或建议也做界面诊断，包括子菜单误关、开关保存状态与失败回滚、会话流式输出跳动或取消后仍更新。Skip slides, decks and presentations even for named styles. 幻灯片、PPT 美化不适用，指定风格也一样。Exclude prose, theory, exact clones, font creation, 3D, video and backend. 排除纯文案、精确临摹、视频与后端。Build, restyle or audit Web, GPUI, Tauri, Swift/AppKit, NSH/Native Shell UI. 新建、改稿保留原风格。Generate brand color palette from HEX, offline preview, read-only color audit / 品牌配色、浅深色预览、只读配色体检。Compare 206 designs (71 styles), remove AI slop, init/validate DESIGN.md (Design Contract) / 自动选主题、去 AI 模板味、校验设计契约、漂移检查。BI workbench sidebar, hierarchy, 4px spacing, mixed typography, motion, micro-interactions / 工作台侧边栏、设置页、信息层级、间距、混排防孤字、动效、微交互。Scandinavian/北欧, Flexoki/纸墨, airy-glass/轻盈毛玻璃, native-glass (Mica/Acrylic/HyperGlass), air-bloom/柔雾渐变。
 
 ## 元数据
 
@@ -35,10 +34,10 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill design-atlas
 | `skills/development-workflows/design-atlas/assets` | 目录 | 244 | 素材资源 |
 | `skills/development-workflows/design-atlas/evals` | 目录 | 3 | 评测样例 |
 | `skills/development-workflows/design-atlas/README.md` | 文件 | 1 | 顶层文件 |
-| `skills/development-workflows/design-atlas/references` | 目录 | 26 | 引用资料 |
+| `skills/development-workflows/design-atlas/references` | 目录 | 27 | 引用资料 |
 | `skills/development-workflows/design-atlas/reports` | 目录 | 20 | 顶层目录 |
 | `skills/development-workflows/design-atlas/scripts` | 目录 | 10 | 可执行脚本 |
-| `skills/development-workflows/design-atlas/tests` | 目录 | 158 | 自动化测试 |
+| `skills/development-workflows/design-atlas/tests` | 目录 | 160 | 自动化测试 |
 
 ## 脚本、引用与测试资源
 

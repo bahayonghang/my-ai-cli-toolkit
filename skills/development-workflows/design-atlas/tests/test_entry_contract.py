@@ -19,9 +19,42 @@ class EntryContractTests(unittest.TestCase):
     def test_current_release(self):
         self.assertRegex(SKILL, r"(?m)^version: 1\.0\.0$")
 
+    def test_diagnosis_and_deck_boundaries_are_visible_before_opening_the_skill(self):
+        # These are the public discovery surfaces. Reading Scope is already
+        # a false activation for a presentation-only request.
+        description = json.loads(re.search(r"^description: (.+)$", SKILL, re.M)[1])
+        # Both generated catalog summaries use just the first sentence.
+        for intent in ("diagnos", "audit", "build", "restyle"):
+            self.assertIn(intent, description.split(".", 1)[0].lower())
+        for field, summary in (("description", description), ("interface", INTERFACE)):
+            with self.subTest(field=field):
+                for term in ("submenu", "switch", "streaming", "chat", "cancel", "slides"):
+                    self.assertIn(term, summary.lower())
+                self.assertRegex(summary.lower(), r"(?:exclude|skip|do not use)[^.\n]*slides")
+        for term in ("子菜单", "开关", "会话", "取消", "幻灯片"):
+            self.assertIn(term, description)
+
     def test_prose_exclusion_does_not_require_an_external_skill(self):
         for page in (SKILL, (ROOT / "README.md").read_text(encoding="utf-8")):
             self.assertNotIn("`write`", page)
+
+    def test_name_only_hosts_have_a_portable_preselection_rule(self):
+        path = "references/project-routing.md"
+        self.assertIn(f"]({path})", (ROOT / "README.md").read_text(encoding="utf-8"))
+        rule = (ROOT / path).read_text(encoding="utf-8")
+        self.assertIn("design-atlas", rule)
+        self.assertIn("read-only", rule)
+        self.assertRegex(rule, r"(?i)\b(?:skip|exclude|do not)[^.]*slides")
+        # The toolkit uses the same rule it ships. A standalone installation
+        # has no dependency on a parent project's instructions.
+        if ROOT.parent.name == "development-workflows" and ROOT.parent.parent.name == "skills":
+            repo = ROOT.parent.parent.parent
+            if (repo / "scripts/install_projects.py").is_file():
+                self.assertIn(rule.strip(), (repo / "AGENTS.md").read_text(encoding="utf-8"))
+        cases = json.loads((ROOT / "evals/trigger_cases.json").read_text(encoding="utf-8"))
+        for bucket in ("should_trigger", "should_not_trigger", "near_neighbor"):
+            for item in cases[bucket]:
+                self.assertNotIn(item["text"], rule)
 
     def test_one_entry_routes_actions_without_loading_the_library(self):
         self.assertEqual(list(ROOT.rglob("SKILL.md")), [ROOT / "SKILL.md"])
