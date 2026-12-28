@@ -40,4 +40,6 @@ An authorized logo animated on a web page stays here even if video export is exp
 
 ## Icon choice
 
+Follow [Web, Rust and Native Shell selection and the two original SVG starters](effects/icons.md).
+
 For a new library in a product, toolbar, embed or standalone work, prefer Kubai Icons. Honour an explicit choice or an existing consistent system first. If the icon or package is unavailable offline, or the stack cannot use it, give the reason and offer a matching local SVG or a text control. Do not silently install, switch or mix libraries. Check the rendered size, focus, accessible name and non-hover action. A library reference does not prove the package is installed.

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海岸手记</title>
+<style>
+  body {
+    max-width: 36rem;
+    margin: 8vh auto;
+    padding: 16px;
+    color: #163744;
+    background: #faf8f1;
+    font: 1rem/1.6 system-ui, sans-serif;
+  }
+  header, button { display: flex; align-items: center; gap: 12px; }
+  header { justify-content: space-between; border-bottom: 1px solid; }
+  h1 { font-size: 1.5rem; }
+  details { padding-block: 16px; }
+  summary { line-height: 44px; }
+  button {
+    font: inherit;
+    background: none;
+    color: inherit;
+    padding: 0 12px;
+    min-height: 44px;
+    border: 1px solid;
+  }
+  button[aria-pressed="true"] { text-decoration: underline 2px; text-underline-offset: 4px; }
+  :focus-visible { outline: 3px solid #b2380c; outline-offset: 3px; }
+  summary, button { cursor: pointer; }
+  @media (prefers-color-scheme: dark) {
+    body { color: #faf8f1; background: #163744; }
+    img { filter: invert(1); }
+    :focus-visible { outline-color: #ffab7d; }
+  }
+</style>
+<header>
+  <h1>海岸手记</h1>
+  <div role="group" aria-label="工具栏">
+    <button aria-pressed="false" aria-controls="preview">
+      <img alt="" src="eye.svg" width="20" height="20">预览
+    </button>
+  </div>
+</header>
+<details open>
+  <summary>视图菜单</summary>
+  <button aria-pressed="false" aria-controls="preview">
+    <img alt="" src="eye.svg" width="16" height="16">预览
+  </button>
+</details>
+<p role="status">预览已关闭</p>
+<article id="preview" hidden>
+  <h2>返航</h2>
+  <p>天光暗下来，远处的塔灯刚刚亮起。</p>
+</article>
+<script>
+  const preview = document.getElementById('preview');
+  const actions = document.querySelectorAll('button');
+  for (const action of actions) {
+    action.addEventListener('click', () => {
+      preview.hidden = !preview.hidden;
+      for (const other of actions) other.setAttribute('aria-pressed', String(!preview.hidden));
+      document.querySelector('[role="status"]').textContent = preview.hidden ? '预览已关闭' : '预览已打开';
+    });
+  }
+</script>
+</html>

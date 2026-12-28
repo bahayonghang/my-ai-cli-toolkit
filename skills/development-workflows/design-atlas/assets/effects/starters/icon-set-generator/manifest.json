@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "icon-set-generator",
+  "entry": "lighthouse.svg",
+  "preview": "index.html",
+  "fallback": "lighthouse.svg",
+  "files": [],
+  "shared": {
+    "lighthouse.svg": "icons/lighthouse.svg",
+    "buoy.svg": "icons/buoy.svg",
+    "anchor.svg": "icons/anchor.svg",
+    "compass.svg": "icons/compass.svg",
+    "index.html": "icons/index.html",
+    "sheet.css": "icons/sheet.css",
+    "README.md": "icons/README.md"
+  },
+  "parameters": {"edition": 1, "grid": 24, "stroke": 1.5, "cap": "round", "join": "round", "sizes": [16, 20, 24, 144]},
+  "source": "Design Atlas original Harbour drawings. Group review reference only: https://github.com/jezweb/claude-skills/blob/1260fa7439b36b18dbf16648ccc7fb44783f6c23/plugins/design-assets/skills/icon-set-generator/SKILL.md",
+  "license": "Original files: MIT (my-ai-cli-toolkit/LICENSE). No third-party assets, skills or fonts included.",
+  "runtime": "Open index.html locally in a browser with SVG and CSS :has(). No server or script. Open individual SVGs directly without CSS.",
+  "libraries": [],
+  "export": "Edit each SVG directly and reload the sheet. Open the selected SVG and save a copy with its parameter record."
+}
