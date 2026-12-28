@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import stat
 import sys
 import tempfile
@@ -170,9 +171,20 @@ def publish(stage, out):
         raise OSError(error, os.strerror(error), out)
 
 
+def create_stage(parent):
+    if os.name != "nt":
+        return Path(tempfile.mkdtemp(prefix=".atlas-", dir=parent))
+    # Renaming preserves the ACL. On Windows Python 3.13+ mkdtemp's 0700
+    # can lock the project owner out of work produced by a sandbox account.
+    # Use an exclusive sibling directory with normal parent inheritance.
+    stage = parent / (".atlas-" + secrets.token_hex(16))
+    stage.mkdir()
+    return stage
+
+
 def write_new(out, files):
     """Never recurse into an unowned tree, even on a failed or raced write."""
-    stage = Path(tempfile.mkdtemp(prefix=".atlas-", dir=out.parent))
+    stage = create_stage(out.parent)
     created = {stage: inspect_path(stage)}
 
     def verify(path):

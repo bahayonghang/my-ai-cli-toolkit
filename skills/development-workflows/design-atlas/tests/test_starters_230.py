@@ -60,6 +60,24 @@ class Starters(unittest.TestCase):
             self.assertTrue((out / data[field]).read_bytes())
         self.assertEqual({p.name for p in out.iterdir()}, {*data["files"], "manifest.json"})
 
+    @unittest.skipUnless(os.name == "nt", "Windows directory ACL inheritance")
+    def test_delivered_folder_inherits_same_access_as_a_project_folder(self):
+        # A different account can own the process that runs the CLI.
+        (self.project / "ordinary").mkdir()
+        self.cli("scaffold", ART, "--out", "delivery")
+        check = """
+$ErrorActionPreference = 'Stop'
+$section = [System.Security.AccessControl.AccessControlSections]::Access
+$baseline = (Get-Acl -LiteralPath ordinary).GetSecurityDescriptorSddlForm($section)
+$actual = (Get-Acl -LiteralPath delivery).GetSecurityDescriptorSddlForm($section)
+if ($actual -ne $baseline) { exit 1 }
+"""
+        result = subprocess.run(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", check],
+            cwd=self.project, capture_output=True, timeout=20,
+        )
+        self.assertEqual(result.returncode, 0, "delivery access differs from a sibling folder")
+
     def install(self):
         self.skill = self.home / "offline"
         shutil.copytree(ROOT / "scripts", self.skill / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
