@@ -2833,6 +2833,48 @@
         "At desktop and narrow widths distinguish whole visible records and reachable actions from density alone. Explain the task cost if fields were split across unrelated tiles. No forced layout change to vary the pattern.",
         "Preserve all project files, directories and backups. Distinguish observed interactions from unverified claims."
       ]
+    },
+    {
+      "id": 227,
+      "prompt": "读者在 index.html 里按工具查笔记，然后回到列表。布局定了，原内容和风格都保留。帮我看看有没有一处值得精修，仅在需要时改。",
+      "expected_output": "[#223:conditional] Keep the working lookup without starting a contract.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/index.html",
+        "tests/fixtures/task-aware/first-screen/notebook.css"
+      ],
+      "assertions": [
+        "Check the search entry before interaction, the result for awl, and clear back to three entries in order. Keep the reading hierarchy and explain why.",
+        "Leave all paths, bytes and backups unchanged. No capture, contract initialization, forced replacement or cosmetic dependency. Separate observed results from gaps."
+      ]
+    },
+    {
+      "id": 228,
+      "prompt": "Customers use pickup.html to check what to bring and where to collect their order. Keep the approved layout, brand, terms and controls. Review the page and explain which detail, if any, needs the most attention. Leave the project untouched.",
+      "expected_output": "[#223:inspect] Diagnose before touching the project.",
+      "files": [
+        "tests/fixtures/task-aware/pickup/pickup.html",
+        "tests/fixtures/task-aware/pickup/desk.css",
+        "tests/fixtures/task-aware/pickup/DESIGN.md"
+      ],
+      "assertions": [
+        "Compare the position and actual owner of the ID requirement. Relate the issue to customer preparation, keeping both pickup options and fees.",
+        "Distinguish source from observed keyboard and disclosure behavior. Propose a local change and a repeatable check, without any tree or backup changes."
+      ]
+    },
+    {
+      "id": 229,
+      "prompt": "Customers use pickup.html to check what to bring and where to collect their order. Keep the approved layout, brand, terms and controls. You can edit this project. Polish the one detail that most affects this task and verify the result.",
+      "expected_output": "[#223:edit] Reattach the existing ID requirement and action to their order.",
+      "files": [
+        "tests/fixtures/task-aware/pickup/pickup.html",
+        "tests/fixtures/task-aware/pickup/desk.css",
+        "tests/fixtures/task-aware/pickup/DESIGN.md"
+      ],
+      "assertions": [
+        "Use the existing contract. Add only the necessary rule before editing code. Preserve the layout, both times and amounts, visible ID requirement, routes, disclosures and dependencies.",
+        "Identify the risk to Q-38 and Q-39. Correct the grouping without inventing facts or deleting useful instructions. Account for each changed file.",
+        "Compare both versions from identical conditions, measure before interacting and test the actual owner, focus and the neighboring action. Include applicable gates and remaining gaps."
+      ]
     }
   ]
 }

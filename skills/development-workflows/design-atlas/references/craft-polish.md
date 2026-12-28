@@ -4,11 +4,13 @@ Load this reference for build/restyle details that affect feedback, reading, ove
 
 ## 1. Select the smallest useful change
 
-Read `DESIGN.md`, the existing component variants/props, tokens, and the Restyle Keep list first. Extend that system. Preserve public APIs, semantics, the dependency set by default, business behavior, and the user's chosen look. When keeping an existing design, do not run `route` or `apply`; if it is not yet recorded, follow [restyle.md](restyle.md) section 4 to capture it.
+Read `DESIGN.md`, the existing component variants/props, tokens, and the Restyle Keep list first. Extend that system. Preserve public APIs, semantics, the dependency set by default, business behavior, and the user's chosen look. When keeping an existing design, skip `route` and `apply`. Check [whether to edit](restyle.md#before-writing) before considering capture under [restyle.md](restyle.md) §4.
 
 When a page feels visually off, run the 4-step **Spacing-First Triage** in [spacing-gestalt.md](spacing-gestalt.md), the information-hierarchy pass (**Surface Tier**, **Focal Budget**, and **Metric Context**) in [information-hierarchy.md](information-hierarchy.md), and the typography pass in [typography-system.md](typography-system.md) first before choosing any polish mechanism here. Choose a mechanism only for an observed problem. A flat, terminal, or brutalist interface can be finished with clear type, stable content, immediate focus, and restrained state feedback. Depth, blur, bounce, and gradients are not prerequisites. Do not add an animation dependency or parallel component implementation for polish on existing pages—reuse CSS/WAAPI or an already-installed matching motion stack (adding a new motion library during Restyle requires explicit user approval). For greenfield React/Tailwind/shadcn Web builds (including new standalone pages on the Build path) or approved motion-library adoption, follow [motion-libraries.md](motion-libraries.md).
 
-For each selected change, record this applicability sheet before coding:
+For a weak record, trace its ID to the field, state and action it owns. Reconnect existing facts or give feedback tied to an actual event. If the source cannot establish a value, owner or outcome, flag that gap instead of filling it. Before removing anything, try the task without it in a preview. What would people lose when choosing, confirming or recovering? Keep essential instructions at the decision point. For example, a repeated fee can let readers compare rows without opening each one.
+
+For each selected change, record this applicability sheet before coding.
 
 | Field | Required evidence or decision |
 | --- | --- |

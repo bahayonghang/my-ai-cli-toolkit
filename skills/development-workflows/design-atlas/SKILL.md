@@ -58,11 +58,11 @@ Take **one** path. Read only the relevant guide or section. Ask only for context
 
 ### Restyle branch
 
-Audit first and use `references/restyle.md`. Keep copy, data, routes, business logic, semantics, design and dependencies. If unrecorded, capture with `init --mode capture` only for authorized project edits. For a requested new look use Build selection and backup. For named attributes use `init --mode adapt` or customize the contract with an Adaptation Boundary (Keep / Replace / Never Copy).
+Audit first with `references/restyle.md`. Stop before writing if no change is needed. Keep copy, data, routes, business logic, semantics, design and dependencies. If unrecorded, capture with `init --mode capture` only for necessary, authorized edits. For a requested new look use Build selection and backup. For named attributes use `init --mode adapt` or customize the contract with an Adaptation Boundary (Keep / Replace / Never Copy).
 
 For general polish, apply Spacing-First Triage in `references/spacing-gestalt.md`, then Focal Budget, Metric Context, Surface Tier and Explanation Chain in `references/information-hierarchy.md`. For rails check Workbench Sidebar Anatomy, Ballast Widget and Badge-Count Decoupling in `references/sidebar-architecture.md`. Check Modular Type Scale and Orphan-Unit Binding in `references/typography-system.md` before `references/craft-polish.md`. Reuse CSS/WAAPI or already-installed motion. New dependencies require explicit approval. New standalone pages follow the Build path and `references/motion-libraries.md`.
 
-Fix Floor failures first, then task blockers, House, Reflex and Finish. Apply the same Spec-First, platform and verification steps as Build. Repeat with identical data, state and viewport.
+Fix in-scope Floor failures first, then task blockers, House, Reflex and Finish. Apply the same Spec-First, platform and verification steps as Build. Repeat with identical data, state and viewport.
 
 ### Audit branch: `audit <path>`
 
