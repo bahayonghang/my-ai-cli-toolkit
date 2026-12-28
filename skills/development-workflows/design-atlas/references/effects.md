@@ -30,6 +30,8 @@ For `build-threejs-scroll-worlds`, [map native scroll to chapters](effects/scrol
 
 Maintainers can [register local files](effect-starters.md). A missing runtime library must be reported separately, with a working static alternative.
 
+- [Technical cutaways / 技术剖面 (`anatomy`)](effects/anatomy.md) · Verify the part table, contacts and leader endpoints on the reopened SVG.
+
 ## Choose a write boundary
 
 | Requested deliverable | Action and evidence |
@@ -45,5 +47,7 @@ For mixed requests name each affected file group and keep all others read-only. 
 An authorized logo animated on a web page stays here even if video export is expressly excluded. Audio and video production go elsewhere. Draw technical relationships from supplied facts, flag assumptions and leave paper image prompts and statistical plots to their own workflows. Interactive browser scenes are in scope. General modelling, games and offline cinematic rendering are outside. For native UI follow [cross-stack motion guidance](motion-libraries.md). Do not transplant a WebGL effect.
 
 ## Icon choice
+
+Follow [Web, Rust and Native Shell selection and the two original SVG starters](effects/icons.md).
 
 For a new library in a product, toolbar, embed or standalone work, prefer Kubai Icons. Honour an explicit choice or an existing consistent system first. If the icon or package is unavailable offline, or the stack cannot use it, give the reason and offer a matching local SVG or a text control. Do not silently install, switch or mix libraries. Check the rendered size, focus, accessible name and non-hover action. A library reference does not prove the package is installed.

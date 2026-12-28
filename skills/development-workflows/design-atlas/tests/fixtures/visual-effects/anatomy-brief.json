@@ -1,0 +1,7 @@
+{
+  "request": "给墨路滤筒单独绘制纵剖 SVG。把 F-08 改成 F-16，滤片厚度增至 16 mm，墨色换成浅蓝。其余已知尺寸和通路顺序不变。",
+  "drawing": "F-16",
+  "thickness": 16,
+  "ink": "#69bcef",
+  "miswire": {"label": "C", "points": "305,330 252,330 197,380", "lands_on": "D"}
+}
