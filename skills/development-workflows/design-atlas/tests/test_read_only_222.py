@@ -75,6 +75,15 @@ class Diagnosis(unittest.TestCase):
         self.assertTrue("empty stdout" in audit, "Explain when JSON is unavailable")
         self.assertTrue("summary.design" in audit, "Check which contract supplied waivers")
 
+    def test_generic_page_diagnosis_checks_the_underlying_records(self):
+        guide = (ROOT / "references/anti-slop.md").read_text(encoding="utf-8")
+        section = guide.split("## Read-only diagnosis", 1)[1].split("## 1. Tiers", 1)[0]
+        facts, structure = section.split("**Structure.**", 1)
+        self.assertRegex(facts, r"(?i)recompute.*period")
+        self.assertRegex(facts, r"(?i)report.*gate.*grade")
+        self.assertRegex(structure, r"(?i)separating.*action")
+        self.assertRegex(structure, r"(?i)visible.*narrow")
+
     def test_same_page_has_declared_and_open_gradient_findings(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)
