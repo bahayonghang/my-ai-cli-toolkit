@@ -104,6 +104,10 @@ _Avoid_: polish pass, aesthetic tweak, pixel nudging
 
 ### Information Hierarchy & Surfaces
 
+**AI Design Slop**:
+A design choice that follows a generic pattern without support from the product's content, user task or brand. A familiar pattern can be appropriate when it serves one of those purposes.
+_Avoid_: AI authorship, forbidden style, aesthetic score
+
 **Surface Tier**:
 One of at most three stacked lightness layers in a product view (`canvas` → `card` → `inset`) that separate regions by tone and radius instead of borders or shadows; an `inset` region carries no border, shadow, or own header actions, so it is not a nested card.
 _Avoid_: layer, panel style, card-in-card
