@@ -788,7 +788,10 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   - `--add-modules` accepts only the three visual names and an optional
     `--root`. Require a nonempty, valid UTF-8 main document. Keep previous
     bytes and files, append only missing visible mounts and create only
-    missing files. Back up a changed main file with a microsecond suffix.
+    missing files. Addition preflight and appending use the same visible
+    visual mounts as `--check-visual-modules`, excluding code examples.
+    Check paths during addition and leave record validation opt-in.
+    Back up a changed main file with a microsecond suffix.
     Repeating an unchanged request creates no backup. Reject ambiguous
     paths, links and backup collisions before writing. Roll back partial
     writes on I/O failure.

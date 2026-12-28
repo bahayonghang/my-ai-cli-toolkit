@@ -337,6 +337,44 @@ class VisualContractTests(unittest.TestCase):
         self.assertEqual(new.pop("visual_modules")["checked_modules"], 3)
         self.assertEqual(new, old)
 
+    def test_incremental_mounts_ignore_examples_and_preserve_existing_files(self):
+        for kind in ("absent", "valid", "handwritten"):
+            with self.subTest(existing=kind):
+                root = self.root / kind
+                root.mkdir()
+                main = root / "DESIGN.md"
+                original = b"# Reader\r\n\r\n    @design/effects.md\r\n"
+                main.write_bytes(original)
+                module = root / "design/effects.md"
+                if kind != "absent":
+                    module.parent.mkdir()
+                    content = ((FIXTURES / "effects/design/effects.md").read_bytes()
+                               if kind == "valid" else b"Handwritten\r\n")
+                    module.write_bytes(content)
+                # Only opted-in checks and additions use the new Markdown mask.
+                self.validate("--design", str(main), check=False, code=int(kind == "absent"))
+                self.assertTrue(self.validate("--design", str(main))["visual_modules"]["zero_coverage"])
+                command = ("init", "--root", str(root), "--add-modules", "effects")
+                self.cli(*command)
+                self.assertTrue(main.read_bytes().startswith(original))
+                self.assertEqual(main.read_bytes()[len(original):].count(b"@design/effects.md"), 1)
+                if kind != "absent":
+                    self.assertEqual(module.read_bytes(), content)
+                result = self.validate("--design", str(main), "--strict", code=int(kind == "handwritten"))
+                self.assertEqual(result["visual_modules"]["scope"], ["effects"])
+                self.assertEqual(result["visual_modules"]["records"], int(kind != "handwritten"))
+                before = snapshot(root)
+                self.cli(*command)
+                self.assertEqual(snapshot(root), before)
+
+    def test_incremental_preflight_still_rejects_missing_real_mounts_and_unclosed_code(self):
+        for line in ("@design/effects.md", "@custom.md", "<pre>\n@design/effects.md"):
+            with self.subTest(line=line):
+                self.main.write_text("# Reader\n\n" + line, encoding="utf-8")
+                before = snapshot(self.root)
+                self.cli("init", "--root", str(self.root), "--add-modules", "effects", code=2)
+                self.assertEqual(snapshot(self.root), before)
+
 
 if __name__ == "__main__":
     unittest.main()

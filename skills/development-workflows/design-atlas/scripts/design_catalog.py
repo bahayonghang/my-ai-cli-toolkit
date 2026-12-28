@@ -2346,7 +2346,7 @@ def _plan_additions(root: Path, modules: tuple[str, ...], existing: dict[Path, P
     import design_doc
 
     main = root / "DESIGN.md"
-    result = design_doc.validate_design_file(main, root=root)
+    result = design_doc.validate_design_file(main, root=root, adding_visual_modules=True)
     if result["errors"]:
         raise ValueError(f"invalid DESIGN.md: {result['errors'][0]['message']}")
     original = main.read_bytes()
