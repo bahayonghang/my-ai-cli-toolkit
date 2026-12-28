@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 490" lang="zh-CN" role="img" aria-labelledby="title">
+  <title id="title">涌金 · 金色标题</title>
+  <defs>
+    <linearGradient id="foil" x1="0" y1="0" x2=".25" y2="1">
+      <stop stop-color="#e1a948"/><stop offset=".33" stop-color="#fff2ba"/>
+      <stop offset=".47" stop-color="#fffcdd"/><stop offset=".52" stop-color="#c79042"/>
+      <stop offset=".75" stop-color="#fff7c7"/><stop offset="1" stop-color="#f1b956"/>
+    </linearGradient>
+  </defs>
+  <path fill="#0b2422" d="M0 0h1200v490H0z"/>
+  <text x="600" y="352" fill="url(#foil)" text-anchor="middle" font-size="310" font-weight="900" font-family="Microsoft YaHei,PingFang SC,sans-serif">涌金</text>
+</svg>
