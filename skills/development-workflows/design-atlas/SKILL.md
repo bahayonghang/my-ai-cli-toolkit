@@ -1,6 +1,6 @@
 ---
 name: design-atlas
-description: "Use when users diagnose, audit, build or restyle product UI or websites, or compare design systems. Plan the first action from content. 按任务设计网站首屏。 Include read-only questions on submenu dismissal, switch save states and rollback, streaming chat jitter or updates after cancel. 查设计规范。只读诊断界面模板味、AI 感、子菜单误关、开关保存状态与失败回滚、会话流式输出跳动或取消后仍更新。Skip slides and presentations even with named styles. 排除幻灯片、PPT 美化。Exclude prose, theory, exact clones, font creation, 3D, video and backend. 排除纯文案、精确临摹、视频与后端。Web, GPUI, Tauri, Swift/AppKit, NSH/Native Shell UI. 新建、改稿保留原风格。Generate brand color palette from HEX, offline preview, read-only color audit / 品牌配色、浅深色预览、只读配色体检。Compare 206 designs (71 styles), remove AI slop, init/validate DESIGN.md (Design Contract) / 自动选主题、去 AI 模板味、校验设计契约、漂移检查。BI workbench sidebar, hierarchy, 4px spacing, mixed typography, motion, micro-interactions / 工作台侧边栏、设置页、信息层级、间距、混排防孤字、动效、微交互。Scandinavian/北欧, Flexoki/纸墨, airy-glass/轻盈毛玻璃, native-glass (Mica/Acrylic/HyperGlass), air-bloom/柔雾渐变。"
+description: "Use when users diagnose, audit, review, build or restyle product UI or websites, or compare design systems. Plan the first action from content. 按任务设计网站首屏。 Include read-only questions on submenu dismissal, switch save states and rollback, streaming chat jitter or updates after cancel. 查设计规范，独立复核界面。只读诊断界面模板味、AI 感、子菜单误关、开关保存状态与失败回滚、会话流式输出跳动或取消后仍更新。Skip slides and presentations even with named styles. 排除幻灯片、PPT 美化。Exclude prose, theory, exact clones, font creation, 3D, video and backend. 排除纯文案、精确临摹、视频与后端。Web, GPUI, Tauri, Swift/AppKit, NSH/Native Shell UI. 新建、改稿保留原风格。Generate brand color palette from HEX, offline preview, read-only color audit / 品牌配色、浅深色预览、只读配色体检。Compare 206 designs (71 styles), remove AI slop, init/validate DESIGN.md (Design Contract) / 自动选主题、去 AI 模板味、校验设计契约、漂移检查。BI workbench sidebar, hierarchy, 4px spacing, mixed typography, motion, micro-interactions / 工作台侧边栏、设置页、信息层级、间距、混排防孤字、动效、微交互。Scandinavian/北欧, Flexoki/纸墨, airy-glass/轻盈毛玻璃, native-glass (Mica/Acrylic/HyperGlass), air-bloom/柔雾渐变。"
 category: development-workflows
 tags:
   - design-system
@@ -37,6 +37,7 @@ Take **one** path. Read only the relevant guide or section. Ask only for context
 - **Colour only** → use the colour branch below before project discovery.
 - **Design systems / 设计规范** → read `references/systems.md` for offline `systems` lookup and comparison. For Garden guidelines use Zendesk Garden. For `theme:garden` use the catalog. Ask only if the intended domain is unclear. Cite scope, dated evidence and gaps separately from advice, Keep items, counterexample and retest. Never apply a reference, install anything or fetch links. During Problem consult a relevant record only if needed and return to the same diagnosis.
 - **Lookup** → `list`, `search` or `show`. For comparisons show named candidates or use `route --n 3`, explain each and wait. Return results without writing.
+- **Independent review / 独立复核或自检** → `references/review-prompt.md`, read-only.
 - **Audit** → report only. **Contract only** → stop after the requested contract action. **Existing UI** → Restyle. **New UI** → Build.
 
 ### Colour branch
@@ -74,7 +75,7 @@ Use `references/anti-slop.md` §§3,6 for mechanics and judged DA1–DA15, inclu
 
 ## Verification and output
 
-For builds and edits use the four verification layers in `references/design-modules.md`. Test real desktop and narrow views or the native window, focus, contrast, states and fallback. Complete Audit checks. Clear FAIL and fix or document eligible House/Reflex waivers. Never waive Floor or invent content. Use `references/review-prompt.md` for fresh review. Cite its actual verdict and source or mark `自检，非独立复核`.
+For builds and edits use the four verification layers in `references/design-modules.md`. Test real desktop and narrow views or the native window, focus, contrast, states and fallback. Complete Audit checks. Clear FAIL and fix or document eligible House/Reflex waivers. Never waive Floor or invent content. Use `references/review-prompt.md` for fresh review. Cite the reviewer’s verdict or gaps. Label self-review `自检，非独立复核`.
 
 Report picks, backups, token layer, changed files, runtime evidence, gate summary, waivers and gaps. For each judgement give gate ID, location, result and observation. Show before/after for fixes, Keep items and unverified states. Distinguish run, source and 未验证.
 

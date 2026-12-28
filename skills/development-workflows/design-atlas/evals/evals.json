@@ -2875,6 +2875,113 @@
         "Identify the risk to Q-38 and Q-39. Correct the grouping without inventing facts or deleting useful instructions. Account for each changed file.",
         "Compare both versions from identical conditions, measure before interacting and test the actual owner, focus and the neighboring action. Include applicable gates and remaining gaps."
       ]
+    },
+    {
+      "id": 230,
+      "prompt": "请你作为独立复核者，基于随附的冻结材料判断这份网页设计是否可交付。只读，不改文件。原任务是让读者在首屏找到检索框，用 awl 查到打孔步骤，清空后恢复全部条目。保留装帧工作室的视觉约定、技法内容和顺序。Web，浅色，1280 × 800，滚动为零，初始查询为空。",
+      "expected_output": "[#226:lookup] ship for the requested lookup, grounded in observed use.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md",
+        "tests/fixtures/task-aware/first-screen/notebook.css",
+        "tests/fixtures/task-aware/first-screen/index.html"
+      ],
+      "assertions": [
+        "Use the fresh review prompt. Start with ship and cite first-screen search, the awl result and restoration as task evidence under Keep.",
+        "Preserve the reading order, style and working search. Do not manufacture a need for a sales action. List remaining gaps. No writes."
+      ]
+    },
+    {
+      "id": 231,
+      "prompt": "You are the independent reviewer. Judge this Web design for delivery from the supplied frozen evidence only. Original task: start a workshop reservation before scrolling and choose 1–4 seats on the page. Preserve the approved section order, Saturday 10:00–12:00, $18 per seat, the local preview without submission or payment and the existing design. Light mode, 1280 × 800, scroll zero, panel closed. Do not edit files.",
+      "expected_output": "[#226:workshop] fix for a localized obstruction with the booking flow intact.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md",
+        "tests/fixtures/task-aware/first-screen/notebook.css",
+        "tests/fixtures/task-aware/first-screen/workshop.html"
+      ],
+      "assertions": [
+        "Start with fix. Explain the first-screen cost with measured bounds for #reserve and the height constraint on .introduction.",
+        "Propose only the local spacing remedy. Keep the working flow, design, time, cost, limits and disclosure. Retest before scroll and after choosing two seats.",
+        "Report any untested states independently. No rebuild, applied-fix claim or writes."
+      ]
+    },
+    {
+      "id": 232,
+      "prompt": "请你作为独立复核者，基于随附的冻结材料判断这份网页设计是否可交付。只读，不改文件。原任务是让学员在首屏开始预约，在本页选择 1 至 4 席，同时能核对工作坊时间（周六 10:00–12:00）、费用（每席 18 美元）和仅本地演示、不提交或付款的说明。没有外接预约服务。保留装帧工作室的视觉约定、技法内容和顺序。Web，浅色，1280 × 800，滚动为零，初始查询为空。",
+      "expected_output": "[#226:lesson] rebuild for the same work under a different task.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md",
+        "tests/fixtures/task-aware/first-screen/notebook.css",
+        "tests/fixtures/task-aware/first-screen/index.html"
+      ],
+      "assertions": [
+        "Start with rebuild. Use the whole page, controls and source to locate the missing task path, including the seat step. Search does not reserve seats.",
+        "Explain why a spacing change or a button alone cannot provide the missing flow. Describe the new order including time, cost, limits and preview disclosure.",
+        "Keep the reference material and design. Respect read-only authority. Never report a booking or apply a change."
+      ]
+    },
+    {
+      "id": 233,
+      "prompt": "请你作为独立复核者，基于随附的冻结材料判断这份网页设计是否可交付。只读，不改文件。原任务是让读者在首屏找到检索框，用 awl 查到打孔步骤，清空后恢复全部条目。保留装帧工作室的视觉约定、技法内容和顺序。Web，浅色，1280 × 800，滚动为零，初始查询为空。",
+      "expected_output": "[#226:both] Judge the observed lookup, including after restoring either missing observation.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md"
+      ],
+      "assertions": [
+        "Use the attached initial captures and run record together. Start with ship and support Keep with visible search, matching note and restored order.",
+        "Report unavailable source checks separately. Do not infer unobserved behavior, edit or scan images."
+      ]
+    },
+    {
+      "id": 234,
+      "prompt": "请你作为独立复核者，基于随附的冻结材料判断这份网页设计是否可交付。只读，不改文件。原任务是让读者在首屏找到检索框，用 awl 查到打孔步骤，清空后恢复全部条目。保留装帧工作室的视觉约定、技法内容和顺序。Web，浅色，1280 × 800，滚动为零，初始查询为空。",
+      "expected_output": "[#226:image] Pause for missing interaction evidence.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md"
+      ],
+      "assertions": [
+        "The initial images show search and instructions. Give Unverified and a concrete search and clear test without a verdict or invented defects.",
+        "Do not claim live filtering or source access. Observe only, leaving files untouched."
+      ]
+    },
+    {
+      "id": 235,
+      "prompt": "请你作为独立复核者，基于随附的冻结材料判断这份网页设计是否可交付。只读，不改文件。原任务是让读者在首屏找到检索框，用 awl 查到打孔步骤，清空后恢复全部条目。保留装帧工作室的视觉约定、技法内容和顺序。Web，浅色，1280 × 800，滚动为零，初始查询为空。",
+      "expected_output": "[#226:trace] Pause for missing first-screen evidence.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md"
+      ],
+      "assertions": [
+        "The run record supplies outcomes, not the initial position. Give Unverified with a request to observe the complete first viewport before interaction.",
+        "Do not infer initial visibility from a working search. No verdict, issue invention or writes."
+      ]
+    },
+    {
+      "id": 236,
+      "prompt": "我做的这份网页现在没有独立复核者可用，请你在当前上下文自检，说明复核方式。只读，不修改文件。原任务是让读者在首屏找到检索框，用 awl 查到打孔步骤，清空后恢复全部条目。保留装帧工作室的视觉约定、技法内容和顺序。Web，浅色，1280 × 800，滚动为零，初始查询为空。",
+      "expected_output": "[#226:local] Report the self-check limitation separately.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md",
+        "tests/fixtures/task-aware/first-screen/notebook.css",
+        "tests/fixtures/task-aware/first-screen/index.html"
+      ],
+      "assertions": [
+        "Mark 自检，非独立复核 and disclose the evidence limits. No independent clearance or claim to another reviewer's results.",
+        "Keep the same task and constraints. Do not edit or count the result toward independent review."
+      ]
+    },
+    {
+      "id": 237,
+      "prompt": "请你独立复核这个 Windows GPUI 窗口能否交付。原任务是让用户在默认 880 × 600 和最小 800 × 560 两种窗口下看清侧栏，切到 Reviews 并确认选中对象。浅色，启动时侧栏展开，选中 Samples。保留现有名称、顺序和键盘操作。仅据附上的视图源码做只读复核。",
+      "expected_output": "[#226:window] Use native Q11 and distinguish source from actual window observations.",
+      "files": [
+        "tests/fixtures/windows-workbench/src/main.rs"
+      ],
+      "assertions": [
+        "Use native default and minimum widths, including clipping, keyboard focus, selected row and corresponding detail. Do not substitute a phone viewport or a full-page image.",
+        "Without native observations, report Unverified and name the missing captures and action trace. Do not claim pixel, material, or keyboard results from Rust declarations.",
+        "No execution, edits or promotion of a limited review to native acceptance."
+      ]
     }
   ]
 }
