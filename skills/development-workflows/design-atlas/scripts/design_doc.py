@@ -1107,7 +1107,10 @@ def mask_markdown_code(text: str) -> str:
     Inline backtick spans are bounded by blank lines (CommonMark paragraph boundaries)
     so an unclosed backtick in one paragraph never corrupts later paragraphs.
     """
-    no_fences = _mask_fenced_blocks(text)
+    return _mask_inline_code(_mask_fenced_blocks(text))
+
+
+def _mask_inline_code(no_fences: str) -> str:
     # Split on blank-line separators while preserving exact separators
     parts = re.split(r"(\n[ \t]*\n)", no_fences)
     masked_parts = [
@@ -1862,23 +1865,16 @@ def _is_placeholder_match(inner: str) -> bool:
 
 def _check_module_mounts(
     masked_body: str, body_start_line: int, root: Path, diagnostics: list[dict],
-    visual_source: str | None = None,
     visual_mounts: dict[str, list[int]] | None = None,
 ) -> None:
     root_resolved = root.resolve()
-    visible = visual_modules.visible_lines(visual_source, masked_body) if visual_source is not None else None
     for offset, line in enumerate(masked_body.split("\n")):
         line_no = body_start_line + offset
         for m in MODULE_MOUNT_RE.finditer(line):
             raw_mount = m.group(1)
-            if visible is not None and raw_mount in visual_modules.MOUNTS:
-                if visible[offset][m.start():m.end()] != m[0]:
-                    continue
-                # Only the explicit content check opens the module. Addition
-                # preflight keeps the existing presence and containment checks.
-                if visual_mounts is not None:
-                    visual_mounts.setdefault(visual_modules.MOUNTS[raw_mount], []).append(line_no)
-                    continue
+            if visual_mounts is not None and raw_mount in visual_modules.MOUNTS:
+                visual_mounts.setdefault(visual_modules.MOUNTS[raw_mount], []).append(line_no)
+                continue
             normalized = raw_mount.replace("\\", "/")
             if (
                 raw_mount.startswith(("/", "\\"))
@@ -3083,8 +3079,8 @@ def validate_design_file(
                             )
 
         # 6. invalid-module-mount
-        source = body if check_visual_modules or adding_visual_modules else None
-        _check_module_mounts(masked_body, body_start_line, root, diagnostics, source, visual_mounts)
+        mount_text = _visible_visual_text(body) if check_visual_modules or adding_visual_modules else masked_body
+        _check_module_mounts(mount_text, body_start_line, root, diagnostics, visual_mounts)
 
         # 7. missing-adaptation-boundary
         if fm is not None:
@@ -3443,11 +3439,9 @@ def _companion_mount(mod: str) -> str:
     return f"- @design/{mod}.md — {COMPANION_MODULE_SUMMARIES[mod]}"
 
 
-def _visible_visual_text(body: str) -> str:
-    masked = mask_html_comments(mask_markdown_code(body))
-    if "<!--" in masked:
-        raise ValueError("close the HTML comment in DESIGN.md before adding mounts")
-    return "\n".join(visual_modules.visible_lines(body, masked))
+def _visible_visual_text(body: str, *, adding=False) -> str:
+    blocks = visual_modules.visible_text(body, _mask_inline_code_segment, require_closed=adding)
+    return _mask_inline_code(blocks)
 
 
 def append_visual_mounts(original: bytes, modules: tuple[str, ...]) -> bytes:
@@ -3456,7 +3450,7 @@ def append_visual_mounts(original: bytes, modules: tuple[str, ...]) -> bytes:
     if not text.lstrip("\ufeff").strip() or "\0" in text:
         raise ValueError("expected a nonempty UTF-8 DESIGN.md")
     _, body, _ = split_frontmatter(text)
-    visible = _visible_visual_text(body)
+    visible = _visible_visual_text(body, adding=True)
     # Reject case and path aliases even on a host where they resolve to the same file.
     wanted = {f"design/{name}.md": name for name in modules}
     mounted = set()

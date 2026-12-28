@@ -824,7 +824,8 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
     `--root`. Require a nonempty, valid UTF-8 main document. Keep previous
     bytes and files, append only missing visible mounts and create only
     missing files. Addition preflight and appending use the same visible
-    visual mounts as `--check-visual-modules`, excluding code examples.
+    visual mounts as `--check-visual-modules`. Count nested list entries,
+    excluding quoted fences and code indented relative to the list item.
     Check paths during addition and leave record validation opt-in.
     Back up a changed main file with a microsecond suffix.
     Keep the spelling of a unique case-insensitive main filename.
@@ -832,7 +833,9 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
     per invocation. Reject repeated list options, ambiguous paths,
     links and backup collisions before writing. Stage complete files in
     the same directory, check identity and bytes before publication and
-    use exclusive hard links for new files and backups. Roll back owned
+    prefer exclusive hard links for new files and backups. On filesystems
+    without hard links use a no-replace rename if available. That path
+    temporarily moves the original to the backup name. Roll back owned
     writes on I/O failure. Preserve another writer's changes and any
     needed recovery copy. The caller must still pause other writers.
     See [creation and conflict tests](../../../skills/development-workflows/design-atlas/tests/test_design_init.py).

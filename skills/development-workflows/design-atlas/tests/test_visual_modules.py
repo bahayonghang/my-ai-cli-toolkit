@@ -315,6 +315,54 @@ class VisualContractTests(unittest.TestCase):
         self.main.write_text("`example` @design/effects.md\n", encoding="utf-8")
         self.assertEqual(self.validate()["visual_modules"]["scope"], ["effects"])
 
+    def test_examples_cannot_hide_real_mounts_or_block_an_addition(self):
+        self.fixture("bad-ref")
+        for example in ("    <!--", "\t<pre>", "    ~~~", "    ```md", "`<!--`",
+                        "<pre>\n~~~\n</pre>", "<!--\n~~~\n-->", "> ~~~md\n> <!--\n> ~~~"):
+            with self.subTest(example=example):
+                self.main.write_bytes(f"# Notes\n\n{example}\n\n@design/effects.md\n".encode())
+                report = self.validate("--strict", code=1)["visual_modules"]
+                self.assertEqual(report["scope"], ["effects"])
+                before = snapshot(self.root)
+                self.cli("init", "--root", str(self.root), "--add-modules", "effects")
+                self.assertEqual(snapshot(self.root), before)
+
+    def test_quoted_and_list_fences_ignore_only_the_example(self):
+        self.fixture("effects")
+        for example in ("> ~~~md\n> @design/shaders.md\n> ~~~",
+                        "> > ```\n> > @design/shaders.md\n> > ```",
+                        "- Example\n    ~~~md\n    @design/shaders.md\n    ~~~",
+                        "- ```md\n  @design/shaders.md\n  ```",
+                        "- Example\n\n      @design/shaders.md"):
+            with self.subTest(example=example):
+                self.main.write_bytes(f"{example}\n\n@design/effects.md\n".encode())
+                self.assertEqual(self.validate("--strict")["visual_modules"]["scope"], ["effects"])
+                before = snapshot(self.root)
+                self.cli("init", "--root", str(self.root), "--add-modules", "effects")
+                self.assertEqual(snapshot(self.root), before)
+
+    def test_nested_list_mount_present_missing_and_idempotent(self):
+        self.fixture("scenes")
+        for marker in ("    - ", "\t* ", "    1. "):
+            with self.subTest(marker=marker):
+                self.main.write_bytes(("- @design/scenes.md\r\n- UI modules\r\n"
+                                       + marker + "@design/effects.md\r\n").encode())
+                module = self.root / "design/effects.md"
+                if module.exists():
+                    module.unlink()
+                report = self.validate("--strict", code=1)["visual_modules"]
+                self.assertIn("effects", report["scope"])
+                self.assertEqual(report["diagnostics"][0]["line"], 3)
+                before = snapshot(self.root)
+                args = ("init", "--root", str(self.root), "--add-modules", "effects")
+                self.cli(*args, code=2)
+                self.assertEqual(snapshot(self.root), before)
+                shutil.copyfile(FIXTURES / "effects/design/effects.md", module)
+                before = snapshot(self.root)
+                self.cli(*args)
+                self.assertEqual(snapshot(self.root), before)
+                self.assertEqual(self.validate("--strict")["visual_modules"]["checked_modules"], 2)
+
     def test_syntax_error_points_at_the_module_file_line(self):
         self.fixture("effects")
         file = self.root / "design/effects.md"

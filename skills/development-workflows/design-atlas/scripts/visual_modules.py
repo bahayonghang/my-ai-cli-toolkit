@@ -27,12 +27,88 @@ def _text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
-def visible_lines(source: str, masked: str) -> list[str]:
-    """Extend the contract reader's Markdown mask for indented and raw code."""
-    visible = re.sub(HIDDEN, lambda m: re.sub(r"[^\n]", " ", m[0]), masked)
-    # Only the original indentation counts. A masked inline example also leaves spaces.
-    return ["" if re.match(r"(?: {4}| {0,3}\t)", raw) else line
-            for raw, line in zip(source.split("\n"), visible.split("\n"))]
+_QUOTE = re.compile(r"(?: {0,3}>[ \t]?)*")
+_ITEM = re.compile(r"(?:[-+*]|[0-9]{1,9}[.)])([ \t]+|$)")
+_RAW = re.compile(r"<!--|<(pre|code|script|style)\b[^>]*>", re.I)
+
+
+def _block_content(line: str, levels: list[int]) -> str | None:
+    """Return content relative to each list marker. Four *more* spaces start code."""
+    expanded = line.expandtabs(4)
+    start = len(expanded) - len(expanded.lstrip(" "))
+    if not expanded.strip():
+        return ""
+    while levels and start < levels[-1]:
+        levels.pop()
+    while start < (levels[-1] if levels else 0) + 4:
+        item = _ITEM.match(expanded, start)
+        if not item:
+            return expanded[start:]
+        padding = len(item[1])
+        start = item.end()
+        levels.append(start if padding <= 4 else start - padding + 1)
+    return None
+
+
+def _hide_raw(line, closing):
+    """Mask raw HTML in reading order. Markers inside it cannot start other blocks."""
+    start = 0
+    while start < len(line):
+        if closing is None:
+            tag = _RAW.search(line, start)
+            if not tag:
+                break
+            start = tag.start()
+            closing = re.compile(rf"</{tag[1]}\s*>", re.I) if tag[1] else re.compile("-->")
+        end = closing.search(line, start)
+        stop = end.end() if end else len(line)
+        line = line[:start] + " " * (stop - start) + line[stop:]
+        if not end:
+            break
+        closing = None
+        start = stop
+    return line, closing
+
+
+def visible_text(source: str, mask_inline, *, require_closed=False) -> str:
+    """Keep mount offsets stable across lists, quoted fences, raw HTML and examples."""
+    levels = []
+    depth = 0
+    closing = fence = None
+    lines = []
+    for line in source.split("\n"):
+        prefix = _QUOTE.match(line)[0]
+        content = line[len(prefix):]
+        quote = prefix.count(">")
+        if quote != depth:
+            levels.clear()
+            depth = quote
+        if fence:
+            marker, nesting, indent = fence
+            if quote >= nesting and (not content.strip() or content.expandtabs(4).startswith(" " * indent)):
+                if quote == nesting and marker.fullmatch(content.expandtabs(4)[indent:]):
+                    fence = None
+                lines.append(" " * len(line))
+                continue
+            fence = None  # The containing quote or list ended.
+        if closing is None:
+            block = _block_content(content, levels)
+            if block is None:
+                lines.append(" " * len(line))
+                continue
+            opener = re.match(r"(~{3,}|`{3,})(.*)", block)
+            if opener and not (opener[1][0] == "`" and "`" in opener[2]):
+                marker = re.compile(rf" {{0,3}}{opener[1][0]}{{{len(opener[1])},}}[ \t]*\r?")
+                fence = marker, depth, levels[-1] if levels else 0
+                lines.append(" " * len(line))
+                continue
+        if closing is None and "`" in line:
+            line = mask_inline(line)
+        line, closing = _hide_raw(line, closing)
+        lines.append(line)
+    if require_closed and closing:
+        raise ValueError("close the HTML comment or code block in DESIGN.md before adding mounts")
+    return "\n".join(lines)
 
 
 class _Invalid(ValueError):

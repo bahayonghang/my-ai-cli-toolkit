@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import contextlib
+import errno
 import io
 import json
 import os
@@ -972,6 +973,167 @@ class IncrementalInitTests(unittest.TestCase):
                     self.assertEqual(run_cli("init", "--root", tmp, "--add-modules",
                                              "effects,scenes").returncode, 2)
                     self.assertEqual(snapshot(root), before)
+
+
+class InitWithoutHardLinksTests(unittest.TestCase):
+    def test_creation_modes_publish_complete_files_without_hard_links(self) -> None:
+        for mode, modules, error in (
+            ("scratch", (), OSError(errno.ENOTSUP, "hard links unavailable")),
+            ("adapt", LEGACY, OSError(errno.ENOTSUP, "hard links unavailable", None, 1)),
+            ("capture", LEGACY + VISUAL, OSError(errno.ENOTSUP, "hard links unavailable", None, 50)),
+        ):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                args = ["init", "--root", tmp, "--mode", mode]
+                if mode == "adapt":
+                    args.extend(("--source", "Existing product"))
+                if modules:
+                    args.extend(("--modules", ",".join(modules)))
+                with patch.object(os, "link", side_effect=error):
+                    result = run_cli(*args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                expected = {"DESIGN.md"}
+                if modules:
+                    expected.add("design")
+                    expected.update(f"design/{name}.md" for name in modules)
+                self.assertEqual(set(snapshot(root)), expected)
+                check = run_cli("validate", "--root", tmp, "--check-visual-modules")
+                self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_force_then_add_keeps_backups_and_case_without_hard_links(self) -> None:
+        unavailable = OSError(errno.EOPNOTSUPP, "hard links unavailable")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(os, "link", side_effect=unavailable):
+            root = Path(tmp)
+            write_utf8(root / "design.md", "# Previous\n")
+            write_utf8(root / "design/Routes.md", "handwritten")
+            before = snapshot(root)
+            create = ("init", "--root", tmp, "--mode", "scratch", "--modules", "routes")
+            self.assertEqual(run_cli(*create).returncode, 3)
+            self.assertEqual(snapshot(root), before)
+            result = run_cli(*create, "--force")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            files = snapshot(root)
+            self.assertIn("DESIGN.md", files)
+            self.assertIn("design/routes.md", files)
+            for name in ("design.md", "design/Routes.md"):
+                backup, = [key for key in files if key.startswith(name + ".bak-")]
+                self.assertRegex(backup, r"\.bak-\d{8}-\d{6}$")
+                self.assertEqual(files[backup], before[name])
+            main = root / "design.md"
+            (root / "DESIGN.md").rename(main)
+            args = ("init", "--root", tmp, "--add-modules", "effects,shaders,scenes")
+            result = run_cli(*args)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            after = snapshot(root)
+            self.assertTrue(after["design.md"].startswith(files["DESIGN.md"]))
+            saved, = [key for key in after.keys() - files.keys() if ".bak-" in key]
+            self.assertRegex(saved, r"^design\.md\.bak-\d{8}-\d{6}-\d{6}$")
+            self.assertEqual(after[saved], files["DESIGN.md"])
+            self.assertEqual(run_cli(*args).returncode, 0)
+            self.assertEqual(snapshot(root), after)
+            self.assertFalse(list(root.rglob("*.tmp")))
+
+    def test_failed_force_restores_spelling_or_retains_the_displaced_backup(self) -> None:
+        for conflict in ("none", "module", "main", "backup"):
+            with self.subTest(conflict=conflict), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                write_utf8(root / "design.md", "# Original\n")
+                write_utf8(root / "design/Routes.md", "Original routes")
+                expected = snapshot(root)
+
+                def unsupported(src, dst, **kwargs):
+                    if conflict == "backup" and dst.name.startswith("Routes.md.bak-"):
+                        dst.write_bytes(b"prior backup")
+                    if dst.name == "motion.md":
+                        if conflict == "main":
+                            write_utf8(root / "editor.md", "my design").replace(root / "DESIGN.md")
+                        if conflict != "module":
+                            raise OSError(errno.EIO, "storage error")
+                        dst.write_bytes(b"my motion")
+                    raise OSError(errno.ENOTSUP, "no hard links")
+
+                with patch.object(os, "link", unsupported):
+                    result = run_cli("init", "--root", tmp, "--mode", "scratch", "--force",
+                                     "--modules", "routes,motion")
+                self.assertEqual(result.returncode, 2)
+                if conflict == "main":
+                    backup, = root.glob("*.bak-*")
+                    expected[backup.name] = expected.pop("design.md")
+                    expected["DESIGN.md"] = b"my design"
+                elif conflict == "backup":
+                    backup, = (root / "design").glob("Routes.md.bak-*")
+                    expected[f"design/{backup.name}"] = b"prior backup"
+                elif conflict == "module":
+                    expected["design/motion.md"] = b"my motion"
+                else:
+                    self.assertIn("storage error", result.stderr)
+                self.assertEqual(snapshot(root), expected)
+
+    def test_changed_backup_does_not_leave_the_main_path_empty_on_rollback(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            main = write_utf8(root / "DESIGN.md", "# Original\n")
+
+            def unsupported(src, dst, **kwargs):
+                if dst.name == "motion.md":
+                    backup, = root.glob("*.bak-*")
+                    backup.write_bytes(b"edited backup")
+                    raise OSError(errno.EIO, "storage error")
+                raise OSError(errno.ENOTSUP, "no hard links")
+
+            with patch.object(os, "link", unsupported):
+                result = run_cli("init", "--root", tmp, "--mode", "scratch", "--force",
+                                 "--modules", "motion")
+            self.assertEqual(result.returncode, 2)
+            backup, = root.glob("*.bak-*")
+            self.assertEqual(backup.read_bytes(), b"edited backup")
+            self.assertEqual(set(root.iterdir()), {main, backup})
+            self.assertIn(b"mode: scratch", main.read_bytes())
+
+    def test_late_main_after_backup_is_neither_replaced_nor_rolled_back(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            main = write_utf8(root / "design.md", "# Original\n")
+            read_bytes = Path.read_bytes
+
+            def read(path):
+                data = read_bytes(path)
+                if ".bak-" in path.name and not main.exists():
+                    main.write_bytes(b"another writer")
+                return data
+
+            with patch.object(os, "link", side_effect=OSError(errno.ENOSYS, "no links")), \
+                    patch.object(Path, "read_bytes", read):
+                result = run_cli("init", "--root", tmp, "--add-modules", "scenes")
+            self.assertEqual(result.returncode, 2)
+            backup, = root.glob("*.bak-*")
+            self.assertEqual(snapshot(root), {"design.md": b"another writer", backup.name: b"# Original\n"})
+
+    def test_replacement_during_rollback_backup_check_survives(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            main = write_utf8(root / "DESIGN.md", "# Original\n")
+            read_bytes = Path.read_bytes
+
+            def unsupported(src, dst, **kwargs):
+                if dst.name == "motion.md":
+                    write_utf8(root / "editor.md", "another writer")
+                    raise OSError(errno.EIO, "storage error")
+                raise OSError(errno.ENOTSUP, "no hard links")
+
+            def read(path):
+                data = read_bytes(path)
+                editor = root / "editor.md"
+                if ".bak-" in path.name and editor.exists():
+                    editor.replace(main)
+                return data
+
+            with patch.object(os, "link", unsupported), patch.object(Path, "read_bytes", read):
+                result = run_cli("init", "--root", tmp, "--mode", "scratch", "--force",
+                                 "--modules", "motion")
+            self.assertEqual(result.returncode, 2)
+            backup, = root.glob("*.bak-*")
+            self.assertEqual(snapshot(root), {"DESIGN.md": b"another writer", backup.name: b"# Original\n"})
 
 
 class InitRejectionsAndOverwriteTests(unittest.TestCase):

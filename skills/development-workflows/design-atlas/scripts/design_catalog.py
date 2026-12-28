@@ -103,6 +103,7 @@ from __future__ import annotations
 
 import argparse
 import colorsys
+import errno
 import hashlib
 import json
 import math
@@ -2341,13 +2342,30 @@ class _InitFile(NamedTuple):
         except OSError:
             return False
 
-    def publish(self, target: Path, *, replace: bool = False) -> None:
+    def check(self) -> None:
         if not self.matches(self.path) or self.path.lstat().st_nlink != 1:
-            raise OSError(f"staging file changed: {self.path}")
-        if replace:
-            self.path.replace(target)
-        else:
-            os.link(self.path, target)
+            raise OSError(f"file changed during init: {self.path}")
+
+    def move_exclusive(self, target: Path) -> None:
+        from effect_starters import publish
+
+        if any(p.name.casefold() == target.name.casefold() for p in target.parent.iterdir()):
+            raise FileExistsError(f"cannot move {self.path} to occupied path: {target}")
+        self.check()
+        publish(self.path, target)
+
+    def link_or_move(self, target: Path) -> bool:
+        """Return True when a hard link leaves the source in place."""
+        self.check()
+        try:
+            os.link(self.path, target, follow_symlinks=False)
+            return True
+        except OSError as error:
+            if (error.errno not in (errno.ENOTSUP, errno.EOPNOTSUPP, errno.ENOSYS)
+                    and getattr(error, "winerror", None) not in (1, 50)):
+                raise
+            self.move_exclusive(target)
+            return False
 
 
 def _stage_init(target: Path, data: bytes, cleanup: ExitStack) -> _InitFile:
@@ -2365,21 +2383,31 @@ def _stage_init(target: Path, data: bytes, cleanup: ExitStack) -> _InitFile:
 class _InitBackup(NamedTuple):
     original: _InitFile
     path: Path
+    moved: bool = False
 
-    def replace(self, stage: _InitFile, target: Path) -> None:
-        # Keep the original document readable until the replacement is complete.
+    def replace(self, stage: _InitFile, target: Path) -> _InitBackup:
         old = self.original.path
-        if not self.original.matches(old) or old.lstat().st_nlink != 1:
-            raise OSError(f"contract changed during init: {old}")
-        os.link(old, self.path, follow_symlinks=False)
+        if not self.original.link_or_move(self.path):
+            # The original now lives only at the backup path. Never overwrite a late arrival.
+            saved = self.original._replace(path=self.path)
+            try:
+                saved.check()
+                stage.move_exclusive(target)
+            except OSError:
+                saved.move_exclusive(old)
+                raise
+            return self._replace(moved=True)
+
+        # A hard-linked backup keeps the original readable until replacement.
         try:
             if not self.original.matches(self.path) or not self.original.matches(old):
                 raise OSError(f"contract changed during init: {old}")
             if old == target or (target.exists() and old.samefile(target)):
-                stage.publish(target, replace=True)
+                stage.check()
+                stage.path.replace(target)
             else:
                 # --force normalizes the name on case-sensitive volumes.
-                stage.publish(target)
+                stage.link_or_move(target)
                 try:
                     old.unlink()
                 except OSError:
@@ -2389,11 +2417,19 @@ class _InitBackup(NamedTuple):
             if _same_entry(old, self.original.info):
                 _discard_init_file(self.path, self.original.info)
             raise
+        return self
 
-    def restore(self, target: Path) -> None:
-        if not self.original.matches(self.path):
-            return
+    def restore(self, target: Path, written: _InitFile) -> None:
         old = self.original.path
+        if self.moved:
+            saved = self.original._replace(path=self.path)
+            saved.check()
+            if written.matches(target):
+                target.unlink()
+                saved.move_exclusive(old)
+            return
+        if not self.original.matches(self.path) or not written.matches(target):
+            return
         if old == target or (old.exists() and old.samefile(target)):
             self.path.replace(old)
         elif not old.exists():
@@ -2404,11 +2440,10 @@ class _InitBackup(NamedTuple):
 
 def _undo_init(target: Path, written: _InitFile, backup: _InitBackup | None) -> None:
     # Preserve both the new occupant and the recovery copy on conflict.
-    if written.matches(target):
-        if backup:
-            backup.restore(target)
-        else:
-            target.unlink()
+    if backup:
+        backup.restore(target, written)
+    elif written.matches(target):
+        target.unlink()
 
 
 def _write_init(outputs: dict[Path, bytes], existing: dict[Path, Path], incremental: bool,
@@ -2436,9 +2471,9 @@ def _write_init(outputs: dict[Path, bytes], existing: dict[Path, Path], incremen
             with ExitStack() as cleanup:
                 stage = _stage_init(target, data, cleanup)
                 if backup:
-                    backup.replace(stage, target)
+                    backup = backup.replace(stage, target)
                 else:
-                    stage.publish(target)
+                    stage.link_or_move(target)
                 undo.callback(_undo_init, target, stage, backup)
         undo.pop_all()
     for backup in backups.values():
