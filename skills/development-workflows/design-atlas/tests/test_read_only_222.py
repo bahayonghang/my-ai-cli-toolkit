@@ -84,6 +84,16 @@ class Diagnosis(unittest.TestCase):
         self.assertRegex(structure, r"(?i)separating.*action")
         self.assertRegex(structure, r"(?i)visible.*narrow")
 
+    def test_open_findings_reach_the_user_when_claims_conflict(self):
+        index = (ROOT / "references/problem-index.md").read_text(encoding="utf-8")
+        self.assertIn("(anti-slop.md#conflicting-claims)", index)
+        guide = (ROOT / "references/anti-slop.md").read_text(encoding="utf-8")
+        result = guide.split("### Conflicting claims", 1)[1].split("## 1. Tiers", 1)[0]
+        self.assertIn("FAIL", result)
+        self.assertIn("REFLEX", result)
+        self.assertIn("Retest", result)
+        self.assertIn("Keep", result)
+
     def test_same_page_has_declared_and_open_gradient_findings(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)

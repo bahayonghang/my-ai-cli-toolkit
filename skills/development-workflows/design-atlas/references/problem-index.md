@@ -2,7 +2,7 @@
 
 Use the user's words to pick the **task step** below. Start with one guide. Follow a second link only for a separate symptom. Use the available Design Contract, component, real content and input path. Compare the same state before and after edits. Keep existing style, controls, data and semantics unless the user authorized a specific change.
 
-**模板味、太 AI / looks generic** → use [read-only diagnosis](anti-slop.md#read-only-diagnosis) for the task in question. A familiar layout can be worth keeping.
+**模板味、太 AI / looks generic** → use [read-only diagnosis](anti-slop.md#read-only-diagnosis) for the task in question. A familiar layout can be worth keeping. If a claim contradicts project evidence, use the [conflicting claims report](anti-slop.md#conflicting-claims). Include open scanner IDs and grades in the reply and one retest per cause.
 
 For diagnosis or lookup, write nothing. Separate the suspected cause from observed facts. Give evidence, impact, what stays and a reproducible check with expected and actual outcomes. Label any missing observation. If the task works, explain why no change is needed. For a defect, give the smallest intervention, when to skip it and a cheaper fallback. For edits return to [Restyle](../SKILL.md#restyle-branch) or [Build](../SKILL.md#build-and-contract).
 

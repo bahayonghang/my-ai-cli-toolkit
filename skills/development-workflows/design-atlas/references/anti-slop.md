@@ -17,7 +17,7 @@ Answer a single Problem at the requested scope. For Audit cover every applicable
 Trace the cause before choosing a remedy. Stop at the relevant checks for a single question.
 
 - **Facts and task.** What can the visitor decide or do here? Check the promise against supplied material. A slogan that displaces a loan condition hurts comparison. Keep a line that gives the eligibility threshold (DA1). For project metrics open the underlying files. Recompute each period from the dated records and show both totals and the scope in your reply. A citation alone cannot establish accuracy. Known unsupported claims fail 46a. If the source is unavailable, mark provenance unverified and request it. Judge missing metric context separately (DA11).
-  - For a Web page mixing figures with promotional claims, also scan the page and its styles against the available contract. Report each open gate, grade and location alongside the factual findings, even in a short explanation. Name any matching declaration that protects a similar use elsewhere. For each cause give one way to retest it and the expected result.
+  - For a Web page mixing figures with promotional claims, also scan the page and its styles against the available contract. Report each open gate, grade and location. If a claim conflicts with the evidence, use the [reply format below](#conflicting-claims).
 - **Structure.** Walk the route from the first useful object to the outcome (44b). Locate the first obstruction. Three unrelated pitches can bury the controls (3, 8). Keep three aligned offers when the reader can compare fees and terms across them. Familiarity alone is no finding.
   - When reviewing repeated records for comparison, name the fields that belong together and what separating them would cost at the point of action. Report which complete records are visible on desktop and narrow screens. Try the actions on both sizes, check the affected ID and give a short repeatable check, even when keeping the layout.
 - **Presentation and interaction.** Check grouping and focus before changing colours. Does decoration compete with the next action? Keep brand gradients or glass that serve identity and preserve legibility. Verify declarations, text, focus, selection and fallback (2a, 40, DA10). Test the target and the state it produces.
@@ -27,6 +27,16 @@ For Web Audit scan the actual page and its shared styles together. Pass `--desig
 Prioritize repairs separately. Start with every non-waivable Floor failure, then task blockers, House, Reflex and Finish. Preserve open scanner grades. A preference cannot waive anything. House and Reflex exceptions need a matching declaration or valid waiver (§§4–5).
 
 Lead with the most consequential finding and why it comes first. For **each cause** name every affected control or region and rule or task constraint, observation and result (§6), task impact, what to keep and why, smallest proposed change, and retest from the same state with the expected outcome. Leave proposals open. If the evidence supports the current choice, explain why no change is needed within scope. No quota or score.
+
+### Conflicting claims
+
+When project records contradict a visible claim, lead with that risk. Tell the user which source contradicts it. Reconcile the other figures with their dated records. Include this short table **in the final reply**, even for an explanation without edits. Use the user’s language.
+
+| Where and evidence | Impact and smallest change | Keep and why | Retest and expected result |
+| --- | --- | --- | --- |
+| One row per cause | What decision is at risk | Verified facts and useful structure | A concrete check for that cause |
+
+In the first column include each unresolved scanner ID and exact grade (`FAIL` or `REFLEX`) next to the affected element. Explain any matching declaration that protects a similar use elsewhere. Separate mechanical findings from judged truthfulness. If the scanner did not run, say so.
 
 ## 1. Tiers
 
