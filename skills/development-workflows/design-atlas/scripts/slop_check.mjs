@@ -92,6 +92,12 @@ function collectFiles(paths, errors) {
 // ---------------------------------------------------------------------------------------------
 // CSS parser. Upstream stripComments + parseCss L65-L172.
 // ---------------------------------------------------------------------------------------------
+function cssStringEnd(src, start) {
+  let i = start + 1;
+  while (i < src.length && src[i] !== src[start]) { if (src[i] === '\\') i++; i++; }
+  return Math.min(i + 1, src.length);
+}
+
 function stripComments(src) {
   let out = '';
   let i = 0;
@@ -102,9 +108,8 @@ function stripComments(src) {
       out += src.slice(i, stop).replace(/[^\n]/g, ' ');
       i = stop;
     } else if (src[i] === '"' || src[i] === "'") {
-      const q = src[i]; let j = i + 1;
-      while (j < src.length && src[j] !== q) { if (src[j] === '\\') j++; j++; }
-      out += src.slice(i, Math.min(j + 1, src.length)); i = j + 1;
+      const end = cssStringEnd(src, i);
+      out += src.slice(i, end); i = end;
     } else { out += src[i]; i++; }
   }
   return out;
@@ -364,8 +369,16 @@ const CLASS_FNS = new Set(['cn', 'clsx', 'classNames', 'classnames', 'twMerge', 
 // Match a direct literal or a static binding list followed by a literal source.
 function moduleReference(src, i, gap) {
   i = gap(i);
-  const literal = (start) => /^(["'])([^"'\s]+)\1/.exec(src.slice(start))?.[2];
-  if (src[i] === '(') return literal(gap(i + 1));
+  const literal = (start, dynamic = false) => {
+    const quote = src[start];
+    if (quote !== '"' && quote !== "'" && !(dynamic && quote === '`')) return null;
+    const end = src.indexOf(quote, start + 1);
+    if (end < 0 || (dynamic && ![')', ','].includes(src[gap(end + 1)]))) return null;
+    const value = src.slice(start + 1, end);
+    if (/[\\\s]/.test(value) || (quote === '`' && value.includes('${'))) return null;
+    return value;
+  };
+  if (src[i] === '(') return literal(gap(i + 1), true);
   if (src[i] === '"' || src[i] === "'") return literal(i);
 
   // Advance over comments at token boundaries. A comma or } inside a
@@ -401,6 +414,40 @@ function moduleReference(src, i, gap) {
   }
   i = gap(i + 1);
   return runtime ? from() : null;
+}
+
+// In TypeScript an import() in an alias or annotation is erased. Keep the
+// preceding code tokens, ignoring trivia, so a value initializer after a type
+// and an object literal such as { icons: import(...) } still load modules.
+const TYPE_OPERATORS = new Set(['=', ':', '(', '[', ',', '|', '&', '?', 'typeof', 'keyof', 'extends']);
+function moduleContext() {
+  const scopes = [];
+  let before = '', last = '', type = false, genericAlias = false, afterParams = false;
+  return (token) => {
+    const scope = scopes.at(-1);
+    const operand = (type && TYPE_OPERATORS.has(last)) || last === '<' || last === 'as' || last === 'satisfies';
+    if (token === '{' || token === '(') {
+      const typed = operand || (token === '{' && before === 'interface');
+      scopes.push({ token, typed, outer: type, params: token === '(' && before === 'function' });
+      type = typed;
+    } else if (token === '}' || token === ')') {
+      afterParams = scope?.params;
+      type = scopes.pop()?.outer ?? false;
+    } else if (token === ';' || token === ',') {
+      type = scope?.typed ?? false;
+    } else if (token === '<' && before === 'type') {
+      genericAlias = true;
+    } else if (token === '=') {
+      type = before === 'type' || (genericAlias && last === '>');
+      genericAlias = false;
+    } else if (token === ':') {
+      const parameter = scope?.token === '(' && (before === '(' || before === ',');
+      type = scope?.typed || (last === ')' ? afterParams : parameter || ['const', 'let', 'var'].includes(before));
+    }
+    before = last;
+    last = token;
+    return operand;
+  };
 }
 
 function jsxPseudo(src) {
@@ -464,11 +511,14 @@ function jsxPseudo(src) {
   }
   function jsScan(i, stop) {
     let level = 0, val = false;
+    const context = moduleContext();
     while (i < n) {
       const c = src[i];
       if (c === ' ' || c === '\n' || c === '\t' || c === '\r') { i++; continue; }
       if (c === '/' && src[i + 1] === '/') { const e = src.indexOf('\n', i); i = e < 0 ? n : e; continue; }
       if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); i = e < 0 ? n : e + 2; continue; }
+      const word = /[A-Za-z_$]/.test(c);
+      if (!word) context(c);
       if (c === '"' || c === "'") { i = strEnd(i); val = true; continue; }
       if (c === '`') { i = tplEnd(i); val = true; continue; }
       if (c === '{') { level++; i++; val = false; continue; }
@@ -480,15 +530,16 @@ function jsxPseudo(src) {
         fails++;
       }
       if (c === '/' && !val) { const e = reEnd(i); if (e > 0) { i = e; val = true; continue; } }
-      if (/[A-Za-z_$]/.test(c)) {
+      if (word) {
         let j = i + 1;
         while (j < n && /[\w$]/.test(src[j])) j++;
         const w = src.slice(i, j);
+        const inType = context(w);
         val = !JS_EXPR_KW.has(w);
         // Only collect literal module references at code sites. The lexer skips
         // comments, strings and JSX prose. Ignore type-only imports.
         if ((w === 'import' || w === 'require' || w === 'export') && src[i - 1] !== '.') {
-          const ref = moduleReference(src, j, gap);
+          const ref = inType && src[gap(j)] === '(' ? null : moduleReference(src, j, gap);
           if (ref) modules.push(ref);
         }
         if (!inClass && CLASS_FNS.has(w) && src[i - 1] !== '.' && src[ws(j)] === '(') calls.push(i);
@@ -623,16 +674,22 @@ function scriptSites(src, kind) {
 }
 
 const SCRIPT_TYPE = /^(?:module|(?:text|application)\/(?:x-)?(?:javascript|ecmascript|typescript|jsx|tsx|babel))$/i;
-function codeScript(attrs) {
-  // Unquoted MIME types and URLs can contain slashes. Skip quoted examples.
-  let src = null;
-  for (const match of attrs.matchAll(/([^\s=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) {
+// Read whole attributes so quoted examples stay in their own values and
+// slashes survive in unquoted MIME types and URLs.
+function markupAttributes(attrs) {
+  const values = new Map();
+  for (const match of attrs.matchAll(/([^\s=/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) {
     const key = match[1].toLowerCase();
-    const value = (match[2] ?? match[3] ?? match[4] ?? '').trim();
-    if (key === 'src') src = value;
-    if (key === 'type' && value && !SCRIPT_TYPE.test(value)) return null;
+    if (!values.has(key)) values.set(key, (match[2] ?? match[3] ?? match[4] ?? '').trim());
   }
-  return { src };
+  return values;
+}
+
+function codeScript(attrs) {
+  const values = markupAttributes(attrs);
+  const type = values.get('type');
+  if (type && !SCRIPT_TYPE.test(type)) return null;
+  return { src: values.get('src') ?? null };
 }
 
 function parseDoc(file, raw) {
@@ -2009,6 +2066,29 @@ function gate30(ctx) {
   if (found.length >= 2) ctx.report('30b', 'FAIL', ctx.docs[0]?.file || firstFile(ctx), 1, `icon libraries mixed: ${found.join(' + ')}`, 'One icon library per page');
 }
 
+// Consume entire CSS strings. Only strings introduced by @import or url(
+// are references, even if a content string itself contains those tokens.
+function* cssReferences(css) {
+  const src = stripComments(css);
+  const token = /@import\s*(?=["'])|(?<![\w-])url\(\s*|["']/gi;
+  let m;
+  while ((m = token.exec(src))) {
+    if (m[0].length === 1) {
+      token.lastIndex = cssStringEnd(src, m.index);
+      continue;
+    }
+    const start = token.lastIndex;
+    const quoted = src[start] === '"' || src[start] === "'";
+    if (quoted) token.lastIndex = cssStringEnd(src, start);
+    else while (token.lastIndex < src.length && !/[\s()'"]/.test(src[token.lastIndex])) token.lastIndex++;
+    const end = token.lastIndex;
+    while (/\s/.test(src[token.lastIndex])) token.lastIndex++;
+    if (m[0][0] === '@' || src[token.lastIndex] === ')') {
+      yield quoted ? src.slice(start + 1, end - 1) : src.slice(start, end);
+    }
+  }
+}
+
 // One invocation covers a page and its components. Only actual imports, asset
 // references and icon markup count. An import is still no proof of rendering.
 function iconFamilies(ctx) {
@@ -2023,15 +2103,16 @@ function iconFamilies(ctx) {
         continue;
       }
       if (t.name === 'kubai-icon') refs.push('kubai-icons');
-      if (hasAttr(t.attrs, 'data-lucide')) refs.push('lucide');
-      if (hasAttr(t.attrs, 'data-feather')) refs.push('feather-icons');
-      marks.push(getAttr(t.attrs, 'class'));
+      const attrs = markupAttributes(t.attrs);
+      if (attrs.has('data-lucide')) refs.push('lucide');
+      if (attrs.has('data-feather')) refs.push('feather-icons');
+      marks.push(attrs.get('class'));
       if (['img', 'link', 'use'].includes(t.name)) {
-        refs.push(getAttr(t.attrs, 'src') || getAttr(t.attrs, 'href'));
+        refs.push(attrs.get('src') || attrs.get('href'));
       }
     }
   }
-  for (const m of stripComments(ctx.allCss).matchAll(/(?:@import\s+(?=["'])|url\(\s*)["']?([^\s'")]+)/gi)) refs.push(m[1]);
+  for (const ref of cssReferences(ctx.allCss)) refs.push(ref);
   const packages = refs.filter(Boolean).map((ref) => ref.replace(/^(?:https?:)?\/\/[^/]+\/(?:npm\/)?|^.*\/node_modules\//, ''));
   const classes = marks.join(' ');
   const families = [

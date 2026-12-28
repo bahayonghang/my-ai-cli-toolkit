@@ -159,6 +159,84 @@ test('30b reads code scripts and ignores script data blocks and unused inline te
   }
 });
 
+test('30b distinguishes TS import types from runtime imports before excluding native files', () => {
+  const kubai = 'import { Folder } from "kubai-icons-react";';
+  const mixed = 'import { Search } from "lucide-react"; export const Toolbar = () => <nav><Folder/><Search/></nav>;';
+  const cases = [
+    ['type X = import("nsh").Button;', mixed, 1, 1],
+    ['type Icon = typeof import("lucide-react").Search;', '', 0, 0],
+    ['type Y = import("lucide-react").LucideIcon;', '', 0, 0],
+    ['export type Shape<T> = T | typeof /* icons */ import("lucide-react");', '', 0, 0],
+    ['const icon: import("lucide-react").LucideIcon = Folder;', '', 0, 0],
+    ['type X = import("nsh").Button\n', 'const load = () => import("lucide-react");', 1, 1],
+    ['const load = { icons: import("lucide-react").then(loadIcons) };', '', 1, 1],
+    ['const map = { id: 1, icons: import("lucide-react") };', '', 1, 1],
+    ['const load = ready ? cached() : import("lucide-react");', '', 1, 1],
+    ['const load = () => (ready ? cached() : import("lucide-react"));', '', 1, 1],
+    ['function icon(): import("lucide-react").LucideIcon { return Folder; }', '', 0, 0],
+    ['type X = import("nsh").Button', 'import("lucide-react");', 1, 1],
+    ['type Y = import("nsh").Button', 'await import("lucide-react");', 1, 1],
+    ['interface Props { title: string; icon?: import("lucide-react").LucideIcon }', '', 0, 0],
+    ['interface Props { icon: import("nsh").Button }', mixed, 1, 1],
+    ['type Props = { icon: import("nsh").Button }', mixed, 1, 1],
+    ['const View: React.FC<import("nsh").Props> = () => <Folder/>;', mixed, 1, 1],
+    ['const platform = await import("nsh");', '', 2, 0],
+  ];
+  for (const [source, rest, code, count] of cases) {
+    const result = withProject({ 'Toolbar.tsx': [kubai, source, rest].join('\n') }, check);
+    assert.equal(result.code, code, source);
+    assert.equal(hits(result, '30b', ['REFLEX']).length, count, source);
+    if (code === 2) assert.equal(result.output, '');
+  }
+});
+
+test('30b reads literal dynamic import specifiers without guessing computed names', () => {
+  for (const [source, expected] of [
+    ['const icons = import(`lucide-react`);', 1],
+    ['const icons = require(/* icons */ `lucide-react`);', 1],
+    ['const icons = import(`lucide-${adapter}`);', 0],
+    ['const icons = import(`lucide-react/${name}`);', 0],
+    ['const icons = import("lucide-react" + suffix);', 0],
+    ['const icons = import("lucide-react" /* done */, { with: { type: "json" } });', 1],
+  ]) {
+    const result = withProject({ 'Toolbar.tsx': `import { Folder } from "kubai-icons-react"; ${source}` }, check);
+    assert.equal(hits(result, '30b', ['REFLEX']).length, expected, source);
+  }
+});
+
+test('30b reads CSS URLs and imports outside quoted prose and comments', () => {
+  const body = '<kubai-icon name="folder"></kubai-icon>';
+  for (const [css, expected] of [
+    ['h1::before { content:"url(lucide-react)"; }', 0],
+    ['h1::after { content:"say \\"@import \'lucide-react\'\\""; }', 0],
+    ['/* @import "lucide-react"; .icon { mask: url(lucide-react); } */', 0],
+    ['.icon { mask: url( /* asset */ lucide-react/search.svg ); }', 1],
+    ['.icon { mask: URL("https://cdn.jsdelivr.net/npm/lucide-static/icons/search.svg"); }', 1],
+    ['@import /* icons */ "bootstrap-icons/font/bootstrap-icons.css";', 1],
+  ]) {
+    const result = withProject({ 'index.html': page({ body, css }) }, check);
+    assert.equal(hits(result, '30b').length, expected, css);
+  }
+});
+
+test('30b reads each icon attribute once and keeps unquoted asset paths intact', () => {
+  const kubai = '<kubai-icon name="folder"></kubai-icon>';
+  const asset = 'https://cdn.jsdelivr.net/npm/kubai-icons-static@0.36.0/svg-line/folder.svg';
+  const cases = [
+    [`<img src=${asset}><i data-lucide="search"></i>`, 1],
+    [`<p title="hello data-lucide=abc">test</p>${kubai}`, 0],
+    [`<i title='example data-feather=eye class=lucide'></i>${kubai}`, 0],
+    [`<img alt="example src=lucide-react" src=folder.svg>${kubai}`, 0],
+    [`<svg><use href=${asset}></use></svg><i data-feather="eye"></i>`, 1],
+    [`<link rel=stylesheet HREF=https://cdn.jsdelivr.net/npm/bootstrap-icons@1/font/bootstrap-icons.css>${kubai}`, 1],
+    [`<i title="hello" DATA-LUCIDE="eye"></i>${kubai}`, 1],
+  ];
+  for (const [body, expected] of cases) {
+    const result = withProject({ 'index.html': page({ body }) }, check);
+    assert.equal(hits(result, '30b').length, expected, body);
+  }
+});
+
 test('30b recognizes other Kubai Web adapters, the custom element and CDN assets', () => {
   for (const [name, src] of [
     ['App.vue', '<script setup>import { Folder } from "kubai-icons-vue/line"; import { Search } from "lucide-vue-next"</script>'],
