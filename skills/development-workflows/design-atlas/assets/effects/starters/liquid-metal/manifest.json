@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "liquid-metal",
+  "entry": "work.js",
+  "preview": "index.html",
+  "fallback": "still.svg",
+  "files": [
+    "index.html",
+    "work.js",
+    "still.svg"
+  ],
+  "shared": {
+    "study.css": "shader/study.css",
+    "studio.js": "shader/studio.js",
+    "README.md": "shader/README.md"
+  },
+  "parameters": {
+    "edition": 1,
+    "time": 2,
+    "amount": 65,
+    "units": "Time in seconds [0,12]. Reflection amplitude inside the live heading [0,100].",
+    "title": "涌金"
+  },
+  "source": "Design Atlas original 涌金, GLSL and SVG. Local system font rasterized at runtime. Method reference only: https://github.com/arla6ka/design.how/blob/1ce5304466db2ba47a7a7524603e86df77c702bd/vault/liquid-metal/skill/SKILL.md",
+  "license": "Original work: MIT (my-ai-cli-toolkit/LICENSE). Reference repository: MIT. No external code or font files bundled.",
+  "runtime": "Open index.html offline in a browser with JavaScript and WebGL 2. Without them read still.svg or the original heading.",
+  "libraries": [],
+  "export": "Pause, set the time and amount, click 导出 PNG. Reopen the saved frame. Keep the complete folder for editing and interactive delivery."
+}

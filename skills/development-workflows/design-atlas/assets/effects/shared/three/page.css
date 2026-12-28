@@ -1,0 +1,87 @@
+* { box-sizing: border-box }
+[hidden], legend { display: none }
+body {
+  margin: 0;
+  background: #f4f1e9;
+  color: #172e34;
+  font: 16px/1.65 system-ui, sans-serif;
+}
+main {
+  max-width: 1440px;
+  margin: auto;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 60% minmax(0, 1fr);
+}
+figure { margin: 0; position: relative; color: #edf4ec; background: #102430 }
+#stage { position: relative; height: max(640px, 100svh); max-height: 1040px }
+img, canvas { width: 100%; height: 100%; object-fit: contain; display: block }
+#stage::after {
+  content: "";
+  position: absolute;
+  inset: 90% 0 0;
+  background: linear-gradient(transparent, #102430ba);
+  pointer-events: none;
+}
+.plate, #mode, figcaption {
+  position: absolute;
+  font: 13px/1.5 ui-monospace, monospace;
+  letter-spacing: .12em;
+}
+.plate { top: 30px; left: 5% }
+#mode { top: 30px; right: 5%; letter-spacing: .03em }
+figcaption { bottom: 13px; left: 5%; right: 5%; text-align: center; letter-spacing: .05em }
+figcaption span { margin-inline: .6em; color: #c8a67c }
+section { margin: 36px clamp(28px, 5vw, 82px) }
+p { margin: 0; color: #485a5a }
+.series {
+  font: 13px/1.5 ui-monospace, monospace;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #894920;
+}
+h1 {
+  margin: 15px 0;
+  font: 500 clamp(38px, 4vw, 60px)/1.18 'Songti SC', SimSun, serif;
+}
+em { display: block; font: italic 1.1em/1.2 Georgia, serif; letter-spacing: -.045em }
+fieldset { min-inline-size: 0; margin: 22px 0 8px; padding: 0; border: 0 }
+fieldset > div {
+  border-top: 1px solid #c6c9bc;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  padding: 9px 0;
+  align-items: center;
+}
+input { accent-color: #136163; margin: 0 }
+input[type="range"] { grid-column: 1 / -1; width: 100%; height: 32px }
+input[type="checkbox"] { width: 19px; height: 19px }
+label { min-height: 34px; display: flex; align-items: center; gap: 10px }
+output { font: 15px/1 ui-monospace, monospace }
+footer { margin-top: 12px; display: flex; gap: 12px }
+button {
+  min-height: 44px;
+  font: inherit;
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+  padding: 7px 16px;
+}
+#save { background: #175052; color: white; flex: 1 }
+button:enabled, input:enabled { cursor: pointer }
+button:disabled { opacity: .55 }
+button:enabled:hover, #save:enabled:hover { background: #224047; color: white }
+:focus-visible { outline: 3px solid #a34314; outline-offset: 3px }
+#toggle { padding: 4px; margin-left: -4px; border: 0; text-decoration: underline }
+#status, a { font-size: 14px }
+a { color: #1a5358 }
+body:has(canvas:not([hidden])) a { display: none }
+@media (max-width: 840px) {
+  main { grid-template-columns: minmax(0, 1fr) }
+  #stage { height: clamp(360px, 102vw, 55svh) }
+  section { width: min(100% - 44px, 510px); margin: 26px auto }
+  em { font-size: .77em; display: inline-block }
+  .plate, #mode { top: 14px; font-size: 11px }
+  figcaption { bottom: 6px; font-size: 12px }
+  figcaption span { margin-inline: 0 }
+}
