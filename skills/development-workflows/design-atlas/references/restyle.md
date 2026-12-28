@@ -35,6 +35,8 @@ For a colour complaint, a state that is hard to see or any proposed recolour, us
 
 ### Before writing
 
+For layout or density [compare like roles](spacing-gestalt.md#compare-like-roles). Record the first task control and complete visible record IDs. Distinguish a lost comparison from deliberate space. Keep justified differences in radius, optical alignment, native navigation and record structure.
+
 Check permission, then the observed defect and the smallest change the task needs. For an audit, missing authority or no necessary change, stop before capture, initialization, contract edits or replacement, and backups. Give the evidence for keeping the current design or the missing fact needed to decide. Compare the whole tree as in Audit. An absent contract alone is no defect.
 
 For an approved layout, identify one object within scope. Use §6 priority and name the record or control, the blocked decision and why this matters more than other details. State what must stay and what you may not touch. If repair needs a structural change or a Floor failure lies outside scope, report the affected task, unresolved check and decision needed. Do not broaden the edit, waive the failure or claim a pass.
@@ -78,6 +80,8 @@ After diagnosis, run the 4-step **Spacing-First Triage** in [spacing-gestalt.md]
 A 3D canvas, video, code animation, or illustration on the page is content, not chrome. House and Reflex judgements, including gates 29 and 80 and shadow or glow judgements, apply to the UI around the embed. Floor gates still apply to the embed element itself: 33 (accessible name), 27 (reduced motion), 28a (autoplay muted), and 62 (visible by default). Modelling, lighting, and vector drawing inside the embed are out of scope. Say that in the report, and do not edit them.
 
 ## 8. Verify
+
+Use the [nine rendered observations](implementation.md#rendered-evidence) as evidence for the dimensions in §3. Reuse measurements across findings. Preserve a no-change example alongside each proposed repair when available.
 
 Use [design-modules.md](design-modules.md) §6 in order. Validate the contract, check `--check-drift` after token sync, test the running UI and repeat Audit checks. Mark missing checks unverified.
 

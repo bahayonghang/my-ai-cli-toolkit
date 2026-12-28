@@ -1,0 +1,11 @@
+nav a { margin-left: 20px; border-left: 1px solid var(--rule); padding-left: 12px; }
+aside { grid-template-columns: minmax(0, 1fr) auto; }
+#note { grid-row: 1; }
+#rack { border-radius: 8px 4px 4px 8px / 8px; }
+#jobs { margin-top: 24px; gap: 16px; }
+article div { gap: 4px; }
+article button { gap: 8px; }
+svg { stroke-width: 1.75; }
+@media (max-width: 800px) {
+  aside { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}

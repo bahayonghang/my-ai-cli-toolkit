@@ -360,12 +360,27 @@ function clsLits(s, level = 0) {
 
 const JS_EXPR_KW = new Set(['return', 'yield', 'await', 'case', 'default', 'else', 'do', 'throw', 'typeof', 'void', 'delete', 'in', 'of', 'new', 'instanceof']);
 const CLASS_FNS = new Set(['cn', 'clsx', 'classNames', 'classnames', 'twMerge', 'twJoin', 'cva', 'cx', 'tv']);
+
+// Match a direct literal or a static binding list followed by a literal source.
+function moduleReference(tail) {
+  const literal = /^(?:\(\s*)?["']([^"'\s]+)["']/.exec(tail);
+  if (literal) return literal[1];
+  const ref = /^(?:[\w$]+|(?:[\w$]+\s*,\s*)?(?:\{[^}]*\}|\*(?:\s+as\s+[\w$]+)?))\s*from\s*["']([^"'\s]+)["']/.exec(tail);
+  if (!ref) return null;
+  if (tail[0] === '{') {
+    const names = tail.slice(1, tail.indexOf('}')).split(',');
+    if (names.every((name) => !name.trim() || /^type\s+/.test(name.trim()))) return null;
+  }
+  return ref[1];
+}
+
 function jsxPseudo(src) {
   const n = src.length;
   const out = new Array(n);
   for (let k = 0; k < n; k++) out[k] = src[k] === '\n' ? '\n' : ' ';
   const classes = [];
   const calls = [];
+  const modules = [];
   let hi = 0, fails = 0, inClass = 0, depth = 0;
   const blank = (a, b) => { for (let k = a; k < b && k < n; k++) out[k] = src[k] === '\n' ? '\n' : ' '; };
   const paint = (a, b) => { for (let k = a; k < b && k < n; k++) out[k] = src[k]; if (b > hi) hi = b; };
@@ -441,6 +456,12 @@ function jsxPseudo(src) {
         while (j < n && /[\w$]/.test(src[j])) j++;
         const w = src.slice(i, j);
         val = !JS_EXPR_KW.has(w);
+        // Only collect literal module references at code sites. The lexer skips
+        // comments, strings and JSX prose. Ignore type-only imports.
+        if ((w === 'import' || w === 'require' || w === 'export') && src[i - 1] !== '.') {
+          const ref = moduleReference(src.slice(gap(j)));
+          if (ref) modules.push(ref);
+        }
         if (!inClass && CLASS_FNS.has(w) && src[i - 1] !== '.' && src[ws(j)] === '(') calls.push(i);
         i = j;
         continue;
@@ -453,11 +474,11 @@ function jsxPseudo(src) {
   }
   function el(start) {
     if (depth > 200) return -1;
-    const mc = classes.length, mk = calls.length;
+    const mc = classes.length, mk = calls.length, mm = modules.length;
     depth++;
     const e = tag(start);
     depth--;
-    if (e < 0) { blank(start, Math.max(hi, start + 1)); hi = start; classes.length = mc; calls.length = mk; }
+    if (e < 0) { blank(start, Math.max(hi, start + 1)); hi = start; classes.length = mc; calls.length = mk; modules.length = mm; }
     return e;
   }
   function tag(start) {
@@ -534,7 +555,7 @@ function jsxPseudo(src) {
     return -1;
   }
   js(0, false);
-  return { pseudo: out.join(''), classAt: new Map(classes), calls };
+  return { pseudo: out.join(''), classAt: new Map(classes), calls, modules };
 }
 
 function classCalls(src, sites) {
@@ -576,9 +597,11 @@ function parseDoc(file, raw) {
   const ext = extname(file).toLowerCase();
   if (ext === '.jsx' || ext === '.tsx') {
     const j = jsxPseudo(raw);
+    if (ext === '.tsx' && j.modules.some((ref) => /^(?:nsh|kubai-icons-nsh)(?:\/|$)/.test(ref))) return null;
     const doc = parseHtml(file, j.pseudo, 'jsx');
     doc.styles = [];
     doc.scripts = raw;
+    doc.modules = j.modules;
     doc.classAt = j.classAt;
     doc.virtuals = classCalls(raw, j.calls);
     doc.raw = raw;
@@ -586,6 +609,11 @@ function parseDoc(file, raw) {
   }
   const kind = ext === '.html' ? 'html' : ext.slice(1);
   const doc = parseHtml(file, templateMask(raw, kind), kind);
+  const front = kind === 'astro' ? FRONTMATTER.exec(raw)?.[0] || '' : '';
+  const script = raw.includes('<!--')
+    ? Array.from(raw.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi), (match) => match[1]).join('\n')
+    : doc.scripts;
+  doc.modules = jsxPseudo(front + '\n' + script).modules;
   doc.raw = raw;
   doc.virtuals = kind === 'html' ? [] : classCalls(raw, scriptSites(raw, kind));
   return doc;
@@ -1929,14 +1957,43 @@ function gate30(ctx) {
       if (text && text.length <= 4 && EMOJI.test(text)) flag(t.line, `emoji icon "${text}" in <${t.name}>`);
     }
   }
-  const libs = new Map([
-    ['material', /material-icons|material-symbols/i], ['heroicons', /heroicon/i], ['lucide', /lucide/i],
-    ['phosphor', /phosphor-icons|@phosphor|\bph-(?:bold|fill|light|duotone)\b/i], ['font-awesome', /font-?awesome|\bfa-(solid|regular|brands|light)\b/i],
-    ['feather', /feather-icons|react-feather/i], ['tabler', /tabler-icons|@tabler\/icons/i], ['bootstrap-icons', /bootstrap-icons|\bbi-[a-z]/i],
-  ]);
-  const hay = ctx.docs.map((d) => d.raw || d.src).join('\n') + ctx.cssFiles.map((f) => f.raw).join('\n');
-  const found = [...libs].filter(([, re]) => re.test(hay)).map(([name]) => name);
+  const found = iconFamilies(ctx);
   if (found.length >= 2) ctx.report('30b', 'FAIL', ctx.docs[0]?.file || firstFile(ctx), 1, `icon libraries mixed: ${found.join(' + ')}`, 'One icon library per page');
+}
+
+// One invocation covers a page and its components. Only actual imports, asset
+// references and icon markup count. An import is still no proof of rendering.
+function iconFamilies(ctx) {
+  const refs = [];
+  const marks = ctx.rules.map((rule) => rule.selector);
+  for (const doc of ctx.docs) {
+    refs.push(...doc.modules);
+    for (const t of [...doc.tags, ...doc.comps]) {
+      if (t.close) continue;
+      if (t.name === 'kubai-icon') refs.push('kubai-icons');
+      if (hasAttr(t.attrs, 'data-lucide')) refs.push('lucide');
+      if (hasAttr(t.attrs, 'data-feather')) refs.push('feather-icons');
+      marks.push(getAttr(t.attrs, 'class'));
+      if (['script', 'img', 'link', 'use'].includes(t.name)) {
+        refs.push(getAttr(t.attrs, 'src') || getAttr(t.attrs, 'href'));
+      }
+    }
+  }
+  for (const m of stripComments(ctx.allCss).matchAll(/(?:@import\s+(?=["'])|url\(\s*)["']?([^\s'")]+)/gi)) refs.push(m[1]);
+  const packages = refs.filter(Boolean).map((ref) => ref.replace(/^(?:https?:)?\/\/[^/]+\/(?:npm\/)?|^.*\/node_modules\//, ''));
+  const classes = marks.join(' ');
+  const families = [
+    ['kubai', /^kubai-icons(?:-(?:react|solid|vue|svelte|static))?(?=[/@?#]|$)/],
+    ['material', /^(?:material-icons|material-symbols|@mui\/icons-material)\b/, /\bmaterial-(?:icons|symbols)\b/],
+    ['heroicons', /^@?heroicons\b/, /\bheroicons?\b/],
+    ['lucide', /^@?lucide\b/, /\blucide\b/],
+    ['phosphor', /^(?:phosphor-|@phosphor-icons\/)/, /\bph-(?:bold|fill|light|duotone)\b/],
+    ['font-awesome', /^(?:@fortawesome\/|font-?awesome\b)/, /\bfa-(?:solid|regular|brands|light)\b/],
+    ['feather', /^(?:feather-icons|react-feather)\b/, /\bfeather-icons\b/],
+    ['tabler', /^(?:tabler-icons|@tabler\/icons)\b/, /\btabler-icons\b/],
+    ['bootstrap-icons', /^bootstrap-icons\b/, /\bbi-[a-z]/],
+  ];
+  return families.filter(([, pkg, mark]) => packages.some((ref) => pkg.test(ref)) || mark?.test(classes)).map(([name]) => name);
 }
 
 // Gate 33. Upstream check33 L1733-L1756.
@@ -2729,7 +2786,8 @@ export function run(argv, env = {}) {
   const files = collectFiles(opts.paths, errors);
   if (errors.length) return fail(errors.join('; '));
   // Nothing was read, so nothing was checked: that is "did not run", never a pass.
-  if (!files.length) return fail(`no scannable files in ${opts.paths.join(', ')}; the mechanical gates did not run. This script reads only ${SCANNED}`);
+  const noFiles = () => fail(`no scannable files in ${opts.paths.join(', ')}; the mechanical gates did not run. This script reads only ${SCANNED}`);
+  if (!files.length) return noFiles();
 
   let designFile = null;
   if (opts.design) {
@@ -2753,6 +2811,7 @@ export function run(argv, env = {}) {
     cssFiles.push({ file: f, raw });
     rules.push(...parseCss(raw, f));
   };
+  let webFiles = files.length;
   for (const f of files) {
     const ext = extname(f).toLowerCase();
     if (TW_CONFIG.test(basename(f))) { try { rules.push(parseTailwindConfig(readFileSync(f, 'utf8'), f)); } catch { /* unreadable config */ } continue; }
@@ -2760,9 +2819,11 @@ export function run(argv, env = {}) {
     let raw;
     try { raw = readFileSync(f, 'utf8'); } catch { continue; }
     const doc = parseDoc(f, raw);
+    if (!doc) { webFiles--; continue; }
     docs.push(doc);
     for (const st of doc.styles) rules.push(...parseCss(st.css, f, st.lineOffset));
   }
+  if (!webFiles) return noFiles();
   for (const doc of docs) {
     if (doc.kind !== 'html') continue;
     for (const m of (doc.raw || doc.src).matchAll(/<link\b[^>]*>/gi)) {
@@ -2827,7 +2888,7 @@ export function run(argv, env = {}) {
     waived: count((f) => f.grade === 'WAIVED'),
     warn: count((f) => f.grade === 'WARN'),
     note: count((f) => f.grade === 'NOTE'),
-    files: files.length,
+    files: webFiles,
     design: design ? relp(design.file) : null,
     scope: opts.scope,
   };
