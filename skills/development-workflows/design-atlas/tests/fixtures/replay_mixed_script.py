@@ -1,7 +1,9 @@
 """Offline #214 replay. Run directly with Playwright's headless Chromium."""
 from pathlib import Path
+import sys
 
-from playwright.sync_api import expect, sync_playwright
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from browser_replay import UnsupportedReplay, browser_replay, log
 
 
 DEMO = Path(__file__).resolve().parents[2] / "assets/reference/mixed-script/index.html"
@@ -23,7 +25,7 @@ def punctuation(page):
     page.keyboard.press("Space")
     assert center() > 0.5
     expect(title).to_have_text("山径明天开放。")
-    print("Title shift", center())
+    log("Title shift", center())
     for control in ("模拟反向布局", "缩窄标题"):
         toggle = page.get_by_label(control)
         toggle.press("Space")
@@ -52,7 +54,7 @@ def wrapping(page):
         assert passage.evaluate("p => p.scrollWidth <= p.clientWidth")
         assert page.get_by_text("10 km", exact=True).evaluate("e => e.getClientRects().length == 1")
         text = page.get_by_label("各行末尾").inner_text()
-        print(width, text)
+        log(width, text)
         return text
 
     for index, width in enumerate((320, 390, 640)):
@@ -79,6 +81,8 @@ def wrapping(page):
 
 
 def spacing(page):
+    if not page.evaluate("CSS.supports('text-autospace', 'normal')"):
+        raise UnsupportedReplay("CSS text-autospace unsupported")
     compact = page.get_by_text("路线A组", exact=True)
     authored = page.get_by_text("路线 A 组", exact=True)
     option = page.get_by_label("启用自动间距")
@@ -90,7 +94,7 @@ def spacing(page):
     initial = widths()
     option.press("Space")
     spaced = widths()
-    print("Spacing", initial, spaced)
+    log("Spacing", initial, spaced)
     assert spaced[0] > initial[0] and spaced[1] == initial[1]
     fallback.press("Space")
     assert widths() == initial
@@ -129,7 +133,7 @@ def copy_and_resize(page):
         sink.press("Control+a")
         page.keyboard.press("Control+v")
         assert sink.input_value() == value, value
-    print("Selected and pasted", len(values), "values")
+    log("Selected and pasted", len(values), "values")
     sink.fill("从松林出发，沿着溪谷缓坡前行。" * 6)
     preview = page.get_by_role("listitem")
     expect(preview).to_have_text(sink.input_value())
@@ -143,10 +147,10 @@ def copy_and_resize(page):
     expect(page.get_by_role("status").first).to_contain_text("未偏移")
 
 
-def replay():
+def replay(options):
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
-        print("Chromium", browser.version)
+        browser = pw.chromium.launch(**options)
+        log("Chromium", browser.version)
         page = browser.new_page(viewport={"width": 1000, "height": 800}, offline=True)
         page.set_default_timeout(2000)
         page.goto(DEMO.as_uri())
@@ -158,4 +162,7 @@ def replay():
 
 
 if __name__ == "__main__":
-    replay()
+    with browser_replay("mixed-script") as options:
+        from playwright.sync_api import expect, sync_playwright
+
+        replay(options)

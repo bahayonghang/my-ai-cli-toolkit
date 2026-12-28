@@ -1,22 +1,12 @@
 """Large product references through the public systems CLI (#210)."""
 
-from contextlib import redirect_stderr, redirect_stdout
-from io import StringIO
-import json
-from pathlib import Path
 import subprocess
 import sys
-import unittest
+
+from _systems_cli import SCRIPTS, SystemsCliCase
 
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
-
-import design_catalog  # noqa: E402
-
-
-class LargeProductTests(unittest.TestCase):
+class LargeProductTests(SystemsCliCase):
     def test_compare_attention_and_recovery_in_a_resource_console(self):
         result = subprocess.run(
             [sys.executable, str(SCRIPTS / "design_catalog.py"), "systems", "compare",
@@ -27,17 +17,6 @@ class LargeProductTests(unittest.TestCase):
         self.assertIn("system:adobe-spectrum ↔ system:amazon-cloudscape", result.stdout)
         for phrase in ("高强调", "主操作", "无匹配", "请求失败", "保存失败", "筛选", "草稿"):
             self.assertIn(phrase, result.stdout)
-
-    def records(self, *args, code=0):
-        out, err = StringIO(), StringIO()
-        with redirect_stdout(out), redirect_stderr(err):
-            actual = design_catalog.main(["systems", *args, "--format", "json"])
-        self.assertEqual(actual, code, (args, err.getvalue()))
-        if code:
-            self.assertEqual(out.getvalue(), "")
-            self.assertIn("no systems match", err.getvalue())
-            return []
-        return json.loads(out.getvalue())
 
     def test_compare_semantic_roles_and_version_specific_hook_support(self):
         collaboration, trade = self.records("compare", "Atlassian", "eBay Evo")
@@ -80,7 +59,7 @@ class LargeProductTests(unittest.TestCase):
         for term in ("database", "databases", "数据库", "Supabase", "brand:uber",
                      "Linear", "brand:linear", "theme:refract", "evolution", "Revolut"):
             with self.subTest(term=term):
-                self.records("search", term, code=1)
+                self.records("search", term, codes=(1,))
 
     def test_seven_official_identities_sources_scope_and_catalog_links(self):
         # Expected from #210 and the public pages checked on 2026-12-28.

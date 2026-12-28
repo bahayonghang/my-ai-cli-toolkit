@@ -1,30 +1,14 @@
 """Check #211's product references through the offline systems CLI."""
 
-from contextlib import redirect_stderr, redirect_stdout
-from io import StringIO
-import json
-from pathlib import Path
 import subprocess
 import sys
-import unittest
+
+from _systems_cli import SCRIPTS, SystemsCliCase
 
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
-sys.path.insert(0, str(SCRIPTS))
-import design_catalog  # noqa: E402
-
-
-class ProductReferenceTests(unittest.TestCase):
+class ProductReferenceTests(SystemsCliCase):
     def query(self, *args):
-        out, err = StringIO(), StringIO()
-        with redirect_stdout(out), redirect_stderr(err):
-            code = design_catalog.main(["systems", *args, "--format", "json"])
-        if code == 1 and args[0] == "search":
-            self.assertEqual(out.getvalue(), "")
-            self.assertTrue(err.getvalue())
-            return []
-        self.assertEqual(code, 0, (args, err.getvalue()))
-        return json.loads(out.getvalue())
+        return self.records(*args, codes=(0, 1) if args[0] == "search" else (0,))
 
     def reference(self, key, owner, title, *, aliases, scenarios, link, url,
                   official=None, access="public"):

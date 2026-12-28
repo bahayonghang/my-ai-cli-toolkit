@@ -1,20 +1,11 @@
 """Public services and brand guidance through the offline systems CLI (#212)."""
 
-from contextlib import redirect_stderr, redirect_stdout
-from io import StringIO
-import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
-import unittest
 
-
-SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
-
-import design_catalog  # noqa: E402
+from _systems_cli import SCRIPTS, SystemsCliCase
 
 
 GOV = "system:gov-uk-design-system"
@@ -23,19 +14,7 @@ DISCORD = "system:discord-branding"
 PORSCHE = "system:porsche-design-system"
 
 
-class PublicAndBrandTests(unittest.TestCase):
-    def records(self, *args, codes=(0,)):
-        out, err = StringIO(), StringIO()
-        with redirect_stdout(out), redirect_stderr(err):
-            status = design_catalog.main(["systems", *args, "--format", "json"])
-        self.assertIn(status, codes, (args, err.getvalue()))
-        if status:
-            self.assertEqual(out.getvalue(), "")
-            self.assertTrue(err.getvalue().strip())
-            return []
-        self.assertEqual(err.getvalue(), "")
-        return json.loads(out.getvalue())
-
+class PublicAndBrandTests(SystemsCliCase):
     def test_public_forms_separate_error_navigation_from_font_conditions(self):
         row, = self.records("show", "GOV.UK Design System")
         self.assertEqual(row["id"], GOV)

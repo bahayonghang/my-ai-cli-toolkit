@@ -1,31 +1,13 @@
 """Platform decisions from ticket #208, via the offline design_catalog CLI."""
 
-from contextlib import redirect_stderr, redirect_stdout
-import io
-import json
-from pathlib import Path
 import subprocess
 import sys
 import unittest
 
-
-SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
-sys.path.insert(0, str(SCRIPTS))
-import design_catalog  # noqa: E402
+from _systems_cli import SCRIPTS, SystemsCliCase
 
 
-class PlatformReferenceTests(unittest.TestCase):
-    def records(self, *args, code=0):
-        out, err = io.StringIO(), io.StringIO()
-        with redirect_stdout(out), redirect_stderr(err):
-            actual = design_catalog.main(["systems", *args, "--format", "json"])
-        self.assertEqual(actual, code, (args, err.getvalue()))
-        if code:
-            self.assertEqual(out.getvalue(), "")
-            self.assertTrue(err.getvalue())
-            return
-        return json.loads(out.getvalue())
-
+class PlatformReferenceTests(SystemsCliCase):
     def check_reference(self, key, owner, name, official, aliases, url, link, maintenance):
         row, = self.records("show", f"{owner} · {name}")
         self.assertEqual((row["id"], row["owner"], row["name"], row["official"]),
@@ -61,7 +43,7 @@ class PlatformReferenceTests(unittest.TestCase):
         self.assertIn("缩小", row["retest"])
         self.assertIn("键盘", row["retest"])
         for term in ("Apple 官网", "brand:apple", "highlights"):
-            self.records("search", term, code=1)
+            self.records("search", term, codes=(1,))
 
     def test_m3_typography_is_versioned_and_platform_dependent(self):
         key = "system:google-material-design-3"
@@ -77,7 +59,7 @@ class PlatformReferenceTests(unittest.TestCase):
         self.assertIn("通用 Material", row["counterexample"])
         self.assertIn("缩放", row["retest"])
         for term in ("Material", "style:material", "M30", "Material Design 2"):
-            self.records("search", term, code=1)
+            self.records("search", term, codes=(1,))
 
     def test_fluent_tree_navigation_does_not_choose_a_windows_backdrop(self):
         key = "system:microsoft-fluent-2"
@@ -94,7 +76,7 @@ class PlatformReferenceTests(unittest.TestCase):
         self.assertIn("不透明", row["keep"])
         self.assertIn("键盘", row["retest"])
         for term in ("Mica", "Fluent 1", "Microsoft · HIG"):
-            self.records("search", term, code=1)
+            self.records("search", term, codes=(1,))
 
     def test_foldable_editing_checks_input_focus_and_continuity(self):
         key = "system:samsung-one-ui"
@@ -110,7 +92,7 @@ class PlatformReferenceTests(unittest.TestCase):
         self.assertIn("放大", row["counterexample"])
         for phrase in ("输入", "焦点", "光标"):
             self.assertIn(phrase, row["retest"])
-        self.records("search", "Someone UI", code=1)
+        self.records("search", "Someone UI", codes=(1,))
 
     def test_compare_mac_commands_and_firefox_toolbar_in_the_installed_cli(self):
         run = subprocess.run(
@@ -142,7 +124,7 @@ class PlatformReferenceTests(unittest.TestCase):
         self.assertIn("网页正文", row["avoid"])
         self.assertIn("键盘", row["retest"])
         self.assertIn("焦点", row["retest"])
-        self.records("search", "acorns", code=1)
+        self.records("search", "acorns", codes=(1,))
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@ import sys
 import tempfile
 from zipfile import ZipFile
 
+from browser_replay import ReplayFailed, UnsupportedReplay, browser_replay, log
 from test_systems import OFFLINE
 from test_systems_217 import EXPECTED, SKILL, verify
 
@@ -21,7 +22,7 @@ HITS = {"Geist": 7, "Carbon": 2, "Spectrum": 1, "Base": 15, "Garden": 1, "Evo": 
 JSON = ("--format", "json")
 
 
-def install(root, ref):
+def install(root, ref, *, report=print):
     """Install only the tracked package, never repository docs or local links."""
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=SKILL.parents[2])
@@ -33,7 +34,7 @@ def install(root, ref):
     with ZipFile(BytesIO(git("archive", "--format=zip", package))) as archive:
         archive.extractall(skill)
     assert list(root.rglob("SKILL.md")) == [skill / "SKILL.md"]
-    print("Installed", commit, "catalog", CATALOG, flush=True)
+    report("Installed", commit, "catalog", CATALOG)
     return skill
 
 
@@ -177,14 +178,28 @@ def ambiguity(root, candidate):
     print("Ambiguity rejected with both IDs, owner-qualified result restored")
 
 
-def browser(root, skill):
+def legacy_error(stderr):
+    # The pinned package predates JSON summaries and reports Python exceptions.
+    detail = next((line for line in reversed(stderr.splitlines())
+                   if not line.startswith(" ") and "Error" in line), "Historical replay failed")
+    if detail.startswith("AssertionError"):
+        return AssertionError(detail)
+    if detail.startswith(("ImportError", "ModuleNotFoundError", "FileNotFoundError")):
+        return ImportError(detail)
+    return RuntimeError(detail)
+
+
+def browser(root, skill, options):
+    legacy = not (skill / "tests/browser_replay.py").is_file()
+    if legacy and options:
+        raise UnsupportedReplay("Historical replays lack CHROME_PATH support. Use --candidate HEAD.")
     project = existing_project(root)
     before = snapshot(project)
     _, output, _, _ = cli(skill, project, "systems", "show", "LINE", *JSON)
     line, = json.loads(output)
     assert line["id"] == "system:line-design-system"
     assert "字重" in line["limits"] and "字体回退" in line["retest"] and "原文" in line["keep"]
-    print(line["id"], line["limits"], line["keep"], line["retest"])
+    log(line["id"], line["limits"], line["keep"], line["retest"])
     index = (skill / "references/problem-index.md").read_text(encoding="utf-8")
     guide = (skill / "references/typography-system.md").read_text(encoding="utf-8")
     cases = [
@@ -200,29 +215,41 @@ def browser(root, skill):
     for anchor, demo, script in cases:
         assert f"(typography-system.md#{anchor})" in index
         assert f"(../assets/reference/{demo}/index.html)" in sections[anchor]
-        print(demo, flush=True)
+        log(demo)
         result = subprocess.run(
             [sys.executable, "-B", "-X", "utf8", str(skill / "tests" / script)],
-            cwd=project, stdout=subprocess.PIPE, encoding="utf-8", timeout=120,
+            cwd=project, capture_output=True, encoding="utf-8", timeout=120,
         )
-        print(result.stdout, flush=True)
-        result.check_returncode()
+        if result.returncode:
+            if legacy:
+                raise legacy_error(result.stderr)
+            detail = result.stderr.strip().splitlines()
+            raise ReplayFailed(result.returncode, detail[-1] if detail else demo)
+        if result.stderr:
+            log(result.stderr.rstrip())
+        lines = result.stdout.splitlines()
+        if not legacy:
+            summary = json.loads(lines.pop())
+            assert summary == {"ok": True, "demo": demo, "exit": 0}, demo
         assert before == snapshot(project), demo
         if demo == "font-loading":
-            check_transfers(result.stdout)
-    print("Project unchanged after LINE and four browser replays")
+            check_transfers(lines)
+        elif legacy:
+            log(result.stdout)
+    log("Project unchanged after LINE and four browser replays")
 
 
-def check_transfers(log):
+def check_transfers(lines):
     # Independently sum each navigation from #216 A’s browser log.
-    rows = [json.loads(s) for s in log.splitlines() if s.startswith("{")]
+    rows = [json.loads(s) for s in lines if s.startswith("{")]
     assert [r["variant"] for r in rows] == [
         "en", "en-han", "en-system", "zh", "en-reserve", "en-failed", "en-retry",
     ]
     for row in rows:
         total = sum(r["bytes"] for r in row["requests"])
         assert 0 < total <= 204800 and row["budget"] == [total, "pass"], row
-        print("A", row["variant"], total, "B pass")
+        print(json.dumps(row))
+        log("A", row["variant"], total, "B pass")
 
 
 def boundary(skill):
@@ -242,6 +269,16 @@ def main():
     parser.add_argument("mode", choices=["cli", "browser", "boundary"])
     parser.add_argument("--candidate", default=CANDIDATE)
     args = parser.parse_args()
+    if args.mode == "browser":
+        with browser_replay("installed") as options:
+            run(args, options)
+    else:
+        if not __debug__:
+            raise SystemExit("Assertions required. Run without -O.")
+        run(args)
+
+
+def run(args, options=None):
     with tempfile.TemporaryDirectory() as directory:
         parent = Path(directory).resolve()
         root = parent / "live"
@@ -253,20 +290,18 @@ def main():
             # Exact paths can appear in output. Reuse the same absolute path.
             assert root.resolve() == parent / "live"
             root.rename(parent / "previous")
-        skill = install(root, args.candidate)
+        skill = install(root, args.candidate, report=log if options is not None else print)
         before = snapshot(skill)
         if args.mode == "cli":
             compare(previous, legacy(root, skill))
             systems(root, skill)
             ambiguity(parent / "conflict", args.candidate)
         elif args.mode == "browser":
-            browser(root, skill)
+            browser(root, skill, options)
         else:
             boundary(skill)
         assert before == snapshot(skill)
 
 
 if __name__ == "__main__":
-    if not __debug__:
-        raise SystemExit("Assertions required. Run without -O.")
     main()

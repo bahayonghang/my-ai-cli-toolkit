@@ -63,13 +63,17 @@ class SystemsTests(unittest.TestCase):
         groups = self.install_sample()
         sample = self.records("show", "Garden")[0]
         sample.update(id="system:sample", owner="Example", name="Sample", official="Sample System",
-                      aliases=["Garden", "花园设计系统", CARBON], access="partial",
+                      aliases=["Garden", "花园设计系统", CARBON, "Zendesk Garden",
+                               "Zendesk · Garden", "Zendesk/Garden", "Zendesk:Garden"], access="partial",
                       limits="只有公开索引，未核实字号。")
         (groups / "999.json").write_text(json.dumps([sample]), encoding="utf-8")
         rows = self.records("search", "garden")
         self.assertEqual([row["id"] for row in rows], ["system:sample", GARDEN])
         self.assertEqual(self.records("show", "Example/Garden"), [sample])
         self.assertEqual(self.records("show", CARBON)[0]["owner"], "IBM")
+        for form in ("Zendesk Garden", "Zendesk · Garden", "Zendesk/Garden", "Zendesk:Garden"):
+            with self.subTest(form=form):
+                self.assertEqual(self.records("show", form)[0]["id"], GARDEN)
         self.assertEqual(self.records("show", "Zendesk · 花园设计系统")[0]["id"], GARDEN)
         for args in (("show", "Garden"), ("compare", "Garden", "IBM")):
             message = self.cli("systems", *args, "--format", "json", code=2)
@@ -154,6 +158,8 @@ class SystemsTests(unittest.TestCase):
             (("show", "unknown"), 1),
             (("show", " "), 2),
             (("search", "--scenario", ""), 2),
+            (("search", "--scenario", "", "--scenario", "报表"), 2),
+            (("search", "--scenario", "报表", "--scenario", "保存失败"), 2),
             (("search", "garden", "--scenario", "报表"), 2),
             (("search", "--scen", "报表"), 2),
             (("list", "--format", "csv"), 2),
@@ -183,7 +189,9 @@ class SystemsTests(unittest.TestCase):
             ({"sources": [{"url": "https://example.org"}]}, "fact"),
             *[({"sources": [{"url": url, "fact": "test"}]}, "url") for url in
               ("javascript:alert(1)", "https:///empty", "https://name@example.org",
-               "https://bad domain.example", "https://example.org:99999/", "https://example.org/%zz")],
+               "https://bad domain.example", "https://example.org:99999/", "https://example.org/%zz",
+               "https://example.org/<invalid>", "https://example.org/?q={id}",
+               "https://example.org/#a|b", 'https://example.org/a"b')],
         ]:
             with self.subTest(change=change):
                 (groups / "999.json").write_text(json.dumps([{**sample, **change}]), encoding="utf-8")
@@ -191,6 +199,30 @@ class SystemsTests(unittest.TestCase):
                 self.assertIn("999.json", message)
                 self.assertIn(field, message)
         self.assertEqual(len(json.loads(self.cli("list", "--format", "json"))), 206)
+
+    def test_bad_catalog_index_rejects_the_entire_query_with_a_diagnostic(self):
+        self.install_sample()
+        index = self.skill / "assets/catalog/index.json"
+        index.rename(index.with_suffix(".bak"))
+        for data in (None, b"{", b"[]", b"{}", b'{"entries":{}}', b'{"entries":[]}',
+                     b'{"entries":[null]}', b'{"entries":[{}]}',
+                     b'{"entries":[{"id":"brand:ibm"},{"id":[]}]}',
+                     b'{"entries":[{"id":"brand:ibm"},{"id":""}]}',
+                     b'{"entries":[{"id":"brand:ibm"},{"id":"not-an-id"}]}',
+                     b'{"entries":[{"id":"brand:ibm"},{"id":"brand:ibm"}]}'):
+            with self.subTest(index=data):
+                if data is not None:
+                    index.write_bytes(data)
+                self.assertIn("index.json", self.cli("systems", "list", code=2))
+
+    def test_two_owners_cannot_generate_the_same_qualified_name(self):
+        groups = self.install_sample()
+        sample = self.records("show", "Garden")[0]
+        # Both records generate "Zendesk Garden Demo" from different pairs.
+        row = dict(sample, id="system:other", owner="Zendesk Garden", aliases=["Demo"])
+        sample["aliases"].append("Garden Demo")
+        (groups / "207.json").write_text(json.dumps([sample, row]), encoding="utf-8")
+        self.assertIn("ambiguous qualified", self.cli("systems", "list", code=2))
 
     def test_systems_help_has_runnable_examples(self):
         help_text = self.cli("systems", "--help")

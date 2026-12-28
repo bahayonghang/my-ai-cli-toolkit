@@ -21,10 +21,10 @@ python "<skill-dir>/scripts/design_catalog.py" systems show "IBM · Carbon"
 python "<skill-dir>/scripts/design_catalog.py" systems compare Garden Carbon --format json
 ```
 
-- `list`、`search` 按 ID 升序。名称查询和场景查询二选一。身份按 NFKC、忽略大小写、折叠空白后整项比较，精确 ID 优先。主体、英文名、官方名和已登记别名均可查。重名时用 ID 或 `主体 名称`、`主体 · 名称`、`主体/别名`、`主体:别名`。名称检索返回所有匹配，`show` 和 `compare` 每项都须唯一。比较两个不同对象，保留参数顺序。
-- `--scenario` 匹配输入中出现的任一已登记任务短语，英文按单词边界。只找候选，未排序推荐强度。无结果可缩短为「报表」「保存失败」或换已登记同义词。名称和普通子串不会自动扩展成场景。
+- `list`、`search` 按 ID 升序。名称查询和场景查询二选一。身份按 NFKC、忽略大小写、折叠空白后整项比较，先查精确 ID，再查带主体的限定名称，最后查普通名称或别名。主体、英文名、官方名和已登记别名均可查。重名时用 ID 或 `主体 名称`、`主体 · 名称`、`主体/别名`、`主体:别名`。名称检索返回所有匹配，`show` 和 `compare` 每项都须唯一。比较两个不同对象，保留参数顺序。
+- `--scenario` 只传一次，匹配输入中出现的任一已登记任务短语，英文按单词边界。只找候选，未排序推荐强度。无结果可缩短为「报表」「保存失败」或换已登记同义词。名称和普通子串不会自动扩展成场景。
 - 末尾加 `--format text`（默认）或 `--format json`。文本列出身份、类别、平台、关联、日期、状态、依据、链接和限制。详情另列别名、任务和各项建议。比较按维度并列。JSON 始终为下表所列完整记录的数组，包括单项详情。无目录关联两种输出都写 `null`。
-- 退出码 0 成功，1 名称或场景无结果（包括比较中有一项找不到），2 参数无效、名称歧义、重复比较或记录错误。失败只向 stderr 给诊断，stdout 为空。命令不等待交互。
+- 退出码 0 成功，1 名称或场景无结果（包括比较中有一项找不到），2 参数无效、名称歧义、重复比较、规范记录错误或目录索引缺失或损坏。失败只向 stderr 给诊断，stdout 为空。命令不等待交互。
 
 ## 记录与维护
 
@@ -33,11 +33,11 @@ python "<skill-dir>/scripts/design_catalog.py" systems compare Garden Carbon --f
 | JSON 字段 | 含义 |
 | --- | --- |
 | `id` | 永久唯一 `system:<slug>`，小写 ASCII 字母、数字和单连字符。建议含主体，改名保留 ID 并补旧名别名 |
-| `owner`, `name`, `official`, `aliases` | 主体、采样展示英文名、官方名称、非空别名数组（含中文）。同主体限定后须唯一 |
+| `owner`, `name`, `official`, `aliases` | 主体、采样展示英文名、官方名称、非空别名数组（含中文）。四种限定写法生成的名称在各组间均须唯一 |
 | `category` | 采样分类，取平台、开发与云、大型产品、产品体验、品牌与公共服务之一 |
 | `platforms`, `tasks` | 各为非空数组。注明适用平台，收录可用于筛选的中英任务短语 |
 | `checked`, `access`, `maintenance`, `limits` | 最后有据核查日 YYYY-MM-DD，查阅范围 `public` / `partial` / `unavailable`，维护依据或未知项，缺口与限制 |
-| `sources` | 非空数组，每项含官方 HTTPS `url` 和对应 `fact`，首条为主来源。只放有据事实 |
+| `sources` | 非空数组，每项含官方 HTTPS `url` 和对应 `fact`，首条为主来源。网址中的特殊字符须按 URI 规则转义，禁用未展开的模板。只放有据事实 |
 | `use`, `avoid`, `borrow`, `keep`, `counterexample`, `retest` | Atlas 判断，依次列适用、避用、借鉴、保留、具体反例和可观察复测 |
 | `catalog` | 已有目录完整 ID 或 JSON `null` |
 

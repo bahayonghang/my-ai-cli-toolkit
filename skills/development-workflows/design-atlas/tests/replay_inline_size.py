@@ -3,7 +3,7 @@ import argparse
 import re
 from pathlib import Path
 
-from playwright.sync_api import expect, sync_playwright
+from browser_replay import UnsupportedReplay, browser_replay, log
 
 DEMO = Path(__file__).resolve().parents[1] / "assets/reference/inline-size/index.html"
 TOKEN = "x_Il1_O0_rn_m_gyp"
@@ -38,8 +38,9 @@ def replay(page, cdp, name, screenshots):
     expect(code).to_have_css("font-size", "16px")
     original = proof.inner_text()
     target = fonts(page, cdp)
-    print("Initial fonts", target)
-    assert "CascadiaMono" in target["code"][0], "Unverified target. See reports/213.md"
+    log("Initial fonts", target)
+    if "CascadiaMono" not in target["code"][0]:
+        raise UnsupportedReplay("Cascadia Mono unavailable. See reports/213.md")
     width = proof.bounding_box()["width"]
 
     def observe(step):
@@ -55,7 +56,7 @@ def replay(page, cdp, name, screenshots):
               r.left >= box.left && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom));
         }"""), name
         summary = page.locator("#measurements").inner_text()
-        print(name, step, summary.replace("\n", " / "))
+        log(name, step, summary.replace("\n", " / "))
         if screenshots:
             proof.evaluate("p => p.scrollIntoView({block: 'center'})")
             page.screenshot(path=screenshots / f"{name}-{step}.png")
@@ -91,7 +92,7 @@ def replay(page, cdp, name, screenshots):
     page.keyboard.press("Space")
     expect(page.locator("#face")).to_contain_text("回退")
     fallback = fonts(page, cdp)
-    print("Fallback", fallback)
+    log("Fallback", fallback)
     assert fallback["code"] != target["code"]
     for selector in ("#body", "#han", "#number"):
         assert fallback[selector] == target[selector]
@@ -131,28 +132,33 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--screenshots", type=Path, help="Optional directory outside the skill")
     args = parser.parse_args()
-    expect.set_options(timeout=2000)
-    with sync_playwright() as p:
-        with p.chromium.launch_persistent_context(
-            "", channel="chrome", headless=True, offline=True, viewport={"width": 1000, "height": 800},
-            permissions=CLIPBOARD,
-        ) as context:
-            print(context.browser.version)
-            settings = context.pages[0]
-            settings.goto("chrome://settings/appearance")
-            for zoom in (1, 2):
-                settings.evaluate("z => chrome.settingsPrivate.setDefaultZoom(z)", zoom)
-                for px in (1000, 320):
-                    demo = context.new_page()
-                    errors = []
-                    demo.on("pageerror", errors.append)
-                    demo.on("request", lambda r: errors.append(r.url) if not r.url.startswith("file:") else None)
-                    demo.set_viewport_size({"width": px, "height": 800})
-                    demo.goto(DEMO.as_uri())
-                    assert demo.evaluate("[innerWidth, devicePixelRatio]") == [px // zoom, zoom]
-                    cdp = context.new_cdp_session(demo)
-                    cdp.send("DOM.enable")
-                    cdp.send("CSS.enable")
-                    replay(demo, cdp, f"{px}-{zoom}x", args.screenshots)
-                    assert not errors, errors
-                    demo.close()
+    with browser_replay("inline-size", channel="chrome") as options:
+        from playwright.sync_api import expect, sync_playwright
+
+        expect.set_options(timeout=2000)
+        with sync_playwright() as p:
+            with p.chromium.launch_persistent_context(
+                "", **options, headless=True, offline=True, viewport={"width": 1000, "height": 800},
+                permissions=CLIPBOARD,
+            ) as context:
+                log(context.browser.version)
+                settings = context.pages[0]
+                settings.goto("chrome://settings/appearance")
+                if not settings.evaluate("typeof chrome.settingsPrivate?.setDefaultZoom === 'function'"):
+                    raise UnsupportedReplay("Chrome zoom settings unavailable")
+                for zoom in (1, 2):
+                    settings.evaluate("z => chrome.settingsPrivate.setDefaultZoom(z)", zoom)
+                    for px in (1000, 320):
+                        demo = context.new_page()
+                        errors = []
+                        demo.on("pageerror", errors.append)
+                        demo.on("request", lambda r: errors.append(r.url) if not r.url.startswith("file:") else None)
+                        demo.set_viewport_size({"width": px, "height": 800})
+                        demo.goto(DEMO.as_uri())
+                        assert demo.evaluate("[innerWidth, devicePixelRatio]") == [px // zoom, zoom]
+                        cdp = context.new_cdp_session(demo)
+                        cdp.send("DOM.enable")
+                        cdp.send("CSS.enable")
+                        replay(demo, cdp, f"{px}-{zoom}x", args.screenshots)
+                        assert not errors, errors
+                        demo.close()

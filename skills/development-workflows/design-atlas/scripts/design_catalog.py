@@ -122,6 +122,21 @@ def load_index() -> dict:
     return json.loads((CATALOG / "index.json").read_text(encoding="utf-8"))
 
 
+def system_catalog_ids() -> set[str]:
+    index = load_index()
+    entries = index.get("entries") if isinstance(index, dict) else None
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("expected non-empty entries")
+    ids = set()
+    for entry in entries:
+        key = entry.get("id") if isinstance(entry, dict) else None
+        if (not isinstance(key, str) or not re.fullmatch(r"[a-z]+:[a-z0-9][a-z0-9.-]*", key)
+                or key.split(":", 1)[0] not in KINDS or key in ids):
+            raise ValueError("invalid or duplicate entry ID")
+        ids.add(key)
+    return ids
+
+
 def enrich(index: dict) -> list[dict]:
     categories = {c["id"]: c for c in index["categories"]}
     items = []
@@ -2389,7 +2404,7 @@ Exit 0 for success, 1 for no match, 2 for invalid or ambiguous input.""",
     show = actions.add_parser("show", help="read a uniquely named reference")
     query = search.add_mutually_exclusive_group(required=True)
     query.add_argument("name", nargs="?")
-    query.add_argument("--scenario", help="find task phrases in a Chinese or English prompt")
+    query.add_argument("--scenario", action="append", help="find task phrases in a Chinese or English prompt")
     show.add_argument("name")
     compare = actions.add_parser("compare", help="compare two distinct references in argument order")
     compare.add_argument("names", nargs=2, metavar="NAME")
@@ -2515,7 +2530,12 @@ Exit 0 for success, 1 for no match, 2 for invalid or ambiguous input.""",
     if args.command == "systems":
         import system_references
 
-        return system_references.run(args, {entry["id"] for entry in load_index()["entries"]})
+        try:
+            catalog = system_catalog_ids()
+        except (OSError, ValueError) as exc:
+            print(f"systems: assets/catalog/index.json: {exc}", file=sys.stderr)
+            return 2
+        return system_references.run(args, catalog)
     if args.command == "validate":
         return run_validate(args)
     if args.command == "init":

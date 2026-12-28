@@ -24,7 +24,8 @@ def nonempty(value):
 
 
 def valid_source_url(url):
-    if not nonempty(url) or re.search(r"[\s\\]|%(?![0-9a-fA-F]{2})", url):
+    # urlsplit accepts raw markup and unexpanded URL templates.
+    if not nonempty(url) or re.search(r"[^a-zA-Z0-9._~:/?#@!$&'()*+,;=%-]|%(?![0-9a-fA-F]{2})", url):
         return False
     try:
         parsed = urlsplit(url)
@@ -79,6 +80,12 @@ def identity_key(value):
     return re.sub(r"\s*([·:/])\s*", r"\1", normalize(value))
 
 
+def qualified_names(row):
+    for name in names(row):
+        for separator in (" ", " · ", "/", ":"):
+            yield row["owner"] + separator + name
+
+
 def load_records(catalog):
     records = {}
     qualified = {}
@@ -92,10 +99,9 @@ def load_records(catalog):
                 key = row["id"]
                 if key in records:
                     raise ValueError(f"duplicate id {key}")
-                for name in names(row):
-                    pair = identity_key(row["owner"]), identity_key(name)
-                    if qualified.setdefault(pair, key) != key:
-                        raise ValueError(f"ambiguous qualified name {row['owner']} · {name}")
+                for name in qualified_names(row):
+                    if qualified.setdefault(identity_key(name), key) != key:
+                        raise ValueError(f"ambiguous qualified name {name}")
                 records[key] = row
         except (OSError, ValueError) as exc:
             raise ValueError(f"{path.name}: {exc}") from None
@@ -104,19 +110,13 @@ def load_records(catalog):
     return [records[key] for key in sorted(records)]
 
 
-def identities(row):
-    owner = row["owner"]
-    yield identity_key(owner)
-    for name in names(row):
-        yield identity_key(name)
-        for separator in (" ", " · ", "/", ":"):
-            yield identity_key(owner + separator + name)
-
-
 def matches(records, name):
     key = identity_key(name)
     exact = [row for row in records if key == row["id"]]
-    return exact or [row for row in records if key in identities(row)]
+    if exact:
+        return exact
+    qualified = [row for row in records if key in map(identity_key, qualified_names(row))]
+    return qualified or [row for row in records if key in map(identity_key, (row["owner"], *names(row)))]
 
 
 def scenario_match(task, prompt):
@@ -155,12 +155,14 @@ def select(records, args):
     if args.action == "list":
         return records
     if args.action == "search" and args.scenario is not None:
-        prompt = normalize(args.scenario)
+        if len(args.scenario) != 1:
+            raise ValueError("provide --scenario only once")
+        prompt = normalize(args.scenario[0])
         if not prompt:
             raise ValueError("provide a non-empty scenario")
         found = [row for row in records if any(scenario_match(t, prompt) for t in row["tasks"])]
         if not found:
-            raise LookupError(f"no systems match scenario {args.scenario!r}")
+            raise LookupError(f"no systems match scenario {args.scenario[0]!r}")
         return found
 
     names = args.names if args.action == "compare" else [args.name]

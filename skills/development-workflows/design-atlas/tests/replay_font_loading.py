@@ -6,8 +6,7 @@ import re
 import sys
 from urllib.parse import urlsplit
 
-from playwright.sync_api import sync_playwright, expect
-from font_fixture import DEMO, document, serve
+from browser_replay import browser_replay, log
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -59,7 +58,7 @@ def offline(browser):
     assert action.bounding_box()["y"] > top
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert all(url.startswith("file:") for url in urls)
-    print("Offline keyboard, failure, reset and narrow viewport passed")
+    log("Offline keyboard, failure, reset and narrow viewport passed")
     page.close()
 
 
@@ -200,11 +199,13 @@ def cold_loads(browser):
 
 
 if __name__ == "__main__":
-    if not __debug__:
-        raise SystemExit("Run without -O to enable regression assertions")
-    with sync_playwright() as playwright:
-        chromium = playwright.chromium.launch()
-        print("Chromium", chromium.version)
-        offline(chromium)
-        cold_loads(chromium)
-        chromium.close()
+    with browser_replay("font-loading") as options:
+        from playwright.sync_api import expect, sync_playwright
+        from font_fixture import DEMO, document, serve
+
+        with sync_playwright() as playwright:
+            chromium = playwright.chromium.launch(**options)
+            log("Chromium", chromium.version)
+            offline(chromium)
+            cold_loads(chromium)
+            chromium.close()

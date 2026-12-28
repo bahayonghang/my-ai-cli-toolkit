@@ -2,8 +2,10 @@
 import base64
 import os
 from pathlib import Path
+import sys
 
-from playwright.sync_api import expect, sync_playwright
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from browser_replay import UnsupportedReplay, browser_replay, log
 
 
 DEMO = Path(__file__).resolve().parents[2] / "assets/reference/dense-hierarchy/index.html"
@@ -156,7 +158,7 @@ def check_reading(page):
         if previous:
             assert all(a < b for a, b in zip(data["lines"], previous))
         previous = data["lines"]
-        print(width, previous)
+        log(width, previous)
     page.keyboard.press("Tab")
     page.keyboard.press("Space")
     assert reading_snapshot(page) == dict(data, leading=28)
@@ -192,7 +194,7 @@ def check_reflow(page, name, override=False):
     expect(page.get_by_role("radio", name="宽")).to_be_checked()
     wide = reading_snapshot(page)
     assert wide["width"] > narrow["width"] and initial["text"] == wide["text"]
-    print(name, wide["width"], wide["leading"], wide["gap"], wide["lines"])
+    log(name, wide["width"], wide["leading"], wide["gap"], wide["lines"])
     for _ in range(2):
         page.keyboard.press("Tab")
         page.keyboard.press("Space")
@@ -219,38 +221,43 @@ def print_fonts(context, page):
     for selector in ("h3 label", "#urgent", '[role="log"]', "article p", "article p[lang=en]"):
         node = cdp.send("DOM.querySelector", {"nodeId": root, "selector": selector})
         faces = cdp.send("CSS.getPlatformFontsForNode", node)["fonts"]
-        print(selector, [f["postScriptName"] for f in faces if f["glyphCount"]])
+        log(selector, [f["postScriptName"] for f in faces if f["glyphCount"]])
     cdp.detach()
 
 
 if __name__ == "__main__":
-    with sync_playwright() as p:
-        with p.chromium.launch_persistent_context(
-            "", channel="chrome", headless=True, offline=True,
-            viewport={"width": 1000, "height": 800},
-        ) as context:
-            page = context.new_page()
-            errors = []
-            page.on("pageerror", lambda error: errors.append(str(error)))
-            page.on("requestfailed", lambda request: errors.append(request.failure))
-            page.goto(DEMO.as_uri())
-            assert page.evaluate("[innerWidth, devicePixelRatio]") == [1000, 1]
-            print(context.browser.version)
-            print_fonts(context, page)
-            check_settings(page)
-            check_reading(page)
-            page.set_viewport_size({"width": 320, "height": 800})
-            check_reflow(page, "320")
-            check_reflow(page, "320-spaced", override=True)
-            page.set_viewport_size({"width": 1000, "height": 800})
-            # Restrict browser settings to this disposable profile.
-            prefs = context.new_page()
-            prefs.goto("chrome://settings/appearance")
-            prefs.evaluate("chrome.settingsPrivate.setDefaultZoom(2)")
-            page.bring_to_front()
-            page.reload()
-            assert page.evaluate("[innerWidth, devicePixelRatio]") == [500, 2]
-            page.keyboard.press("Tab")
-            check_reflow(page, "200-percent")
-            check_reflow(page, "200-percent-spaced", override=True)
-            assert not errors, errors
+    with browser_replay("dense-hierarchy", channel="chrome") as options:
+        from playwright.sync_api import expect, sync_playwright
+
+        with sync_playwright() as p:
+            with p.chromium.launch_persistent_context(
+                "", **options, headless=True, offline=True,
+                viewport={"width": 1000, "height": 800},
+            ) as context:
+                page = context.new_page()
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                page.on("requestfailed", lambda request: errors.append(request.failure))
+                page.goto(DEMO.as_uri())
+                assert page.evaluate("[innerWidth, devicePixelRatio]") == [1000, 1]
+                log(context.browser.version)
+                print_fonts(context, page)
+                check_settings(page)
+                check_reading(page)
+                page.set_viewport_size({"width": 320, "height": 800})
+                check_reflow(page, "320")
+                check_reflow(page, "320-spaced", override=True)
+                page.set_viewport_size({"width": 1000, "height": 800})
+                # Restrict browser settings to this disposable profile.
+                prefs = context.new_page()
+                prefs.goto("chrome://settings/appearance")
+                if not prefs.evaluate("typeof chrome.settingsPrivate?.setDefaultZoom === 'function'"):
+                    raise UnsupportedReplay("Chrome zoom settings unavailable")
+                prefs.evaluate("chrome.settingsPrivate.setDefaultZoom(2)")
+                page.bring_to_front()
+                page.reload()
+                assert page.evaluate("[innerWidth, devicePixelRatio]") == [500, 2]
+                page.keyboard.press("Tab")
+                check_reflow(page, "200-percent")
+                check_reflow(page, "200-percent-spaced", override=True)
+                assert not errors, errors

@@ -1,33 +1,12 @@
 """Development and cloud references, using the independent checklist from #209."""
 
-from contextlib import redirect_stderr, redirect_stdout
-from io import StringIO
-import json
-from pathlib import Path
 import subprocess
 import sys
-import unittest
+
+from _systems_cli import SCRIPTS, SystemsCliCase
 
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
-sys.path.insert(0, str(SCRIPTS))
-import design_catalog  # noqa: E402
-
-
-class DevelopmentCloudTests(unittest.TestCase):
-    def cli(self, *args, code=0):
-        out, err = StringIO(), StringIO()
-        with redirect_stdout(out), redirect_stderr(err):
-            actual = design_catalog.main(["systems", *args])
-        self.assertEqual(actual, code, (args, err.getvalue()))
-        if code:
-            self.assertEqual(out.getvalue(), "")
-            self.assertTrue(err.getvalue().strip())
-        return out.getvalue()
-
-    def records(self, *args):
-        return json.loads(self.cli(*args, "--format", "json"))
-
+class DevelopmentCloudTests(SystemsCliCase):
     def test_existing_leafygreen_form_and_new_mongodb_feature_have_different_guidance(self):
         key = "system:mongodb-leafygreen"
         existing = self.records("search", "--scenario", "维护已有 LeafyGreen 表单")
@@ -46,8 +25,8 @@ class DevelopmentCloudTests(unittest.TestCase):
             self.assertIn(term, result.stdout)
         self.assertIn("Via", row["avoid"])
         self.assertIn("复核", row["avoid"])
-        self.cli("search", "Via", code=1)
-        self.cli("show", "MongoDB · Via", code=1)
+        self.cli("search", "Via", codes=(1,))
+        self.cli("show", "MongoDB · Via", codes=(1,))
 
     def compare_for_task(self, left, right, task, expectations):
         args = ("compare", left, right)
@@ -70,8 +49,8 @@ class DevelopmentCloudTests(unittest.TestCase):
         self.assertIn("Brand UI", primer["avoid"])
         self.assertIn("Figma", pajamas["limits"])
         self.assertIn("组件", pajamas["borrow"])
-        self.cli("show", "Primer Brand UI", code=1)
-        self.cli("show", "GitLab · Primer", code=1)
+        self.cli("show", "Primer Brand UI", codes=(1,))
+        self.cli("show", "GitLab · Primer", codes=(1,))
 
     def test_cloud_dashboard_compares_focus_with_repeatable_panel_interactions(self):
         helios, saga = self.compare_for_task(
@@ -81,7 +60,7 @@ class DevelopmentCloudTests(unittest.TestCase):
         self.assertIn("Carbon", helios["avoid"])
         self.assertIn("插件", saga["sources"][0]["fact"])
         self.assertIn("组件", saga["borrow"])
-        self.cli("show", "IBM · Helios", code=1)
+        self.cli("show", "IBM · Helios", codes=(1,))
 
     def test_geist_typeface_is_separate_from_the_system_of_type_roles(self):
         geist, = self.records("show", "Vercel · Geist")
@@ -93,7 +72,7 @@ class DevelopmentCloudTests(unittest.TestCase):
         self.assertIn("字体", geist["keep"])
         self.assertIn("字体", geist["counterexample"])
         for name in ("Geist Sans", "Geist Mono", "Geist 字体", "brand:vercel"):
-            self.cli("search", name, code=1)
+            self.cli("search", name, codes=(1,))
 
     def test_radix_themes_does_not_certify_the_modal_keyboard_behavior(self):
         themes, = self.records("show", "Radix Themes")
@@ -102,7 +81,7 @@ class DevelopmentCloudTests(unittest.TestCase):
         for interaction in ("Tab", "Esc", "触发"):
             self.assertIn(interaction, themes["retest"])
         for name in ("Radix Primitives", "Radix Colors", "Primitives", "Themes"):
-            self.cli("search", name, code=1)
+            self.cli("search", name, codes=(1,))
 
     def test_development_and_cloud_checklist(self):
         listed = {item["id"]: item for item in self.records("list")
@@ -159,4 +138,4 @@ class DevelopmentCloudTests(unittest.TestCase):
         focus = {source["url"]: source["fact"] for source in helios["sources"]}
         self.assertIn("内侧", focus["https://helios.hashicorp.design/foundations/focus-ring"])
         for name in ("Carbon", "Saga", "Grafana Labs Design System"):
-            self.cli("search", "HashiCorp · " + name, code=1)
+            self.cli("search", "HashiCorp · " + name, codes=(1,))
