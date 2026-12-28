@@ -56,7 +56,7 @@ Take **one** path. Read its guide. For runnable Web UI, measure at 1280 × 800, 
 4. For new selections run `apply`, then read back the project’s `DESIGN.md` from disk. For dials pass the request, specify only a named palette, report the printed palette and never edit HEX. For bespoke scaffolding use `init --mode scratch|adapt|capture` with optional 1+5 Companion Modules. No `reproduce` or 3D modules.
 5. **Spec-First**. Add missing behavior to the working contract or mounted module before code. Run `validate --root "<project-root>"` after edits and `--check-drift` after token sync. Resolve `omitted` and use `--strict` before promotion (`seed -> draft -> verified`). Keep existing components, one token layer and all states. Follow `references/implementation.md` and the applicable platform.
 6. For desktop glass follow the [material decision](references/desktop-materials.md#material-decision) and its read-only `scripts/materials.py` resolver. Honor the existing contract. Ordinary desktop glass defaults to a system backdrop when supported. Keep synthesized glass when style:airy-glass is named or already chosen. Even in a proposal, explain how to check selected text and keyboard focus on real backgrounds. Repeat both checks on the fully opaque fallback with reduced transparency. Clear the override and restore the chosen material only if still permitted. For GPUI use native verification, Windows dual-track checks and Rust gates including two-chain contrast. For **all** Tauri apps, read `references/implementation-tauri.md` before coding (WKWebView/WebView2). Native effects are conditional. Load `references/implementation-nsh.md` for Native Shell (`nsh`) only.
-7. 归档后原位聚焦相邻行。查阅和预约按实施指南逐项汇报门禁编号、观测或不适用理由。Verify and report below.
+7. 归档后原位聚焦相邻行。
 
 ### Restyle branch
 
@@ -76,9 +76,11 @@ Use `references/anti-slop.md` §§3,6 for mechanics and judged DA1–DA15, inclu
 
 ## Verification and output
 
-For builds and edits use the four verification layers in `references/design-modules.md`. Test real desktop and narrow views or the native window, focus, contrast, states and fallback. Complete Audit checks. Act only within scope. Clear FAIL and fix or document eligible House/Reflex waivers. Report unresolved blockers without changing protected items. Never waive Floor or invent content. Use `references/review-prompt.md` for fresh review. Cite the reviewer’s verdict or gaps. Label self-review `自检，非独立复核`.
+For builds and edits use the four verification layers in `references/design-modules.md`. Test real desktop and narrow views or the native window, focus, contrast, states and fallback. Complete Audit checks. Act only within scope. Clear FAIL and fix or document eligible House/Reflex waivers. Report blockers. Keep protected items intact. Never waive Floor or invent content. Use `references/review-prompt.md` for fresh review. Cite the reviewer’s verdict or gaps. Label self-review `自检，非独立复核`.
 
-Report picks, backups, token layer, changed files, runtime evidence, gate summary, waivers and gaps. For each judgement give gate ID, location, result and observation. Show before/after for fixes, Keep items and unverified states. Distinguish run, source and 未验证.
+Report picks, backups, token layer, changed files, runtime evidence, gate IDs, results by location, waivers, gaps and Keep. Show before/after for fixes. Distinguish run, source and 未验证.
+
+**Reading or booking build** → end your reply with six gate IDs (`references/implementation.md` §7). Give observations or N/A reasons.
 
 ## References
 

@@ -8,7 +8,7 @@ Check what the requested control must let the user do before choosing its form.
 
 - For a **selector**, let users choose the named object directly by keyboard. Show its distinguishing fields alongside it. A derived readout alone cannot replace a choice.
 - For **archive from detail**, specify both outcomes before code. On ordinary return, keep the record visibly selected after focus moves. After removal, preserve the project's selection policy in the contract, including any requirement to clear selection. Announce why the item disappeared. Focus the next surviving filtered row in place or the preceding one if last. Keep focus fully visible. An empty list needs a recovery target. Offer Undo only with real restoration support and never move focus to it automatically. Test both paths from a scrolled row even when a summary opens the same detail. Record the focused ID before pressing Tab.
-- For a **reading or booking page**, include a brief gate check in the final reply. Give the initial bounds before interaction (44b) and the evidence for order (8), facts (46a), promotional copy (58), outcome (70) and primary action (F4). Mark inapplicable checks with reasons. Separate measured results from unverified conditions. See [Web tasks](#web-tasks).
+- For a **reading or booking page**, record initial bounds before interaction (44b). In your reply use the [six checks in §7](#7-final-report), including reasons for inapplicable gates. See [Web tasks](#web-tasks).
 
 ## Apply a seed palette to a project
 
@@ -213,4 +213,13 @@ WARN lines are worth a look but do not block. When `DESIGN.md` still has open `o
 
 ## 7. Final report
 
-Give: the entry id or original seed and role changes, Keep list, customizations made to `DESIGN.md`, files changed, token layer location, verification results with screenshot paths, the `slop_check` summary line and any waivers, the review verdict (marked `自检，非独立复核` when no subagent ran it), and open gaps.
+Report the entry ID or original seed and role changes, Keep list, edits to `DESIGN.md`, changed files, token layer location, verification results with screenshot paths, the `slop_check` summary and waivers, the review verdict (marked `自检，非独立复核` when no subagent ran it) and open gaps.
+
+For a reading or booking build, report the [task checks](#task-checks) in the user's language. Finish with one short line per ID below. Fill each line with an observed result, “N/A” plus a reason, or “unverified” plus the missing check. A generic pass omits the evidence.
+
+- **8** — first decision and cost of changing the order
+- **44b** — initial viewport, scroll position and full control bounds before activation
+- **46a** — source of the displayed facts
+- **58** — effect of promotional copy
+- **70** — feedback after acting and limits on completion
+- **F4** — filled primary controls in the same state

@@ -25,6 +25,15 @@ class BinderyTests(unittest.TestCase):
         guide = (ROOT / "references/implementation.md").read_text(encoding="utf-8")
         self.assertIn("\n### Web tasks\n", guide.split("## 5.")[0])
 
+    def test_booking_reply_has_a_place_for_observations_and_exclusions(self):
+        entry = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        output = entry.partition("## Verification and output")[2].split("## References")[0]
+        self.assertRegex(output, r"(?i)booking.*reply.*gate")
+        guide = (ROOT / "references/implementation.md").read_text(encoding="utf-8")
+        report = guide.partition("## 7. Final report")[2]
+        self.assertIn("#task-checks", report)
+        self.assertIn("N/A", report)
+
     def test_booking_preflight_covers_an_absent_price_before_layout(self):
         route = (ROOT / "references/routing.md").read_text(encoding="utf-8")
         preflight = route.split("**Choose the order.**", 1)[0]
