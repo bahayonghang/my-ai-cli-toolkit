@@ -1,0 +1,53 @@
+"""Pair the real task inputs without embedding the evaluator's answer."""
+import json
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def read(path):
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+class PairedInputs(unittest.TestCase):
+    def test_natural_discovery_is_separate_from_trigger_and_output_cases(self):
+        tasks = read("tests/fixtures/paired-227.json")["discovery"]
+        self.assertEqual([task["prompt"] for task in tasks], [
+            "这个后台首页看着太 AI 了，先告诉我哪一处最值得改，别动文件。",
+            "这张页面有股模板味，为什么？",
+            "给装帧工作室做个可以查技法的小站。",
+        ])
+        cases = read("evals/evals.json")["evals"]
+        for task in tasks:
+            self.assertEqual(set(task), {"prompt", "files"})
+            for relative in task["files"]:
+                source = (ROOT / relative).resolve()
+                self.assertTrue(source.is_relative_to(ROOT / "tests/fixtures/task-aware"))
+                self.assertTrue(source.is_file(), relative)
+            for path in ("SKILL.md", "agents/interface.yaml", "evals/trigger_cases.json", "evals/evals.json"):
+                self.assertNotIn(task["prompt"], (ROOT / path).read_text(encoding="utf-8"))
+        self.assertEqual(tasks[0]["files"], tasks[1]["files"])
+        self.assertEqual({Path(p).name for p in tasks[0]["files"]},
+                         {"cards.html", "directory.js", "directory.css", "DESIGN.md"})
+        lookup, = [c for c in cases if c["expected_output"].startswith("[#220:lookup]")]
+        self.assertEqual(tasks[2]["files"], lookup["files"])
+        self.assertFalse(any(p.endswith(".html") for p in tasks[2]["files"]))
+
+    def test_pairing_uses_frozen_inputs_and_excludes_the_reference_outputs(self):
+        tasks = read("tests/fixtures/paired-227.json")
+        cases = {row["id"]: row for row in read("evals/evals.json")["evals"]}
+        for ticket, ids in tasks["tickets"].items():
+            for i in ids:
+                row = cases[i]
+                self.assertTrue(row["expected_output"].startswith(f"[#{ticket}:"), i)
+                self.assertTrue(row["assertions"])
+                for relative in row["files"]:
+                    file = ROOT / relative
+                    self.assertTrue(file.is_file(), relative)
+                    self.assertTrue(file.resolve().is_relative_to(ROOT / "tests/fixtures"))
+                    self.assertTrue({"example", "reference", "reports", "evals"}.isdisjoint(Path(relative).parts))
+        self.assertEqual(sorted(i for ids in tasks["tickets"].values() for i in ids),
+                         list(range(203, 238)))
+        self.assertEqual(tasks["exclude"], [14, 150, 181])
+        self.assertTrue(all(not cases[i]["files"] for i in tasks["exclude"]))

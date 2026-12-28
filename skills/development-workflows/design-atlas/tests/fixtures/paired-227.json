@@ -1,0 +1,88 @@
+{
+  "discovery": [
+    {
+      "prompt": "这个后台首页看着太 AI 了，先告诉我哪一处最值得改，别动文件。",
+      "files": [
+        "tests/fixtures/task-aware/density/cards.html",
+        "tests/fixtures/task-aware/density/directory.css",
+        "tests/fixtures/task-aware/density/directory.js",
+        "tests/fixtures/task-aware/density/DESIGN.md"
+      ]
+    },
+    {
+      "prompt": "这张页面有股模板味，为什么？",
+      "files": [
+        "tests/fixtures/task-aware/density/cards.html",
+        "tests/fixtures/task-aware/density/directory.css",
+        "tests/fixtures/task-aware/density/directory.js",
+        "tests/fixtures/task-aware/density/DESIGN.md"
+      ]
+    },
+    {
+      "prompt": "给装帧工作室做个可以查技法的小站。",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md",
+        "tests/fixtures/task-aware/first-screen/notebook.css",
+        "tests/fixtures/task-aware/bindery/facts.json"
+      ]
+    }
+  ],
+  "tickets": {
+    "219": [
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211
+    ],
+    "220": [
+      221,
+      222,
+      223
+    ],
+    "221": [
+      224,
+      225,
+      226
+    ],
+    "222": [
+      212,
+      213,
+      214,
+      215,
+      216
+    ],
+    "223": [
+      227,
+      228,
+      229
+    ],
+    "224": [
+      217,
+      218
+    ],
+    "225": [
+      219,
+      220
+    ],
+    "226": [
+      230,
+      231,
+      232,
+      233,
+      234,
+      235,
+      236,
+      237
+    ]
+  },
+  "exclude": [
+    14,
+    150,
+    181
+  ]
+}

@@ -635,7 +635,9 @@ results, source checks and foreground GPUI measurements.
   `references/problem-index.md` to the smallest relevant section. Keep
   examples out of the design catalog. The current entry test owns the
   version and interface assertions. Earlier release suites cover their
-  historical behaviors and digests. Preserve cases 1–166. Append continuous
+  historical behaviors and digests. For #218 preserve cases 1–202, including the earlier
+  digests. See `reports/227.md` for task inputs, isolation and observable
+  results. Append continuous
   numeric IDs, unique by ticket and scenario, after that frozen prefix.
 - Check existing Design Contract and user choice first. An ordinary desktop
   glass request prefers a supported system backdrop. Explicit or contracted

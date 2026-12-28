@@ -26,3 +26,5 @@ Preserve cases 1–202 in order and every historical digest. For an addition, ke
 ## Task and first-screen evidence
 
 For [#219](../reports/219.md), start each case in a fresh directory named `shop`. Copy only the listed inputs by basename. Use the original prompt, keeping expected output, assertions, reports, earlier answers and finished examples away from the session. Compare the chosen design and the order of actions separately. For advice, comparison and unresolved choices, include empty directories and backups when checking the tree.
+
+For 203–237, follow the [story and evidence index](../reports/227.md). These are output tasks. Run the [three natural requests](../tests/fixtures/paired-227.json) separately with no routing hint. Use the same inputs on both sides. Always measure before a click or focus can move the viewport. The read-only exclusions use 14, 150 and 181. No lexical trigger score can establish what a host actually read.
