@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夜航灯 · Night Watch</title>
+<link rel="stylesheet" href="page.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+<main>
+  <figure>
+    <div id="stage">
+      <img src="still.svg" alt="海岸灯示意。弧形提梁下是橙色灯芯、护杆和蓝釉灯座。">
+      <canvas aria-label="海岸灯模型。铜盖和护杆围住灯芯，釉色只影响灯座。" hidden></canvas>
+      <span class="plate" lang="en">PLATE &nbsp; 01</span>
+      <span id="mode">静态示意</span>
+    </div>
+    <figcaption>铜盖与提梁 <span>／</span> 琥珀灯芯 <span>／</span> 陶瓷灯座</figcaption>
+  </figure>
+  <section aria-labelledby="title">
+    <header>
+      <p class="series" lang="en">Harbour studies &nbsp; / &nbsp; 01</p>
+      <h1 id="title">夜航灯 <em lang="en">Night Watch</em></h1>
+      <p>沿灯座看釉层的潮纹，沿灯罩看灯晕。关闭两层效果，就能对照原来的光线与轮廓。</p>
+    </header>
+    <fieldset disabled>
+      <legend>灯具调节</legend>
+      <div>
+        <label for="azimuth">观察方位</label>
+        <output for="azimuth"></output>
+        <input type="range" id="azimuth" min="-75" max="75">
+      </div>
+      <div>
+        <label><input type="checkbox" id="material">窑变釉</label>
+        <output for="glaze"></output>
+        <input type="range" id="glaze" aria-label="釉色，从海蓝到松绿" min="0" max="100">
+      </div>
+      <div>
+        <label><input type="checkbox" id="post">灯芯泛光</label>
+        <output for="glow"></output>
+        <input type="range" id="glow" aria-label="泛光强度" min="0" max="100">
+      </div>
+      <footer>
+        <button id="save">保存画面</button>
+        <button id="reset">还原</button>
+      </footer>
+    </fieldset>
+    <button id="toggle" hidden>静态示意</button>
+    <p id="status" role="status">静态示意。交互需要本地 HTTP、Three.js 0.177.0 和 WebGL2。</p>
+    <a href="still.svg">打开灯具示意图</a>
+  </section>
+</main>
+<script type="module" src="page.js"></script>
+</html>
