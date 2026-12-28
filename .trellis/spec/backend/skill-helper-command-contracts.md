@@ -705,6 +705,39 @@ backup_existing(root)         # only after every check passed
 > trailing semicolon. Strip comments before reading, or
 > `/* --brand: #f00 */` is read as a token.
 
+## Scenario: design-atlas visual references and standalone starters
+
+[#229](../../../skills/development-workflows/design-atlas/reports/229.md) and
+[#230](../../../skills/development-workflows/design-atlas/reports/230.md) share one offline
+command group. Substitute the loaded skill directory for `<skill-dir>`.
+
+```text
+python "<skill-dir>/scripts/design_catalog.py" effects list [--format text|json]
+python "<skill-dir>/scripts/design_catalog.py" effects search <term> [--format text|json]
+python "<skill-dir>/scripts/design_catalog.py" effects show <id-or-name> [--format text|json]
+python "<skill-dir>/scripts/design_catalog.py" effects scaffold <id> --out <new-directory>
+```
+
+- Lookup preserves publication order and keeps the host tree unchanged. JSON has
+  `items` and `message`. Exact IDs take precedence over aliases. Ambiguous
+  `show icons` exits 1. For a symptom such as `偏色`, use `search` to compare
+  material and postprocessing. Design languages, `scene:bi`, system references
+  and Companion Modules retain separate namespaces.
+- `starter_available` requires a valid local per-ID manifest and its files.
+  Scaffolding takes the exact ID and a new directory under an existing parent.
+  Validate the complete bundle, shared assets and destination before writing.
+  Reject traversal, redirected paths and case collisions. Preserve conflicting
+  targets and clean up a partial write. No downloads, installation, template
+  execution, theme selection or host contract change.
+- Success exits 0. No match, ambiguity or unavailable starter exits 1. Invalid
+  usage, unsafe path or write failure exits 2. Target conflict exits 3.
+  The receipt identifies editable source, preview, required runtime, libraries,
+  fallback and next step. Rendering and delivery require separate checks.
+- [Regression](../../../skills/development-workflows/design-atlas/tests/test_delivery_246.py)
+  checks all 16 published IDs and cross-command failures. See the
+  [delivery index](../../../skills/development-workflows/design-atlas/reports/246.md)
+  for per-ID runtime evidence and missing coverage.
+
 ## Scenario: design-atlas Design Contract CLI (init, validate, slop_check NOTE)
 
 Source: `design-atlas` 0.13.0 (`#127`–`#131`), extended in 0.14.0 (`#135`–`#138`), 0.16.0 (`#144`–`#147`, ADR-0006), 0.17.0 (`#154`–`#157`, ADR-0008), 0.18.0 (`#166`–`#170`, ADR-0010), 0.20.0 (`#171`–`#175`, ADR-0012), and 0.21.0 (`#176`–`#181`, ADR-0013). Pure-stdlib contract engine in

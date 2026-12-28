@@ -60,6 +60,7 @@ For [Design Atlas](skills/development-workflows/design-atlas/README.md), run `py
 
 Use `systems compare Garden Carbon` to compare two of the [30 offline design system references](skills/development-workflows/design-atlas/references/systems.md). This keeps the 206 visible catalog entries and your project unchanged. The [installation checks](skills/development-workflows/design-atlas/reports/217.md) include four interactive examples covering glyph size, Chinese line breaks, dense layouts and font loading.
 
+Search [16 visual techniques](skills/development-workflows/design-atlas/references/effects.md) offline with `effects search "scroll 3D"`. For a separate work, `effects scaffold build-threejs-scroll-worlds --out night` writes only to a new directory. See the [delivery checks](skills/development-workflows/design-atlas/reports/246.md) for local Three.js requirements, static fallbacks and authorized integration.
 
 ### Clone for local validation
 

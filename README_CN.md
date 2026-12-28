@@ -55,6 +55,7 @@ python scripts/install_projects.py --project <other-repo> --skill git-commit
 
 用 `systems compare Garden Carbon` 对照 [30 项离线设计规范](skills/development-workflows/design-atlas/references/systems.md)中的两项。查询保留原目录的 206 个可见条目和项目文件。[安装复核](skills/development-workflows/design-atlas/reports/217.md)还包括视觉字号、中文断行、密集层级和字体加载四个交互样例。
 
+用 `effects search 滚动叙事` 离线查 [16 种视觉做法](skills/development-workflows/design-atlas/references/effects.md)。独立创作时，`effects scaffold build-threejs-scroll-worlds --out night` 只写新目录。本地 Three.js 前提、静态退路和授权接入见[交付核对](skills/development-workflows/design-atlas/reports/246.md)。
 
 ### 本地校验时再克隆
 

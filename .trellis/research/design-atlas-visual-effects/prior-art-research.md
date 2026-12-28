@@ -2,13 +2,13 @@
 
 ## 当前结论
 
-2026-12-28，Grilling 已确认范围与验收方式。[#228](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/228) 及 18 张子单已创建并回读，均为开放状态。**本轮完成研究与立项，尚未实现这些能力。** 以 [2e9ae968](https://github.com/bahayonghang/my-ai-cli-toolkit/tree/2e9ae968b7aceb97d548050ca423e216f6f74d79) 的 1.0.0 为基线，Skill 子树为 `10a456df209c907a7d4cd1a8357a4ba9946bf32d`。本次不改版本，不发布产品。
+2026-12-28，Grilling 已确认 [#228](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/228) 的范围与验收方式。以 [2e9ae968](https://github.com/bahayonghang/my-ai-cli-toolkit/tree/2e9ae968b7aceb97d548050ca423e216f6f74d79) 的 1.0.0 为基线，Skill 子树为 `10a456df209c907a7d4cd1a8357a4ba9946bf32d`。首轮候选 `47768690` 已纳入 #229–#245 的实现。[交付与缺证索引](../../../skills/development-workflows/design-atlas/reports/246.md)按故事、条件和实际提交记录总验收进展。本次不改版本，不发布产品。
 
 - **按交付物分流。** 同一入口可按需直接创作独立作品（Standalone Artwork），覆盖 16 项中的图标、技术剖面、海报、生成艺术、网页动标、着色器、交互式 3D 网页和局部效果。交付编辑源、预览和对应成品。只审查宿主 UI 时守住嵌入边界，明确要求才能修改内部。通用建模、游戏、电影渲染、视频、音频和忠实复刻不纳入。
 - **设计契约与命令同时扩展。** 按 [ADR-0015](../../../docs/adr/0015-standalone-artwork-and-visual-modules.md) 规划 1+8、离线效果查询和显式起步命令。独立作品自成目录，获准加入项目才挂载。老项目无需迁移。保留现有 206 条可见设计（含历史替代项共 207）、30 项规范、既有检测与历史评测。
 - **决定是否保留效果。** 用户任务、内容和品牌可以支持有辨识度的效果。关光后任务状态仍必须清楚。25 条逐项进已有判断流程，配允许保留和应当修正的对照。可运行网页实际检查九项，桌面和窄屏默认留证，布局切换、存在风险或用户要求时增加平板。原生按真实窗口，纯审查不自动动手。
 - **图标选型。** 新选库时优先使用 [Kubai Icons](effects.md#kubai-icons)。与用户指定、已有统一图标体系或平台约束冲突时保留适合项目的方案并说明依据。库的使用授权与独立原创要求分开验证。
-- **交付证据。** 16 个入口逐项查成品。七类作品加 UI、集成和排除共十类，每类中文与英文各一题，基线和候选分别在新会话完成，合计 20 对、40 次独立会话。真实模型、实屏、机械检查和缺证单列。该方案已确认，尚未执行对照。
+- **交付证据。** 16 个入口逐项查成品。七类作品加 UI、集成和排除共十类，每类中文与英文各一题，基线和候选分别在新会话完成，合计 20 对、40 次独立会话。真实模型、实屏、机械检查和缺证单列。
 
 | 实施时要回答的问题 | 对照材料 |
 | --- | --- |
@@ -16,13 +16,13 @@
 | 25 条和 9 项该放到哪项判断，有哪些例外 | [逐条检查与实屏复测](checks.md) |
 | 旧版触发、历史用例和零扫描发现能说明什么 | [22 条自然请求与回调试验](probes.md) |
 
-## 与已交付功能的差异
+## 与立项基线的差异
 
 [#191](../design-atlas-191/prior-art-research.md) 已有局部效果和桌面材质，[#206](../design-atlas-206/prior-art-research.md) 已把规范参考与设计条目分开。[#218 的立项记录](../design-atlas-anti-slop/prior-art-research.md)保留当时快照，现状以[交付索引](../../../skills/development-workflows/design-atlas/reports/227.md)为准。三份前置 Spec 都已关闭。当前的[局部效果](../../../skills/development-workflows/design-atlas/references/craft-polish.md#local-visual-effects)已经要求静态路径、焦点预算、减动和停绘。[#201](../../../skills/development-workflows/design-atlas/reports/201.md)的边光对照能支撑一部分做法，不能证明新作品的可用性。
 
 **为何单独处理独立创作**　要求“制作一个交互式 3D 展厅”时，用户需要能运行的场景。要求“检查带展厅的产品页是否能用”时，改灯光会越界。只改入口关键词会同时破坏两条路径。先按交付物和写入范围分流，再加载所需资料。查资料、只审查、新建独立作品、集成产品分别验证其真实文件变化。
 
-**为何拓展契约**　目前[命令契约](../../spec/backend/skill-helper-command-contracts.md)会拒绝 shaders 与 scenes。现状下 validate 对模块主要查路径和存在性，CSS 漂移不能证实着色器编译成功。[#231](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/231) 负责实际新建和增量接入，[#232](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/232) 负责内容与引用。实施时同步现有规则主文档，不能先把未来能力写成已上线。
+**为何拓展契约**　基线拒绝 shaders 与 scenes。候选的[命令契约](../../spec/backend/skill-helper-command-contracts.md)保留旧流程，[#231](../../../skills/development-workflows/design-atlas/reports/231.md) 支持新建和增量接入，[#232](../../../skills/development-workflows/design-atlas/reports/232.md) 按需检查内容与引用。CSS 漂移和视觉声明检查均不能证实着色器编译或画面正确。
 
 | 责任 | 会员展览网页示例 | 检查失败时的动作 |
 | --- | --- | --- |
@@ -31,7 +31,7 @@
 | scenes | 记录展示对象、相机、章节、资源预算和可读的 DOM 路径 | 保留顺序、详情链接与返回位置，不锁滚动 |
 | 已有模块 | 图标归 icons，时序归 motion，行为归 interaction，路由与组件各自引用 | 找到一个主责位置改动，重验引用与实际交互 |
 
-已确认的接口由 [#230](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/230) 至 [#232](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/232) 实施。以下均为待交付接口。
+以下为 [#229 至 #232 的公开接口](../../../skills/development-workflows/design-atlas/references/commands.md)。
 
 | 场景 | 命令或格式 | 验收重点 |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ CLI 不联网、不代装库、不执行外部模板。独立作品可用核实�
 - **改造**　把来源中的设计判断写成独立说明，固定输入和失败恢复进入测试，通用机制才提升为共享规则。把开关、渲染失败、任务结束与读者偏好分开。后端专用处理留在按需资料。
 - **拒绝**　不导入 16 份包，不克隆品牌外壳，不把素材、音轨或外部脚本带入安装目录。不改用户全局规则，不按颜色或组件计数评分。不能以旧报告、演示录像或脚手架代替成品。
 - **新增设计**　同一来源可作为独立创作起点或页面增强，按任务决定谁能写入。用一份作品验证多项技术但保留独立开关。以取消后旧回调重启边光为反例，串联视觉决策和产品状态。此为设计优势假设。
-- **已验证的范围**　来源和提交、基线脚本表现、旧回调最小实验、GitHub 拆单及依赖可核实。尚无新版本模型、设备及用户偏好方面的优势证据。实施时同步入口、接口、文档、触发、Skill IR、安装和输出报告，按入口、行为和真实成品分别评估。
+- **立项时已验证的范围**　来源和提交、基线脚本表现、旧回调最小实验、GitHub 拆单及依赖可核实。后续的入口、行为和真实成品分开验收，不能从本机回放推断用户偏好。
 
 ## 修订依据
 

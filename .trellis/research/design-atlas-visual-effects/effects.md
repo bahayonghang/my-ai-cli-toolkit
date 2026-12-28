@@ -2,7 +2,7 @@
 
 ## 阅读范围
 
-2026-12-28 通过 Ego Browser 读取[原帖](https://x.com/ianneo_ai/status/2137406585421140017)，沿[作者回复](https://x.com/ianneo_ai/status/2137406591578304518)打开 [Topinspo Effects](https://www.topinspo.design/skills?category=Effects)。按帖中顺序匹配 16 个 GitHub 入口，9 个仓库各浅克隆一次，多入口仓库采用稀疏检出。逐一读取入口，抽查模板、脚本、许可证与引用。名称、文件 Git 对象和工作树均已核对。下面的左栏指向固定提交，右栏为 [#228](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/228) 的设计目标，尚未验收。
+2026-12-28 通过 Ego Browser 读取[原帖](https://x.com/ianneo_ai/status/2137406585421140017)，沿[作者回复](https://x.com/ianneo_ai/status/2137406591578304518)打开 [Topinspo Effects](https://www.topinspo.design/skills?category=Effects)。按帖中顺序匹配 16 个 GitHub 入口，9 个仓库各浅克隆一次，多入口仓库采用稀疏检出。逐一读取入口，抽查模板、脚本、许可证与引用。名称、文件 Git 对象和工作树均已核对。下面的左栏指向固定提交，右栏为 [#228](https://github.com/bahayonghang/my-ai-cli-toolkit/issues/228) 的设计目标。按原序查[清单、成品与实测边界](../../../skills/development-workflows/design-atlas/reports/246.md)。
 
 | 序 | 来源与主责 | 源码中值得借鉴的机制 | Atlas 的独立设计与反例 |
 | ---: | --- | --- | --- |

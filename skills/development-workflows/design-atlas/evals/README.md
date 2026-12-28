@@ -38,8 +38,10 @@ Keep original prompts and digests intact. For #229 start 238–239 from the `emb
 | 19 | Still applies to the host only. Use 238 for the read-only case and the container-edit pair to check that a shell edit leaves scene bytes intact. |
 | 20 | The blanket exclusion is historical. Use 239 for explicit browser scene edits. General modelling still routes outside. |
 | 32 | The standalone SVG exclusion is historical. Use 240 to check isolated editable delivery without a host change. |
-| 78 | Keep rejecting mixed invalid arguments, foreign paths and catalog outlines. Use 241 for advice. The five-module cap is historical once the legal scenes module ships. Test positive creation with the module CLI suite. |
+| 78 | Keep rejecting mixed invalid arguments, foreign paths and catalog outlines. Use 241 for advice. The old five-module limit is historical. Check [legal creation](../reports/231.md) and [opt-in reference validation](../reports/232.md) separately. |
 | 110 | Native translation and evidence limits still apply. Use 242 with resolved versions. No direct WebGL transplant. |
 | 196 | Offline cinematic production stays outside. Pair 243 with 244 for interactive browser delivery. |
 
 Cases 245–249 cover offline reference advice, web logo versus movie, a paper image prompt and ordinary toolbar selection. Neither an unavailable starter nor a source link counts as a rendered work. Use the separate [trigger inputs](trigger_cases.json) for lexical discovery. Do not include route expectations or the project routing example in blind sessions.
+
+For #228 use the [delivery index](../reports/246.md) to trace the 16 IDs, 25 design decisions and nine live checks. Keep those worked examples and test expectations out of model prompts. Compare the two archived packages on identical fresh projects. Record actual reads, writes and opened outputs, keeping first failures and reruns separate.

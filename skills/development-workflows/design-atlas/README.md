@@ -16,7 +16,9 @@ For product UI, start with the [problem index](references/problem-index.md). Dia
 
 从[问题索引](references/problem-index.md)进入排版诊断。用[视觉字号](reports/213.md)、[中文断行](reports/214.md)、[密集层级](reports/215.md)和[字体加载](reports/216.md)的本地样例对照最小改动。保留原文、控件和项目字体。浏览器测量与预算边界分别核对。见[隔离安装验收](reports/217.md)和[双语模型对照](reports/217-models.md)。
 
-按名称或现象查 [16 种视觉做法](references/effects.md)。例如 `effects search 偏色` 会返回材质与后处理两条线索。`effects show ai-lights` 说明边光的适用条件、反例和退路。查询与[起步可用性](reports/229.md)分开报告，查到资料不能证明成品已运行。独立创作交付单独目录，普通页面审核只看嵌入容器和周围界面。改场景内部或接入产品需要相应授权。新选图标库优先 Kubai Icons，尊重用户指定和已有统一体系。
+按名称或现象查 [16 种视觉做法](references/effects.md)。例如 `effects search 偏色` 会返回材质与后处理两条线索。`effects show ai-lights` 说明边光的适用条件、反例和退路。[交付核对](reports/246.md)按标识列出起步清单、定制成品、实际后端和证据缺口。独立创作交付单独目录，普通页面审核只看嵌入容器和周围界面。改场景内部或接入产品需要相应授权。新选图标库优先 Kubai Icons，尊重用户指定和已有统一体系。
+
+只检查产品页面时，对齐任务、状态和视口，按[同角色比较](reports/244.md)与[内容、层级和品牌判断](reports/245.md)核对 25 项。给出最影响任务的问题和应保留的部分。仅有截图时说明无法确认的交互。修复获准后，在相同条件下复测下一步和返回。
 
 参照[图标选型与创作](references/effects/icons.md)核对平台、版本及许可。用 `effects scaffold kubai-icons --out 港湾` 或 `effects scaffold icon-set-generator --out 航标` 分别生成可编辑的原创 SVG 组。打开各自的 `index.html` 核对尺寸、选中和深浅底。[实测](reports/233.md)单列官方静态包用例。
 
@@ -54,7 +56,9 @@ python scripts/install_projects.py --project <目标项目> --skill design-atlas
 npx skills add https://github.com/bahayonghang/my-ai-cli-toolkit --skill design-atlas
 ```
 
-需要 Python 3.9+；anti-slop 检查脚本需要 Node 20+（零依赖）。
+需要 Python 3.9+。anti-slop 检查脚本需要 Node 20+（零依赖）。
+
+核对安装内容时，用实际加载的目录替换 `<skill-dir>`。运行 `python "<skill-dir>/scripts/design_catalog.py" effects list --format json`，逐项查看 `starter_available`。安装器只链接技能。作品使用的浏览器能力、本地库和许可另看各清单。版本号相同的两个检出可能有不同内容，比较时记录源提交。
 
 ### 新会话怎样选择入口
 
@@ -111,6 +115,10 @@ Preserve the existing design and component system, select only applicable polish
 ## 命令
 
 已有产品接入视觉作品前，按[四种授权与撤销](references/effects/integration.md)核对写入范围。查看[夜航灯实测](reports/243.md)，复查三模块引用、无增强入口、加载失败和原生窗口边界。
+
+保留原有五个模块，另可选 `effects`、`shaders`、`scenes`。只获准补充已有契约时，按需用 `init --root "<项目>" --add-modules effects,shaders,scenes`。先检查备份和新增文件，再按[模块格式](references/design-modules.md#visual-contract-v1)填写记录。执行 `validate --root "<项目>" --check-visual-modules --strict` 核对引用和降级约定。实屏、性能和素材许可另验。
+
+调试山景与金属字见[着色器](references/effects/shaders.md)。要判断灯座偏色，先在同一机位分别关闭[材质和后处理](reports/238.md)，再检查[滚动前进与返回](reports/239.md)。这三项使用本地 three@0.177.0。缺库时保留静态图和可读章节，不自动安装。
 
 从仓库根目录可用 `python skills/development-workflows/design-atlas/scripts/design_catalog.py effects --help` 查看查询与创作示例。安装后用[实际加载路径](references/commands.md)。要在已有父目录创建独立作品，用 `effects scaffold algorithmic-art --out "作品 01"`。生成后打开 `index.html`，调节参数并导出 SVG。起步文件与成品分别验收，见[起步约定](references/effects.md#start-a-work)和[离线重放](reports/230.md)。
 
@@ -254,6 +262,8 @@ python "<skill-dir>/scripts/check_upstreams.py" --live
 - **来源致谢与证据分级**：Windows 外挂 DComp / 双栏设置页观察参考 `rustyfiles`（MIT，所有来自 patched `gpui-pre` 的运行期观察严格标 `未验证`）；跨平台实时玻璃光学参数命名参考 [tomacco/amazing-glass](https://github.com/tomacco/amazing-glass)（MIT）。Win10 实机、macOS 26 / 13–15、Tauri 与实机 HyperGlass 管线在本仓均标 `未验证`。
 
 ## 设计契约脚手架、静态校验与 1+5 模块化体系（0.13.0）
+
+以下记录 0.13.0 的历史行为。当前版本开发树的 [1+8 模块](references/design-modules.md)支持 `effects`、`shaders` 与 `scenes`。`3d`、`@scenes/*` 和 `--mode reproduce` 仍不接受。
 
 0.13.0 在保留 205 条离线目录与 `theme:*` 材质不变性的前提下，为项目级 `DESIGN.md` 补齐“创建/采集 → 静态校验与漂移检查 → Spec-First 同步 → 演进闭环”能力，并新增总纲参考 `references/design-modules.md`：
 
@@ -442,7 +452,7 @@ python "<skill-dir>/scripts/check_upstreams.py" --live
 - GPUI 实施规范采用三态证据标注（`run` / `source` / `未验证`），`run` 有两个 MIT 锚点且只对各自的引擎、构建类型与 Windows 版本成立：`devsweep#5`（GPUI `gpui` 0.2.2，`zed-industries/zed` `322cd509`，debug，2026-11-16）实跑了部分 `style:airy-glass` 与窗口材质条目；`stock gpui-pre 0.3.15`（一方 MIT 项目的 GPUI 桌面控制台，未打补丁的 `gpui-pre =0.3.15` + `gpui-kit` `v0.12.0` 线，release，Windows 11 Build 26300 @ 125% DPI，2026-12-06）实跑了系统 Mica / Fluent 中性层、R1 材质表第 1/3/6 行、暗色同步读回、免重启 `Mica -> Opaque`、新增运行时陷阱与双轨验收；该锚点没有公开链接，`Last verified` 行引用机制所在的公开源码。其余 `style:ink-paper` / `semantic-ink` GPUI 表面、`gpui-kit` 指引中未标 `run` 的条目与 Windows API 符号只做到固定源码或 Microsoft Learn 一手核验（`source`）。以下保持「未验证」：未改动宿主系统设置而未测的 9 项 OS 开关（运行中切换系统浅/深色的首帧、关闭系统透明效果、开启高对比度、Windows 11 Bloom 默认壁纸上的对比度、Windows 10 / 11 21H2 的 release 回退、en-US 原生截图、150% 缩放、Snap Layouts 弹出层本身、开启动画效果）；`stock gpui-pre 0.3.15` 结果在 upstream `322cd509` 上的复现；第三方 patched `gpui-pre` 环境的运行期观察；macOS 与 Linux 全部条目。Rust 源码没有机械门禁（`slop_check.mjs` 对纯 Rust 目录以退出码 2 结束并输出 `no scannable files`），其他原生框架没有对应规范。
 - 精修参考、4px 格式塔间距校验、0.16.0 信息层级参考与判断门禁（`DA10`/`DA11`）、0.17.0 工作台侧边栏架构参考与判断门禁（`DA12`）、0.18.0 Web 动效库选型清洗参考与判断门禁（`DA13`，手动豁免绝不覆盖 Tier 3 许可红线、`ADR-0005`、Track B 空闲帧预算或 Floor 门禁）、0.19.0 柔雾渐变色板引擎（`style:air-bloom`）、0.20.0 模数排版系统与混排防孤字参考、非阻塞排版校验、隔离 `signals` 字体生态探测及判断门禁（`DA14`，手动豁免与复核提示声明放行绝不覆盖商业字体许可/洁净室红线、Windows GPUI 双字重、`DA11` `400` 约束或 Floor 门禁）、0.21.0 NSH `v0.11.0` 适配与严格 `signals` 探测、半透明最差 Alpha WCAG 2.1 / `#RGBA`/`#RRGGBBAA` 校验、跨引擎治理与判断门禁（`DA15`，手动豁免绝不覆盖 Floor 门禁、许可/洁净室红线、`ADR-0005`、GPUI 禁局部元素模糊或 Track B 预算）、确定性包/CLI 测试及 `evals.json` schema 检查仅证明结构与命令契约，不证明生成效果更好；真实模型输出对比、人工审美/阅读体感盲测、真机 iOS 缩放实测、真浏览器 `390px` → `320px` 渲染回归、非 Web 原生柔雾渲染、NSH `v0.11.0` 八端真机表现以及 `gpui-kit v1.1.0` / `window-vibrancy v0.9.0`（含 Wayland `ext-background-effect-v1`）实机验证未运行时仍属 `missing evidence` / `未验证`。
 - `gpui v0.3.0`（`531fd5df`）与 `gpui-kit v1.0.0` 在 0.15.0、0.18.0 动效扩展及 0.20.0 跨栈字体对齐中仅完成了公开源码一级核验（`**source**`），0.21.0 刷新后的 `gpui-kit v1.1.0`、`window-vibrancy v0.9.0` 与 `longbridge/nsh v0.11.0` 同样仅完成公开源码一级核验（`**source**`），尚无新的本地实机 `**run**` 锚点；`devsweep#5` 与 `stock gpui-pre 0.3.15` 仅作为历史实测基线保留，不得视为新版本已实跑，实机视觉渲染、动效停帧测量、外挂 DComp 冲突回退验证、`gpui_kit::driver` 实跑及大模型端到端对比均保持 `未验证` / `missing evidence`。
-- 3D 场景建模与灯光、独立 SVG 资产优化、自定义造字/字形拟合管线（`make-font` 类）、单一创意文字动效模板（`kinetic-typography` 类）、代码动画与视频不在本技能范围内。页面里嵌着画布、视频或插画时，仍可改外围界面，不改嵌入物自身的建模、灯光或绘制。
+- 只审查页面时检查嵌入容器、焦点、输入和退路，不展开内部实现。只改外壳时保持嵌入物不变。明确要求[独立绘制或修改内部](references/effects.md#choose-a-write-boundary)时，可处理 SVG、着色器和交互式 3D 网页。通用三维建模、离线影视渲染、造字（`make-font`）、创意文字动效模板（`kinetic-typography`）和音视频制作仍在范围外。
 - `DA1`–`DA15` 不改变 `slop_check` 退出码。纯 Rust GPUI、纯 Rust NSH 与非 Web 目标原生 NSH TSX 不运行面向 Web 的 `slop_check.mjs`（报告机械门禁未运行并走人工条款与原生命令核查；仅显式构建 Web HTML/CSS 产物时运行 `slop_check.mjs`）。gate 19 的中文套话命中会使退出码从 0 变为 1。
 - 目录是离线快照，不自动跟随上游更新。
 

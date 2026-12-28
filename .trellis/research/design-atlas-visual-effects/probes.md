@@ -1,5 +1,7 @@
 # Design Atlas · 基线探针
 
+以下保留立项时的输入和结果。后续见[候选触发与历史题回归](../../../skills/development-workflows/design-atlas/reports/246.md)、[本地 Worker 迟到回调](../../../skills/development-workflows/design-atlas/reports/242.md)和[去色关图后的重试](../../../skills/development-workflows/design-atlas/reports/245.md)。
+
 ## 触发范围的变化
 
 2026-12-28，从仓库 [2e9ae968](https://github.com/bahayonghang/my-ai-cli-toolkit/tree/2e9ae968b7aceb97d548050ca423e216f6f74d79) 读取 Design Atlas 1.0.0。用 qiaomu-meta-skill 2.8.1 的 trigger_eval 对原有 48 题重放，48 题通过。导出的 Skill IR 与现存报告按 JSON 对象比较一致。
