@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     viewBox="0 0 480 648" preserveAspectRatio="xMidYMin meet"
+     role="img" aria-labelledby="title desc" xml:lang="zh-CN"
+     fill="#142e38" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <title id="title">墨路滤筒 F-08 · 纵向剖面</title>
+  <desc id="desc">纵剖示意。入口内径 12 mm，接上腔，内径 48 mm。滤片厚度 8 mm，覆盖内径 48 mm 的下腔，通向内径 12 mm 的出口。图中箭头表示指定通路，未给过滤性能。</desc>
+  <defs>
+    <pattern id="cut" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#ccdad9"/>
+      <path d="M-2 2L2-2M0 8L8 0M6 10L10 6" stroke="#628083" stroke-width="1.25"/>
+    </pattern>
+    <pattern id="screen" width="10" height="8" patternUnits="userSpaceOnUse">
+      <rect width="10" height="8" fill="#23444d"/>
+      <path d="M0 4H4M5 0H9M5 8H9" stroke="#d7eddf" stroke-width="2"/>
+    </pattern>
+    <marker id="pin" markerWidth="12" markerHeight="12" refX="6" refY="6" markerUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r="4" fill="#142e38" stroke="#fffcf4" stroke-width="2"/>
+    </marker>
+    <g id="wall" stroke="#142e38" stroke-width="2" stroke-linejoin="round">
+      <path fill="url(#cut)" d="M130 112H116L111 117V149H77L56 170V282L48 290V310H76V186H130Z"/>
+      <path fill="url(#cut)" d="M76 350H48V370L56 378V490L77 511H111V543L116 548H130V474H76Z"/>
+      <path fill="#21414b" d="M76 310H42L38 314V346L42 350H76Z"/>
+      <path stroke="#bfd1cf" d="M46 317V343M52 317V343M58 317V343M64 317V343"/>
+      <path fill="none" d="M56 180H76M56 480H76M111 149H130M111 511H130"/>
+    </g>
+    <path id="arrow" d="M0 -18V17M-7 9L0 17L7 9" fill="none" stroke="#142e38"
+          stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <g id="sheet" inkscape:groupmode="layer" inkscape:label="01 · 图签">
+    <rect width="480" height="648" fill="#faf8ef"/>
+    <path d="M24 86H456M24 574H456" stroke="#142e38" stroke-width="2"/>
+    <text x="24" y="60" font-weight="bold" font-size="38" letter-spacing="4">墨路滤筒</text>
+    <text x="455" y="59" font-size="30" font-family="monospace" font-weight="bold"
+          text-anchor="end" letter-spacing="2">F-08</text>
+    <text x="24" y="618" font-size="20">纵剖示意 · 非等比</text>
+    <text x="456" y="618" text-anchor="end" font-size="20">墨路由上至下</text>
+  </g>
+  <g id="housing" inkscape:groupmode="layer" inkscape:label="02 · 外壳示意">
+    <use xlink:href="#wall"/>
+    <use xlink:href="#wall" transform="translate(296 0) scale(-1 1)"/>
+  </g>
+  <g id="channel" inkscape:groupmode="layer" inkscape:label="03 · 通道与滤片" fill="#ef932b">
+    <rect id="A" x="130" y="112" width="36" height="74"/>
+    <rect id="B" x="76" y="186" width="144" height="132"/>
+    <rect id="C" x="76" y="318" width="144" height="24" fill="url(#screen)"/>
+    <rect id="D" x="76" y="342" width="144" height="132"/>
+    <rect id="E" x="130" y="474" width="36" height="74"/>
+    <path d="M84 195V302M84 358V465" stroke="#fff" stroke-opacity=".52" stroke-width="5"/>
+  </g>
+  <g id="flow" inkscape:groupmode="layer" inkscape:label="04 · 流向">
+    <use xlink:href="#arrow" x="148" y="153"/>
+    <use xlink:href="#arrow" x="148" y="254"/>
+    <use xlink:href="#arrow" x="148" y="406"/>
+    <use xlink:href="#arrow" x="148" y="504"/>
+  </g>
+  <g id="leaders" inkscape:groupmode="layer" inkscape:label="05 · 引线"
+     fill="none" stroke="#142e38" stroke-width="2">
+    <g stroke="#faf8ef" stroke-width="6">
+      <use xlink:href="#to-A"/>
+      <use xlink:href="#to-B"/>
+      <use xlink:href="#to-C"/>
+      <use xlink:href="#to-D"/>
+      <use xlink:href="#to-E"/>
+    </g>
+    <g marker-end="url(#pin)">
+      <polyline id="to-A" points="305,146 258,146 236,130 158,130"/>
+      <polyline id="to-B" points="305,238 271,238 249,220 197,220"/>
+      <polyline id="to-C" points="305,330 197,330"/>
+      <polyline id="to-D" points="305,422 271,422 249,440 197,440"/>
+      <polyline id="to-E" points="305,514 258,514 236,530 158,530"/>
+    </g>
+  </g>
+  <g id="labels" inkscape:groupmode="layer" inkscape:label="06 · 编号与尺寸" font-size="20">
+    <g id="label-A" transform="translate(319 146)">
+      <text y="-3" font-size="24" font-weight="bold">A <tspan x="40">入口</tspan></text>
+      <text y="26">内径 12 mm</text>
+    </g>
+    <g id="label-B" transform="translate(319 238)">
+      <text y="-3" font-size="24" font-weight="bold">B <tspan x="40">上腔</tspan></text>
+      <text y="26">内径 48 mm</text>
+    </g>
+    <g id="label-C" transform="translate(319 330)">
+      <text y="-3" font-size="24" font-weight="bold">C <tspan x="40">滤片</tspan></text>
+      <text y="26">厚度 8 mm</text>
+    </g>
+    <g id="label-D" transform="translate(319 422)">
+      <text y="-3" font-size="24" font-weight="bold">D <tspan x="40">下腔</tspan></text>
+      <text y="26">内径 48 mm</text>
+    </g>
+    <g id="label-E" transform="translate(319 514)">
+      <text y="-3" font-size="24" font-weight="bold">E <tspan x="40">出口</tspan></text>
+      <text y="26">内径 12 mm</text>
+    </g>
+  </g>
+</svg>
