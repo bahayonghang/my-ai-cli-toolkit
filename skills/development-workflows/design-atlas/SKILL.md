@@ -33,7 +33,7 @@ Substitute the literal skill directory announced at load for `<skill-dir>`. Run 
 
 Take **one** path. Read its guide. For runnable Web UI, measure at 1280 × 800, fonts ready and scroll zero before input. Check the target, keyboard focus and recovery. Include a reproducible check even in brief diagnoses. For edits and builds, update the working contract before code. 新页面先向用户交代结构取舍，再把缺少的行为约定写入 DESIGN.md，最后写界面。
 
-- **Problem / 问题诊断** → start at `references/problem-index.md`. Identify task, content, platform, input, state and reproduction. Read the existing design and relevant component. Separate evidence from hypotheses. Explain Keep items and why no change is needed if the task works. For a defect give the smallest fix, counterexample, alternative cost, fallback and retest. Diagnosis alone stops here, with no files written. For an authorized fix, continue through Restyle without replacing the look.
+- **Problem / 问题诊断** → start at `references/problem-index.md`. Identify task, content, platform, input, state and reproduction. Read the existing design and relevant component. Separate evidence from hypotheses. Explain why no change is needed when the task works. 查阅页答复说明推广位取舍，截断时说明长度假设与已知上限。For defects give the smallest fix, counterexample, alternative cost, fallback and retest. Stop read-only. For authorized fixes use Restyle and keep the look.
 - **Colour only** → use the colour branch below before project discovery.
 - **Design systems / 设计规范** → read `references/systems.md` for offline `systems` lookup and comparison. For Garden guidelines use Zendesk Garden. For `theme:garden` use the catalog. Ask only if the intended domain is unclear. Cite scope, dated evidence and gaps separately from advice, Keep items, counterexample and retest. Never apply a reference, install anything or fetch links. During Problem consult a relevant record only if needed and return to the same diagnosis.
 - **Lookup** → `list`, `search` or `show`. For comparisons show named candidates or use `route --n 3`, explain each and wait. Return results without writing.
@@ -50,13 +50,13 @@ Take **one** path. Read its guide. For runnable Web UI, measure at 1280 × 800, 
 
 ### Build and contract
 
-1. If present, use root `DESIGN.md` (any case), skipping selection. Replace only on request via `apply --force` or `init --force` with timestamped backups. Advice only → no writes. Keep a single component in its host and skip page alternatives.
+1. If present, use root `DESIGN.md` (any case), skipping selection. Replace only on request via `apply --force` or `init --force` with timestamped backups. Advice only → no writes. Keep a single component in its host. Skip page alternatives. 选择器须能直接选择所指对象。
 2. New page → before the first UI edit, tell the user what starts the [first screen](references/routing.md#first-screen), why another order costs a step and what changes or stays for a related product. Use actual records and adjacent UI. No extra approval for this rationale.
 3. Without a contract, `show` a requested entry. Exclusions and subjects are brief content. BI → `scene:bi`. Scene plus brand/style → offer both without ranking or merging. Wait. Scandinavian is opt-in. Otherwise run `signals` and `route --prompt "<request>" --root "<project-root>"`. Take #1 even headless. Show Picks with reason, two alternatives and switching instructions. Disclose weak matches and signals.
 4. For new selections run `apply`, then read back the project’s `DESIGN.md` from disk. For dials pass the request, specify only a named palette, report the printed palette and never edit HEX. For bespoke scaffolding use `init --mode scratch|adapt|capture` with optional 1+5 Companion Modules. No `reproduce` or 3D modules.
 5. **Spec-First**. Add missing behavior to the working contract or mounted module before code. Run `validate --root "<project-root>"` after edits and `--check-drift` after token sync. Resolve `omitted` and use `--strict` before promotion (`seed -> draft -> verified`). Keep existing components, one token layer and all states. Follow `references/implementation.md` and the applicable platform.
 6. For desktop glass follow the [material decision](references/desktop-materials.md#material-decision) and its read-only `scripts/materials.py` resolver. Honor the existing contract. Ordinary desktop glass defaults to a system backdrop when supported. Keep synthesized glass when style:airy-glass is named or already chosen. Even in a proposal, explain how to check selected text and keyboard focus on real backgrounds. Repeat both checks on the fully opaque fallback with reduced transparency. Clear the override and restore the chosen material only if still permitted. For GPUI use native verification, Windows dual-track checks and Rust gates including two-chain contrast. For **all** Tauri apps, read `references/implementation-tauri.md` before coding (WKWebView/WebView2). Native effects are conditional. Load `references/implementation-nsh.md` for Native Shell (`nsh`) only.
-7. 归档后原位聚焦相邻行。Verify and report below.
+7. 归档后原位聚焦相邻行。查阅和预约按实施指南逐项汇报门禁编号、观测或不适用理由。Verify and report below.
 
 ### Restyle branch
 
@@ -64,7 +64,7 @@ Audit first with `references/restyle.md`. Stop before writing if no change is ne
 
 For general polish, apply Spacing-First Triage in `references/spacing-gestalt.md`, then Focal Budget, Metric Context, Surface Tier and Explanation Chain in `references/information-hierarchy.md`. For rails check Workbench Sidebar Anatomy, Ballast Widget and Badge-Count Decoupling in `references/sidebar-architecture.md`. Check Modular Type Scale and Orphan-Unit Binding in `references/typography-system.md` before `references/craft-polish.md`. Reuse CSS/WAAPI or already-installed motion. New dependencies require explicit approval. New standalone pages follow the Build path and `references/motion-libraries.md`.
 
-Fix in-scope Floor failures first, then task blockers, House, Reflex and Finish. Apply the same Spec-First, platform and verification steps as Build. Repeat with identical data, state and viewport.
+Fix in-scope Floor failures first, then task blockers, House, Reflex and Finish. Use Build’s Spec-First and platform checks. Retest the same data, state and viewport. 最终答复列出门禁编号、前后实测、自检身份及未验证项。
 
 ### Audit branch: `audit <path>`
 

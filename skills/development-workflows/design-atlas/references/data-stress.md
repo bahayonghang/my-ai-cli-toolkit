@@ -2,6 +2,8 @@
 
 For a data-dependent symptom in Problem, Audit or Restyle, replay the affected task. Start with the user's target and how they distinguish it. Read the Design Contract and trace the relevant fields from the existing input to the rendered row, copy action and command destination.
 
+For clipped identifiers, state your assumption in the reply. Give the longest observed length and distinguish a display threshold from a business limit. When the source sets no maximum, say so and explain what range you tested.
+
 ## Change the input
 
 Use existing demo inputs or an isolated copy with a local response fixture. Use synthetic values. Respect masking, permissions and copy restrictions. Keep tests, evidence and any copy buffer outside the user's project. Compare its directory and file list and bytes, including backups, before and after read-only work. Never send a live write, put test switches in production or present local feedback as a completed transaction.

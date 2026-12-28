@@ -24,7 +24,7 @@ class WorkbenchTests(unittest.TestCase):
         self.assertIn("selected ID", web)
         self.assertIn("visible IDs", web)
         self.assertIn("filtered order", web)
-        self.assertIn("Undo", web)
+        self.assertIn("#task-checks", web)
 
     def case(self, name):
         cases = json.loads(read("evals/evals.json"))["evals"]

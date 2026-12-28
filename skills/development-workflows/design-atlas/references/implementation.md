@@ -2,7 +2,13 @@
 
 Implement from the project’s `DESIGN.md`. Follow **Spec-First**: update the contract and affected mounted `@design/<mod>.md` before code. Promote `status` only as `omitted` items close and verification passes (see [design-modules.md](design-modules.md)).
 
-For a requested **archive from detail**, write both outcomes in the contract before code. On ordinary return, keep the record visibly selected after focus moves away. On archive, select and focus the next surviving filtered row in place, or the preceding row if last. Keep the focused control fully visible. Announce the removed item and offer Undo without focusing it. If no row remains, focus a recovery action. Test both paths with the keyboard from a scrolled list, even if a summary opens the same detail. Record the actual focus ID before pressing Tab. See [Web tasks](#web-tasks).
+### Task checks
+
+Check what the requested control must let the user do before choosing its form.
+
+- For a **selector**, let users choose the named object directly by keyboard. Show its distinguishing fields alongside it. A derived readout alone cannot replace a choice.
+- For **archive from detail**, specify both outcomes before code. On ordinary return, keep the record visibly selected after focus moves. After removal, preserve the project's selection policy in the contract, including any requirement to clear selection. Announce why the item disappeared. Focus the next surviving filtered row in place or the preceding one if last. Keep focus fully visible. An empty list needs a recovery target. Offer Undo only with real restoration support and never move focus to it automatically. Test both paths from a scrolled row even when a summary opens the same detail. Record the focused ID before pressing Tab.
+- For a **reading or booking page**, include a brief gate check in the final reply. Give the initial bounds before interaction (44b) and the evidence for order (8), facts (46a), promotional copy (58), outcome (70) and primary action (F4). Mark inapplicable checks with reasons. Separate measured results from unverified conditions. See [Web tasks](#web-tasks).
 
 ## Apply a seed palette to a project
 
@@ -124,11 +130,8 @@ styles with the original rules and stylesheet even when drift checks are quiet.
 
 - **Workbench with detail.** Before coding, [plan the return](information-hierarchy.md#workbench-decisions).
   Store the selected ID, filter and row offset when opening a record.
-  On return keep that record visibly selected and restore focus in place.
-  If the action removes it, announce why and focus the next record in
-  filtered order at the old position, falling back to the previous one.
-  Only an empty list needs a recovery target elsewhere. Keep Undo available
-  without moving focus to it or jumping to the page header.
+  Follow the [detail return and archive rules](#task-checks)
+  above. Check the focus target in filtered order separately from selection.
   Test from a scrolled row on desktop and narrow screens. Log the pane,
   settled offsets, complete visible IDs and actions at the start and after
   scrolling. Verify the keyboard target after both return and removal.

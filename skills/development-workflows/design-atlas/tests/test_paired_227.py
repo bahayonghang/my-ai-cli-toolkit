@@ -52,6 +52,26 @@ class PairedInputs(unittest.TestCase):
         self.assertEqual(tasks["exclude"], [14, 150, 181])
         self.assertTrue(all(not cases[i]["files"] for i in tasks["exclude"]))
 
+    def test_selection_and_removal_follow_the_requested_operation(self):
+        start = (ROOT / "references/implementation.md").read_text(encoding="utf-8").split("## Apply")[0]
+        self.assertRegex(start, r"selector.*directly")
+        self.assertRegex(start, r"selection.*contract")
+        self.assertRegex(start, r"Undo.*restor")
+        self.assertNotIn("select and focus the next", start)
+
+    def test_diagnosis_explains_kept_priorities_and_sample_limits(self):
+        problem = (ROOT / "references/problem-index.md").read_text(encoding="utf-8")
+        data = (ROOT / "references/data-stress.md").read_text(encoding="utf-8")
+        self.assertRegex(problem, r"lookup.*promot")
+        self.assertRegex(data, r"reply.*length.*limit")
+
+    def test_edit_report_includes_judgement_and_limits(self):
+        restyle = (ROOT / "references/restyle.md").read_text(encoding="utf-8").split("## 1.")[0]
+        for term in ("reply", "gate ID", "unverified", "self-check"):
+            self.assertIn(term, restyle)
+        build = (ROOT / "references/implementation.md").read_text(encoding="utf-8").split("## Apply")[0]
+        self.assertRegex(build, r"booking.*44b.*inapplicable")
+
     def test_implementation_keeps_review_inside_the_original_authority(self):
         entry = (ROOT / "SKILL.md").read_text(encoding="utf-8")
         guide = (ROOT / "references/implementation.md").read_text(encoding="utf-8")

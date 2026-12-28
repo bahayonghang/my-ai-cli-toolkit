@@ -2,6 +2,8 @@
 
 Use this file when the user wants an existing page or component restyled, de-templated, or polished. Building a new page stays on the `SKILL.md` build path. A report with no edits stays on the Audit branch.
 
+For an authorized edit, the final reply must include the result of [§9](#9-report), even for one CSS change. Name the gate ID and location, show the before and after measurements, identify unverified conditions and state whether this was a self-check or independent review. A clean scan alone cannot answer those questions.
+
 ## 1. When
 
 Restyle when the user points at UI that already exists and asks to change how it looks, remove a generic template feel, or polish it. If they ask only for a report, stop after the Audit branch.
