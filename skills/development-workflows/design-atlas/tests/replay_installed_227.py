@@ -59,6 +59,22 @@ def installed(root, commit):
         assert before == previous.snapshot(source), root.name
 
 
+def linked_scanner(skill):
+    """Exercise the same literal path the host gives a model, before resolving links."""
+    for case, expected in (("eyebrow-pass", 0), ("slopped", 1), ("does-not-exist", 2)):
+        target = skill / "tests/fixtures/slop" / case
+        result = subprocess.run(
+            ["node", skill / "scripts/slop_check.mjs", target, "--json"],
+            capture_output=True, encoding="utf-8", timeout=30,
+        )
+        assert result.returncode == expected, (case, result.stderr)
+        if expected == 2:
+            assert result.stderr and not result.stdout, case
+        else:
+            assert json.loads(result.stdout)["summary"]["files"] > 0, case
+    log("Installed scanner link returned JSON for 0/1 and a diagnostic for 2")
+
+
 def browser_tasks(root, skill):
     project = root / "tasks"
     project.mkdir()
@@ -96,6 +112,7 @@ def run(mode, candidate, options=None):
                 work.rename(root / "first")
                 work.mkdir()
                 previous.compare(legacy, previous.legacy(work, skill))
+                linked_scanner(skill)
                 previous.systems(work, skill)
                 previous.ambiguity(root / "conflict", commit)
             elif mode == "browser":

@@ -1,7 +1,7 @@
 // Tests for scripts/slop_check.mjs. Run with `node --test` (Node >= 20).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, rmSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync, mkdirSync, symlinkSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
@@ -676,6 +676,24 @@ test('exit codes over the CLI: 0 clean, 1 open findings, 2 bad arguments', () =>
   assert.equal(cli(join(FIX, 'does-not-exist')).status, 2);
   assert.equal(cli(join(FIX, 'slopped'), '--bogus').status, 2);
   assert.equal(cli(join(FIX, 'slopped'), '--design', join(FIX, 'nope.md')).status, 2);
+});
+
+test('the project skill link runs the CLI and emits its JSON or diagnostic', () => {
+  withProject({}, (dir) => {
+    const link = join(dir, 'installed skill');
+    symlinkSync(SKILL, link, process.platform === 'win32' ? 'junction' : 'dir');
+    for (const [fixture, status] of [['eyebrow-pass', 0], ['slopped', 1], ['does-not-exist', 2]]) {
+      const args = [join(FIX, fixture), '--json'];
+      const direct = cli(...args);
+      const linked = spawnSync(process.execPath, [join(link, 'scripts', 'slop_check.mjs'), ...args],
+        { encoding: 'utf8', timeout: 15000 });
+      assert.equal(linked.status, status);
+      assert.equal(linked.stdout, direct.stdout);
+      assert.equal(linked.stderr, direct.stderr);
+      if (status === 2) assert.ok(linked.stderr);
+      else assert.ok(JSON.parse(linked.stdout).summary.files > 0);
+    }
+  });
 });
 
 test('the script terminates on its own skill directory', () => {

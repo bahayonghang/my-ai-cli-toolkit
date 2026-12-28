@@ -13,9 +13,9 @@
  * usage: node slop_check.mjs <file-or-dir ...> [--design DESIGN.md] [--scope page|component|app] [--json]
  * exit:  0 no open FAIL/REFLEX · 1 open FAIL or REFLEX · 2 bad arguments, or no file this script reads
  */
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync, realpathSync } from 'node:fs';
 import { join, extname, dirname, basename, resolve, relative, isAbsolute } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 // ---------------------------------------------------------------------------------------------
 // Tier and class table. Must match the gate table in references/anti-slop.md section 3
@@ -2856,7 +2856,12 @@ export function run(argv, env = {}) {
 }
 
 const invokedDirectly = (() => {
-  try { return process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url; } catch { return false; }
+  // Node resolves the installed directory link in the module URL but can leave it in argv.
+  try {
+    return process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
 })();
 if (invokedDirectly) {
   const r = run(process.argv.slice(2));
