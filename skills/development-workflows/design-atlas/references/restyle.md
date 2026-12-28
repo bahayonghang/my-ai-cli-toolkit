@@ -4,6 +4,14 @@ Use this file when the user wants an existing page or component restyled, de-tem
 
 For an authorized edit, the final reply must include the result of [§9](#9-report), even for one CSS change. Name the gate ID and location, show the before and after measurements, identify unverified conditions and state whether this was a self-check or independent review. A clean scan alone cannot answer those questions.
 
+For supported Web files, run this on the original and again after the edit. Use the same inputs and omit `--design` if there is no contract.
+
+```sh
+node "<skill-dir>/scripts/slop_check.mjs" "<page-or-component>" --design "<project-root>/DESIGN.md" --json
+```
+
+Compare Floor findings by gate, location and rule, even if both runs exit 1. Fix new failures within scope before delivery. For example, preserve the palette by inheriting colour or referencing a token instead of copying a raw value into a new state. Report remaining failures outside the authorized control without editing them. If the scan is unavailable, identify the missing check. Retest the interaction either way.
+
 ## 1. When
 
 Restyle when the user points at UI that already exists and asks to change how it looks, remove a generic template feel, or polish it. If they ask only for a report, stop after the Audit branch.
