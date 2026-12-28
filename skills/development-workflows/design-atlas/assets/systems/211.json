@@ -1,0 +1,149 @@
+[
+  {
+    "id": "system:shopify-polaris",
+    "owner": "Shopify",
+    "name": "Polaris",
+    "official": "Polaris",
+    "aliases": ["Polaris Design System", "Polaris Web Components", "北极星设计系统", "Shopify 设计系统"],
+    "category": "产品体验",
+    "platforms": ["Shopify UI 扩展（Web Components）"],
+    "tasks": ["商家后台", "商户扩展", "商家扩展", "结账扩展", "输入校验", "受控输入", "表单校验", "merchant admin", "checkout extension", "controlled input", "input validation"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "官方参考仍列出各扩展位置的组件入口，未核实具体 API 版本的支持期限。",
+    "sources": [
+      {
+        "url": "https://shopify.dev/docs/api/polaris/using-polaris-web-components#layouts",
+        "fact": "组件指南的 Controlled and uncontrolled components 小节说明，非受控输入可以用 defaultValue 设置初值，由组件管理后续状态。受控输入由代码更新 value，可在输入时校验。"
+      },
+      {
+        "url": "https://shopify.dev/docs/api/polaris",
+        "fact": "商家后台、结账和客户账户等扩展位置各有可用的 API 和 Polaris 组件子集。"
+      }
+    ],
+    "limits": "某字段在后台可用，不能据此确定结账扩展也支持它。组件指南未规定商家的业务校验规则。",
+    "use": "商家要在后台扩展中填写商品编号，需判断何时提示格式错误。",
+    "avoid": "只需预填备注时，避免每次按键都重写输入值。看板告警的优先级也不能靠表单示例决定。",
+    "borrow": "先核对宿主扩展位置。对同一字段比较非受控输入的默认行为与受控输入的即时校验，允许用户继续修正未完成的编号。",
+    "keep": "保留 DESIGN.md、宿主控件、商家操作流程、已有输入和提交权限。",
+    "counterexample": "每次只要编号位数不足就清空它，商家永远输不到最后一位。",
+    "retest": "在目标扩展中键入半段编号，粘贴错误后缀再改正。比较两种输入的光标、提示和保留值，核对提交值与完整编号一致。",
+    "catalog": "brand:shopify"
+  },
+  {
+    "id": "system:monday-vibe",
+    "owner": "Monday.com",
+    "name": "Vibe",
+    "official": "Vibe Design System",
+    "aliases": ["Monday Vibe", "Vibe 设计系统", "Monday.com 设计系统"],
+    "category": "产品体验",
+    "platforms": ["Web（Storybook）"],
+    "tasks": ["协作看板", "看板状态", "看板告警", "流程状态", "状态与告警", "状态和告警", "状态标签", "workflow status", "board status", "alert banner"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "公开变更记录列出 @vibe/core 4.5.57（2026-12-27），该条仅记录版本变化。",
+    "sources": [
+      {
+        "url": "https://vibe.monday.com/?path=/docs/catalog--docs",
+        "fact": "Storybook 目录用 AlertBanner 展示系统告警，用 Label 标记内容分类。示例表格中可见 Status 列标题。"
+      },
+      {
+        "url": "https://vibe.monday.com/?path=/docs/changelog--docs",
+        "fact": "变更记录按版本和日期列出 @vibe/core 的更新。"
+      }
+    ],
+    "limits": "目录中的列名不足以证实 Status 是独立组件。目录也不能证明项目中的告警可读、可操作或能被辅助技术感知。",
+    "use": "协作看板同时有多项待审核任务和一次需要立即处理的同步失败。",
+    "avoid": "避免把每次进度变化都升级为告警。商家扩展的输入校验仍需查对应宿主。",
+    "borrow": "用行内文字标明流程状态。只有需要立即处理的异常才显示告警，写清影响范围和下一步操作。",
+    "keep": "保留 DESIGN.md、看板列、任务状态定义、负责人、操作权限和原有控件。",
+    "counterexample": "待审核任务和同步失败都只显示红点，用户无法判断应先处理哪一项。",
+    "retest": "去掉颜色，逐行读出状态。让同步失败，核对能否识别受影响的任务并用键盘找到恢复入口。恢复后确认告警消失而任务状态保留。",
+    "catalog": null
+  },
+  {
+    "id": "system:wise-design",
+    "owner": "Wise",
+    "name": "Wise Design",
+    "official": "Wise Design",
+    "aliases": ["Wise Design System", "Wise 设计规范", "Wise 设计系统"],
+    "category": "产品体验",
+    "platforms": ["Web（公开品牌指南）"],
+    "tasks": ["品牌方向", "品牌语气", "品牌资料", "品牌字体", "品牌颜色", "颜色方向", "品牌指南", "brand direction", "tone of voice", "brand typography"],
+    "checked": "2026-12-28",
+    "access": "partial",
+    "maintenance": "公开 Direction 可读，未核实 Docs 的维护状态或版本。访问受限不能证明停更。",
+    "sources": [
+      {
+        "url": "https://wise.design/direction",
+        "fact": "Direction 公开列出品牌、语气、颜色和字体等方向，Docs 入口带锁。"
+      }
+    ],
+    "limits": "本次打开 Docs 转到 /404，未获得产品文档。转账确认和失败重试需要业务流程证据，金额对齐需要另查排版规则和实际字体。",
+    "use": "评审转账页面的提示语气和颜色时，查阅公开品牌资料，核对表达是否清晰。",
+    "avoid": "不能据品牌示例判断款项是否到账、能否重试，或指定金额列的对齐方式。",
+    "borrow": "把提示语气与交易事实分开评审。先依据项目状态定义核对文案，再检查品牌表达是否掩盖关键信息。",
+    "keep": "保留 DESIGN.md、项目字体、原始金额、状态定义、已审核文案与确认流程。",
+    "counterexample": "用庆祝色和「已完成」描述待确认的交易，容易让用户误以为款项已到账。",
+    "retest": "并排阅读项目的待确认和已完成样例。隐藏颜色，核对用户能否从原文说出交易状态，再对照业务记录逐项确认。",
+    "catalog": "brand:wise"
+  },
+  {
+    "id": "system:coinbase-cds",
+    "owner": "Coinbase",
+    "name": "Coinbase Design System",
+    "official": "Coinbase Design System",
+    "aliases": ["CDS", "Coinbase 设计系统", "Coinbase 设计规范"],
+    "category": "产品体验",
+    "platforms": ["Web（CDS Text）"],
+    "tasks": ["交易金额", "金额排版", "金额对齐", "金额层次", "金额显示", "文本角色", "文字层次", "等宽数字", "数字对齐", "数字跳动", "tabular numbers", "amount alignment", "text hierarchy"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "Text 页面标注 @coinbase/cds-web 9.30.1，未核实其他版本或原生平台的默认行为。",
+    "sources": [
+      {
+        "url": "https://cds.coinbase.com/components/typography/Text/",
+        "fact": "Web Text 区分展示、标题、正文、标签和说明等角色。Label 与 Caption 小节明确说明这两类样式默认使用等宽数字。"
+      }
+    ],
+    "limits": "仅凭角色名不能推断其他样式或项目字体已启用等宽数字。转账确认和失败重试仍需独立的业务证据。",
+    "use": "交易列表的金额不断更新，读者需要区分金额、费用说明与交易状态。",
+    "avoid": "别把所有金额都放大为展示文字，也不要从文本层次推导交易能否再次提交。",
+    "borrow": "用项目现有文本角色安排金额、说明和状态。对需要逐行比较的金额列，固定列宽并单独核对数字宽度和小数点位置。",
+    "keep": "保留 DESIGN.md、项目字体、币种、原始精度、复制值、状态文案与确认流程。",
+    "counterexample": "给金额套用名为 Label 的本地样式，却没有检查回退字体的数字宽度。金额从 111.11 变成 888.88 时，列宽仍可能改变。",
+    "retest": "用项目字体和回退字体分别切换 111.11 与 888.88，比较小数点位置和列宽。再增加一位，检查金额和状态是否截断，核对复制值。",
+    "catalog": "brand:coinbase"
+  },
+  {
+    "id": "system:pinterest-gestalt",
+    "owner": "Pinterest",
+    "name": "Gestalt",
+    "official": "Gestalt",
+    "aliases": ["Gestalt Design System", "Pinterest Design System", "Pinterest 设计系统", "Pinterest 设计规范"],
+    "category": "产品体验",
+    "platforms": ["Pinterest 产品（公开 Web 入口）"],
+    "tasks": ["图片流", "图片浏览", "瀑布流间距", "图流间距", "图片瀑布流", "image feed", "masonry spacing"],
+    "checked": "2026-12-28",
+    "access": "partial",
+    "maintenance": "公开首页可读，未核实内部规范的更新日期或维护状态。登录限制不能证明停更。",
+    "sources": [
+      {
+        "url": "https://gestalt.pinterest.systems/",
+        "fact": "Gestalt 首页面向 Pinterest 产品团队，列出 Foundations、Components 和无障碍相关文章。"
+      },
+      {
+        "url": "https://gestalt.pinterest.systems/foundations/",
+        "fact": "本次从首页进入 Foundations 时跳转至内部登录页。"
+      }
+    ],
+    "limits": "只核实了公开入口。Foundations 需要登录，无法确认内部图片流间距、断点或其他参数。",
+    "use": "团队点名 Pinterest，想查图片流的设计依据时，可先定位公开资料并说明缺口。",
+    "avoid": "通用格式塔分组原则或普通卡片间距问题，直接按项目内容和布局诊断，无需查询 Pinterest。",
+    "borrow": "选项目已有的两档间距做图片流对照，保持列宽和图序不变。将观察记为项目结果，不归因于 Pinterest。",
+    "keep": "保留 DESIGN.md、间距尺度、图片比例、说明文字、阅读顺序和键盘焦点顺序。",
+    "counterexample": "从首页截图量一处空隙就当成所有图片流的官方间距，忽略了缩放和布局差异。",
+    "retest": "固定同一批长短图注，逐档切换间距。请读者将图注与图片配对，再用键盘逐项浏览，检查错配和焦点遮挡。窄屏重复一次。",
+    "catalog": "brand:pinterest"
+  }
+]
