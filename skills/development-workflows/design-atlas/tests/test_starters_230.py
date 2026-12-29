@@ -67,18 +67,22 @@ class Starters(unittest.TestCase):
         # A different account can own the process that runs the CLI.
         (self.project / "ordinary").mkdir()
         self.cli("scaffold", ART, "--out", "delivery")
+        # PowerShell 7 can leave Windows PowerShell unable to load Get-Acl.
+        # Read the same DACL through .NET without importing a shell module.
         check = """
 $ErrorActionPreference = 'Stop'
 $section = [System.Security.AccessControl.AccessControlSections]::Access
-$baseline = (Get-Acl -LiteralPath ordinary).GetSecurityDescriptorSddlForm($section)
-$actual = (Get-Acl -LiteralPath delivery).GetSecurityDescriptorSddlForm($section)
-if ($actual -ne $baseline) { exit 1 }
+$baseline = [System.IO.Directory]::GetAccessControl('ordinary', $section).GetSecurityDescriptorSddlForm($section)
+$actual = [System.IO.Directory]::GetAccessControl('delivery', $section).GetSecurityDescriptorSddlForm($section)
+if (!$baseline -or !$actual) { exit 2 }
+if ($actual -ne $baseline) { exit 3 }
 """
         result = subprocess.run(
             ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", check],
             cwd=self.project, capture_output=True, timeout=20,
         )
-        self.assertEqual(result.returncode, 0, "delivery access differs from a sibling folder")
+        self.assertNotEqual(result.returncode, 3, "delivery access differs from a sibling folder")
+        self.assertEqual(result.returncode, 0, "could not read directory access controls")
 
     def install(self):
         self.skill = self.home / "offline"
