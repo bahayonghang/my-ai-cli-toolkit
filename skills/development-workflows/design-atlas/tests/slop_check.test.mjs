@@ -190,6 +190,52 @@ test('30b distinguishes TS import types from runtime imports before excluding na
   }
 });
 
+test('30b counts only runtime imports across nested TypeScript declarations and expressions', () => {
+  const types = [
+    'type Factory = () => TYPE;',
+    'export type Icon<T> = (name: T) => Promise<TYPE>;',
+    'interface Props<T> { icon?: TYPE }',
+    'interface Props extends Base { icon: TYPE }',
+    'interface Props<T> extends Base<T> { render(): TYPE }',
+    'const icons: Record<string, TYPE> = {};',
+    'const icons = useMemo<Record<string, TYPE>>(() => ({}), []);',
+    'let icons: [string, TYPE];',
+    'type Keys = { [K in keyof TYPE]: K };',
+    'type Choice<T> = T extends string ? string : TYPE;',
+    'function render(x?: TYPE) { return x }',
+    'const get = (a = 1, x?: TYPE) => x;',
+    'const get = (x: string): TYPE => Folder;',
+    'class Toolbar { public readonly icon?: TYPE; }',
+    'class Toolbar { render(): TYPE { return Folder; } }',
+  ];
+  const values = [
+    'const icons: Record<string, string> = { view: VALUE };',
+    'const get = (x = VALUE) => x;',
+    'const get = (x: string): Promise<unknown> => VALUE;',
+    'const load = f(ok ? cached() : VALUE);',
+    'const load = ok ? (cached) : VALUE;',
+    'class Toolbar { icon = ok ? cached() : VALUE; }',
+    'const check = x0 < VALUE;',
+    'class Toolbar { icon = VALUE; }',
+  ];
+  for (const pkg of ['nsh', 'lucide-react']) {
+    const native = pkg === 'nsh';
+    for (const snippet of [...types, ...values]) {
+      const erased = types.includes(snippet);
+      const source = snippet.replace('TYPE', `import("${pkg}").Icon`).replace('VALUE', `import("${pkg}")`);
+      const result = withProject({ 'Toolbar.tsx': `
+        import { Folder } from "kubai-icons-react";
+        ${source}
+        ${native ? 'import { Search } from "lucide-react";' : ''}
+        export const App = () => <nav><Folder/></nav>;
+      ` }, check);
+      const mixed = native ? erased : !erased;
+      assert.equal(result.code, native && !erased ? 2 : Number(mixed), source);
+      assert.equal(hits(result, '30b', ['REFLEX']).length, Number(mixed), source);
+    }
+  }
+});
+
 test('30b reads literal dynamic import specifiers without guessing computed names', () => {
   for (const [source, expected] of [
     ['const icons = import(`lucide-react`);', 1],
@@ -216,6 +262,27 @@ test('30b reads CSS URLs and imports outside quoted prose and comments', () => {
   ]) {
     const result = withProject({ 'index.html': page({ body, css }) }, check);
     assert.equal(hits(result, '30b').length, expected, css);
+  }
+});
+
+test('30b reads icon class selectors without treating IDs, comments or attribute text as classes', () => {
+  const body = '<p title="lucide">Example</p><kubai-icon name="folder"></kubai-icon>';
+  for (const [selector, expected] of [
+    ['[title="lucide"]', 0],
+    ['[title=".lucide"]', 0],
+    ['[title=lucide]', 0],
+    ['#lucide', 0],
+    ['.label /* .lucide */', 0],
+    ['#text\\.lucide', 0],
+    ['.lucide', 1],
+    ['nav:is(.panel, .lucide-search) svg', 1],
+    ['[title=".lucide"] .fa-solid', 1],
+  ]) {
+    const css = `${selector} { color: inherit }`;
+    const result = withProject({ 'index.html': page({ body, css }) }, check);
+    const mixed = hits(result, '30b');
+    assert.equal(mixed.length, expected, selector);
+    if (selector.includes('.fa-solid')) assert.doesNotMatch(mixed[0].message, /lucide/);
   }
 });
 

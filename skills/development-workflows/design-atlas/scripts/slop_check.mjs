@@ -419,30 +419,53 @@ function moduleReference(src, i, gap) {
 // In TypeScript an import() in an alias or annotation is erased. Keep the
 // preceding code tokens, ignoring trivia, so a value initializer after a type
 // and an object literal such as { icons: import(...) } still load modules.
-const TYPE_OPERATORS = new Set(['=', ':', '(', '[', ',', '|', '&', '?', 'typeof', 'keyof', 'extends']);
-function moduleContext() {
-  const scopes = [];
-  let before = '', last = '', type = false, genericAlias = false, afterParams = false;
-  return (token) => {
+const TYPE_OPERATORS = new Set(['=', '=>', ':', '(', '[', '<', ',', '|', '&', '?', 'typeof', 'keyof', 'extends']);
+function moduleContext(src, gap, strEnd) {
+  // In a value expression, only a closed type argument list introducing a
+  // call can start a type context. A comparison like x < import(...) cannot.
+  function genericCall(i) {
+    let depth = 1;
+    for (let j = gap(i + 1); j < src.length; j = gap(j + 1)) {
+      const c = src[j];
+      if (c === ';') break;
+      if (c === '"' || c === "'") j = strEnd(j) - 1;
+      else if (c === '<') depth++;
+      else if (c === '>' && src[j - 1] !== '=' && --depth === 0) return src[gap(j + 1)] === '(';
+    }
+    return false;
+  }
+  const scopes = [{}];
+  let before = '', last = '', type = false, closed;
+  return (token, i, val) => {
     const scope = scopes.at(-1);
-    const operand = (type && TYPE_OPERATORS.has(last)) || last === '<' || last === 'as' || last === 'satisfies';
-    if (token === '{' || token === '(') {
-      const typed = operand || (token === '{' && before === 'interface');
-      scopes.push({ token, typed, outer: type, params: token === '(' && before === 'function' });
+    const operand = (type && TYPE_OPERATORS.has(last)) || last === 'as' || last === 'satisfies';
+    if ((token === 'interface' || token === 'class') && last !== '.' && src[gap(i + token.length)] !== ':') scope.header = token;
+    const alias = token === '<' && before === 'type';
+    const generic = token === '<' && (alias || scope.header || (val && (type || genericCall(i))));
+    if (token === '{' || token === '(' || token === '[' || generic) {
+      const body = token === '{' && scope.header;
+      if (body) scope.header = null;
+      const typed = operand || generic || body === 'interface' || (token === '[' && scope.typed);
+      const params = token === '(' && ((!val && last !== '?') || before === 'function' || (scope.classBody && !scope.initializer));
+      scopes.push({ token, typed, outer: type, params, alias, classBody: body === 'class' });
       type = typed;
-    } else if (token === '}' || token === ')') {
-      afterParams = scope?.params;
-      type = scopes.pop()?.outer ?? false;
+    } else if (token === '}' || token === ')' || token === ']' || (token === '>' && scope.token === '<')) {
+      closed = scopes.length > 1 ? scopes.pop() : null;
+      type = closed?.outer ?? false;
     } else if (token === ';' || token === ',') {
-      type = scope?.typed ?? false;
-    } else if (token === '<' && before === 'type') {
-      genericAlias = true;
+      type = scope.typed ?? false;
+      scope.initializer = false;
+    } else if (token === '=>') {
+      // An arrow after a function type continues that type. An arrow after
+      // a value's parameters or return annotation starts executable code.
+      type = last === ')' && closed?.typed;
     } else if (token === '=') {
-      type = before === 'type' || (genericAlias && last === '>');
-      genericAlias = false;
+      type = before === 'type' || (last === '>' && closed?.alias);
+      scope.initializer = true;
     } else if (token === ':') {
-      const parameter = scope?.token === '(' && (before === '(' || before === ',');
-      type = scope?.typed || (last === ')' ? afterParams : parameter || ['const', 'let', 'var'].includes(before));
+      const parameter = scope.token === '(' && (before === '(' || before === ',' || last === '?');
+      const field = scope.classBody && !scope.initializer;
+      type = type || scope.typed || field || (last === ')' ? closed?.params : parameter || ['const', 'let', 'var'].includes(before));
     }
     before = last;
     last = token;
@@ -511,14 +534,15 @@ function jsxPseudo(src) {
   }
   function jsScan(i, stop) {
     let level = 0, val = false;
-    const context = moduleContext();
+    const context = moduleContext(src, gap, strEnd);
     while (i < n) {
       const c = src[i];
       if (c === ' ' || c === '\n' || c === '\t' || c === '\r') { i++; continue; }
       if (c === '/' && src[i + 1] === '/') { const e = src.indexOf('\n', i); i = e < 0 ? n : e; continue; }
       if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); i = e < 0 ? n : e + 2; continue; }
       const word = /[A-Za-z_$]/.test(c);
-      if (!word) context(c);
+      if (c === '=' && src[i + 1] === '>') { context('=>', i, val); i += 2; val = false; continue; }
+      if (!word) context(c, i, val);
       if (c === '"' || c === "'") { i = strEnd(i); val = true; continue; }
       if (c === '`') { i = tplEnd(i); val = true; continue; }
       if (c === '{') { level++; i++; val = false; continue; }
@@ -534,7 +558,7 @@ function jsxPseudo(src) {
         let j = i + 1;
         while (j < n && /[\w$]/.test(src[j])) j++;
         const w = src.slice(i, j);
-        const inType = context(w);
+        const inType = context(w, i, val);
         val = !JS_EXPR_KW.has(w);
         // Only collect literal module references at code sites. The lexer skips
         // comments, strings and JSX prose. Ignore type-only imports.
@@ -2089,11 +2113,23 @@ function* cssReferences(css) {
   }
 }
 
+// parseCss already stripped comments. Quoted attribute text can itself
+// contain dots, and an escaped dot is part of the preceding identifier.
+function* selectorClasses(selector) {
+  const token = /\\.|["']|\.([\w-]+)/g;
+  let m;
+  while ((m = token.exec(selector))) {
+    if (m[1]) yield m[1];
+    else if (m[0].length === 1) token.lastIndex = cssStringEnd(selector, m.index);
+  }
+}
+
 // One invocation covers a page and its components. Only actual imports, asset
 // references and icon markup count. An import is still no proof of rendering.
 function iconFamilies(ctx) {
   const refs = [];
-  const marks = ctx.rules.map((rule) => rule.selector);
+  const marks = [];
+  for (const rule of ctx.rules) for (const cls of selectorClasses(rule.selector)) marks.push(cls);
   for (const doc of ctx.docs) {
     refs.push(...doc.modules);
     for (const t of [...doc.tags, ...doc.comps]) {
