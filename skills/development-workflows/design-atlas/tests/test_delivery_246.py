@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 
+from _task_fixtures import snapshot_regular_files as snapshot
 from test_systems import OFFLINE
 
 
@@ -31,11 +32,6 @@ WORKS = {
     "icon-set-generator": ("粗细不一", "lighthouse.svg", "lighthouse.svg", 233),
     "ai-lights": ("stale progress", "tide.js", "guide.html", 242),
 }
-
-
-def snapshot(root):
-    return {p.relative_to(root): p.read_bytes() if p.is_file() else None
-            for p in root.rglob("*")}
 
 
 class Delivery(unittest.TestCase):

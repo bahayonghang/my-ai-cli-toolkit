@@ -8,6 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from _task_fixtures import snapshot_regular_files as snapshot
+
 
 ROOT = Path(__file__).resolve().parents[1]
 # Original publication order, independent of installation and file discovery order.
@@ -17,11 +19,6 @@ IDS = (
     "threejs-postprocessing", "shaders-cursor-ripples", "pixel2motion", "holo",
     "ambient-section-particles", "liquid-metal", "icon-set-generator", "ai-lights",
 )
-
-
-def snapshot(directory):
-    return {p.relative_to(directory): p.read_bytes() if p.is_file() else None
-            for p in directory.rglob("*")}
 
 
 class Effects(unittest.TestCase):
