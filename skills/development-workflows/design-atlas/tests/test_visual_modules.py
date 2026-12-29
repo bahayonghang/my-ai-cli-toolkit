@@ -213,6 +213,24 @@ class VisualContractTests(unittest.TestCase):
                 self.assertEqual(report["checked_modules"], 0)
                 self.assertEqual(report["diagnostics"][0]["module"], "effects")
 
+    def test_setext_headings_end_the_contract_before_a_sibling_json_example(self):
+        self.fixture("effects")
+        file = self.root / "design/effects.md"
+        original = file.read_text(encoding="utf-8")
+        block = original[original.index("```json"):]
+        heading = "## Visual contract\n\nPending review.\n\n"
+        for next_section in ("Examples\n--------", "Notes\n===", "More\nexamples\n  ---  ", "## Examples"):
+            with self.subTest(missing=next_section):
+                file.write_bytes((heading + next_section + "\n\n" + block).encode())
+                self.assertEqual(self.validate("--strict", code=1)["visual_modules"]["checked_modules"], 0)
+            with self.subTest(valid=next_section):
+                file.write_bytes((original + "\n\n" + next_section + "\n\n```json\n{}\n```\n").encode())
+                self.assertEqual(self.validate("--strict")["visual_modules"]["records"], 1)
+        for inside in ("---", "***", "### Details", "> Notes\n> ---", "- Notes\n  ---", "> Notes\n---"):
+            with self.subTest(inside=inside):
+                file.write_bytes((heading + inside + "\n\n" + block).encode())
+                self.assertEqual(self.validate("--strict")["visual_modules"]["records"], 1)
+
     def test_only_an_independent_section_can_supply_the_json_contract(self):
         self.fixture("effects")
         file = self.root / "design/effects.md"

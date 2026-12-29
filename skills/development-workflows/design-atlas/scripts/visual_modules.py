@@ -56,7 +56,7 @@ def _continue_containers(line: str, levels: list[int | None]) -> tuple[int, int]
 def _block_content(line: str, start: int, levels: list[int | None], *, paragraph: bool) -> str | None:
     """Open nested containers outside fences. Return None for indented code."""
     while not line.startswith("    ", start):
-        if _THEMATIC_BREAK.fullmatch(line, start) or (paragraph and _SETEXT.fullmatch(line, start)):
+        if _THEMATIC_BREAK.fullmatch(line, start):
             return ""
         paragraph = False  # A new quote or list item starts its own block.
         quote = _QUOTE.match(line, start)
@@ -117,7 +117,14 @@ def _markdown_lines(lines, mask_inline=None, *, require_closed=False):
         if closing is None:
             parents = levels
             levels = levels[:depth]
-            block = _block_content(expanded, start, levels, paragraph=paragraph)
+            if paragraph and _SETEXT.fullmatch(expanded, start):
+                # An underline promotes the preceding paragraph to h1 or h2.
+                # Only a top-level heading ends a section in the module itself.
+                if not parents:
+                    event = ("heading", "")
+                block = ""
+            else:
+                block = _block_content(expanded, start, levels, paragraph=paragraph)
             continuing = paragraph and len(levels) == depth
             paragraph = False
             if block is None:
