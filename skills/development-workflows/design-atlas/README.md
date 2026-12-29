@@ -60,6 +60,8 @@ npx skills add https://github.com/bahayonghang/my-ai-cli-toolkit --skill design-
 
 核对安装内容时，用实际加载的目录替换 `<skill-dir>`。运行 `python "<skill-dir>/scripts/design_catalog.py" effects list --format json`，逐项查看 `starter_available`。安装器只链接技能。作品使用的浏览器能力、本地库和许可另看各清单。版本号相同的两个检出可能有不同内容，比较时记录源提交。
 
+起步清单标出项目许可，命令只复制声明的素材。对外交付完整起步源码时，按[源码交付说明](references/effect-starters.md#source-handoff)附上对应提交的仓库根 `LICENSE` 全文，另保留随附第三方资源的声明。
+
 ### 新会话怎样选择入口
 
 只问原因也属于界面诊断，例如鼠标移到子菜单时误关、开关保存失败或取消后对话仍更新。先看要交付什么。给演示文稿换风格不调用 Atlas，排查演示编辑器里的菜单可以调用。
