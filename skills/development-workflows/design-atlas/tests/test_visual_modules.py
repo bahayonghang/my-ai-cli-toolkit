@@ -213,6 +213,35 @@ class VisualContractTests(unittest.TestCase):
                 self.assertEqual(report["checked_modules"], 0)
                 self.assertEqual(report["diagnostics"][0]["module"], "effects")
 
+    def test_only_an_independent_section_can_supply_the_json_contract(self):
+        self.fixture("effects")
+        file = self.root / "design/effects.md"
+        original = file.read_text(encoding="utf-8")
+        entry = original[original.index("## Visual contract"):]
+        indented = entry.strip().replace("\n", "\n  ")
+        example = "- ````md\n  " + indented + "\n    ````\n"
+        for bad in (
+            example, "- Guide\n  " + indented + "\n",
+            "## Visual contract\n\n- Example\n  " + indented[indented.index("```json"):] + "\n",
+            entry.replace('"version":', '<!-- note --> "version":'),
+        ):
+            with self.subTest(invalid=bad[:64]):
+                file.write_bytes(bad.encode())
+                report = self.validate("--strict", code=1)["visual_modules"]
+                self.assertEqual(report["checked_modules"], 0)
+                self.assertEqual(report["diagnostics"][0]["module"], "effects")
+
+        for preface in (
+            example, "- ```js\n  const x=1\n  ```", "Use the `<code>` element.",
+            "> <pre>\n> sample", "- <!--\n  note",
+            "Use `<pre>`.", "Show ``<script>``.", "Example `<!--`.",
+        ):
+            with self.subTest(preface=preface[:32]):
+                data = entry.replace("chapter navigator", "<!-- literal ``` in JSON")
+                file.write_bytes((preface + "\n\n" + data).encode())
+                report = self.validate("--strict")["visual_modules"]
+                self.assertEqual((report["checked_modules"], report["records"]), (1, 1))
+
     def test_bad_json_always_reports_an_error(self):
         self.fixture("effects")
         file = self.root / "design/effects.md"
@@ -331,6 +360,13 @@ class VisualContractTests(unittest.TestCase):
     def test_indented_paragraph_mount_is_checked_and_never_added_twice(self):
         self.fixture("bad-ref")
         for text in (
+            "- > @design/effects.md",
+            "- >@design/effects.md",
+            "> >@design/effects.md",
+            "1. > - >@design/effects.md",
+            "> **Modules**\n    @design/effects.md",
+            "- > Rules\n      @design/effects.md",
+            "> Rules\n    more details\n>     @design/effects.md",
             "Modules:\n    @design/effects.md",
             "- Rules\n      @design/effects.md",
             "> 1. **Rules**\n>        @design/effects.md",
@@ -349,9 +385,18 @@ class VisualContractTests(unittest.TestCase):
                 self.cli("init", "--root", str(self.root), "--add-modules", "effects")
                 self.assertEqual(snapshot(self.root), before)
 
+    def test_only_blockquote_markers_give_a_mount_a_word_boundary(self):
+        self.fixture("bad-ref")
+        for prefix in ("compare >", r"\>", "> compare >", "> `quote` >", "Rules\n    >", "    >"):
+            with self.subTest(prefix=prefix):
+                self.main.write_bytes((prefix + "@design/effects.md\n").encode())
+                self.assertTrue(self.validate("--strict")["visual_modules"]["zero_coverage"])
+
     def test_indented_examples_after_paragraph_boundaries_stay_unmounted(self):
         self.fixture("bad-ref")
         for prefix in (
+            "> Rules\n\n", "> Rules\n>\n", "> # Rules\n", "> ~~~\n",
+            "> Rules\n- ", "> Rules\n    more details\n\n",
             "Modules:\n\n", "- Rules\n\n  ", "Modules:\n    \n",
             "# Title\n", "Title\n===\n", "Title\n-\n", "- Title\n  ---\n  ",
             "***\n", "* * *\n", "~~~md\n~~~\n", "    code\n", "<!-- note -->\n",
@@ -379,6 +424,8 @@ class VisualContractTests(unittest.TestCase):
         module = self.root / "design/shaders.md"
         module.write_bytes(b"\xff")
         for example, real in (
+            ("> <!--\n> @design/shaders.md", "@design/effects.md"),
+            ("- <pre>\n  @design/shaders.md", "@design/effects.md"),
             ("- > ~~~md\n  > @design/shaders.md\n  > ~~~\n", "@design/effects.md"),
             ("> 1. > - ```md\n>    >   @design/shaders.md\n>    >   ```", ">    >   @design/effects.md"),
             ("- Notes\n    1. > ~~~\n       > @design/shaders.md", "       @design/effects.md"),

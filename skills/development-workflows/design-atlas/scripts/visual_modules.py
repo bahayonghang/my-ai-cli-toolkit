@@ -11,7 +11,6 @@ MODULES = ("effects", "shaders", "scenes")
 MOUNTS = {f"design/{name}.md": name for name in MODULES}
 VERSION = 1
 IDENTIFIER = re.compile(r"[a-z][a-z0-9-]*")
-HIDDEN = r"(?is:<!--.*?(?:-->|\Z)|<(?P<tag>pre|code|script|style)\b[^>]*>.*?(?:</(?P=tag)\s*>|\Z))"
 TEXT_FIELDS = {
     "effects": ("purpose", "target", "trigger", "stop", "input"),
     "shaders": ("backend", "output"),
@@ -28,18 +27,20 @@ def _text(value):
 
 
 _QUOTE = re.compile(r" {0,3}> ?")
+_QUOTE_CONTINUATION = re.compile(r" *> ?")
 _ITEM = re.compile(r" {0,3}(?:[-+*]|[0-9]{1,9}[.)])( +|$)")
 _THEMATIC_BREAK = re.compile(r" {0,3}([-*_])(?: *\1){2,} *")
 _SETEXT = re.compile(r" {0,3}(?:-+|=+) *")
+_INLINE_SPAN = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)")
 _RAW = re.compile(r"<!--|<(pre|code|script|style)\b[^>]*>", re.I)
 
 
-def _continue_containers(line: str, levels: list[int | None]) -> int:
+def _continue_containers(line: str, levels: list[int | None]) -> tuple[int, int]:
     """Match each enclosing quote (None) or item's relative indentation in order."""
     start = 0
     for index, width in enumerate(levels):
         if width is None:
-            quote = _QUOTE.match(line, start)
+            quote = _QUOTE_CONTINUATION.match(line, start)
             if quote:
                 start = quote.end()
                 continue
@@ -48,9 +49,8 @@ def _continue_containers(line: str, levels: list[int | None]) -> int:
             continue
         elif not line[start:].strip():  # A blank line may stay in a list item.
             continue
-        del levels[index:]
-        break
-    return start
+        return start, index
+    return start, len(levels)
 
 
 def _block_content(line: str, start: int, levels: list[int | None], *, paragraph: bool) -> str | None:
@@ -96,43 +96,65 @@ def _hide_raw(line, closing):
     return line, closing
 
 
-def visible_text(source: str, mask_inline, *, require_closed=False) -> str:
-    """Keep mount offsets stable across lists, quoted fences, raw HTML and examples."""
+def _markdown_lines(lines, mask_inline=None, *, require_closed=False):
+    """Yield masked lines and the top-level heading or fence events, in source order."""
     levels = []
     closing = fence = None
     paragraph = False
-    lines = []
-    for line in source.split("\n"):
+    for line in lines:
+        event = None
+        expanded = line.rstrip("\r").expandtabs(4)
+        start, depth = _continue_containers(expanded, levels)
+        if depth < len(levels):
+            fence = closing = None  # A block cannot outlive its quote or list item.
+        if fence:
+            if fence.fullmatch(expanded, start):
+                fence = None
+                if not levels:
+                    event = ("close", "")
+            yield " " * len(line), event
+            continue
         if closing is None:
-            expanded = line.rstrip("\r").expandtabs(4)
-            depth = len(levels)
-            start = _continue_containers(expanded, levels)
-            if fence and len(levels) == depth:
-                if fence.fullmatch(expanded, start):
-                    fence = None
-                lines.append(" " * len(line))
-                continue
-            fence = None  # The containing quote or list ended.
-            block = _block_content(expanded, start, levels, paragraph=paragraph and len(levels) == depth)
+            parents = levels
+            levels = levels[:depth]
+            block = _block_content(expanded, start, levels, paragraph=paragraph)
+            continuing = paragraph and len(levels) == depth
             paragraph = False
             if block is None:
-                lines.append(" " * len(line))
+                yield " " * len(line), None
                 continue
             opener = re.match(r"(~{3,}|`{3,})(.*)", block)
             if opener and not (opener[1][0] == "`" and "`" in opener[2]):
                 fence = re.compile(rf" {{0,3}}{opener[1][0]}{{{len(opener[1])},}} *")
-                lines.append(" " * len(line))
+                if not levels:
+                    event = ("open", opener[2].strip())
+                yield " " * len(line), event
                 continue
+            if not levels and re.match(r"#{1,2}(?: |$)", block):
+                event = ("heading", block.rstrip())
             raw = _RAW.match(block)
             if not raw or (raw[1] or "").lower() == "code":  # Inline HTML can start a paragraph.
                 paragraph = bool(block.strip()) and not re.match(r"#{1,6}(?: |$)", block)
+            if paragraph and continuing:
+                levels = parents  # Lazy continuation may omit one or more quote markers.
+            # Mask only parsed quote markers. Count them before translating back
+            # from expanded tabs so offsets and literal '>' in prose stay intact.
+            quotes = expanded.count(">", 0, len(expanded) - len(block))
+            line = line.replace(">", " ", quotes)
         if closing is None and "`" in line:
-            line = mask_inline(line)
+            # A module needs only to protect raw tag examples inside code
+            # spans. The mount reader also preserves source columns.
+            line = mask_inline(line) if mask_inline else _INLINE_SPAN.sub(" ", line)
         line, closing = _hide_raw(line, closing)
-        lines.append(line)
+        yield line, event
     if require_closed and closing:
         raise ValueError("close the HTML comment or code block in DESIGN.md before adding mounts")
-    return "\n".join(lines)
+
+
+def visible_text(source: str, mask_inline, *, require_closed=False) -> str:
+    """Keep mount offsets stable across lists, quoted fences, raw HTML and examples."""
+    rows = _markdown_lines(source.split("\n"), mask_inline, require_closed=require_closed)
+    return "\n".join(line for line, _ in rows)
 
 
 class _Invalid(ValueError):
@@ -172,33 +194,33 @@ def _reject_constant(token):
 
 
 def _contract_block(text: str) -> tuple[str, int]:
-    """Skip examples and comments as units. Never strip anything from JSON."""
-    marker = re.compile(HIDDEN + r"|^ {0,3}(?P<line>#{1,2}[ \t]+.*|(?:`{3,}|~{3,}).*)$", re.M)
-    start = 0
+    """Read JSON directly from the unmasked source, only in an independent section."""
+    lines = text.split("\n")
     found = active = False
+    opened = None
     blocks = []
-    while match := marker.search(text, start):
-        start = match.end()
-        if match["line"] is None:
+    for number, (_, event) in enumerate(_markdown_lines(lines)):
+        if not event:
             continue
-        line = match["line"].rstrip()
-        if line.startswith("#"):
-            active = line == "## Visual contract"
+        kind, value = event
+        if kind == "heading":
+            active = value == "## Visual contract"
             if active and found:
                 raise ValueError("keep only one ## Visual contract section")
             found |= active
-            continue
-        fence = re.match(r"`+|~+", line)[0]
-        close = re.compile(rf"^ {{0,3}}{fence[0]}{{{len(fence)},}}[ \t]*$", re.M).search(text, start)
-        if close is None:
-            raise ValueError("close the Markdown code fence")
-        if active and line[len(fence):].strip() == "json":
-            blocks.append((text[start:close.start()], start))
-        start = close.end()
+        elif kind == "open":
+            opened = number + 1, value
+        else:
+            start, language = opened
+            if active and language == "json":
+                blocks.append((start, number))
+            opened = None
+    if opened:
+        raise ValueError("close the Markdown code fence")
     if len(blocks) != 1:
         raise ValueError("provide one ## Visual contract section with one fenced json block")
-    block, position = blocks[0]
-    return block, text.count("\n", 0, position)
+    start, end = blocks[0]
+    return "".join(line + "\n" for line in lines[start:end]), start
 
 
 def valid_path_component(part: str) -> bool:
