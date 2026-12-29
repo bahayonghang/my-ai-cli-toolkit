@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 
+from _effect_cli import capture_text
 from _task_fixtures import ROOT, check_initial_view, snapshot
 from browser_replay import browser_replay, log
 
@@ -94,8 +95,8 @@ def capture(browser, src, name, out):
     if desk:
         subprocess.run([sys.executable, ROOT / "scripts/design_catalog.py", "validate",
                         "--root", ".", "--check-drift"], cwd=src, stdout=sys.stderr, check=True)
-    scan = subprocess.run(["node", ROOT / "scripts/slop_check.mjs", "index.html",
-                           "--design", "DESIGN.md", "--json"], cwd=src, capture_output=True, text=True)
+    scan = capture_text(["node", ROOT / "scripts/slop_check.mjs", "index.html",
+                         "--design", "DESIGN.md", "--json"], cwd=src)
     assert scan.returncode == 0, scan.stderr or scan.stdout
     assert json.loads(scan.stdout)["summary"]["design"] == "DESIGN.md"
     log(name, scan.stdout)

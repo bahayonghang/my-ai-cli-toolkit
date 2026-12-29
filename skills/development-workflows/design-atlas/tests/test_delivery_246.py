@@ -2,11 +2,11 @@
 
 import json
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 import unittest
 
+from _effect_cli import capture_text
 from _task_fixtures import snapshot_regular_files as snapshot
 from test_systems import OFFLINE
 
@@ -45,10 +45,10 @@ class Delivery(unittest.TestCase):
         (self.host / "empty").mkdir()
 
     def cli(self, *args, code=0):
-        run = subprocess.run(
+        run = capture_text(
             [sys.executable, "-I", "-B", "-X", "utf8", "-c", OFFLINE,
              SKILL / "scripts/design_catalog.py", *args],
-            cwd=self.host, capture_output=True, encoding="utf-8", timeout=20,
+            cwd=self.host, timeout=20,
         )
         self.assertEqual(run.returncode, code, (args, run.stderr))
         self.assertNotIn("Traceback", run.stderr)

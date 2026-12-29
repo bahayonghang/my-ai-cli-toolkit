@@ -1,14 +1,18 @@
 """Optional offline Edge replay. Pass a fresh external directory."""
 import json
 from pathlib import Path
+from runpy import run_path
 import shutil
-import subprocess
 import sys
 
 from playwright.sync_api import sync_playwright
 
 
 SKILL = Path(__file__).resolve().parents[1]
+# Resolve our own helper even when Python is invoked with -I.
+_cli = run_path(str(SKILL / "tests/_effect_cli.py"))
+effects = _cli["effects"]
+capture_text = _cli["capture_text"]
 OUT = Path(sys.argv[1]).resolve()
 B = "1, 2, 3, " + "10, " * 20 + "42"
 READY = "!document.querySelector('#receive').disabled"
@@ -48,15 +52,9 @@ window.addEventListener('load', () => {
 
 
 def start():
-    def effects(*args):
-        return subprocess.check_output(
-            [sys.executable, "-I", SKILL / "scripts/design_catalog.py", "effects", *args],
-            cwd=OUT, encoding="utf-8"
-        )
-
-    item = json.loads(effects("show", "ai-lights", "--format", "json"))["items"][0]
+    item = json.loads(effects(OUT, "show", "ai-lights", "--format", "json"))["items"][0]
     assert item["starter_available"]
-    effects("scaffold", item["id"], "--out", "starter")
+    effects(OUT, "scaffold", item["id"], "--out", "starter")
     return OUT / "starter"
 
 
@@ -91,9 +89,9 @@ def counterexample(work):
 
 
 def scan(work):
-    report = json.loads(subprocess.check_output(
-        ["node", SKILL / "scripts/slop_check.mjs", work, "--json"], cwd=OUT, encoding="utf-8"
-    ))
+    result = capture_text(["node", SKILL / "scripts/slop_check.mjs", work, "--json"], cwd=OUT)
+    assert result.returncode == 0, result.stderr or result.stdout
+    report = json.loads(result.stdout)
     assert report["summary"]["files"] > 0 and not report["findings"], report
     return report["summary"]
 

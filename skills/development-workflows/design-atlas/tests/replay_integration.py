@@ -4,11 +4,13 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from runpy import run_path
 import shutil
-import subprocess
 import sys
 
 TESTS = Path(__file__).resolve().parent
+# Isolated Python (-I) omits the script directory from the import path.
+capture_text = run_path(str(TESTS / "_effect_cli.py"))["capture_text"]
 FIXTURE = TESTS / "fixtures/visual-effects/243"
 CLI = TESTS.parent / "scripts/design_catalog.py"
 SCENE = "build-threejs-scroll-worlds"
@@ -27,8 +29,7 @@ def changed(before, after):
 
 
 def cli(root, *args, code=0):
-    result = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", CLI, *args],
-                            cwd=root, capture_output=True, encoding="utf-8")
+    result = capture_text([sys.executable, "-I", "-B", "-X", "utf8", CLI, *args], cwd=root)
     assert result.returncode == code, result.stderr + result.stdout
     if "--format" in args or args[0] == "signals":
         return json.loads(result.stdout)

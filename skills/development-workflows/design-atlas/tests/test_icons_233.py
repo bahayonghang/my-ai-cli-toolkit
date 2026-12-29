@@ -2,11 +2,12 @@
 
 import json
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 import unittest
 from xml.etree import ElementTree as ET
+
+from _effect_cli import capture_text
 
 CLI = Path(__file__).resolve().parents[1] / "scripts/design_catalog.py"
 
@@ -18,9 +19,8 @@ class IconDelivery(unittest.TestCase):
         self.root = Path(temp.name)
 
     def catalog(self, *args):
-        result = subprocess.run(
+        result = capture_text(
             [sys.executable, "-I", str(CLI), *args], cwd=self.root,
-            capture_output=True, encoding="utf-8",
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         return result.stdout

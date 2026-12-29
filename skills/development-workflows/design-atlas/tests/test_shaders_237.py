@@ -2,13 +2,10 @@
 
 import json
 from pathlib import Path
-import subprocess
-import sys
 import tempfile
 import unittest
 
-
-CLI = Path(__file__).resolve().parents[1] / "scripts" / "design_catalog.py"
+from _effect_cli import effects
 
 
 class ShaderStudios(unittest.TestCase):
@@ -18,17 +15,10 @@ class ShaderStudios(unittest.TestCase):
             (project / "DESIGN.md").write_bytes(b"keep")
             for effect in ("shader-dev", "liquid-metal"):
                 with self.subTest(effect=effect):
-                    cmd = [sys.executable, "-I", CLI, "effects"]
-                    result = subprocess.check_output(
-                        [*cmd, "show", effect, "--format", "json"], cwd=project,
-                        encoding="utf-8",
-                    )
+                    result = effects(project, "show", effect, "--format", "json")
                     self.assertTrue(json.loads(result)["items"][0]["starter_available"])
                     out = project / (effect + " 独立")
-                    receipt = subprocess.check_output(
-                        [*cmd, "scaffold", effect, "--out", out.name], cwd=project,
-                        encoding="utf-8",
-                    )
+                    receipt = effects(project, "scaffold", effect, "--out", out.name)
                     manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
                     self.assertEqual(manifest["id"], effect)
                     self.assertEqual(manifest["libraries"], [])

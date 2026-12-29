@@ -9,6 +9,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from _effect_cli import capture_text
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = "algorithmic-art"
@@ -30,9 +32,9 @@ class Starters(unittest.TestCase):
         if inject:
             cmd.extend(["-c", "import sys, runpy, os, io\nsys.argv.pop(0)\n" + inject +
                         "\nrunpy.run_path(sys.argv[0], run_name='__main__')"])
-        result = subprocess.run(
+        result = capture_text(
             [*cmd, self.skill / "scripts/design_catalog.py", "effects", *args],
-            cwd=self.project, capture_output=True, encoding="utf-8",
+            cwd=self.project,
         )
         self.assertEqual(result.returncode, code, result)
         self.assertNotIn("Traceback", result.stderr)

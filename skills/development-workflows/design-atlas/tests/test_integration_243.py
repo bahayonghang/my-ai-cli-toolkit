@@ -8,6 +8,8 @@ import sys
 import tempfile
 import unittest
 
+from _effect_cli import capture_text
+
 TESTS = Path(__file__).resolve().parent
 FIXTURE = TESTS / "fixtures/visual-effects/243/project"
 CLI = TESTS.parent / "scripts/design_catalog.py"
@@ -20,10 +22,10 @@ class IntegrationTests(unittest.TestCase):
             project = Path(work) / "project"
             shutil.copytree(FIXTURE, project)
             before = {p: p.read_bytes() for p in project.rglob("*") if p.is_file()}
-            result = subprocess.run(
+            result = capture_text(
                 [sys.executable, "-I", "-B", "-X", "utf8", CLI, "validate", "--root",
                  project, "--check-visual-modules", "--strict", "--format", "json"],
-                capture_output=True, text=True, encoding="utf-8", cwd=work,
+                cwd=work,
             )
             self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
             self.assertEqual(json.loads(result.stdout)["visual_modules"]["scope"], [])
@@ -35,9 +37,9 @@ class IntegrationTests(unittest.TestCase):
             project = Path(work) / "project"
             shutil.copytree(FIXTURE, project)
             before = {p: p.read_bytes() for p in project.rglob("*") if p.is_file()}
-            result = subprocess.run(
+            result = capture_text(
                 ["node", TESTS.parent / "scripts/slop_check.mjs", project, "--json"],
-                cwd=work, capture_output=True, text=True, encoding="utf-8",
+                cwd=work,
             )
             self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
             self.assertEqual(json.loads(result.stdout)["summary"]["files"], 2)

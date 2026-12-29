@@ -1,16 +1,14 @@
 """Ask for a standalone ink filter cutaway beside an existing project."""
 
 import json
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 from xml.etree import ElementTree
 
+from _effect_cli import effects
 
-SKILL = Path(__file__).resolve().parents[1]
-CLI = SKILL / "scripts/design_catalog.py"
+
 SVG = "{http://www.w3.org/2000/svg}"
 
 
@@ -22,18 +20,10 @@ class Anatomy(unittest.TestCase):
             (host / "DESIGN.md").write_bytes(b"# Keep\r\n")
             work = host.parent / "剖面 01"
 
-            def effects(*args):
-                result = subprocess.run(
-                    [sys.executable, "-I", str(CLI), "effects", *args], cwd=host,
-                    capture_output=True, encoding="utf-8",
-                )
-                self.assertEqual(result.returncode, 0, result.stderr)
-                return result.stdout
-
-            row, = json.loads(effects("search", "技术剖面", "--format", "json"))["items"]
+            row, = json.loads(effects(host, "search", "技术剖面", "--format", "json"))["items"]
             self.assertEqual(row["id"], "anatomy")
             self.assertTrue(row["starter_available"])
-            effects("scaffold", "anatomy", "--out", str(work))
+            effects(host, "scaffold", "anatomy", "--out", str(work))
             self.assertEqual(list(host.rglob("*")), [host / "DESIGN.md"])
             self.assertEqual((host / "DESIGN.md").read_bytes(), b"# Keep\r\n")
 

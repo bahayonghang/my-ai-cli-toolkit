@@ -3,10 +3,10 @@ import csv
 import json
 from pathlib import Path
 import shutil
-import subprocess
 import sys
 import tempfile
 
+from _effect_cli import capture_text
 from _task_fixtures import ROOT, check_initial_view, snapshot
 from browser_replay import browser_replay, log
 
@@ -97,8 +97,8 @@ def compare_paper(browser, project, folder):
 
 
 def check_scanner(project):
-    result = subprocess.run(["node", ROOT / "scripts/slop_check.mjs", "proof.html", "--json"],
-                            cwd=project, capture_output=True, encoding="utf-8", check=True)
+    result = capture_text(["node", ROOT / "scripts/slop_check.mjs", "proof.html", "--json"], cwd=project)
+    result.check_returncode()
     report = json.loads(result.stdout)
     assert report["summary"]["files"] == 1 and not report["findings"], report
 

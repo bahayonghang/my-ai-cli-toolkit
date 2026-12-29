@@ -9,6 +9,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from _effect_cli import capture_text
+
 SKILL = Path(__file__).resolve().parents[1]
 CLI = SKILL / "scripts" / "design_catalog.py"
 FIXTURES = SKILL / "tests" / "fixtures" / "visual-effects" / "modules"
@@ -31,9 +33,8 @@ class VisualContractTests(unittest.TestCase):
         self.main = self.root / "DESIGN.md"
 
     def cli(self, *args, code=0):
-        result = subprocess.run(
+        result = capture_text(
             [sys.executable, "-X", "utf8", "-I", "-S", "-B", str(CLI), *args],
-            capture_output=True, text=True, encoding="utf-8",
         )
         self.assertEqual(result.returncode, code, result.stderr + result.stdout)
         return result.stdout

@@ -7,7 +7,9 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
+from _effect_cli import capture_text, effects
 from _task_fixtures import snapshot_regular_files as snapshot
 
 
@@ -19,6 +21,31 @@ IDS = (
     "threejs-postprocessing", "shaders-cursor-ripples", "pixel2motion", "holo",
     "ambient-section-particles", "liquid-metal", "icon-set-generator", "ai-lights",
 )
+
+
+class CliCapture(unittest.TestCase):
+    def test_isolated_effects_preserves_utf8_output(self):
+        output = '{"items":[{"title":"技术剖面 🔍"}]}'
+        with tempfile.TemporaryDirectory() as project, mock.patch("subprocess.run") as run:
+            run.return_value = subprocess.CompletedProcess([], 0, output, "")
+            self.assertEqual(effects(project, "search", "剖面", "--format", "json"), output)
+            self.assertIn("-I", run.call_args.args[0])
+            options = run.call_args.kwargs
+            self.assertEqual(options["cwd"], project)
+            self.assertEqual(options.get("encoding"), "utf-8")
+            self.assertEqual(options.get("errors"), "replace")
+
+    def test_failed_effects_reports_unicode_stderr(self):
+        with tempfile.TemporaryDirectory() as project, mock.patch("subprocess.run") as run:
+            run.return_value = subprocess.CompletedProcess([], 2, "", "无法找到该效果")
+            with self.assertRaisesRegex(AssertionError, "无法找到该效果"):
+                effects(project, "show", "不存在")
+
+    def test_empty_pipes_are_text(self):
+        with mock.patch("subprocess.run") as run:
+            run.return_value = subprocess.CompletedProcess([], 0, None, None)
+            result = capture_text(["node", "--version"])
+            self.assertEqual((result.stdout, result.stderr), ("", ""))
 
 
 class Effects(unittest.TestCase):
@@ -33,9 +60,9 @@ class Effects(unittest.TestCase):
 
     def query(self, *args, code=0, skill=ROOT, error="usage:"):
         before = snapshot(self.root)
-        result = subprocess.run(
+        result = capture_text(
             [sys.executable, "-I", str(skill / "scripts/design_catalog.py"), "effects", *args],
-            cwd=self.project, capture_output=True, encoding="utf-8",
+            cwd=self.project,
         )
         self.assertEqual(snapshot(self.root), before)
         self.assertEqual(result.returncode, code, result.stderr)
