@@ -336,6 +336,26 @@ test('30b identifies local Kubai SVG assets without resolving relative JS module
   }
 });
 
+test('30b checks vendored SVG imports as assets while keeping local JS modules local', () => {
+  const eye = './local/kubai-icons-static/svg-line/eye.svg';
+  const toolbar = 'import { Search } from "lucide-react"; export default () => <nav><img src={eye}/><Search/></nav>';
+  for (const [statement, expected] of [
+    [`import eye from "${eye}";`, 1],
+    [`import eye from "${eye}?url";`, 1],
+    [`const eye = require("${eye}?raw");`, 1],
+    [`const eye = import("${eye}#view");`, 1],
+    [`import type Eye from "${eye}";`, 0],
+    [`const eye = "${eye}";`, 0],
+    [`import eye from "./eye.svg?asset=${eye}";`, 0],
+    [`import eye from "${eye}.js";`, 0],
+    ['import eye from "./kubai-icons-react";', 0],
+  ]) {
+    const result = withProject({ 'App.tsx': statement + toolbar }, check);
+    assert.equal(hits(result, '30b', ['REFLEX']).length, expected, statement);
+    assert.equal(result.code, expected, statement);
+  }
+});
+
 test('30b recognizes other Kubai Web adapters, the custom element and CDN assets', () => {
   for (const [name, src] of [
     ['App.vue', '<script setup>import { Folder } from "kubai-icons-vue/line"; import { Search } from "lucide-vue-next"</script>'],

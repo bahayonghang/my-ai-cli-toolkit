@@ -2124,18 +2124,17 @@ function* selectorClasses(selector) {
   }
 }
 
-function iconPackage(ref, asset = false) {
+function iconPackage(ref) {
   if (!ref || /^(?:data|blob):/i.test(ref)) return '';
   const path = ref.split(/[?#]/, 1)[0].replace(/^(?:https?:)?\/\/[^/]*(?:\/(?:npm\/)?|$)/i, '');
-  const parts = path.split('/');
-  const modules = parts.lastIndexOf('node_modules');
-  if (modules >= 0) return parts.slice(modules + 1).join('/');
-  // Vendored SVGs retain the package's export path under an arbitrary
-  // directory. A relative JS import such as ./kubai-icons-react stays local.
-  if (asset && /(?:^|\/)kubai-icons-static(?:@[^/]+)?\/svg(?:-line|-soft|-duotone(?:-mono)?)?\/[^/]+\.svg$/.test(path)) {
+  // A vendored SVG can be imported by a bundler or referenced from markup
+  // or CSS. Match its export path, not a relative JS name like ./kubai-icons-react.
+  if (/(?:^|\/)kubai-icons-static(?:@[^/]+)?\/svg(?:-line|-soft|-duotone(?:-mono)?)?\/[^/]+\.svg$/.test(path)) {
     return 'kubai-icons-static';
   }
-  return path;
+  const parts = path.split('/');
+  const modules = parts.lastIndexOf('node_modules');
+  return modules < 0 ? path : parts.slice(modules + 1).join('/');
 }
 
 // One invocation covers a page and its components. Only actual imports, asset
@@ -2149,7 +2148,7 @@ function iconFamilies(ctx) {
     for (const t of [...doc.tags, ...doc.comps]) {
       if (t.close) continue;
       if (t.name === 'script') {
-        packages.push(iconPackage(codeScript(t.attrs)?.src, true));
+        packages.push(iconPackage(codeScript(t.attrs)?.src));
         continue;
       }
       if (t.name === 'kubai-icon') packages.push('kubai-icons');
@@ -2158,11 +2157,11 @@ function iconFamilies(ctx) {
       if (attrs.has('data-feather')) packages.push('feather-icons');
       marks.push(attrs.get('class'));
       if (['img', 'link', 'use'].includes(t.name)) {
-        packages.push(iconPackage(attrs.get('src') || attrs.get('href'), true));
+        packages.push(iconPackage(attrs.get('src') || attrs.get('href')));
       }
     }
   }
-  for (const ref of cssReferences(ctx.allCss)) packages.push(iconPackage(ref, true));
+  for (const ref of cssReferences(ctx.allCss)) packages.push(iconPackage(ref));
   const classes = marks.join(' ');
   const families = [
     ['kubai', /^kubai-icons(?:-(?:react|solid|vue|svelte|static))?(?=[/@?#]|$)/],
