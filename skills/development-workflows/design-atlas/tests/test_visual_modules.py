@@ -328,6 +328,38 @@ class VisualContractTests(unittest.TestCase):
                 self.cli("init", "--root", str(self.root), "--add-modules", "effects")
                 self.assertEqual(snapshot(self.root), before)
 
+    def test_indented_paragraph_mount_is_checked_and_never_added_twice(self):
+        self.fixture("bad-ref")
+        for text in (
+            "Modules:\n    @design/effects.md",
+            "- Rules\n      @design/effects.md",
+            "> 1. **Rules**\n>        @design/effects.md",
+            "Modules:\n    ~~~md\n    @design/effects.md",
+            "<code>Modules</code>\n    @design/effects.md",
+        ):
+            self.main.write_bytes((text + "\n").encode())
+            with self.subTest(text=text, action="validate"):
+                report = self.validate("--strict", code=1)["visual_modules"]
+                self.assertEqual(report["scope"], ["effects"])
+                issue, = report["diagnostics"]
+                self.assertEqual(issue["rule"], "visual-reference")
+                self.assertIn("@design/shaders.md", issue["message"])
+            with self.subTest(text=text, action="init"):
+                before = snapshot(self.root)
+                self.cli("init", "--root", str(self.root), "--add-modules", "effects")
+                self.assertEqual(snapshot(self.root), before)
+
+    def test_indented_examples_after_paragraph_boundaries_stay_unmounted(self):
+        self.fixture("bad-ref")
+        for prefix in (
+            "Modules:\n\n", "- Rules\n\n  ", "Modules:\n    \n",
+            "# Title\n", "Title\n===\n", "Title\n-\n", "- Title\n  ---\n  ",
+            "***\n", "* * *\n", "~~~md\n~~~\n", "    code\n", "<!-- note -->\n",
+        ):
+            with self.subTest(prefix=prefix):
+                self.main.write_bytes((prefix + "    @design/effects.md\n").encode())
+                self.assertTrue(self.validate("--strict")["visual_modules"]["zero_coverage"])
+
     def test_quoted_and_list_fences_ignore_only_the_example(self):
         self.fixture("effects")
         for example in ("> ~~~md\n> @design/shaders.md\n> ~~~",

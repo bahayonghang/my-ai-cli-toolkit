@@ -29,6 +29,8 @@ def _text(value):
 
 _QUOTE = re.compile(r" {0,3}> ?")
 _ITEM = re.compile(r" {0,3}(?:[-+*]|[0-9]{1,9}[.)])( +|$)")
+_THEMATIC_BREAK = re.compile(r" {0,3}([-*_])(?: *\1){2,} *")
+_SETEXT = re.compile(r" {0,3}(?:-+|=+) *")
 _RAW = re.compile(r"<!--|<(pre|code|script|style)\b[^>]*>", re.I)
 
 
@@ -51,9 +53,12 @@ def _continue_containers(line: str, levels: list[int | None]) -> int:
     return start
 
 
-def _block_content(line: str, start: int, levels: list[int | None]) -> str | None:
-    """Open nested containers only outside fences. Four more spaces start code."""
+def _block_content(line: str, start: int, levels: list[int | None], *, paragraph: bool) -> str | None:
+    """Open nested containers outside fences. Return None for indented code."""
     while not line.startswith("    ", start):
+        if _THEMATIC_BREAK.fullmatch(line, start) or (paragraph and _SETEXT.fullmatch(line, start)):
+            return ""
+        paragraph = False  # A new quote or list item starts its own block.
         quote = _QUOTE.match(line, start)
         if quote:
             levels.append(None)
@@ -66,7 +71,9 @@ def _block_content(line: str, start: int, levels: list[int | None]) -> str | Non
         end = item.start(1) + (padding if 1 <= padding <= 4 else 1)
         levels.append(end - start)
         start = end
-    return None
+    # Indented code cannot interrupt a paragraph. Keep the indentation so
+    # a continuation beginning with backticks cannot open a fence either.
+    return line[start:] if paragraph else None
 
 
 def _hide_raw(line, closing):
@@ -93,6 +100,7 @@ def visible_text(source: str, mask_inline, *, require_closed=False) -> str:
     """Keep mount offsets stable across lists, quoted fences, raw HTML and examples."""
     levels = []
     closing = fence = None
+    paragraph = False
     lines = []
     for line in source.split("\n"):
         if closing is None:
@@ -105,7 +113,8 @@ def visible_text(source: str, mask_inline, *, require_closed=False) -> str:
                 lines.append(" " * len(line))
                 continue
             fence = None  # The containing quote or list ended.
-            block = _block_content(expanded, start, levels)
+            block = _block_content(expanded, start, levels, paragraph=paragraph and len(levels) == depth)
+            paragraph = False
             if block is None:
                 lines.append(" " * len(line))
                 continue
@@ -114,6 +123,9 @@ def visible_text(source: str, mask_inline, *, require_closed=False) -> str:
                 fence = re.compile(rf" {{0,3}}{opener[1][0]}{{{len(opener[1])},}} *")
                 lines.append(" " * len(line))
                 continue
+            raw = _RAW.match(block)
+            if not raw or (raw[1] or "").lower() == "code":  # Inline HTML can start a paragraph.
+                paragraph = bool(block.strip()) and not re.match(r"#{1,6}(?: |$)", block)
         if closing is None and "`" in line:
             line = mask_inline(line)
         line, closing = _hide_raw(line, closing)
