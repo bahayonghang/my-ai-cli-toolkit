@@ -20,6 +20,12 @@ Read the request, then `DESIGN.md`, any mounted `design/icons.md`, the lockfile 
 
 Compare the same action at menu and toolbar sizes in both themes, resting and selected. Check silhouette, optical centre, stroke joins and clipping enlarged and at target size. The control owns the name, focus and hit area, at least 44 × 44 CSS pixels here. Hide redundant artwork from assistive technology. Give meaningful standalone images a description in context. Exercise keyboard, touch and the way back without hover. For motion, inspect mid-frame, interruption, reduced motion and final stop. A selected library or compiled example supplies no runtime evidence.
 
+## Restyle a Web control
+
+Before editing its CSS, run the [Restyle comparison](../restyle.md) with `slop_check.mjs` on the host file and keep the JSON. Treat the icon and every control state as one change. Inherit foreground colour where possible, use `currentColor` for strokes and reuse the existing surface or a design token. Copying a raw colour into a component variable can still create a new Floor failure.
+
+Run the same scan after editing. Resolve new findings in the changed control and retest interaction. In the handoff, state the before and after Floor counts and name any unresolved checks outside scope. If a scan could not run, say which one.
+
 ## Deliver four original files
 
 For an explicit standalone request follow the [scaffold instructions](../effects.md#start-a-work). Choose an unused directory for each command.
