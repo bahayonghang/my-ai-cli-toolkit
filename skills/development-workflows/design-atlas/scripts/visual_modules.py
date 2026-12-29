@@ -27,26 +27,45 @@ def _text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
-_QUOTE = re.compile(r"(?: {0,3}>[ \t]?)*")
-_ITEM = re.compile(r"(?:[-+*]|[0-9]{1,9}[.)])([ \t]+|$)")
+_QUOTE = re.compile(r" {0,3}> ?")
+_ITEM = re.compile(r" {0,3}(?:[-+*]|[0-9]{1,9}[.)])( +|$)")
 _RAW = re.compile(r"<!--|<(pre|code|script|style)\b[^>]*>", re.I)
 
 
-def _block_content(line: str, levels: list[int]) -> str | None:
-    """Return content relative to each list marker. Four *more* spaces start code."""
-    expanded = line.expandtabs(4)
-    start = len(expanded) - len(expanded.lstrip(" "))
-    if not expanded.strip():
-        return ""
-    while levels and start < levels[-1]:
-        levels.pop()
-    while start < (levels[-1] if levels else 0) + 4:
-        item = _ITEM.match(expanded, start)
+def _continue_containers(line: str, levels: list[int | None]) -> int:
+    """Match each enclosing quote (None) or item's relative indentation in order."""
+    start = 0
+    for index, width in enumerate(levels):
+        if width is None:
+            quote = _QUOTE.match(line, start)
+            if quote:
+                start = quote.end()
+                continue
+        elif line.startswith(" " * width, start):
+            start += width
+            continue
+        elif not line[start:].strip():  # A blank line may stay in a list item.
+            continue
+        del levels[index:]
+        break
+    return start
+
+
+def _block_content(line: str, start: int, levels: list[int | None]) -> str | None:
+    """Open nested containers only outside fences. Four more spaces start code."""
+    while not line.startswith("    ", start):
+        quote = _QUOTE.match(line, start)
+        if quote:
+            levels.append(None)
+            start = quote.end()
+            continue
+        item = _ITEM.match(line, start)
         if not item:
-            return expanded[start:]
+            return line[start:].lstrip(" ")
         padding = len(item[1])
-        start = item.end()
-        levels.append(start if padding <= 4 else start - padding + 1)
+        end = item.start(1) + (padding if 1 <= padding <= 4 else 1)
+        levels.append(end - start)
+        start = end
     return None
 
 
@@ -73,33 +92,26 @@ def _hide_raw(line, closing):
 def visible_text(source: str, mask_inline, *, require_closed=False) -> str:
     """Keep mount offsets stable across lists, quoted fences, raw HTML and examples."""
     levels = []
-    depth = 0
     closing = fence = None
     lines = []
     for line in source.split("\n"):
-        prefix = _QUOTE.match(line)[0]
-        content = line[len(prefix):]
-        quote = prefix.count(">")
-        if quote != depth:
-            levels.clear()
-            depth = quote
-        if fence:
-            marker, nesting, indent = fence
-            if quote >= nesting and (not content.strip() or content.expandtabs(4).startswith(" " * indent)):
-                if quote == nesting and marker.fullmatch(content.expandtabs(4)[indent:]):
+        if closing is None:
+            expanded = line.rstrip("\r").expandtabs(4)
+            depth = len(levels)
+            start = _continue_containers(expanded, levels)
+            if fence and len(levels) == depth:
+                if fence.fullmatch(expanded, start):
                     fence = None
                 lines.append(" " * len(line))
                 continue
             fence = None  # The containing quote or list ended.
-        if closing is None:
-            block = _block_content(content, levels)
+            block = _block_content(expanded, start, levels)
             if block is None:
                 lines.append(" " * len(line))
                 continue
             opener = re.match(r"(~{3,}|`{3,})(.*)", block)
             if opener and not (opener[1][0] == "`" and "`" in opener[2]):
-                marker = re.compile(rf" {{0,3}}{opener[1][0]}{{{len(opener[1])},}}[ \t]*\r?")
-                fence = marker, depth, levels[-1] if levels else 0
+                fence = re.compile(rf" {{0,3}}{opener[1][0]}{{{len(opener[1])},}} *")
                 lines.append(" " * len(line))
                 continue
         if closing is None and "`" in line:

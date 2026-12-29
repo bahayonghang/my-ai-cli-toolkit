@@ -341,6 +341,31 @@ class VisualContractTests(unittest.TestCase):
                 self.cli("init", "--root", str(self.root), "--add-modules", "effects")
                 self.assertEqual(snapshot(self.root), before)
 
+    def test_mixed_list_and_quote_examples_do_not_mount_existing_modules(self):
+        self.fixture("effects")
+        module = self.root / "design/shaders.md"
+        module.write_bytes(b"\xff")
+        for example, real in (
+            ("- > ~~~md\n  > @design/shaders.md\n  > ~~~\n", "@design/effects.md"),
+            ("> 1. > - ```md\n>    >   @design/shaders.md\n>    >   ```", ">    >   @design/effects.md"),
+            ("- Notes\n    1. > ~~~\n       > @design/shaders.md", "       @design/effects.md"),
+            ("- > Notes\n  >\n  >     @design/shaders.md", "  > @design/effects.md"),
+            ("- > ~~~\n  > > ~~~\n  > @design/shaders.md\n  > ~~~", "- > @design/effects.md"),
+        ):
+            with self.subTest(example=example):
+                original = f"{example}\n{real}\n".encode()
+                self.main.write_bytes(original)
+                self.assertEqual(self.validate("--strict")["visual_modules"]["scope"], ["effects"])
+                command = ("init", "--root", str(self.root), "--add-modules", "shaders")
+                self.cli(*command)
+                self.assertEqual(module.read_bytes(), b"\xff")
+                self.assertEqual(self.main.read_bytes()[len(original):].count(b"@design/shaders.md"), 1)
+                report = self.validate("--strict", code=1)["visual_modules"]
+                self.assertEqual(report["scope"], ["effects", "shaders"])
+                before = snapshot(self.root)
+                self.cli(*command)
+                self.assertEqual(snapshot(self.root), before)
+
     def test_nested_list_mount_present_missing_and_idempotent(self):
         self.fixture("scenes")
         for marker in ("    - ", "\t* ", "    1. "):
