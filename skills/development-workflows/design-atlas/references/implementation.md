@@ -2,7 +2,17 @@
 
 Implement from the project’s `DESIGN.md`. Follow **Spec-First**: update the contract and affected mounted `@design/<mod>.md` before code. Promote `status` only as `omitted` items close and verification passes (see [design-modules.md](design-modules.md)).
 
+### Task checks
+
+Check what the requested control must let the user do before choosing its form.
+
+- For a **selector**, let users choose the named object directly by keyboard. Show its distinguishing fields alongside it. A derived readout alone cannot replace a choice.
+- For **archive from detail**, specify both outcomes before code. On ordinary return, keep the record visibly selected after focus moves. After removal, preserve the project's selection policy in the contract, including any requirement to clear selection. Announce why the item disappeared. Focus the next surviving filtered row in place or the preceding one if last. Keep focus fully visible. An empty list needs a recovery target. Offer Undo only with real restoration support and never move focus to it automatically. Test both paths from a scrolled row even when a summary opens the same detail. Record the focused ID before pressing Tab.
+- For a **reading or booking page**, record initial bounds before interaction (44b). In your reply use the [six checks in §7](#7-final-report), including reasons for inapplicable gates. See [Web tasks](#web-tasks).
+
 ## Apply a seed palette to a project
+
+Use the existing package lock and token conventions. The [component baseline](../assets/upstream-versions.json) records separate Tailwind v3 and v4 lines, the shadcn CLI and its theming documentation. A tooling update alone gives no reason to rewrite an existing theme. For a requested migration, preserve the old lock and CSS entry point, check generated tokens and interaction states in both modes, and restore both on regression.
 
 Only an explicit request to **apply** the colours authorizes edits. For generation, comparison, preview or audit, leave the project unchanged. For a colour-only change follow this gate, section 1, the applicable token mapping and verification; do not rebuild the page.
 
@@ -98,15 +108,53 @@ Example (plain CSS):
 
 ## 4. Compose pages
 
+- Before creating a page, check the [first screen](routing.md#first-screen) decision in the user-visible reply. If absent, explain the order, one alternative’s cost and what carries over to a neighbouring task now.
+- Point to the existing clause for the new interaction or add it to the working contract first. Colour and layout rules alone do not specify how an action works. Confirm the action and its result from the initial viewport.
 - Follow the entry's Layout, Do's and Don'ts, and Responsive Behavior sections, and keep nested proximity and container-padding hierarchy consistent with [spacing-gestalt.md](spacing-gestalt.md). Rhythm rules (for example, alternating light and dark bands) are part of the design.
 - For `scene:bi`, the page follows the four information-architecture layers, the chart section, the table section, the accessibility section, and the delivery order in section 12. The opening 「角色与设计目标」 note is part of the design source. It is not a second skill workflow; keep following this file and `SKILL.md`. Component states still come from `design-system-core.md`.
+- For a workbench, [choose what to compare or trace](information-hierarchy.md#workbench-decisions) before composing the view. Test the return from detail as well as the first decision.
 - For B-end workbenches, dashboards, and dense product views (including `scene:bi` builds without editing the catalog file), apply [information-hierarchy.md](information-hierarchy.md) for **Surface Tier** (`canvas` → `card` → `inset`), **Focal Budget**, **Metric Context**, **Explanation Chain**, row templates, and reference-faint / current-solid charts.
 - When the view includes a desktop or Web workbench sidebar or translucent navigation rail, apply [sidebar-architecture.md](sidebar-architecture.md) for four-zone **Workbench Sidebar Anatomy**, **Ballast Widget** discipline, **Badge-Count Decoupling**, and translucent sidebar regimes.
 - For responsive type scales (**Fluid Convergence Guard**), Measure × Leading × Size coupling, narrow-slot overflow order, and mixed CJK/Latin **Orphan-Unit Binding** (`390px` → `320px`), follow [typography-system.md](typography-system.md).
 - Use real or clearly marked placeholder content. Do not invent customers, metrics, or testimonials.
-- Use the entry's imagery rules. Without real images, use neutral placeholders with correct aspect ratios.
-- When the request covers more than one page, build and verify the main page's first screen before spreading the same treatment. Do not wait for approval of that screen unless the user asked to review it first.
-- A 3D canvas, video, code animation, or illustration on the page is content: House and Reflex judgements apply to the UI around it, Floor gates still apply to the embed element, and modelling, lighting, and drawing inside the embed stay out of scope (`references/restyle.md`).
+- Follow the imagery rules. Omit missing images or mark a slot of the right aspect ratio if placement matters. Never draw a fake product or browser to suggest proof.
+- When the request covers several pages, verify the main page's first screen first. Carry over brand cues such as type scale, colour roles, voice and column limits. Choose the order again for each task. Wait for approval only if requested.
+- For host UI work, a 3D canvas, video, code animation or illustration is content. House and Reflex judgments apply to surrounding UI. Floor gates still apply to the embed element. Keep internals outside the host edit (`references/restyle.md`). Handle an explicit artwork change separately under [visual effects](effects.md).
+
+### Web tasks
+
+Before coding, add only the new page's necessary behaviour to the working
+contract. Keep existing clauses, source materials and unrelated pages intact.
+For a legacy contract without machine-readable tokens, compare the rendered
+styles with the original rules and stylesheet even when drift checks are quiet.
+
+- **Workbench with detail.** Before coding, [plan the return](information-hierarchy.md#workbench-decisions).
+  Store the selected ID, filter and row offset when opening a record.
+  Follow the [detail return and archive rules](#task-checks)
+  above. Check the focus target in filtered order separately from selection.
+  Test from a scrolled row on desktop and narrow screens. Log the pane,
+  settled offsets, complete visible IDs and actions at the start and after
+  scrolling. Verify the keyboard target after both return and removal.
+- **Look up or read.** Start with usable entries and their lookup control.
+  Keep tools beside the instructions they serve. Let readers browse without
+  querying. Test a distinctive term, no matches and clearing back to the
+  original order. Skip a sales pitch, signup or conversion button unless it
+  serves the task. Zero filled primaries can be right.
+- **Book.** Let visitors identify the offering, terms and next action before
+  scrolling. Keep timing, cost and any preview limits available while they
+  change quantity. Try both limits and an invalid choice. Check for missing
+  terms before writing the view. If the fee is unknown, mark it pending
+  beside the known terms before the first action, even in a local preview.
+  Ask instead if a firm price is essential. Never imply that omission means
+  free. A local preview can demonstrate selection without submitting
+  anything. Disclose that boundary and never report a transaction.
+
+On a fresh load with fonts ready, record the viewport, zero scroll offset
+and entire control bounds before focus or click can scroll it into view.
+Start with an empty query or closed panel. Check [44b](anti-slop.md) at
+1280 × 800, then exercise the action and verify its result. Repeat at the
+narrow widths in §5 with the keyboard. Report initial visibility separately
+from successful operation.
 
 ### Motion spec
 
@@ -129,7 +177,7 @@ Build to `anti-slop.md` from the first line, not only at the end. The rules most
 Compile success is not visual verification. Follow the 4-layer verification order in [design-modules.md](design-modules.md) section 6: (1) document structure & contract gates (`python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>"`), (2) asset & token alignment (`--check-drift`), (3) multi-viewport layout & component states below, and (4) interaction & anti-AI-slop gates in section 6. A GPUI project has no browser page: follow the Verify section of [implementation-gpui.md](implementation-gpui.md) (section 9) in place of the browser steps below, then continue with section 6. Every other project does these checks in a running page:
 
 1. Start the dev server or open the HTML file in a browser.
-2. Take screenshots at a desktop width (about 1440px) and a mobile width (about 390px).
+2. Use the sequence under [Rendered evidence](#rendered-evidence). Take screenshots at a desktop width (about 1440px) and a mobile width (about 390px).
 3. Compare with `DESIGN.md`: canvas and surface colors, primary action color, display and body fonts, radius, section spacing. When the entry ships a reference page (`assets/reference/<slug>/index.html` in the skill directory; `style:airy-glass`, `style:ink-paper`, `style:scandinavian`, and `style:native-glass` ship one), that page is the target picture. Open it at the same window size, put it beside the result, and compare layer by layer. The reference page shows the default colourway and placeholder content, so compare material and structure, not hue or copy. The airy-glass page carries the light group and the dark group: it follows the system appearance, and its 外观 control switches by hand. Compare the result with it once in each group (and include OLED Pure Black for `style:native-glass`).
 4. Tab through the page: every control receives a visible focus indicator.
 5. Check contrast for text on each surface used.
@@ -137,6 +185,26 @@ Compile success is not visual verification. Follow the 4-layer verification orde
 7. Exercise the selected [craft-polish.md](craft-polish.md) scenarios: interruption/cancel, focus continuity, keyboard/touch, reduced motion, fallback and dynamic updates where applicable. Check 320px overflow and long content. Record a result or an unverified reason for each selected check; normal streamed-text growth is allowed.
 
 If you cannot run the page, report each check above that did not run. Do not report the UI as verified.
+
+### Rendered evidence
+
+For runnable Web work start at 1280 × 800 with fonts ready and scroll at zero. Measure the task entry and complete records before focus, clicks or scrolling. Take desktop (about 1440px) and narrow (about 390px) captures, then check 320px overflow, including clipped descendants. Add a tablet check for a layout switch, a risk at intermediate widths or a user request. Record the trigger and actual width, preferably on both sides of the affected breakpoint. A rail that stacks at 800px warrants 800 and 801px. A single fluid reading column with no intermediate risk or request can skip tablet. State why.
+
+Keep evidence outside the project. For each row record **location · input or state · observation and evidence · judgement · reason to keep or smallest correction · retest**. Separate measurements from judgement. Mark **N/A** with the reason, or **unverified** with the missing check. Identify the first task problem and a feature worth keeping. A no-change conclusion is valid. Use [like-role comparisons](spacing-gestalt.md#compare-like-roles) for structure.
+
+| Check | What to examine |
+| --- | --- |
+| Corners | Same-role shape, inset edges and the selected variant. |
+| Spacing | Group gaps, adjacent records and clearance around text and focus. |
+| Alignment | Visible baselines, menu guides, icons and number columns. |
+| Emphasis | First object, next action and what reads second. |
+| Decoration | Inspect the strongest frame, then disable enhancement and locate focus and state again. |
+| Density | First control bounds, complete records by ID, scroll cost and source of claims. |
+| Colour | Measure the least favourable surface and check state cues without hue. |
+| Responsive layout | Test wrapping, clipping, reach and return across widths. |
+| Product identity | Trace distinctive choices to the brief, real content and the action they support. |
+
+Try the next step and return. For an authorized repair repeat both with matched data, state, scroll, theme, viewport and input. Save paired captures. For Audit leave the entire input tree untouched. A screenshot supports visible observations only. Use target dimensions for static artwork and real windows for native work.
 
 ### Seed application checks
 
@@ -154,13 +222,24 @@ node "<skill-dir>/scripts/slop_check.mjs" <page-or-src-dir> [--scope page|compon
 
 The script finds `DESIGN.md` by walking up from the first path; pass `--design <path>` to override. Exit 0 means no open FAIL or REFLEX. Exit 2 means bad input, or that the paths hold no file the script reads (`.css`, `.html`, `.jsx`, `.tsx`, `.vue`, `.svelte`, `.astro`, `tailwind.config.*`); the mechanical gates did not run, and that is not a pass.
 
-1. Fix every FAIL and rerun until the count is 0. Floor findings cannot be waived.
+Apply the steps below only to authorized changes. Preserve the approved structure and Keep items. For any finding outside the original authorization, report the unresolved blocker and stop that edit. With missing evidence, request the specific observation and withhold clearance. A review never expands permission.
+
+1. Fix in-scope FAIL findings and rerun. An open FAIL blocks delivery. Floor findings cannot be waived.
 2. Resolve every REFLEX: fix it, or add one line under `## Anti-slop Waivers` in `DESIGN.md` with evidence and a reason about this page (`anti-slop.md` section 5). A rejected waiver shows up as a NOTE; the finding stays open.
 3. Walk the judged checklist in `anti-slop.md` section 6 against the screenshots from section 5. Fix what fails.
-4. Run the fresh-context review in `review-prompt.md`. On `fix`, apply the fixes and repeat from step 1; on `rebuild`, return to section 4.
+4. Run the fresh-context review in `review-prompt.md`. For `fix`, repeat from step 1 after the authorized repair. For `rebuild`, return to section 4 only if the original brief permits a new composition. Stop after three review rounds and record what remains.
 
 WARN lines are worth a look but do not block. When `DESIGN.md` still has open `omitted` entries or `status: seed` / `draft`, `slop_check.mjs` also prints non-blocking `NOTE` lines (`design-omitted`, `design-status`). Before promoting `status` to `verified` for final delivery, resolve open `omitted` items and run `python "<skill-dir>/scripts/design_catalog.py" validate --root "<project-root>" --check-drift --strict`. The mechanical gates do not run in three cases: Node 20 or later is not available, the script exits 2 with `no scannable files` (such as a Rust-only GPUI or pure Rust NSH source directory), or the target is non-Web native NSH TSX (which contains `.tsx` files and must explicitly skip Web `slop_check.mjs`, running `slop_check.mjs` only on explicit Web HTML/CSS build outputs; see [implementation-nsh.md](implementation-nsh.md)). In every skipped case, write in the report that the mechanical gates did not run and why, then walk applicable gates in `anti-slop.md` section 3 by hand (paired with `nsh check/build/test` on NSH targets). Native desktop targets use the native-window variant in `review-prompt.md`.
 
 ## 7. Final report
 
-Give: the entry id or original seed and role changes, Keep list, customizations made to `DESIGN.md`, files changed, token layer location, verification results with screenshot paths, the `slop_check` summary line and any waivers, the review verdict (marked `自检，非独立复核` when no subagent ran it), and open gaps.
+Report the entry ID or original seed and role changes, Keep list, edits to `DESIGN.md`, changed files, token layer location, verification results with screenshot paths, the `slop_check` summary and waivers, the review verdict (marked `自检，非独立复核` when no subagent ran it) and open gaps.
+
+For a reading or booking build, report the [task checks](#task-checks) in the user's language. Finish with one short line per ID below. Fill each line with an observed result, “N/A” plus a reason, or “unverified” plus the missing check. A generic pass omits the evidence.
+
+- **8** — first decision and cost of changing the order
+- **44b** — initial viewport, scroll position and full control bounds before activation
+- **46a** — source of the displayed facts
+- **58** — effect of promotional copy
+- **70** — feedback after acting and limits on completion
+- **F4** — filled primary controls in the same state

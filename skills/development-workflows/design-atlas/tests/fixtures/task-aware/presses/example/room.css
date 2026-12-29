@@ -1,0 +1,102 @@
+:root {
+  --ink: #162d32;
+  --paper: #f2f5f4;
+  --sheet: white;
+  --focus: #145c61;
+  --risk: #982d16;
+  --rule: #cad8d7;
+  font: 100%/1.4 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  background: var(--paper);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body, h1, h2, p, dl, dd { margin: 0; }
+main {
+  max-width: 56rem;
+  height: 100dvh;
+  margin: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+header, article > div, dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.125rem; }
+select, button {
+  min-height: 44px;
+  padding: 4px 12px;
+  font: inherit;
+  color: var(--focus);
+  background: var(--sheet);
+  border: 1px solid;
+  border-radius: 4px;
+}
+button:hover { background: var(--paper); }
+button:active { background: var(--focus); color: var(--sheet); }
+:disabled { background: var(--paper); color: var(--ink); border-style: dashed; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+#records {
+  overflow-y: auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+article {
+  background: var(--sheet);
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+  scroll-margin: 8px;
+}
+dl { display: grid; gap: 4px; }
+@media (max-width: 640px) {
+  main { padding: 12px; }
+  h1 { font-size: 1.125rem; }
+  article { padding: 12px; }
+  dl div { display: block; }
+  dt { font-size: .875rem; }
+}
+article[aria-current] h2 { text-decoration: underline; }
+dialog {
+  color: inherit;
+  background: var(--sheet);
+  border: none;
+  padding: 24px;
+  width: min(24rem, 92vw);
+}
+dialog > * + * { margin-top: 12px; }
+#alert:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#notice:empty { display: none; }
+#alert:has(button:not([hidden])) #summary { color: var(--risk); font-weight: 600; }
+#records.trace {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.trace article {
+  grid-template-columns: 10rem 1fr auto;
+  gap: 16px;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+}
+@media (max-width: 640px) {
+  .trace article {
+    grid-template-columns: 1fr auto;
+    gap: 4px 16px;
+  }
+  .trace button { grid-column: 2; grid-row: 1 / 3; }
+}

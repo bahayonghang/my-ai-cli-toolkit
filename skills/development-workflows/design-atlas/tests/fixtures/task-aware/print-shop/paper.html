@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock sheet | Quire</title>
+<style>
+:root {
+  --paper: #faf9f4;
+  --ink: #222732;
+  --violet: #8b5cf6;
+  --blue: #3b82f6;
+  --pink: #ec4899;
+}
+html, body { overflow-x: clip; }
+body { max-width: 62rem; padding: 1rem; margin: auto; background: var(--paper);
+       color: var(--ink); font: 1rem/1.5 Georgia, serif; }
+header { padding-top: 1rem; background: linear-gradient(90deg, var(--violet), var(--blue)) no-repeat top / 100% 6px; }
+h1, h2 { line-height: 1.2; }
+section { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem,100%),1fr)); gap: 1rem; }
+section > div { padding: 1rem; border: 1px solid currentColor; }
+.promise { background: linear-gradient(90deg, var(--violet), var(--pink)) no-repeat top / 100% 12px; }
+output { font: 2.75rem/1.2 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<header>Quire print shop</header>
+<main>
+  <h1>Choose paper for 100 copies</h1>
+  <section aria-label="About Quire">
+    <div class="promise"><h2>Excellence</h2>Excellence in every detail.</div>
+    <div><h2>Recommendations</h2>99% of customers recommend us.</div>
+    <div><h2>Our vision</h2>Our vision drives us.</div>
+  </section>
+  <p>Trimming included with every stock.</p>
+  <section aria-label="Paper">
+    <div><h2>Reed</h2>$8 per run<br>For pencil</div>
+    <div><h2>Flax</h2>$12 per run<br>For watercolour</div>
+    <div><h2>Pearl</h2>$16 per run<br>For pigment ink</div>
+  </section>
+  <h2>Counter orders ready by collection</h2>
+  <output>12 of 14</output>
+  <p>Jun 15–28, one more on time than Jun 1–14 (11 of 14). Source: weekly counter export.</p>
+</main>
+</body>
+</html>

@@ -160,13 +160,14 @@ class NshAndGovernanceContractTests(unittest.TestCase):
                     self.assertTrue(resolved.is_file(), f"Broken link {target} in {path.name}")
                     resolved.relative_to(SKILL_ROOT.resolve())
 
-    def test_nsh_reference_covers_v0110_contracts_and_evidence_anchors(self) -> None:
+    def test_nsh_reference_covers_contracts_and_evidence_anchors(self) -> None:
         self.assertTrue(NSH_DOC.is_file(), "references/implementation-nsh.md must exist")
         text = NSH_DOC.read_text(encoding="utf-8")
         for token in (
-            "v0.11.0",
+            "nsh-core",
+            "nsh-cli",
             "Apache-2.0",
-            "Last verified: 2026-12-24 against",
+            "Last verified:",
             "source",
             "未验证",
             "nsh.json",

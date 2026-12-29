@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>岸线观察手册</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; display: flex; height: 100dvh; font: 16px/1.65 system-ui;
+    color: #193c40; background: #fffdf7; padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left) }
+  a { color: #126362; text-underline-offset: 4px }
+  button { padding-inline: 14px; font: inherit; color: white; background: #185953;
+    cursor: pointer; border: none; border-radius: 8px }
+  button, a { display: inline-flex; align-items: center; min-height: 44px }
+  :focus-visible { outline: 3px solid #c34b16; outline-offset: -3px }
+  a:active, button:active { box-shadow: inset 0 0 0 3px #df8c4d }
+  #rail { flex: 0 0 56px; padding: 8px 6px; background: #163e40 }
+  #rail a { display: flex; justify-content: center; color: white; font-size: 20px;
+    margin-block-end: 8px; border-radius: 10px; text-decoration: none }
+  #rail [aria-current] { background: #f9d297; color: #183e3d }
+  #outline { flex: 0 0 244px; padding: 12px; overflow-y: auto; overscroll-behavior: contain;
+    background: #edf2eb; border-inline-end: 1px solid #cfd9ce }
+  #outline a { display: flex; gap: 10px; padding: 6px 10px; border-radius: 7px; text-decoration: none }
+  #outline span { font: 14px/1.5 ui-monospace, monospace; direction: ltr }
+  #outline [aria-current] { color: #fff; background: #185953 }
+  article { flex: 1; min-width: 0; display: flex; flex-direction: column }
+  header { display: flex; align-items: center; gap: 12px; padding: 8px 16px;
+    border-bottom: 1px solid #ced6cd }
+  h1 { margin: 0; font-size: 18px }
+  main { overflow-y: auto; padding-inline: clamp(16px, 4vw, 56px); overflow-anchor: none }
+  section { min-height: 230px; border-bottom: 1px solid #d6dbd4; padding-block: 24px }
+  section:last-of-type { min-height: calc(100% - 72px) }
+  small { color: #806032; font-weight: 600; letter-spacing: .06em }
+  h2 { font-size: clamp(21px, 4vw, 28px); line-height: 1.3; margin-block: 6px 14px }
+  p { max-width: 34em; margin: 0 }
+  main > a { margin-block: 14px }
+  dialog { border: 0; border-radius: 14px; padding: 12px; background: #edf2eb;
+    width: min(320px, 92vw); max-height: min(86dvh, 100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); color: inherit }
+  dialog[open] { display: flex; flex-direction: column; gap: 8px }
+  dialog #outline { flex: auto; border: 0; padding: 0 }
+  dialog::backdrop { background: #102f3b66 }
+  [hidden] { display: none !important }
+</style>
+<nav id="rail" aria-label="观测站">
+  <a href="?site=river" aria-label="河口" title="河口">河</a>
+  <a href="?site=bay" aria-label="海湾" title="海湾">湾</a>
+  <a href="?brief" aria-label="手册说明" title="手册说明">?</a>
+</nav>
+<nav id="outline" aria-label="章节"></nav>
+<article>
+  <header><button id="toggle" aria-controls="outline">目录</button><h1></h1></header>
+  <main></main>
+</article>
+<dialog aria-label="章节目录"><button autofocus>关闭目录</button></dialog>
+<script>
+  const params = new URLSearchParams(location.search);
+  const brief = params.has('brief');
+  const bay = params.get('site') === 'bay';
+  const station = bay ? '海湾' : '河口';
+  const rail = document.querySelector('#rail');
+  const outline = document.querySelector('#outline');
+  const article = document.querySelector('article');
+  const reader = document.querySelector('main');
+  const toggle = document.querySelector('#toggle');
+  const drawer = document.querySelector('dialog');
+  if (params.has('rtl')) document.documentElement.dir = 'rtl';
+  const entries = [
+    ['观测点', '记下地标和面向水面的方向。下次沿同一路径抵达，重拍同一视角。'],
+    ['岸线', '把岸边纹理画进速写本。分开标记沙砾、泥滩和石块。'],
+    ['水色', '隔着白纸上的小孔看水面，用相邻的色块记下变化。'],
+    ['能见度', '选定远岸的三个地标，按距离列出还能辨认的轮廓。'],
+    ['云量', '把天空分成八份，估计云层占了几份。注明薄云是否透光。'],
+    ['风向', '观察岸边草叶指向，区分连续偏转和偶发阵风。'],
+    ['波纹', '以桩影为参照，数一分钟内经过的波峰。'],
+    ['潮间带与季节性候鸟停歇点的长期观测记录', '先记录露出的滩面，再标出鸟群相对水线的位置。注明观察时间，保留下一次比对所需的地标。'],
+    ['潮痕', '在图上标出滩面深浅交界和漂浮物聚集带。'],
+    ['漂流物', '分开记录天然枝叶和人工材料，注明只看见局部的物体。'],
+    ['足迹', '画下连续印记的大小和间距，未能辨认的种类留空。'],
+    ['声音', '安静听一分钟，按由近及远的顺序写下声源方向。'],
+    ['光影', '记录第一处阴影与最后一处反光，注明云层变化。'],
+    ['复拍', '回到起点，核对照片中的地标与岸线是否重合。'],
+    ['归档', '将速写和照片按时间排好，给缺失的观测项写明原因。'],
+    ['下一站', '在路线图上标出尚待复查的位置，再翻到下一站。']
+  ];
+  rail.children[brief ? 2 : Number(bay)].setAttribute('aria-current', 'page');
+  document.querySelector('h1').textContent = brief ? '手册说明' : station + ' · 观察手册';
+  if (brief) {
+    rail.hidden = outline.hidden = toggle.hidden = true;
+    reader.innerHTML = '<h2>沿岸记录</h2><p>选定观测站后，按章节查看记录方法。</p><a href="?site=bay">返回海湾</a>';
+  } else {
+    entries.forEach(([title, text], i) => {
+      const id = 'part-' + (i + 1);
+      const number = String(i + 1).padStart(2, '0');
+      outline.insertAdjacentHTML('beforeend', `<a href="#${id}"><span>${number}</span>${title}</a>`);
+      reader.insertAdjacentHTML('beforeend', `<section id="${id}" tabindex="-1">
+        <small>${station} · ${number} / 16</small><h2 dir="auto">${title}</h2><p dir="auto">${text}</p></section>`);
+    });
+    reader.insertAdjacentHTML('beforeend', bay ? '<a href="?site=river">下一站 · 河口</a>' : '<a href="?site=bay">下一站 · 海湾</a>');
+  }
+</script>
+<script src="navigation.js"></script>
+</html>

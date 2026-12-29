@@ -1,0 +1,149 @@
+[
+  {
+    "id": "system:apple-hig",
+    "owner": "Apple",
+    "name": "Human Interface Guidelines",
+    "official": "Human Interface Guidelines",
+    "aliases": ["HIG", "人机界面指南", "苹果人机界面指南", "人机交互指南"],
+    "category": "平台",
+    "platforms": ["macOS"],
+    "tasks": ["Mac 窗口", "Mac窗口", "菜单命令", "菜单栏", "键盘命令", "键盘快捷键", "窗口缩放", "窗口调整", "menu commands", "menu bar", "keyboard shortcuts", "window resizing"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "macOS 页的变更记录显示 2026-10-28 补充触控输入指导。",
+    "sources": [
+      {
+        "url": "https://developer.apple.com/design/human-interface-guidelines/designing-for-macos",
+        "fact": "Apple 建议让用户调整窗口大小，通过菜单栏访问应用命令，并为键盘操作提供快捷键。"
+      }
+    ],
+    "limits": "本次只核对 macOS 指南。具体快捷键是否冲突、窗口缩小后能否操作，需在目标应用中验证。",
+    "use": "Mac 窗口变窄后，工具栏隐藏了常用命令时，优先查 HIG 的菜单栏与键盘路径。",
+    "avoid": "仅调整品牌网站的视觉间距时，无需引入桌面菜单。",
+    "borrow": "让工具栏、菜单项和快捷键调用同一个命令，共用启用条件。空间不足时仍保留菜单入口。",
+    "keep": "保留 DESIGN.md、字体、原生命令名称、既有快捷键和文档内容。",
+    "counterexample": "照搬 Apple 官网的留白，隐藏工具栏后只剩鼠标悬停入口，键盘用户仍无法执行命令。",
+    "retest": "打开两份文档，缩小前台窗口。仅用键盘通过菜单栏执行查找，再用快捷键重试。核对两次均在前台文档内查找，关闭查找后焦点回到原编辑区。",
+    "catalog": "brand:apple"
+  },
+  {
+    "id": "system:google-material-design-3",
+    "owner": "Google",
+    "name": "Material Design 3",
+    "official": "Material Design 3",
+    "aliases": ["M3", "Material 3", "材料设计 3", "谷歌材料设计 3", "质感设计 3"],
+    "category": "平台",
+    "platforms": ["Android", "Flutter", "Web"],
+    "tasks": ["字阶", "字号层级", "文字角色", "排版角色", "字体角色", "字体令牌", "排版令牌", "标题、正文", "标题正文", "编辑性用字", "type scale", "typography tokens", "type roles", "editorial treatments"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "排版概览列有 2026-08 按文字系统高度调整行高的更新。",
+    "sources": [
+      {
+        "url": "https://m3.material.io/styles/typography/overview",
+        "fact": "M3 区分展示、大标题、标题、正文与标签五类角色。字阶包含基础与强调样式，令牌可表达字号、行高和字重。编辑性用字另有说明。"
+      }
+    ],
+    "limits": "核查时排版实现表将 Web Expressive 标为不可用。需按目标平台与组件版本核实支持范围。",
+    "use": "设置页的分组标题、帮助正文和字段标签看起来同样突出时，先按阅读任务映射角色。",
+    "avoid": "不要把编辑性用字套到每个表单标签，也不要由排版概览推导原生控件行为。",
+    "borrow": "把分组名映射到标题、说明映射到正文、字段名映射到标签。用项目现有令牌逐项试排，缺少强调样式时保留基础样式。",
+    "keep": "保留 DESIGN.md、现有字体、平台字重限制、正文下限、控件和原文。",
+    "counterexample": "目录中的通用 Material 风格无法证明项目使用 M3，也无法证明 Web 端支持全部强调样式。",
+    "retest": "在目标平台用项目组件显示同一组中英文长标签。缩放前后核对标题层次、正文换行、字段名是否被裁切或与输入框错位。",
+    "catalog": "style:material"
+  },
+  {
+    "id": "system:microsoft-fluent-2",
+    "owner": "Microsoft",
+    "name": "Fluent 2",
+    "official": "Fluent 2 Design System",
+    "aliases": ["Fluent 2 设计系统", "微软流畅设计 2", "Fluent2"],
+    "category": "平台",
+    "platforms": ["Web", "iOS", "Android", "Windows"],
+    "tasks": ["树形导航", "树形控件", "树形视图", "树形列表", "树状导航", "普通列表", "树与列表", "tree navigation", "tree view", "nested data"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "Web 概览链接到 Fluent UI React v9 和 Web Components v3 示例，未核实版本支持期限。",
+    "sources": [
+      {
+        "url": "https://fluent2.microsoft.design/components/web/react/",
+        "fact": "Web 组件概览以 List 呈现同类条目，Tree 用于有层级的嵌套数据。"
+      },
+      {
+        "url": "https://fluent2.microsoft.design/",
+        "fact": "Fluent 2 首页分列 Web、iOS、Android 与 Windows 组件入口。"
+      },
+      {
+        "url": "https://fluent2.microsoft.design/components/web/react/core/tree/usage",
+        "fact": "React Tree 区分仅展开收起、导航与多选。导航模式可以展开分支，也可选择条目查看详情。"
+      }
+    ],
+    "limits": "组件用法仅核对 Web React 文档。Web 样例无法代替原生键盘或窗口材质实测。",
+    "use": "文件侧栏有多级目录，用户既要展开分支又要打开文件时，参考树形导航。",
+    "avoid": "同级最近文件可用普通列表。不能因选用 Fluent 2 组件就启用原生 Mica。",
+    "borrow": "分开处理展开分支与打开详情。为悬停时出现的操作提供可用键盘访问的菜单入口。",
+    "keep": "保留 DESIGN.md、字体、文件名、控件语义、既有材质选择和减少透明度时的全不透明回退。",
+    "counterexample": "给平铺的最近文件加展开箭头，用户会尝试打开不存在的子项。",
+    "retest": "在目标 Web 应用中仅用键盘展开文件夹、打开子文件并返回。核对展开不会误开详情，返回后焦点可见且仍能访问操作菜单。",
+    "catalog": null
+  },
+  {
+    "id": "system:samsung-one-ui",
+    "owner": "Samsung",
+    "name": "One UI",
+    "official": "One UI",
+    "aliases": ["三星 One UI", "三星用户界面", "OneUI"],
+    "category": "平台",
+    "platforms": ["Galaxy Z Fold", "Galaxy Z Flip"],
+    "tasks": ["折叠屏", "折叠前后", "半折叠", "内外屏切换", "跨屏连续性", "应用连续性", "展开后保留编辑位置", "展开后延续编辑状态", "foldable", "foldables", "app continuity", "flex mode"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "折叠屏指南未列出更新日期，具体机型与系统版本支持范围待查。",
+    "sources": [
+      {
+        "url": "https://developer.samsung.com/one-ui/largescreen-and-foldable/designing_for_foldable.html",
+        "fact": "One UI 指南要求换屏时保持滚动位置、文字输入与键盘，并按屏幕调整布局。Flex mode 说明半折叠时如何分布内容和操作、避开折痕。"
+      }
+    ],
+    "limits": "指南覆盖 Galaxy Z Fold 和 Z Flip 的设计情境，不保证具体机型、应用或输入法能自动恢复状态。",
+    "use": "用户在折叠屏外屏编辑草稿，展开后需要从同一处继续输入。",
+    "avoid": "无需重新分区的设置列表可保留原布局。不要为展示 Flex mode 强行拆分每个页面。",
+    "borrow": "让内外屏共用同一份草稿和编辑位置。按可用宽度重排工具，半折叠时让主要操作远离折痕。",
+    "keep": "保留 DESIGN.md、字体、原有输入控件、未提交内容、选区及保存语义。",
+    "counterexample": "放大手机画布后虽能显示全文，重新创建的编辑器却把光标移到开头，续写会插错位置。",
+    "retest": "在目标设备的外屏滚动到草稿中段，输入一段文字并保持键盘打开。展开后核对同一草稿、滚动位置、光标、焦点与键盘，续写一字确认插入点未变。",
+    "catalog": null
+  },
+  {
+    "id": "system:mozilla-acorn",
+    "owner": "Mozilla",
+    "name": "Acorn Design System",
+    "official": "Acorn Design System",
+    "aliases": ["Acorn", "Firefox Acorn", "橡果设计系统", "火狐设计系统"],
+    "category": "平台",
+    "platforms": ["Firefox 桌面端"],
+    "tasks": ["浏览器外壳", "browser chrome", "浏览器工具栏", "桌面工具栏", "Firefox 工具栏", "Firefox工具栏", "工具栏紧凑布局", "紧凑工具栏", "browser toolbar", "desktop toolbar", "Firefox toolbar"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "桌面概览提示 Nova 改版后部分资料仍在更新。浏览器结构页已明确标注内容过时。",
+    "sources": [
+      {
+        "url": "https://acorn.firefox.com/latest/desktop/desktop-overview-Bk9yD5aM",
+        "fact": "Acorn 分设基础、桌面、移动和内容栏目。桌面概览索引设计令牌、样式、组件与交互模式。"
+      },
+      {
+        "url": "https://acorn.firefox.com/latest/desktop/patterns/browser-anatomy/overview-3wKOLEK9",
+        "fact": "已标注过时的浏览器结构页将导航工具栏、书签工具栏等浏览器外壳与网页内容区域区分开。"
+      }
+    ],
+    "limits": "仅借用浏览器外壳和内容区的划分。旧页不能证明当前 Firefox 的按钮尺寸、排列或键盘行为。",
+    "use": "排查 Firefox 桌面工具栏在窄窗口里的操作入口时，先确定哪些控件属于浏览器外壳。",
+    "avoid": "网页正文、站内导航和页面编辑器各有自己的布局约束，不要套用浏览器工具栏规格。",
+    "borrow": "列出工具栏在各宽度下保留和移入菜单的命令，逐项检查键盘路径。",
+    "keep": "保留 DESIGN.md、字体、已有控件和用户自定义布局，维持浏览器界面与网站内容的边界。",
+    "counterexample": "缩小网页正文字号无法解决地址栏旁的扩展按钮消失问题。",
+    "retest": "在目标 Firefox 版本缩窄窗口并检查紧凑布局。只用键盘找到同一工具栏命令，若进入溢出菜单，关闭菜单后检查焦点是否回到触发按钮。",
+    "catalog": null
+  }
+]

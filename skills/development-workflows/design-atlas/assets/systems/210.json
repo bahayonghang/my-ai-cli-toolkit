@@ -1,0 +1,227 @@
+[
+  {
+    "id": "system:adobe-spectrum",
+    "owner": "Adobe",
+    "name": "Spectrum",
+    "official": "Spectrum",
+    "aliases": ["Spectrum 2", "Spectrum Design System", "Adobe 设计系统", "光谱设计系统", "Spectrum 设计系统"],
+    "category": "大型产品",
+    "platforms": ["Web"],
+    "tasks": ["主操作", "主按钮", "强调组", "注意力层级", "多工具界面", "操作优先级", "primary action", "primary actions", "attention hierarchy", "button emphasis"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "文档明确讨论 Spectrum 2。首页标注 React 和 Web Components 专区为测试版，未核实各组件的发布周期。",
+    "sources": [
+      {
+        "url": "https://spectrum.adobe.com/foundations/attention-hierarchy",
+        "fact": "Spectrum 2 建议页面通常只设一个高强调元素或组。示例中，导航选中态与新增按钮同样突出，会分散注意力。"
+      },
+      {
+        "url": "https://spectrum.adobe.com/",
+        "fact": "Adobe 将 Spectrum 用于旗下产品，并分别提供 React 和 Web Components 文档。"
+      }
+    ],
+    "limits": "这是分配注意力的原则，无法决定哪项业务操作优先，也未定义保存失败后的恢复流程。",
+    "use": "编辑器里保存、分享、导出同时可见，用户难以找到当前任务的主操作。",
+    "avoid": "别为突出主按钮而淡化错误、键盘焦点或必须确认的风险。",
+    "borrow": "先确定本步要交付的结果。编辑时突出保存组，降低分享和导出的视觉权重，保留导航选中标记。",
+    "keep": "保留 DESIGN.md、字体、现有按钮、命令名、快捷键及焦点顺序。",
+    "counterexample": "把保存、分享、导出和选中导航全改成相同的实心强调色，仍看不出下一步。",
+    "retest": "请用户保存一处修改，记录首次选择和误点。再用键盘完成保存，检查主操作、焦点和选中导航仍可区分。",
+    "catalog": null
+  },
+  {
+    "id": "system:atlassian-design-system",
+    "owner": "Atlassian",
+    "name": "Atlassian Design System",
+    "official": "Atlassian Design System",
+    "aliases": ["ADS", "Atlassian 设计系统", "Atlassian 设计规范"],
+    "category": "大型产品",
+    "platforms": ["Web"],
+    "tasks": ["多人协作", "协作状态", "语义角色", "语义令牌", "设计令牌", "令牌迁移", "主题切换", "状态映射", "semantic tokens", "design tokens", "theme switching", "collaboration"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "Atlassian 说明由其开发、设计和内容团队共同支持。具体令牌的弃用时间未核实。",
+    "sources": [
+      {
+        "url": "https://atlassian.design/foundations/tokens",
+        "fact": "令牌概览提供可筛选的令牌库、设计和代码用法及迁移指南。"
+      },
+      {
+        "url": "https://atlassian.design/foundations/tokens/design-tokens",
+        "fact": "名称标明属性和用途，修饰项可表达角色或交互状态。同一组令牌通过主题切换取值，应按含义选择。"
+      },
+      {
+        "url": "https://atlassian.design/get-started/about-atlassian-design-system",
+        "fact": "Atlassian 的开发、设计和内容团队共同维护这一套指南、工具和组件。"
+      }
+    ],
+    "limits": "视觉角色无法定义协作流程中谁有审批权，也不能证明其他系统的同名令牌等价。",
+    "use": "多人协作看板要区分待审、已通过和被退回，并支持主题切换。",
+    "avoid": "别把某个绿色的原始色值当成稳定的成功状态，也别照搬 Evo 的令牌名。",
+    "borrow": "按业务含义把状态文字、图标和背景分别映射到项目的语义角色。记录每个主题下各角色的实际取值。",
+    "keep": "保留 DESIGN.md、字体、看板控件、状态文案、审批权限及原有令牌命名。",
+    "counterexample": "浅色下同为绿色的在线标记和审批成功图标若共用一个值，暗色下可能无法单独调整。",
+    "retest": "固定一批卡片切换亮暗主题，核对状态文字、图标和背景的对比。遮去颜色后仍应能区分审批结果与在线状态。",
+    "catalog": null
+  },
+  {
+    "id": "system:uber-base",
+    "owner": "Uber",
+    "name": "Base",
+    "official": "Base design system",
+    "aliases": ["优步", "优步设计系统", "优步 Base", "Uber 设计系统", "Base 设计系统"],
+    "category": "大型产品",
+    "platforms": ["Uber 产品界面"],
+    "tasks": ["内容层级", "内容原则", "包容性", "出行提示", "内容优先级", "content hierarchy", "content principles", "product inclusion"],
+    "checked": "2026-12-28",
+    "access": "partial",
+    "maintenance": "系统原则页将设计部分标为待补，未注明补全时间。无法据此判断整体维护周期。",
+    "sources": [
+      {
+        "url": "https://base.uber.com/6d2425e9f/p/47a65e-system-principles",
+        "fact": "Uber Base 将内容原则和产品包容性分列。该页设计原则部分仍待补。"
+      },
+      {
+        "url": "https://base.uber.com/6d2425e9f/p/757b7d-content-heuristics",
+        "fact": "内容指南从任务、语气、内容和呈现四方面评估文案，包括能否采取行动、结构是否合适、能否快速扫读和本地化。"
+      }
+    ],
+    "limits": "本次核实限于公开原则，无法据此给出完整控件令牌、对比度或字号参数。",
+    "use": "出行应用要让乘客在行程变更时读懂发生了什么、下一步做什么。",
+    "avoid": "别从 Uber 宣传页的黑白对比推断组件参数，也别凭数据库相关词识别 Base。",
+    "borrow": "按行动顺序梳理内容层级。先说明上车点已变和新地点，再列确认动作与更改原因。",
+    "keep": "保留 DESIGN.md、原有控件、字体、真实地点、行程规则和语言选项。",
+    "counterexample": "用大号品牌标题占据首屏，却把新上车点埋在宣传文案后，乘客仍会看错位置。",
+    "retest": "换成长地名并放大文字，让用户指出当前上车点和确认入口。用读屏顺序核对旧地点与新地点能否分清。",
+    "catalog": "brand:uber"
+  },
+  {
+    "id": "system:amazon-cloudscape",
+    "owner": "Amazon",
+    "name": "Cloudscape",
+    "official": "Cloudscape Design System",
+    "aliases": ["AWS", "Amazon Web Services", "AWS Cloudscape", "AWS · Cloudscape", "AWS/Cloudscape", "AWS:Cloudscape", "AWS Cloudscape Design System", "AWS 设计系统", "亚马逊云设计系统", "Cloudscape 设计系统"],
+    "category": "大型产品",
+    "platforms": ["Web"],
+    "tasks": ["资源控制台", "资源列表", "资源表格", "表格", "筛选", "密度", "空结果", "未保存更改", "保存失败", "请求失败", "错误恢复", "resource list", "resource table", "filters", "filtering", "zero results", "unsaved changes", "save failure", "failed save", "error recovery"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "官网说明团队持续根据反馈改进系统。未核实各 AWS 服务使用的组件版本。",
+    "sources": [
+      {
+        "url": "https://cloudscape.design/patterns/",
+        "fact": "模式索引包含资源表格、筛选条件保留、显示密度、未保存更改和错误处理。"
+      },
+      {
+        "url": "https://cloudscape.design/",
+        "fact": "Cloudscape 是面向 Web 应用的开源设计系统，源自 Amazon Web Services（AWS）。"
+      },
+      {
+        "url": "https://cloudscape.design/patterns/general/empty-states/",
+        "fact": "指南区分没有资源和筛选无匹配，后者提供清除筛选的操作。"
+      },
+      {
+        "url": "https://cloudscape.design/patterns/general/loading-and-refreshing/",
+        "fact": "刷新部分或全部失败时，指南建议说明问题并给出重试等恢复动作。"
+      }
+    ],
+    "limits": "刷新列表的办法不保证写入可安全重试。这里未核实具体服务的保存语义。",
+    "use": "资源控制台需要区分筛选无匹配、列表请求失败和编辑保存失败。",
+    "avoid": "别把 AWS 控制台模式当成 Amazon 零售风格，也别在提交结果未知时自动重发。",
+    "borrow": "无匹配时允许清除筛选。读取失败时保留筛选并提供重试。写入失败时保留草稿并先确认服务端状态。",
+    "keep": "保留 DESIGN.md、字体、表格控件、筛选值、资源权限及提交规则。",
+    "counterexample": "读取超时却显示零条资源并清空筛选，会让用户误判资源已删除。",
+    "retest": "固定同一筛选，分别返回空列表和超时，核对清除与重试入口。再模拟保存失败，确认草稿仍在，核实未写入后重试并核对只保存一次。",
+    "catalog": null
+  },
+  {
+    "id": "system:salesforce-lightning-2",
+    "owner": "Salesforce",
+    "name": "Lightning 2",
+    "official": "Lightning Design System 2",
+    "aliases": ["SLDS 2", "SLDS2", "Salesforce Lightning Design System 2", "Lightning 设计系统 2", "Salesforce 设计系统 2", "闪电设计系统 2"],
+    "category": "大型产品",
+    "platforms": ["Salesforce Lightning Experience（Web）"],
+    "tasks": ["CRM", "样式钩子", "组件级覆盖", "全局样式", "局部覆盖", "版本迁移", "主题迁移", "设计令牌", "styling hooks", "component overrides", "theme migration", "design tokens"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "迁移指南显示 Winter ’26 v3.9。LWC 开发指南称组件级钩子的 SLDS 2 支持仍在开发，未给出可用日期。",
+    "sources": [
+      {
+        "url": "https://www.lightningdesignsystem.com/2e1ef8501/p/8184ad-transition-to-slds-2",
+        "fact": "迁移指南针对 SLDS 1 到 SLDS 2，导航分列全局和组件级样式钩子。指南建议按语义选择全局钩子并保留回退，避免批量替换。"
+      },
+      {
+        "url": "https://developer.salesforce.com/docs/platform/lwc/guide/create-components-css-custom-properties.html",
+        "fact": "LWC 文档指出 SLDS 2 尚不支持组件级 --slds-c-* 钩子。依赖它们的自定义组件建议暂留 SLDS 1 主题。"
+      }
+    ],
+    "limits": "文档入口不能证明组件级钩子在 SLDS 2 生效，目标组织的版本和自定义组件兼容性均需另查。",
+    "use": "CRM 详情页从 SLDS 1 迁移时，需要核对局部样式覆盖和主题影响。",
+    "avoid": "别将其他系统的令牌名直接用作样式钩子，也别在局部组件里重定义全局钩子。",
+    "borrow": "先查组织版本、主题和覆盖作用域，区分全局语义与组件例外。若依赖尚未支持的钩子，保留原主题并记录迁移阻碍。",
+    "keep": "保留 DESIGN.md、字体、记录内容、权限、已有组件和可用主题回退。",
+    "counterexample": "把所有相同色值替换成同一个全局钩子，可能让警告和普通字段在换主题后同时变色。",
+    "retest": "在隔离环境切换已支持的主题，逐一核对目标字段、相邻记录和错误态。撤销局部覆盖后，核对原主题回退是否完整。",
+    "catalog": null
+  },
+  {
+    "id": "system:ebay-evo",
+    "owner": "eBay",
+    "name": "Evo",
+    "official": "eBay Evo",
+    "aliases": ["Evo Design System", "eBay Playbook", "eBay 设计系统", "易贝设计系统", "Evo 设计系统"],
+    "category": "大型产品",
+    "platforms": ["Web", "iOS", "Android"],
+    "tasks": ["交易状态", "订单状态", "文字对比", "前景与背景", "边框用途", "语义令牌", "设计令牌", "transaction status", "order status", "text contrast", "semantic tokens", "design tokens"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "Playbook 提供令牌说明，未核实各平台组件发布和旧令牌支持周期。",
+    "sources": [
+      {
+        "url": "https://playbook.ebay.com/design-system/tokens",
+        "fact": "Evo 按用途区分背景、前景与边框。语义背景搭配对应的前景，主题可改变取值，各平台命名格式也可能有差异。"
+      },
+      {
+        "url": "https://playbook.ebay.com/design-system",
+        "fact": "eBay Playbook 将设计系统称为 eBay Evo。"
+      }
+    ],
+    "limits": "官网示例不保证项目中的实际颜色组合达标，也无法确定订单的最终支付状态。",
+    "use": "交易列表中的已支付、待处理和退款失败需要在不同背景上保持可读。",
+    "avoid": "别把容器色直接当文字色，或把其他系统的状态令牌名原样套进 Evo。",
+    "borrow": "为每个交易状态列出实际背景、文字与图标前景、边框三项，按用途对应项目角色。用清晰文字说明结果。",
+    "keep": "保留 DESIGN.md、字体、原有交易控件、金额、订单状态定义与文案。",
+    "counterexample": "退款失败只画一圈红边，同时把正文沿用为低对比的灰色，用户可能漏看失败原因。",
+    "retest": "在亮暗主题下逐项测量状态文字和实际背景的对比，检查选中行和普通行。隐藏边框后再辨认每笔交易结果。",
+    "catalog": null
+  },
+  {
+    "id": "system:line-design-system",
+    "owner": "LINE",
+    "name": "LINE Design System",
+    "official": "LINE Design System for Messenger",
+    "aliases": ["LDSM", "LINE Messenger", "LINE Messenger Design System", "LINE 设计系统", "LINE 消息设计系统"],
+    "category": "大型产品",
+    "platforms": ["iOS", "Android"],
+    "tasks": ["通信界面", "消息排版", "聊天排版", "多语言排版", "中英混排", "系统字体", "字重", "字体回退", "中文回退", "基线", "字号层级", "message typography", "font weights", "font weight", "font fallback", "multilingual text"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "Messenger 文档页标注 v3.5。未核实应用版本和各设备实际打包的字体。",
+    "sources": [
+      {
+        "url": "https://designsystem.line.me/LDSM/foundation/typography-ex-en",
+        "fact": "LINE Messenger 采用系统字体，字阶是建议值。iOS 示例中，中文 PingFang 列 Regular、Medium、Semibold，日文 Hiragino Sans 列 W3、W6、W7。Android 示例中，繁中 Noto Sans CJK TC 和日文 Noto Sans CJK JP 均列 Regular、Bold。"
+      }
+    ],
+    "limits": "字重表受系统、字体和语言限制。Android 繁中示例不能证明简中或网页回退字体有相同字重。",
+    "use": "多语言聊天界面中，发送者、正文和时间混排后难辨层级，或换语言后基线不齐。",
+    "avoid": "别把日文示例或平台点数直接用作中文网页像素。",
+    "borrow": "按标题、消息正文和时间分配层级，逐种语言核对实际字体。缺字重时先用间距区分角色，再按项目约定调整。",
+    "keep": "保留 DESIGN.md、系统字体栈、平台字重限制、控件、用户原文和复制结果。",
+    "counterexample": "把同一个中等字重用于所有语言，回退到只有常规和粗体的字库时，两级文字可能看起来一样。",
+    "retest": "用简中、繁中、日文和英文的同一条消息对照发送者与时间。检查实际字重、字体回退和数字基线，再放大核对换行、遮挡及复制内容。",
+    "catalog": null
+  }
+]

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bench notes | $studio</title>
+  <meta name="description" content="Find binding instructions by tool or technique.">
+  <link rel="stylesheet" href="notebook.css">
+  <style>
+    .tools { display: flex; margin-top: .5rem; gap: .5rem; }
+    input { min-width: 0; flex: 1; }
+    p { text-wrap: pretty; }
+  </style>
+</head>
+<body>
+  <header>$studio</header>
+  <main>
+    <h1>Bench notes</h1>
+    <search>
+      <label for="terms">Tool or technique</label>
+      <div class="tools">
+        <input type="search" id="terms">
+        <button type="button">Clear</button>
+      </div>
+      <p role="status"></p>
+    </search>
+    $entries
+  </main>
+  <script>
+    const terms = document.querySelector('#terms');
+    const clear = document.querySelector('button');
+    const notes = document.querySelectorAll('article');
+    function filterNotes() {
+      const word = terms.value.trim().toLowerCase();
+      let count = 0;
+      for (const note of notes) {
+        note.hidden = !note.textContent.toLowerCase().includes(word);
+        if (!note.hidden) count++;
+      }
+      document.querySelector('[role=status]').textContent =
+        count === 0 ? '0 notes. Try another term or clear the search.' : count + (count === 1 ? ' note' : ' notes');
+      clear.disabled = !terms.value;
+    }
+    terms.addEventListener('input', filterNotes);
+    clear.addEventListener('click', () => {
+      terms.value = '';
+      terms.focus();
+      filterNotes();
+    });
+    filterNotes();
+  </script>
+</body>
+</html>

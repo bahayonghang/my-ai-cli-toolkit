@@ -1,0 +1,118 @@
+[
+  {
+    "id": "system:gov-uk-design-system",
+    "owner": "GOV.UK",
+    "name": "GOV.UK Design System",
+    "official": "GOV.UK Design System",
+    "aliases": ["GOVUK", "GOV UK Design System", "英国政府设计系统", "英国政府设计规范"],
+    "category": "品牌与公共服务",
+    "platforms": ["Web"],
+    "tasks": ["公共表单", "公共服务表单", "政务表单", "错误定位", "错误摘要", "字体适用域", "public form", "public forms", "error summary", "error summaries"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "字体页提供变更提议入口，Frontend 文档区分版本。未核实各版本的支持期限。",
+    "sources": [
+      {
+        "url": "https://design-system.service.gov.uk/styles/typeface/",
+        "fact": "位于 service.gov.uk 子域的服务必须使用 GDS Transport。其他子域上公开提供的服务应使用替代字体。"
+      },
+      {
+        "url": "https://frontend.design-system.service.gov.uk/using-govuk-frontend-without-govuk-branding/",
+        "fact": "需要替代时，Frontend 建议使用 Helvetica Neue、Helvetica、Arial、sans-serif 字体栈。服务有自己的品牌字体时使用该字体。"
+      },
+      {
+        "url": "https://design-system.service.gov.uk/components/error-summary/",
+        "fact": "即使只有一项校验错误，也要将键盘焦点移到页首错误摘要。摘要中的链接指向出错字段，文案与字段旁的提示一致。"
+      }
+    ],
+    "limits": "表单模式不授予品牌使用权。服务域或身份不明确时，先向服务方核对字体适用条件。",
+    "use": "公共表单提交后，申请人需要找到漏填项并逐一修正。",
+    "avoid": "不要把某个域的字体要求扩展到所有公共服务，也不要用官方标识替第三方网站背书。",
+    "borrow": "将每条摘要链接到对应输入框。对照字段旁的提示核对修正办法，另按服务域检查字体。",
+    "keep": "保留项目的 DESIGN.md、自有标识、适用的现有字体、表单控件、已填值和校验规则。",
+    "counterexample": "社区预约页照搬政府页头和专用字体，会让人误认是官方服务，却仍找不到漏填项。",
+    "retest": "分别漏填一项和两项后提交。用键盘从摘要逐条跳到出错字段，核对提示、已填值和修正后的状态。检查实际字体与服务域相符。",
+    "catalog": null
+  },
+  {
+    "id": "system:dropbox-brand",
+    "owner": "Dropbox",
+    "name": "Dropbox Brand",
+    "official": "Dropbox Brand Guidelines",
+    "aliases": ["Dropbox 品牌指南", "Dropbox 品牌排版", "Dropbox 品牌规范"],
+    "category": "品牌与公共服务",
+    "platforms": ["Web 品牌展示页"],
+    "tasks": ["品牌落地页", "品牌排版", "展示字", "明暗背景", "标题字重", "专用字库", "brand landing page", "brand typography", "display type", "headline weight"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "品牌排版页可公开查阅，未见修订日期或维护周期。",
+    "sources": [
+      {
+        "url": "https://brand.dropbox.com/typography",
+        "fact": "Dropbox 介绍了为品牌定制的 DB Sharp Grotesk，展示字宽和字重，并说明如何调整可变标题字重来平衡明暗背景上的视觉效果。"
+      }
+    ],
+    "limits": "排版示例不能证明项目有权使用该字体，也无法推导产品表单的校验、错误定位或提交行为。",
+    "use": "品牌落地页上同一句标题切换背景后显得过粗或难辨时，可参考展示字的视觉对照。",
+    "avoid": "不要把标题的视觉偏好套到输入标签上，也不要凭示例指定新字体或固定字重。",
+    "borrow": "用项目现有字体和原文，先只切换背景。若视觉粗细失衡，再在同一背景比较项目已有的两个字重。",
+    "keep": "保留项目的 DESIGN.md、已获授权的字体、标题文案、正文和表单控件。",
+    "counterexample": "为了复刻标题而引入 Dropbox 专用字库，再把相同字重应用到报错文本，仍无法告诉用户该改哪项。",
+    "retest": "固定容器宽度与字号，切换明暗背景，核对笔画辨识度、对比度和换行。改用回退字体再测一次。",
+    "catalog": null
+  },
+  {
+    "id": "system:discord-branding",
+    "owner": "Discord",
+    "name": "Discord Branding",
+    "official": "Discord's Brand Guidelines",
+    "aliases": ["Discord Brand Guidelines", "Discord 品牌指南", "Discord 品牌标识", "Discord 品牌规范"],
+    "category": "品牌与公共服务",
+    "platforms": ["Web 品牌展示页"],
+    "tasks": ["品牌标识", "品牌标志", "标志留白", "品牌素材", "复用标识", "吉祥物", "logo usage", "brand assets", "logo clearspace"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "公开品牌页列出使用指引，未见版本号或修订周期。",
+    "sources": [
+      {
+        "url": "https://discord.com/branding",
+        "fact": "页面列出标志、独立符号和品牌颜色，要求不要自行改色或拉伸标志。指引明确允许的情形之外，使用其商标或品牌素材须先获许可。"
+      }
+    ],
+    "limits": "公开指引不等于项目获准复用标识或吉祥物。聊天输入、未读状态、读屏提示和错误处理需要独立的产品和无障碍依据。",
+    "use": "社区活动页列出交流平台时，核对标识的展示条件和主办方身份。",
+    "avoid": "不把平台标识当成项目图标，也不用品牌颜色定义消息状态。",
+    "borrow": "使用项目自有标识和原创插图，用文字说明交流平台与链接去向。需要第三方标志时先逐项核对许可范围。",
+    "keep": "保留项目的 DESIGN.md、字体、图标集、链接名称、消息控件和状态语义。",
+    "counterexample": "把 Discord 标志改色，再搬用其吉祥物作活动头像，可能让参与者误认主办方。",
+    "retest": "在页头和窄屏卡片上核对主办方名称与链接去向。隐藏装饰图后检查仍能区分活动主办方与交流平台。",
+    "catalog": null
+  },
+  {
+    "id": "system:porsche-design-system",
+    "owner": "Porsche",
+    "name": "Porsche Design System",
+    "official": "Porsche Design System",
+    "aliases": ["保时捷", "保时捷设计系统", "保时捷设计规范", "Porsche Design System v4", "PDS"],
+    "category": "品牌与公共服务",
+    "platforms": ["Web"],
+    "tasks": ["组件适配", "组件版本", "版本化组件", "窄屏适配", "Web 组件", "web components", "component adaptation", "component version"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "v4 页面标明这是较早版本的文档，并列出 4.12.0 发布说明。未核实 v4 支持期限。",
+    "sources": [
+      {
+        "url": "https://designsystem.porsche.com/v4/",
+        "fact": "v4 站点分设设计和开发入口。框架包基于 Web Components，常见问题建议通过公开属性、插槽和 CSS 变量定制组件。"
+      }
+    ],
+    "limits": "版本页不能证明另一版本的接口兼容，也不能保证项目的长标签在窄屏下可用。",
+    "use": "评审 Web 组件适配时，核对设计示例、文档和项目实际使用的组件版本。",
+    "avoid": "不要依赖组件内部结构，也不要默认复用 Porsche 商标或品牌专用素材。",
+    "borrow": "先用项目自有按钮和图标，对照该版本的公开接口检查长标签、禁用态和焦点表现。",
+    "keep": "保留项目的 DESIGN.md、现有组件版本、字体、图标、文案和操作语义。",
+    "counterexample": "把 v4 示例直接套给另一版按钮，靠覆盖内部样式塞入长标题，升级后操作文字可能被截断。",
+    "retest": "记录实际组件版本，在宽屏与窄屏放入同一条长标签，用键盘遍历并激活可用操作，检查文字和焦点环是否完整。",
+    "catalog": null
+  }
+]

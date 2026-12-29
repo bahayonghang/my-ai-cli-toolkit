@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 600">
+  <title>夜蛾标本馆 · 月蛾想象图</title>
+  <desc>一对薄荷色前翅舒展在金色星轨上。后翅带有朱色眼斑，两条细尾向下弯曲。原创展览插画，并非物种鉴定图。</desc>
+  <defs>
+    <radialGradient id="paper" cx=".5" cy=".42" r=".64">
+      <stop stop-color="#184948"/><stop offset="1" stop-color="#092427"/>
+    </radialGradient>
+    <linearGradient id="silk" x1="0" y1="0" x2=".85" y2="1">
+      <stop stop-color="#f6dc9f"/><stop offset=".29" stop-color="#abddbf"/>
+      <stop offset=".69" stop-color="#58b6a9"/><stop offset="1" stop-color="#265c68"/>
+    </linearGradient>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="4" height="8" patternTransform="rotate(27)">
+      <path stroke="#14363b" opacity=".43" d="M1 0V8"/>
+    </pattern>
+    <pattern id="scales" patternUnits="userSpaceOnUse" width="8" height="6">
+      <path d="M0 0Q4 8 8 0" fill="none" stroke="#fff3c4" opacity=".56"/>
+    </pattern>
+    <path id="tip" d="M0-10Q1 0 7 0Q1 0 0 10Q-1 0-7 0Q-1 0 0-10Z" fill="#fae1a6"/>
+    <path id="front" d="M314 262Q266 166 136 126Q81 109 37 70Q28 154 54 198
+      Q62 217 86 225Q80 237 101 249Q98 259 120 266Q124 277 144 279Q159 304 202 298Q221 307 249 296L315 286Z"/>
+    <path id="back" d="M314 271Q199 224 154 296C111 366 219 420 120 523
+      Q184 507 198 428Q208 371 236 374Q278 382 302 335L317 306Z"/>
+    <g id="eye">
+      <ellipse rx="28" ry="24" fill="#f2e6ae"/>
+      <ellipse rx="24" ry="21" fill="#ba5432"/>
+      <ellipse rx="19" ry="17" fill="#182833"/>
+      <path d="M-16 6Q-14-18 10-8Q-8-7-8 8Z" fill="#f9e5b1"/>
+      <circle r="4" fill="#82c5bb" cx="6" cy="5"/>
+    </g>
+    <g id="wing" stroke-linecap="round">
+      <use xlink:href="#back" fill="url(#silk)" stroke="#e7d890" stroke-width="2"/>
+      <use xlink:href="#back" fill="url(#scales)"/>
+      <path d="M309 295Q289 368 229 364C182 365 208 466 142 505
+        C198 437 131 339 172 304Q185 365 216 350Q287 343 309 295Z" fill="#133d44"/>
+      <path d="M171 307C176 368 199 354 187 406Q202 364 222 358Q166 367 171 307Z" fill="#e5804c"/>
+      <path d="M171 311Q186 360 232 345T302 286M153 493Q185 454 179 369M190 353Q228 322 287 293M253 366L298 291"
+            fill="none" stroke="#285364" stroke-width="1.5"/>
+      <use xlink:href="#eye" transform="translate(233 320) rotate(-18) scale(.9)"/>
+      <use xlink:href="#front" fill="url(#silk)" stroke="#e7d890" stroke-width="2"/>
+      <use xlink:href="#front" fill="url(#hatch)"/>
+      <path fill="#183945" d="M38 76Q45 156 100 170Q74 183 71 208Q173 171 237 232Q152 185 99 238
+        Q131 228 147 244Q182 208 236 239Q161 225 131 267Q138 249 113 257Q119 241 93 240Q102 216 63 206Q31 161 38 76Z"/>
+      <path d="M43 94Q64 161 118 154Q187 142 294 242Q224 186 146 171Q119 184 100 182Q68 177 43 94Z" fill="#247476"/>
+      <path d="M46 102Q68 146 123 148T280 219M71 203Q115 158 213 208M104 237Q154 193 216 224"
+            fill="none" stroke="#fae1a6" stroke-width="3"/>
+      <path d="M299 255Q182 156 39 81M298 261Q192 182 51 189M294 269Q171 195 89 227
+        M290 278Q157 223 121 265M295 280Q217 249 154 287M301 280Q228 270 195 297M307 280L244 297"
+            fill="none" stroke="#234753" stroke-width="1.6"/>
+      <path d="M48 98Q65 127 127 133T269 205" fill="none" stroke="#ffdb90" stroke-width="4"/>
+      <path d="M170 257Q177 244 196 242L249 265Q211 261 189 284Q182 264 170 257Z" fill="#113742"/>
+      <use xlink:href="#eye" transform="translate(189 258) rotate(19) scale(.68 .52)"/>
+      <path d="M81 166Q123 140 172 171M106 206Q144 190 194 208M133 242Q152 224 174 228"
+            fill="none" stroke="#e88254" stroke-width="4" stroke-dasharray="1 7"/>
+      <path d="M317 245Q313 199 254 174Q268 203 317 225" fill="#d8b778"/>
+      <path d="M317 238Q309 201 249 171M260 176L267 191M267 179L276 198M277 184L286 205M287 191L295 211M297 197L305 218"
+            fill="none" stroke="#784632" stroke-width="1.6"/>
+      <path d="M315 230Q301 222 298 247L275 264L296 267L258 275L302 281L279 302L305 290L316 313Z" fill="#f8e8b1"/>
+      <path d="M313 242L285 257L308 255L277 275L308 267L289 288L311 283" fill="none" stroke="#935832" stroke-width="2"/>
+    </g>
+    <g id="arc">
+      <circle cx="320" cy="292" r="223" stroke-dasharray="1 5.67" stroke-width="8"/>
+      <circle cx="320" cy="292" r="236"/>
+      <circle cx="320" cy="292" r="174"/>
+      <circle cx="320" cy="292" r="165" stroke-dasharray="2 6"/>
+      <path d="M320 24V559M32 292H608M154 126L486 458M154 458L486 126"/>
+    </g>
+  </defs>
+  <rect width="640" height="600" fill="url(#paper)"/>
+  <use xlink:href="#arc" fill="none" stroke="#dabb74" opacity=".46"/>
+  <g fill="#f7db8c">
+    <path d="M348 90A35 35 0 1 1 300 43A39 39 0 0 0 348 90"/>
+    <use xlink:href="#tip" x="332" y="62"/><use xlink:href="#tip" x="217" y="113"/>
+    <use xlink:href="#tip" x="118" y="349"/><use xlink:href="#tip" x="247" y="449"/>
+    <use xlink:href="#tip" x="492" y="101"/><use xlink:href="#tip" x="550" y="381"/>
+    <use xlink:href="#tip" x="389" y="430"/><use xlink:href="#tip" x="320" y="540"/>
+    <circle cx="55" cy="290" r="3"/><circle cx="585" cy="290" r="3"/>
+    <circle cx="320" cy="448" r="5"/><circle cx="223" cy="145" r="2"/>
+    <circle cx="421" cy="155" r="3"/><circle cx="472" cy="87" r="2"/>
+    <circle cx="281" cy="426" r="3"/><circle cx="96" cy="421" r="2"/>
+  </g>
+  <use xlink:href="#wing"/><use xlink:href="#wing" transform="translate(640) scale(-1 1)"/>
+  <path d="M303 269Q293 248 308 235Q320 224 332 235Q347 248 337 269Q333 364 320 379Q307 364 303 269Z" fill="#59352d"/>
+  <path d="M310 245Q320 230 330 245L326 279Q326 360 320 367Q314 360 314 279Z" fill="#e59956"/>
+  <path d="M310 236L320 251L330 236M303 262L320 270L337 262M305 283Q320 292 335 283M306 299Q320 307 334 299
+    M307 314Q320 321 333 314M310 329Q320 336 330 329M312 344Q320 350 328 344"
+        stroke="#e9d698" fill="none" stroke-width="4"/>
+</svg>

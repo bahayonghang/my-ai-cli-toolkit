@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Bindery · Rush queue</title>
+<style>
+  :root { font: 16px/1.4 system-ui, sans-serif; color: #223831; background: #f4f5ee }
+  main { margin: 5vh auto; max-width: 650px; padding: 0 16px }
+  h1 { font: 600 2.3rem Georgia, serif; margin: 0 0 20px }
+  h2 { font-size: 1rem; margin: 24px 0 4px }
+  button, input { font: inherit; padding: 6px 12px; color: inherit; border-radius: 5px;
+    background: white; border: 1px solid #96a59c }
+  button { cursor: pointer }
+  button:hover { background: #e3efe5 }
+  :focus { outline: 3px solid #bd4e0f; outline-offset: 2px }
+  input { width: 5em; text-align: right }
+  ol { list-style: none; padding: 0; margin-bottom: 0 }
+  li { display: grid; align-items: center; gap: 16px; padding: 12px;
+    grid-template-columns: 1fr 5em 5em 6em; border-top: 1px solid #b6c3b8; background: white }
+  li[data-edge="before"] { box-shadow: inset 0 3px #bd4e0f }
+  li[data-edge="after"] { box-shadow: inset 0 -3px #bd4e0f }
+  .handle { text-align: left; touch-action: none; cursor: grab }
+  .handle::before { content: "⠿"; color: #687a74; margin-right: 10px }
+  #atlas .handle, #apply { background: #245946; color: white }
+  #atlas .handle::before { color: inherit }
+  .count, td { font-variant-numeric: tabular-nums; text-align: right }
+  .count { font-weight: bold }
+  [role=status] { margin: 0; padding: 8px 12px; background: #dce7dd }
+  table { border-collapse: collapse; width: 100% }
+  th, td { border-top: 1px solid #b6c3b8; padding: 3px 12px }
+  th { text-align: left; font-weight: 500 }
+  small { display: block; margin: 8px 0 }
+</style>
+<main>
+  <h1>Rush queue</h1>
+  <form>
+    <label>Atlas · sheets <input id="sheets" type="number" required min="0" max="9999" value="99"></label>
+    <button id="apply">Set count</button>
+  </form>
+  <ol aria-label="Print jobs"></ol>
+  <p role="status">Ready</p>
+  <small>Drag a job, or press Space, ↑ / ↓, then Enter. Escape cancels.</small>
+  <h2>Live counters</h2>
+  <table aria-label="Sensor readings">
+    <tbody>
+      <tr><th>Feed rate</th><td id="rate">99</td><td>sheets/min</td></tr>
+      <tr><th>Offset</th><td>−2.50</td><td>mm</td></tr>
+      <tr><th>Run time</th><td>28</td><td>min</td></tr>
+    </tbody>
+  </table>
+  <button id="sample">Sample burst</button>
+</main>
+<script>
+  const queue = document.querySelector("ol");
+  const statusLine = document.querySelector("[role=status]");
+  const sheets = document.querySelector("#sheets");
+  for (const [job, qty] of [["Reed", 32], ["Atlas", 99], ["Echo", 124]]) {
+    const row = document.createElement("li");
+    row.id = job.toLowerCase();
+    row.innerHTML = `<button class="handle">${job}</button>
+      <span class="count">${qty}</span><button class="copy">Copy</button><button class="delete">Delete</button>`;
+    row.querySelector(".copy").onclick = async () => {
+      const text = row.querySelector(".count").textContent;
+      await navigator.clipboard.writeText(text);
+      statusLine.textContent = "Copied " + text;
+    };
+    queue.append(row);
+  }
+  const count = document.querySelector("#atlas .count");
+  document.querySelector("form").onsubmit = event => {
+    event.preventDefault();
+    changeCount(sheets.valueAsNumber);
+    document.querySelector("#atlas .handle").focus();
+  };
+  document.querySelector("#sample").onclick = () => {
+    const rate = document.querySelector("#rate");
+    for (const value of [99, 100, 98]) rate.textContent = value;
+  };
+  // This local print service always rejects deletion of a locked job.
+  function removeJob(id) {
+    return new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(id + " is locked")), 120));
+  }
+</script>
+<script src="list.js"></script>
+</html>

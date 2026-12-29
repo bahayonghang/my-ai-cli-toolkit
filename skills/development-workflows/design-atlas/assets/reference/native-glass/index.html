@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-color-preset="fluent-blue" data-material="hyperglass" data-density="standard">
+<html lang="zh-CN" data-color-preset="fluent-blue" data-material="mica" data-density="standard">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -100,7 +100,7 @@
   --hg-refract-x: 4px;
   --hg-refract-y: -2px;
   --hg-tint-opacity: 0.34;
-  --hg-surface-opacity: 0.50;
+  --hg-surface-opacity: 0.94;
 }
 
 :root[data-color-preset="terracotta"] {
@@ -451,7 +451,6 @@ select:disabled {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  background-color: var(--wall-base);
 }
 
 :root[data-surface="opaque"] .stage,
@@ -461,6 +460,7 @@ select:disabled {
 }
 
 .backdrop-canvas {
+  background-color: var(--wall-base);
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -472,9 +472,14 @@ select:disabled {
   width: 100%;
   height: 100%;
   display: block;
+  transform: scale(1.06);
+  filter: blur(26px);
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-material="hyperglass"] .backdrop-scene {
   transform: translate3d(var(--hg-refract-x), var(--hg-refract-y), 0) scale(1.04);
   filter: blur(var(--hg-blur)) saturate(var(--hg-sat));
-  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root[data-material="mica"] .backdrop-scene {
@@ -492,10 +497,25 @@ select:disabled {
   transform: scale(1.04);
 }
 
-:root[data-material="solid"] .backdrop-scene,
-:root[data-surface="opaque"] .backdrop-scene,
-:root[data-theme="black"] .backdrop-scene {
-  opacity: 0;
+:root[data-material="synthetic"] .backdrop-scene {
+  filter: none;
+  background: radial-gradient(ellipse at 70% 40%, var(--swatch-rose), transparent 55%),
+    radial-gradient(ellipse at 18% 24%, var(--swatch-emerald), transparent 60%), var(--wall-base);
+}
+
+:root[data-material="synthetic"] .backdrop-scene > *,
+:root[data-scene="texture"] .backdrop-scene > * {
+  display: none;
+}
+
+:root[data-scene="texture"] .backdrop-scene {
+  background: repeating-linear-gradient(38deg, var(--color-ink) 0 10px, var(--color-window-bg) 10px 20px,
+    var(--swatch-rose) 20px 22px, var(--color-window-bg) 22px 60px);
+}
+
+:root[data-surface="opaque"] .backdrop-canvas,
+:root[data-surface="opaque"] .backdrop-tint {
+  display: none;
 }
 
 .backdrop-tint {
@@ -504,18 +524,60 @@ select:disabled {
   z-index: 0;
   pointer-events: none;
   background-color: var(--tint-veil);
-  opacity: var(--hg-tint-opacity);
+  opacity: 0.4;
   transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-:root[data-material="solid"] .backdrop-tint,
-:root[data-surface="opaque"] .backdrop-tint,
-:root[data-theme="black"] .backdrop-tint {
-  background-color: var(--color-window-bg);
-  opacity: 1;
+:root[data-material="hyperglass"] .backdrop-tint {
+  opacity: var(--hg-tint-opacity);
 }
 
 /* Preview toolbar outside the desktop shell */
+.simulation-header,
+#materialStatus,
+.simulation-options label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.simulation-header {
+  width: 100%;
+  gap: var(--space-lg);
+  border-bottom: 1px solid var(--color-divider);
+  padding-bottom: var(--space-sm);
+}
+
+#materialStatus {
+  gap: var(--space-lg);
+}
+
+#materialStatus b {
+  color: var(--color-accent-text);
+}
+
+#materialReason {
+  color: var(--color-muted);
+}
+
+#contrastError {
+  color: var(--color-danger);
+}
+
+#jumpClosedExpanderBtn {
+  border-color: var(--color-control-edge);
+}
+
+.simulation-options {
+  font-size: 12px;
+}
+
+.simulation-options input {
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
 .preview-controls {
   position: relative;
   z-index: 2;
@@ -525,7 +587,7 @@ select:disabled {
   padding: 10px var(--space-lg);
   border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
-  background-color: var(--color-bar-bg);
+  background-color: var(--color-window-bg);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -548,6 +610,7 @@ select:disabled {
 
 .segmented {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 2px;
   padding: 2px;
@@ -577,6 +640,14 @@ select:disabled {
   transform: scale(0.98);
 }
 
+.preview-controls .seg-btn:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+  color: var(--color-muted);
+}
+
+.preview-controls .seg-btn[aria-pressed="true"]:disabled,
+.preview-controls .cmd-btn[aria-pressed="true"],
 .seg-btn[aria-pressed="true"] {
   background-color: var(--color-accent);
   color: var(--color-on-accent);
@@ -631,12 +702,17 @@ select:disabled {
   margin: 0 auto;
   border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
-  background-color: color-mix(in srgb, var(--color-window-bg) calc(var(--hg-surface-opacity) * 100%), transparent);
+  background-color: var(--color-window-bg);
+  background-color: color-mix(in srgb, var(--color-window-bg) 88%, transparent);
   box-shadow: inset 0 1px 0 var(--glass-rim);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
+}
+
+:root[data-material="hyperglass"] .app-shell {
+  background-color: color-mix(in srgb, var(--color-window-bg) calc(var(--hg-surface-opacity) * 100%), transparent);
 }
 
 :root[data-surface="opaque"] .app-shell,
@@ -1334,11 +1410,11 @@ select:disabled {
   transform: translate3d(23px, 0, 0);
 }
 
-.liquid-switch:active .liquid-thumb {
+:root:not([data-still]):not([data-surface]) .liquid-switch:active .liquid-thumb {
   transform: translate3d(3px, 0, 0) scaleX(1.22);
 }
 
-.liquid-switch[aria-checked="true"]:active .liquid-thumb {
+:root:not([data-still]):not([data-surface]) .liquid-switch[aria-checked="true"]:active .liquid-thumb {
   transform: translate3d(20px, 0, 0) scaleX(1.22);
 }
 
@@ -1636,8 +1712,50 @@ select:disabled {
   overflow-wrap: anywhere;
 }
 
-.pane-section[hidden] {
-  display: none;
+[hidden] {
+  display: none !important;
+}
+
+.pane-section {
+  display: grid;
+  gap: var(--space-lg);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:root[data-contrast] {
+  --color-muted: var(--color-ink);
+  --color-border: var(--color-ink);
+  --color-divider: var(--color-ink);
+  --color-control-edge: var(--color-ink);
+}
+
+:root[data-contrast] .setting-card,
+:root[data-contrast] .segmented {
+  border-color: var(--color-ink);
+}
+
+:root[data-surface="opaque"] *,
+:root[data-surface="opaque"] *::before,
+:root[data-surface="opaque"] *::after,
+:root[data-still] *,
+:root[data-still] *::before,
+:root[data-still] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-surface="opaque"] button:active,
+:root[data-still] button:active,
+:root[data-surface="opaque"] .swatch-btn,
+:root[data-still] .swatch-btn {
+  transform: none;
+}
+
+@media (forced-colors: active) {
+  [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
 }
 
 .sr-only {
@@ -1706,6 +1824,14 @@ select:disabled {
   <div class="stage">
     <!-- Interactive preview controls for Theme / Material / Opaque / Preset -->
     <header class="preview-controls" aria-label="离线预览控制台">
+      <div class="simulation-header">
+        <strong>浏览器模拟 · 不捕获屏幕</strong>
+        <div id="materialStatus" role="status" aria-atomic="true">
+          <span>偏好 <b id="preference">系统底材</b></span>
+          <span>生效 <b id="effective">Mica</b></span>
+          <span id="materialReason">模拟主窗口支持系统底材。</span>
+        </div>
+      </div>
       <div class="control-cluster">
         <span class="cluster-label">主题模式</span>
         <div class="segmented" role="group" aria-label="主题模式切换">
@@ -1714,16 +1840,18 @@ select:disabled {
           <button type="button" class="seg-btn" data-set-theme="black" aria-pressed="false">OLED 纯黑</button>
         </div>
 
-        <span class="cluster-label">材质层级</span>
+        <span class="cluster-label">材质偏好</span>
         <div class="segmented" role="group" aria-label="材质层级切换">
+          <button type="button" class="seg-btn" data-set-material="system" aria-pressed="true">系统默认</button>
           <button type="button" class="seg-btn" data-set-material="mica" aria-pressed="false">Mica</button>
           <button type="button" class="seg-btn" data-set-material="mica_alt" aria-pressed="false">Mica Alt</button>
           <button type="button" class="seg-btn" data-set-material="acrylic" aria-pressed="false">Acrylic</button>
+          <button type="button" class="seg-btn" data-set-material="synthetic" aria-pressed="false">合成玻璃</button>
+          <button type="button" class="seg-btn" data-set-material="preserve" aria-pressed="false" hidden>保留现有设计</button>
+          <button type="button" class="seg-btn" data-set-material="web-filter" aria-pressed="false" hidden>局部滤镜</button>
           <button type="button" class="seg-btn" data-set-material="solid" aria-pressed="false">Solid</button>
-          <button type="button" class="seg-btn" data-set-material="hyperglass" aria-pressed="true">HyperGlass</button>
+          <button type="button" class="seg-btn" data-set-material="hyperglass" aria-pressed="false">HyperGlass</button>
         </div>
-
-        <button type="button" class="cmd-btn" id="opaqueToggleBtn" aria-pressed="false">不透明回退 Opaque</button>
       </div>
 
       <div class="control-cluster">
@@ -1736,6 +1864,29 @@ select:disabled {
           <button type="button" class="swatch-btn swatch-rose" data-set-preset="rose" aria-label="Rose 玫瑰绯红" title="Rose" aria-pressed="false"></button>
           <button type="button" class="swatch-btn swatch-graphite" data-set-preset="graphite" aria-label="Graphite 石墨灰蓝" title="Graphite" aria-pressed="false"></button>
         </div>
+      </div>
+      <div class="simulation-options control-cluster">
+        <span class="cluster-label">模拟条件</span>
+        <button type="button" class="cmd-btn" id="opaqueToggleBtn" aria-pressed="false">应用减透明</button>
+        <label><input type="checkbox" id="systemReduce"> 系统减透明</label>
+        <label><input type="checkbox" id="highContrast"> 高对比</label>
+        <label><input type="checkbox" id="backdropFailure"> 系统底材失败</label>
+        <label>底图
+          <select id="sceneSelect" class="liquid-select">
+            <option value="normal">桌面插图</option>
+            <option value="texture">明暗交错</option>
+            <option value="unknown">无法可靠取色</option>
+          </select>
+        </label>
+        <label id="captureOptions" hidden>高级路径
+          <select id="captureState" class="liquid-select" aria-describedby="materialStatus">
+            <option value="ok">模拟可用</option>
+            <option value="failed">捕获失败</option>
+            <option value="revoked">授权撤销</option>
+            <option value="permission">未经授权</option>
+            <option value="mount">合成目标冲突</option>
+          </select>
+        </label>
       </div>
     </header>
 
@@ -1782,8 +1933,8 @@ select:disabled {
           <span id="crumbLeafLabel">外观</span>
         </div>
         <div class="status-summary">
-          <span>当前材质</span>
-          <span class="metric-value" id="activeMaterialReadout">HyperGlass</span>
+          <span>模拟材质</span>
+          <span class="metric-value" id="activeMaterialReadout">Mica</span>
           <span>密度</span>
           <span class="metric-value" id="densityReadout">40/48/44 px</span>
         </div>
@@ -1793,11 +1944,12 @@ select:disabled {
       <div class="chrome-commands">
         <div class="control-cluster">
           <button type="button" class="cmd-btn" id="jumpClosedExpanderBtn">检索折叠项示例 (text_size)</button>
-          <button type="button" class="cmd-btn" id="resetHyperGlassTopBtn">重置 HyperGlass 参数</button>
+          <button type="button" class="cmd-btn" id="resetHyperGlassTopBtn" hidden>重置 HyperGlass 参数</button>
           <button type="button" class="cmd-btn" disabled>只读操作（禁用态示例）</button>
         </div>
         <div class="status-summary">
-          <span>对比度基线</span>
+          <span id="contrastError" hidden>错误示例 · 保存失败</span>
+          <span id="contrastTarget">对比度目标</span>
           <span class="metric-value"><abbr title="Web Content Accessibility Guidelines">WCAG</abbr> 2.2 AA</span>
         </div>
       </div>
@@ -1937,11 +2089,11 @@ select:disabled {
                         </svg>
                         <span class="row-copy">
                           <span class="row-title">窗口背景材质 (backdrop)</span>
-                          <span class="row-desc">按宿主 OS 能力诚实分层：Mica、Mica Alt、Acrylic、Solid 与 HyperGlass。</span>
+                          <span class="row-desc">系统底材由宿主提供，合成玻璃由应用绘制。这里仅展示视觉差异。</span>
                         </span>
                       </span>
                       <span class="expander-meta">
-                        <span id="backdropSummary">HyperGlass</span>
+                        <span id="backdropSummary">Mica</span>
                         <svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                           <path d="M5.5 7.5L10 12l4.5-4.5"></path>
                         </svg>
@@ -1956,23 +2108,27 @@ select:disabled {
                       </div>
                       <div class="row-control">
                         <select id="backdropSelect" class="liquid-select" aria-label="主窗口材质">
-                          <option value="mica">Mica (Win11 默认)</option>
+                          <option value="system">系统默认</option>
+                          <option value="mica">Mica (Win11)</option>
+                          <option value="synthetic">合成玻璃</option>
+                          <option value="preserve" hidden>保留现有设计</option>
+                          <option value="web-filter" hidden>局部滤镜</option>
                           <option value="mica_alt">Mica Alt (标签窗)</option>
                           <option value="acrylic">Acrylic (半透明)</option>
                           <option value="solid">Solid (纯色不透明)</option>
-                          <option value="hyperglass" selected>HyperGlass (实时折射)</option>
+                          <option value="hyperglass">HyperGlass (示意)</option>
                         </select>
                       </div>
                     </div>
 
                     <div class="inline-note" id="backdropCapabilityNote">
-                      当前预览模式：HyperGlass 实时磨砂与折射层。真实 Windows 宿主自动按 24H2 WGC 排除列表或 DXGI 桌面复制降级；高对比度、降低透明与 OLED 纯黑下无条件回退不透明 Solid。
+                      浏览器模拟系统底材 Mica。未读取屏幕或宿主能力。
                     </div>
 
                     <div class="expander-row" id="row-solid-cleartype" data-search="solid_cleartype cleartype 次像素 文本渲染 不透明" hidden>
                       <div class="row-copy">
                         <span class="row-title">不透明模式启用 ClearType (solid_cleartype)</span>
-                        <span class="row-desc">仅在 Solid 或不透明回退生效时显示，提升 Windows 纯色底上的中英文锐度。</span>
+                        <span class="row-desc">Windows 设置示例。浏览器不会切换系统字体渲染。</span>
                       </div>
                       <div class="row-control">
                         <button type="button" class="liquid-switch" id="solidCleartypeSwitch" role="switch" aria-checked="true" aria-label="不透明模式启用 ClearType">
@@ -1984,7 +2140,7 @@ select:disabled {
                     <div class="expander-row" id="row-menu-material" data-search="menu_material 菜单材质 弹层 浮层 popup">
                       <div class="row-copy">
                         <span class="row-title">菜单与弹层材质 (menu_material)</span>
-                        <span class="row-desc">Windows 10、高对比度与 OLED 纯黑模式下强制固定为不透明 Solid。</span>
+                        <span class="row-desc">独立弹层策略示例，浏览器不控制系统菜单。</span>
                       </div>
                       <div class="row-control">
                         <select id="menuMaterialSelect" class="liquid-select" aria-label="菜单与弹层材质">
@@ -1999,7 +2155,7 @@ select:disabled {
               </div>
 
               <!-- Conditional HyperGlass 5-Slider Optical Panel + Reset + Freeze Behind -->
-              <div class="section-group" id="hyperglassSection">
+              <div class="section-group" id="hyperglassSection" hidden>
                 <h3 class="group-title">HyperGlass 光学参数</h3>
                 <div class="setting-card" id="expander-hyperglass" data-expander="hyperglass">
                   <div class="expander-head">
@@ -2096,12 +2252,12 @@ select:disabled {
                         <path d="M10 3v14M4 6.5l12 7M16 6.5l-12 7"></path>
                       </svg>
                       <div class="row-copy">
-                        <span class="row-title">冻结背后捕获帧 (hg_freeze_behind)</span>
-                        <span class="row-desc">窗后桌面静止时锁定当前采样画面，显著降低空转 GPU 负载。</span>
+                        <span class="row-title">冻结模拟背景位移 (hg_freeze_behind)</span>
+                        <span class="row-desc">锁定示意图位置。取消后按当前折射值更新。</span>
                       </div>
                     </div>
                     <div class="row-control">
-                      <button type="button" class="liquid-switch" id="hgFreezeSwitch" role="switch" aria-checked="false" aria-label="冻结背后捕获帧 hg_freeze_behind">
+                      <button type="button" class="liquid-switch" id="hgFreezeSwitch" role="switch" aria-checked="false" aria-label="冻结模拟背景位移 hg_freeze_behind">
                         <span class="liquid-thumb"></span>
                       </button>
                     </div>
@@ -2436,6 +2592,71 @@ select:disabled {
     </main>
   </div>
 
+<script id="material-decision">
+// Offline adapter for scripts/materials.py. "capture" describes only the simulated host.
+function resolvePreview({request, contract, host, settings}) {
+  let preference = request.selection;
+  if (preference === 'auto') {
+    if (contract === 'style:airy-glass') preference = 'synthetic';
+    else if (contract && contract !== 'style:native-glass') preference = 'preserve';
+    else preference = 'system';
+  }
+  let ground = settings.oled ? 'black' : 'theme';
+  const state = (effective, reason = null) => ({
+    preference, effective, reason, ground, capture: effective === 'hyperglass',
+  });
+  if (settings.high_contrast) {
+    if (!settings.oled || !host.contrast_black) ground = 'contrast';
+    return state('solid', 'high-contrast');
+  }
+  if (settings.system_reduce) return state('solid', 'system-reduce');
+  if (settings.app_reduce) return state('solid', 'app-reduce');
+  if (settings.oled) return state('solid', 'oled');
+  if (['solid', 'preserve'].includes(preference)) return state(preference);
+  if (host.os === 'linux') return state('solid', 'linux');
+
+  const materials = Array.isArray(host.materials)
+    && host.materials.every(name => typeof name === 'string' && name.trim())
+    ? host.materials : [];
+  const supports = material => materials.includes(material);
+  if (['web', 'tauri-webview'].includes(host.stack)) {
+    if (preference === 'synthetic') return state(preference);
+    if (preference !== 'web-filter') return state('solid', 'host-only');
+    return supports(preference) ? state(preference) : state('solid', 'unsupported');
+  }
+
+  if (!host.version) return state('solid', 'unknown-version');
+  const windows = host.os === 'windows';
+  const legacy = windows && host.version < 22621;
+  if (legacy && host.surface !== 'main') return state('solid', 'legacy-auxiliary');
+  if (preference === 'synthetic') return state(preference);
+
+  let reason = null;
+  let surface = preference;
+  if (windows && ['gpui', 'tauri', 'nsh'].includes(host.stack)) {
+    if (preference === 'hyperglass') {
+      if (host.stack === 'nsh' || !supports('hyperglass')) reason = 'unsupported';
+      else if (host.mount !== 'verified') reason = 'mount';
+      else if (host.capture_result === 'revoked') reason = 'revoked';
+      else if (host.capture_permission !== true) reason = 'permission';
+      else if (host.capture_result !== 'ok') reason = 'capture-failed';
+      else return state('hyperglass');
+    }
+    if (legacy && preference !== 'acrylic') return state('solid', reason || 'legacy');
+    if (preference === 'system' && host.surface === 'popup') return state('solid', 'popup');
+    if (['system', 'hyperglass'].includes(preference)) surface = 'mica';
+    if (!['mica', 'mica_alt', 'acrylic'].includes(surface)) return state('solid', 'unsupported');
+  } else if (host.os === 'macos' && host.version >= 13) {
+    surface = host.version >= 26 && supports('liquid_glass') && preference !== 'vibrancy'
+      ? 'liquid_glass' : 'vibrancy';
+    if (!['system', surface].includes(preference)) reason = 'unsupported';
+  } else {
+    return state('solid', 'unsupported');
+  }
+  if (!supports(surface)) return state('solid', reason || 'unsupported');
+  return host.backdrop_ok === true ? state(surface, reason) : state('solid', 'backdrop-failed');
+}
+</script>
 <script>
 (function () {
   const root = document.documentElement;
@@ -2448,6 +2669,8 @@ select:disabled {
     hg_surface: 50,
   };
   const MATERIAL_LABELS = {
+    system: '系统底材', synthetic: '合成玻璃', 'web-filter': 'Web 局部滤镜',
+    vibrancy: 'Vibrancy', liquid_glass: 'Liquid Glass', preserve: '保留现有设计',
     mica: 'Mica',
     mica_alt: 'Mica Alt',
     acrylic: 'Acrylic',
@@ -2461,9 +2684,43 @@ select:disabled {
     tokens: '令牌与对比',
   };
 
+  const REASONS = {
+    unreadable: '底图取色不可靠，改用不透明底色。',
+    'high-contrast': '高对比优先，关闭透明与装饰。',
+    'system-reduce': '系统要求减透明，关闭所有透射。',
+    'app-reduce': '应用要求减透明，关闭所有透射。',
+    oled: 'OLED 使用纯黑不透明底色。',
+    mount: '合成目标冲突或尚未验证，停用高级效果。',
+    revoked: '已撤销授权，停用高级效果。',
+    permission: '没有捕获授权，停用高级效果。',
+    'capture-failed': '模拟捕获失败，停用高级效果。',
+    'backdrop-failed': '模拟系统底材失败，使用不透明底色。',
+    'host-only': '网页无法提供宿主窗口材质。',
+    'unknown-version': '系统版本未知，使用不透明底色。',
+    'legacy-auxiliary': '旧版 Windows 的辅助窗口使用纯色。',
+    unsupported: '模拟宿主不支持该偏好。',
+    legacy: '旧版 Windows 不支持此系统底材。',
+    linux: 'Linux 采用不透明基线。',
+    popup: '弹出窗口默认使用不透明底色。',
+  };
+  const DESCRIPTIONS = {
+    synthetic: '应用绘制色斑和染色层，无需系统底材。',
+    hyperglass: '主动选择的高级光学示意，仅使用本地底图。',
+    solid: '已选择不透明底色。',
+    preserve: '沿用已有设计，本页以纯色占位。',
+    'web-filter': '局部 CSS 滤镜示意，仅作用于网页。',
+  };
+  // The demo fixture describes a hypothetical compatible host, never this machine.
+  let simulation = {
+    request: {selection: 'auto'},
+    host: {
+      os: 'windows', version: 26100, stack: 'tauri', surface: 'main',
+      materials: ['mica', 'mica_alt', 'acrylic', 'hyperglass'],
+      backdrop_ok: true, capture_result: 'ok', capture_permission: true, mount: 'verified',
+    },
+    settings: {},
+  };
   let currentTheme = 'light';
-  let currentMaterial = 'hyperglass';
-  let opaqueOverride = false;
   let freezeBehind = false;
 
   const themeButtons = document.querySelectorAll('[data-set-theme]');
@@ -2492,72 +2749,137 @@ select:disabled {
     });
   }
 
+  const sceneSelect = document.getElementById('sceneSelect');
+  sceneSelect.addEventListener('change', syncThemeAndMaterial);
+  const systemReduce = document.getElementById('systemReduce');
+  const highContrast = document.getElementById('highContrast');
+  const backdropFailure = document.getElementById('backdropFailure');
+  const captureState = document.getElementById('captureState');
+  const systemTransparency = matchMedia('(prefers-reduced-transparency: reduce)');
+  const systemContrast = matchMedia('(forced-colors: active), (prefers-contrast: more)');
+
   function syncThemeAndMaterial() {
-    root.setAttribute('data-theme', currentTheme);
-    const forcedOpaque = opaqueOverride || currentTheme === 'black' || currentMaterial === 'solid';
-    if (forcedOpaque) {
-      root.setAttribute('data-surface', 'opaque');
-    } else {
-      root.removeAttribute('data-surface');
+    const {host, settings} = simulation;
+    const result = resolvePreview({...simulation, settings: {
+      ...settings, high_contrast: systemContrast.matches || settings.high_contrast,
+      system_reduce: systemTransparency.matches || settings.system_reduce,
+    }});
+    root.dataset.scene = sceneSelect.value;
+    document.getElementById('contrastError').hidden = sceneSelect.value !== 'texture';
+    if (sceneSelect.value === 'unknown' && !['solid', 'preserve'].includes(result.effective)) {
+      Object.assign(result, {effective: 'solid', reason: 'unreadable', capture: false});
     }
-    root.setAttribute('data-material', currentMaterial);
+    const {preference, effective, ground, reason, capture} = result;
+    const opaque = effective === 'solid' || effective === 'preserve';
+    const locked = ['high-contrast', 'app-reduce', 'system-reduce', 'oled', 'unreadable'].includes(reason);
+    const theme = settings.oled ? 'black' : currentTheme;
+    root.dataset.theme = ground === 'contrast' ? 'light' : theme;
+    root.dataset.material = effective;
+    root.dataset.preference = preference;
+    root.dataset.reason = reason || '';
+    root.dataset.ground = ground;
+    root.dataset.simulatedCapture = String(capture);
+    root.toggleAttribute('data-contrast', reason === 'high-contrast');
+    root.toggleAttribute('data-still', !!settings.reduce_motion || reducedMotion.matches);
+    if (opaque) root.dataset.surface = 'opaque';
+    else delete root.dataset.surface;
 
-    themeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setTheme === currentTheme)));
-    materialButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setMaterial === currentMaterial)));
-    opaqueToggleBtn.setAttribute('aria-pressed', String(opaqueOverride));
-    themeSelect.value = currentTheme;
-    backdropSelect.value = currentMaterial;
+    themeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setTheme === theme)));
+    materialButtons.forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.setMaterial === preference));
+      b.setAttribute('aria-describedby', 'materialStatus');
+      b.disabled = locked;
+      if (['web-filter', 'preserve'].includes(b.dataset.setMaterial)) {
+        b.hidden = b.dataset.setMaterial !== preference;
+      }
+    });
+    opaqueToggleBtn.setAttribute('aria-pressed', String(!!settings.app_reduce));
+    themeSelect.value = theme;
+    backdropSelect.value = preference;
+    systemReduce.checked = !!settings.system_reduce || systemTransparency.matches;
+    systemReduce.disabled = systemTransparency.matches;
+    highContrast.checked = !!settings.high_contrast || systemContrast.matches;
+    highContrast.disabled = systemContrast.matches;
+    backdropFailure.checked = !host.backdrop_ok;
+    document.getElementById('captureOptions').hidden = locked || preference !== 'hyperglass';
+    captureState.disabled = locked || preference !== 'hyperglass';
+    backdropSelect.disabled = locked;
+    captureState.value = host.mount !== 'verified' ? 'mount'
+      : host.capture_result === 'revoked' ? 'revoked'
+      : host.capture_permission !== true ? 'permission' : host.capture_result === 'ok' ? 'ok' : 'failed';
 
-    const effectiveLabel = currentTheme === 'black'
-      ? 'OLED Solid (alpha 1.0)'
-      : (opaqueOverride ? MATERIAL_LABELS[currentMaterial] + ' / Opaque' : MATERIAL_LABELS[currentMaterial]);
-    backdropSummary.textContent = effectiveLabel;
-    activeMaterialReadout.textContent = effectiveLabel;
-
-    solidClearTypeRow.hidden = !(currentMaterial === 'solid' || forcedOpaque);
-    hyperglassSection.hidden = currentMaterial !== 'hyperglass';
-
-    if (currentTheme === 'black') {
-      capabilityNote.textContent = 'OLED 纯黑 (theme = "black") 已接管：无条件强制不透明 Solid（#000000 窗口底与全部 17 项 alpha == 1.0）。';
-    } else if (opaqueOverride || currentMaterial === 'solid') {
-      capabilityNote.textContent = '不透明 Solid 回退已启用：所有表面均预合成至 alpha == 1.0，可按需开启 solid_cleartype 子项。';
-    } else if (currentMaterial === 'hyperglass') {
-      capabilityNote.textContent = 'HyperGlass 实时磨砂与折射层已启用：Windows 11 24H2 优先 WGC 排除列表，旧版回退 DXGI 并披露截屏隐藏提示。';
-    } else {
-      capabilityNote.textContent = '系统级 System Backdrop 预览：' + MATERIAL_LABELS[currentMaterial] + ' 由 OS 合成器绘制，高对比度或降低透明时自动降级 Solid。';
-    }
-
+    const message = (REASONS[reason] || DESCRIPTIONS[effective] || '模拟宿主支持该系统底材。')
+      + (locked ? '材质选择已锁定，解除限制后重新检查。' : '');
+    document.getElementById('preference').textContent = MATERIAL_LABELS[preference];
+    document.getElementById('effective').textContent = MATERIAL_LABELS[effective];
+    document.getElementById('materialReason').textContent = message;
+    backdropSummary.textContent = MATERIAL_LABELS[effective];
+    activeMaterialReadout.textContent = MATERIAL_LABELS[effective];
+    capabilityNote.textContent = MATERIAL_LABELS[effective] + ' · ' + message;
+    solidClearTypeRow.hidden = !opaque || host.os !== 'windows' || host.version < 22621;
+    document.getElementById('row-menu-material').hidden = opaque || host.os !== 'windows';
+    const reset = document.getElementById('resetHyperGlassTopBtn');
+    reset.hidden = reset.disabled = hyperglassSection.hidden = !capture;
+    hyperglassSection.querySelectorAll('button,input').forEach(el => { el.disabled = !capture; });
     refreshTokenReadouts();
   }
 
-  themeButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      currentTheme = btn.dataset.setTheme;
-      syncThemeAndMaterial();
-    });
-  });
-
-  themeSelect.addEventListener('change', () => {
-    currentTheme = themeSelect.value;
+  // Offline replay inputs use the same schema as the decision table. No file requests.
+  window.simulateMaterial = inputs => {
+    simulation = inputs;
     syncThemeAndMaterial();
-  });
-
-  materialButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      currentMaterial = btn.dataset.setMaterial;
-      syncThemeAndMaterial();
-    });
-  });
-
-  backdropSelect.addEventListener('change', () => {
-    currentMaterial = backdropSelect.value;
+  };
+  window.restoreMaterial = patch => {
+    Object.assign(simulation.host, patch);
+    simulation.settings = {reduce_motion: simulation.settings.reduce_motion};
     syncThemeAndMaterial();
-  });
+  };
 
+  function setTheme(theme) {
+    simulation.settings.oled = theme === 'black';
+    if (!simulation.settings.oled) currentTheme = theme;
+    syncThemeAndMaterial();
+  }
+
+  function setPreference(value) {
+    simulation.request = {selection: value};
+    syncThemeAndMaterial();
+  }
+
+  themeButtons.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.setTheme)));
+  themeSelect.addEventListener('change', () => setTheme(themeSelect.value));
+  materialButtons.forEach(b => b.addEventListener('click', () => setPreference(b.dataset.setMaterial)));
+  backdropSelect.addEventListener('change', () => setPreference(backdropSelect.value));
   opaqueToggleBtn.addEventListener('click', () => {
-    opaqueOverride = !opaqueOverride;
+    simulation.settings.app_reduce = !simulation.settings.app_reduce;
     syncThemeAndMaterial();
   });
+  systemReduce.addEventListener('change', () => {
+    simulation.settings.system_reduce = systemReduce.checked;
+    syncThemeAndMaterial();
+  });
+  highContrast.addEventListener('change', () => {
+    simulation.settings.high_contrast = highContrast.checked;
+    syncThemeAndMaterial();
+  });
+  backdropFailure.addEventListener('change', () => {
+    simulation.host.backdrop_ok = !backdropFailure.checked;
+    syncThemeAndMaterial();
+  });
+  captureState.addEventListener('change', () => {
+    const state = captureState.value;
+    Object.assign(simulation.host, {
+      capture_result: state, capture_permission: state !== 'permission',
+      mount: state === 'mount' ? 'same-hwnd' : 'verified',
+    });
+    syncThemeAndMaterial();
+  });
+  for (const query of [systemReduce, highContrast, backdropFailure, backdropSelect, opaqueToggleBtn]) {
+    query.setAttribute('aria-describedby', 'materialStatus');
+  }
+  for (const query of [systemTransparency, systemContrast, reducedMotion]) {
+    query.addEventListener('change', syncThemeAndMaterial);
+  }
 
   presetButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -2586,7 +2908,7 @@ select:disabled {
     root.style.setProperty('--hg-blur', (frost * 0.36).toFixed(1) + 'px');
     root.style.setProperty('--hg-tint-opacity', (tint / 150).toFixed(2));
     root.style.setProperty('--hg-sat', (60 + saturation * 1.1).toFixed(0) + '%');
-    root.style.setProperty('--hg-surface-opacity', (0.28 + surface * 0.0056).toFixed(2));
+    root.style.setProperty('--hg-surface-opacity', (0.88 + surface * 0.0012).toFixed(4));
     if (!freezeBehind) {
       const shift = ((refraction - 50) * 0.24).toFixed(1);
       root.style.setProperty('--hg-refract-x', shift + 'px');
@@ -2616,7 +2938,8 @@ select:disabled {
       sw.setAttribute('aria-checked', String(next));
       if (sw.id === 'hgFreezeSwitch') {
         freezeBehind = next;
-        announce(next ? '背后捕获帧已冻结' : '背后捕获帧已恢复实时更新');
+        applyHyperGlassOptical();
+        announce(next ? '模拟背景位移已冻结' : '模拟背景位移已恢复');
       }
       if (sw.id === 'restoreSetupSwitch') {
         document.getElementById('quickSetupBox').hidden = !next;
@@ -2709,17 +3032,23 @@ select:disabled {
   });
 
   let highlightTimer = null;
+  function inScope(entry) {
+    return !entry.el.closest('#hyperglassSection[hidden], #row-solid-cleartype[hidden], #row-menu-material[hidden]');
+  }
+
   function jumpToSetting(entry) {
+    if (!inScope(entry)) {
+      announce('当前材质不提供此设置。' + capabilityNote.textContent);
+      searchResults.hidden = true;
+      return;
+    }
     openPane(entry.pane);
     if (entry.expander) {
       setExpander(entry.expander, true);
     }
-    if (entry.el.hidden) {
-      entry.el.hidden = false;
-    }
     document.querySelectorAll('.is-search-hit').forEach((node) => node.classList.remove('is-search-hit'));
     entry.el.classList.add('is-search-hit');
-    entry.el.scrollIntoView({ block: 'center', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    entry.el.scrollIntoView({ block: 'center', behavior: root.hasAttribute('data-still') || root.hasAttribute('data-surface') ? 'auto' : 'smooth' });
     announce('已定位设置项：' + entry.title);
     clearTimeout(highlightTimer);
     highlightTimer = setTimeout(() => entry.el.classList.remove('is-search-hit'), 2000);
@@ -2733,7 +3062,7 @@ select:disabled {
       searchResults.hidden = true;
       return;
     }
-    const hits = searchIndex.filter((item) => item.keywords.includes(q)).slice(0, 8);
+    const hits = searchIndex.filter((item) => inScope(item) && item.keywords.includes(q)).slice(0, 8);
     if (!hits.length) {
       searchResults.hidden = true;
       return;

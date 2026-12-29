@@ -2,13 +2,31 @@
 
 > 原名 `design-md`，0.3.0 起改名为 `design-atlas`。项目里生成的文件仍叫 `DESIGN.md`。旧的 `--skill design-md` 安装命令已失效，请改用下面的命令。
 
-一个完整的 UI 设计 skill：从离线设计目录里为项目选定设计语言（项目没指定时自动选），写成项目根目录的 `DESIGN.md`，按它实施或改稿前端 UI，并用 anti-AI-slop 门禁检查结果，避免页面看起来像 AI 生成的模板。
+先说界面哪里不好用。例如「子菜单斜着移过去就关闭」「只查深色配色」「保留工作台原风格，修复混排截断」。沿[五类问题索引](references/problem-index.md)查动效、交互、组件、排版与布局、视觉效果，按需读对应指南。诊断、查找、审核、生成配色与预览都不改项目。报告给出依据、保留项、最小改法、回退与复测动作。
 
-A complete UI design skill: pick a design language from an offline catalog (automatically when the project has none), write it as the project-root `DESIGN.md`, build or restyle UI from it, and check the result against anti-AI-slop gates.
+For product UI, start with the [problem index](references/problem-index.md). Diagnosis, lookup, audit, palette generation and preview are read-only. For an authorized build or restyle, follow the existing Design Contract (`DESIGN.md`) and optional 1+8 modules. Keep the current style unless a change is requested. See [offline commands](references/commands.md) for catalog selection, validation and backups. Exclude prose, slides, exact clones, video and backend work.
 
 目录共 206 个可见条目：84 个受真实产品启发的品牌、71 个通用风格、50 个材质主题（来自 hallmark）、1 个业务场景。用 `list --all` 可查看含旧 `style:riso` 的全部 207 项，其中有 72 个通用风格。
 
+本地打开[录音工作台](assets/reference/field-studio/workbench.html)或[复核对话](assets/reference/field-studio/conversation.html)，在 Simulation 里对比故障与修复，按 Reset 复位。保存、回复和复制仅在页面内模拟。见[组合复测与证据范围](reports/204.md)。
+
+当前技能版本为 **1.0.0**。[1.0.0 验收记录](reports/205.md)列出与 0.22.0 的真实模型对照、离线回放、Windows 前台材质与交互实测和未覆盖的平台。[维护与回退](reports/creation-handoff.md)说明版本来源、资源清单和复核方法。
+
+按任务查 [30 项离线设计规范](references/systems.md)。例如「客服后台保存失败怎么恢复，报表怎么选图？」用 `systems compare Garden Carbon` 对照 Zendesk 和 IBM 的公开依据与复测办法。查 `theme:garden` 仍走原目录。规范查询不会写入设计契约。见[查询与回放记录](reports/207.md)。
+
+从[问题索引](references/problem-index.md)进入排版诊断。用[视觉字号](reports/213.md)、[中文断行](reports/214.md)、[密集层级](reports/215.md)和[字体加载](reports/216.md)的本地样例对照最小改动。保留原文、控件和项目字体。浏览器测量与预算边界分别核对。见[隔离安装验收](reports/217.md)和[双语模型对照](reports/217-models.md)。
+
+按名称或现象查 [16 种视觉做法](references/effects.md)。例如 `effects search 偏色` 会返回材质与后处理两条线索。`effects show ai-lights` 说明边光的适用条件、反例和退路。[交付核对](reports/246.md)按标识列出起步清单、定制成品、实际后端和证据缺口。独立创作交付单独目录，普通页面审核只看嵌入容器和周围界面。改场景内部或接入产品需要相应授权。新选图标库优先 Kubai Icons，尊重用户指定和已有统一体系。
+
+只检查产品页面时，对齐任务、状态和视口，按[同角色比较](reports/244.md)与[内容、层级和品牌判断](reports/245.md)核对 25 项。给出最影响任务的问题和应保留的部分。仅有截图时说明无法确认的交互。修复获准后，在相同条件下复测下一步和返回。
+
+参照[图标选型与创作](references/effects/icons.md)核对平台、版本及许可。用 `effects scaffold kubai-icons --out 港湾` 或 `effects scaffold icon-set-generator --out 航标` 分别生成可编辑的原创 SVG 组。打开各自的 `index.html` 核对尺寸、选中和深浅底。[实测](reports/233.md)单列官方静态包用例。
+
+用 `effects scaffold ai-lights --out 潮签` 创建[本地任务边光](references/effects/ai-lights.md)。打开 `index.html`，等 A 待接收后取消，重试 B，再补送 A。对照[实屏结果](reports/242.md)检查状态、焦点和无光操作。
+
 ## 适用场景
+
+同一品牌的查阅页和预约页可以共用字形与色板，首屏顺序取决于读者要做什么。工作台比较时对齐记录，排障时让异常能回查到原对象。见[任务、输入和复测](reports/227.md)及[真实模型同题对照](reports/227-models.md)。
 
 - 用品牌 HEX 生成浅深配色，在离线小样里比较，或只读检查现有界面与设计契约
 - 列出、搜索或比较设计条目，按类别浏览
@@ -18,17 +36,18 @@ A complete UI design skill: pick a design language from an offline catalog (auto
 - 按业务场景做页面，例如 BI、经营分析或数据看板工作台
 - 给项目创建、定制或更换 `DESIGN.md`，按已有 `DESIGN.md` 实施或改造页面
 - 改已有页面或组件：保留当前外观并去掉模板感，或换成另一种设计语言，同时保留业务逻辑和必要信息
-- 审查已有页面的“AI 模板味”（只出报告，不改文件）
+- [只读诊断界面模板味](references/anti-slop.md#read-only-diagnosis)。先核对事实和任务，再看结构与表现。指出最影响任务的一处和保留理由，也可以说明无需改动。仅有截图时标明仍需运行核实的部分。
 - 在 GPUI 原生应用里按 `DESIGN.md` 实施界面：`signals` 报出 `gpui`（或对多层 Rust workspace 成员输出 `--root` 提示）时改走 `references/implementation-gpui.md`（Windows 目标按需加载 `references/gpui-windows.md`），支持不透明/双模 `semantic-ink`（如 `style:ink-paper`）、`style:airy-glass` 与 `gpui-kit` 单源主题，成品在原生窗口里验证
 
-不适用：纯色彩理论、幻灯片套主题；文案或段落的去 AI 味改写（用 `write`）；HTML 报告、计划、幻灯片式产出物（用 `html-artifact`）；截图或设计稿的忠实复刻（用 `image-to-ui-skill`；只借鉴点名的网格、字号比例等属性仍用本技能）；自定义造字/字形拟合管线（`make-font` 类）与单一创意文字动效模板（`kinetic-typography` 类）；3D 场景建模与灯光、独立 SVG 资产优化、代码动画或视频；非 UI 任务。
+不适用的交付物包括纯色彩理论、幻灯片、纯文案、HTML 报告、忠实复刻、自定义造字、单一创意文字动效模板、通用三维建模、游戏、影视或音频、论文生图提示、统计绘图与后端任务。只借鉴点名的网格或字号仍可使用。
 
 ## 安装
 
-在本仓库根目录把 skill 链接到当前项目：
+从本仓库根目录运行以下命令之一，安装后开新会话。
 
 ```bash
-just install-projects
+just install-projects --skill design-atlas
+python scripts/install_projects.py --project <目标项目> --skill design-atlas
 ```
 
 或从 GitHub 安装：
@@ -37,9 +56,27 @@ just install-projects
 npx skills add https://github.com/bahayonghang/my-ai-cli-toolkit --skill design-atlas
 ```
 
-需要 Python 3.9+；anti-slop 检查脚本需要 Node 20+（零依赖）。
+需要 Python 3.9+。anti-slop 检查脚本需要 Node 20+（零依赖）。
+
+核对安装内容时，用实际加载的目录替换 `<skill-dir>`。运行 `python "<skill-dir>/scripts/design_catalog.py" effects list --format json`，逐项查看 `starter_available`。安装器只链接技能。作品使用的浏览器能力、本地库和许可另看各清单。版本号相同的两个检出可能有不同内容，比较时记录源提交。
+
+起步清单标出项目许可，命令只复制声明的素材。对外交付完整起步源码时，按[源码交付说明](references/effect-starters.md#source-handoff)附上对应提交的仓库根 `LICENSE` 全文，另保留随附第三方资源的声明。
+
+### 新会话怎样选择入口
+
+只问原因也属于界面诊断，例如鼠标移到子菜单时误关、开关保存失败或取消后对话仍更新。先看要交付什么。给演示文稿换风格不调用 Atlas，排查演示编辑器里的菜单可以调用。
+
+本地安装器在 `.agents/skills/` 和已有的 `.codex/skills/` 下用 `app-ui-interactions-not-slides/design-atlas/SKILL.md` 标明范围。即使 Codex 隐藏描述，也能在选技能前看到这段路径。技能名仍是 `design-atlas`。不需要项目 `AGENTS.md`，安装器也不会改全局配置。见[无项目指令的真模型复测](reports/205-models.md#无项目指令的安装复测)。
+
+已有平铺链接原地复用，其他宿主的专用目录仍平铺。第三方 `npx skills add` 有自己的安装布局。只扫描一层目录的宿主请使用平铺安装。如果清单连路径也隐藏，模型仍可能漏选或误选。需要确定调用时可点名 `design-atlas`。[项目路由示例](references/project-routing.md) 供有常驻指令的团队选用。
 
 ## 示例请求
+
+- 只查图片被鼠标扫过时的水波效果。什么时候应该保留原图？
+- 单独画一幅可编辑的设备剖面 SVG，别改项目。见[部件表和剖面绘制](references/effects/anatomy.md)与[错接复核](reports/234.md)。
+- 给带链接的版画加局部拖尾或图片水波。见[原图裁切与指针输入](references/effects/pointer.md)和[两份成品的 WebGL 2 回放](reports/240.md)。
+- 只审核嵌入 3D 展厅的产品页，检查键盘能否离开画布。
+- Fix the object floating above the floor in our 3D web scene. Preserve the rest of the page.
 
 - 帮我给精酿啤酒厂做个官网（没有 DESIGN.md 时自动选主题，并给出两个备选）
 - 我在做儿童编程夏令营报名页，推荐三个主题比较一下，我自己选
@@ -79,6 +116,20 @@ Preserve the existing design and component system, select only applicable polish
 
 ## 命令
 
+已有产品接入视觉作品前，按[四种授权与撤销](references/effects/integration.md)核对写入范围。查看[夜航灯实测](reports/243.md)，复查三模块引用、无增强入口、加载失败和原生窗口边界。
+
+保留原有五个模块，另可选 `effects`、`shaders`、`scenes`。只获准补充已有契约时，按需用 `init --root "<项目>" --add-modules effects,shaders,scenes`。先检查备份和新增文件，再按[模块格式](references/design-modules.md#visual-contract-v1)填写记录。执行 `validate --root "<项目>" --check-visual-modules --strict` 核对引用和降级约定。实屏、性能和素材许可另验。
+
+调试山景与金属字见[着色器](references/effects/shaders.md)。要判断灯座偏色，先在同一机位分别关闭[材质和后处理](reports/238.md)，再检查[滚动前进与返回](reports/239.md)。这三项使用本地 three@0.177.0。缺库时保留静态图和可读章节，不自动安装。
+
+从仓库根目录可用 `python skills/development-workflows/design-atlas/scripts/design_catalog.py effects --help` 查看查询与创作示例。安装后用[实际加载路径](references/commands.md)。要在已有父目录创建独立作品，用 `effects scaffold algorithmic-art --out "作品 01"`。生成后打开 `index.html`，调节参数并导出 SVG。起步文件与成品分别验收，见[起步约定](references/effects.md#start-a-work)和[离线重放](reports/230.md)。
+
+用 `effects scaffold canvas-design --out "海报 01"` 创建[可编辑海报](references/effects/canvas-design.md)。在 `index.html` 改画幅和展讯，导出后独立重开 PNG。见[成品与网页嵌入复测](reports/235.md)。
+
+制作[网页动标](references/effects/pixel2motion.md)可用 `effects scaffold pixel2motion --out "回羽"`。网页和静态稿共用一份 SVG，见[中断、归位与位图描摹复测](reports/236.md)。
+
+用 `effects scaffold holo --out "会员证"` 或 `effects scaffold ambient-section-particles --out "夏季特展"` 分别创建[夜蛾标本馆的两张交互图版](references/effects/noctua.md)。打开各自的 `index.html`，关闭箔光或流萤，切到检票台核对相同权益，见[实屏对照](reports/241.md)。
+
 ```bash
 python skills/development-workflows/design-atlas/scripts/design_catalog.py list
 python skills/development-workflows/design-atlas/scripts/design_catalog.py list --kind theme
@@ -91,6 +142,7 @@ python -X utf8 skills/development-workflows/design-atlas/scripts/design_catalog.
 python -X utf8 skills/development-workflows/design-atlas/scripts/design_catalog.py palette --seed "#FFDA00" --format json
 python -X utf8 skills/development-workflows/design-atlas/scripts/design_catalog.py palette --seed "#0D9488" --format css
 python -X utf8 skills/development-workflows/design-atlas/scripts/design_catalog.py validate --root . --check-color-roles --format json
+python -X utf8 skills/development-workflows/design-atlas/scripts/design_catalog.py validate --root . --check-visual-modules --format json
 python -X utf8 skills/development-workflows/design-atlas/scripts/design_catalog.py validate --root . --check-color-roles --check-drift --strict --format json
 python skills/development-workflows/design-atlas/scripts/design_catalog.py palette style:airy-glass --root .
 python skills/development-workflows/design-atlas/scripts/design_catalog.py apply style:airy-glass --root . --palette sky
@@ -109,16 +161,37 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 ```
 
 - `apply` 写入 `<root>/DESIGN.md`（UTF-8、LF），并在 frontmatter 后加一行来源注释。根目录已有任何大小写形式的 `design.md` 时拒绝写入（退出码 3）；加 `--force` 会先把旧文件改名为 `design.md.bak-<时间戳>`。
-- `init` 在内存中完成参数校验与模板渲染后再落盘（UTF-8、LF）：支持 `--mode scratch|adapt|capture` 与可选 1+5 伴生模块 `--modules routes,components,icons,motion,interaction`（写入 `design/<mod>.md` 并在主文档以 `@design/<mod>.md` 挂载；其中 `@design/components.md` 存根含 `## UI Layer Boundary` 窄接口封装契约，`@design/motion.md` 存根含 `## Motion Inventory` 编码前动效台账，保持根 `DESIGN.md` frontmatter 轻量不变）。退出码 0 表示成功；退出码 2 表示非法参数（包括越界的 `--mode reproduce`——忠实复刻统一分流 `image-to-ui-skill`——或 `3d` / `scenes` 等 3D 模块）；退出码 3 表示目标 `DESIGN.md` 或 `design/<mod>.md` 已存在且未传 `--force`（加 `--force` 会先按时间戳备份全部冲突文件）。
+- `init --mode scratch|adapt|capture` 先校验和渲染再写入。可选 1+8 伴生模块 `--modules routes,components,icons,motion,interaction,effects,shaders,scenes` 按顺序去重，在主文档以 `@design/<mod>.md` 挂载。`@design/components.md` 含 `## UI Layer Boundary`，`@design/motion.md` 含 `## Motion Inventory`。成功退出 0，非法输入退出 2，包括 `3d` 和 `--mode reproduce`。忠实复刻另走 image-to-ui-skill。目标已存在退出 3，只有显式 `--force` 才先备份并替换。
+- 已有契约用 `init --root . --add-modules effects,shaders,scenes` 选取获准项目，保留既有内容与已挂载模块。撤销见[模块说明](references/design-modules.md)。
+- `validate --check-visual-modules` 只读检查已挂载的视觉模块。`visual_modules` 单列范围、覆盖数量和可定位的诊断。空草案默认告警，加 `--strict` 后阻止通过。引用、格式、路径或正式记录退路缺失直接失败。见[错接与修复示例](references/design-modules.md#check-and-repair-a-visual-reference)。画面可读性、GPU 和素材授权另验。
 - `validate` 纯标准库只读静态校验 `DESIGN.md`（支持 `stitch` / `theme` / `legacy` 三类格式，兼容全部 `206` 条可见 / `207` 条全量离线目录含 `style:riso` 及色盘渲染预设），除 3 条非阻塞排版告警（`typography-fixed-line-height`、`typography-scale-inversion`、`typography-body-floor`，按 Web `1rem = 16px` 静态换算、安全跳过 `clamp()`/`em`/`%` 并兼容正文裸写 `<bdi>`）外，0.21.0 新增 2 条默认非阻塞半透明/透明度告警：`translucent-contrast-below-aa`（将 `bg_alpha < 1.0` 背景分别叠纯白 `#FFFFFF` 与纯黑 `#000000` 计算最差未舍入 WCAG 2.1 对比度，在 `0.01` 网格倒扫给出严格安全后缀起点 `a*` 或非单调场景 `min_safe_alpha = null`）与 `ambiguous-hex-alpha`（拦截 `#RGBA`/`#RRGGBBAA` 跨端通道歧义并建议改用 `rgba(r, g, b, a)`），通过 `(fg_value, bg_value)` 成对目录/色盘基线豁免保持全部 `207` 条目录与 `style:air-bloom` 全部 10 套预设默认 `0 ERROR` 与新规则 `0 WARN`，可附加 `--check-drift`（复用只读 CSS token 扫描器比对亮/暗双模漂移）、`--strict`（将 `WARN` 升级为 `ERROR`）与 `--format json`。退出码 0 表示无 `ERROR`，1 表示存在 `ERROR`（或 `--strict` 升级的 `WARN`），2 表示缺少 `DESIGN.md` 或参数非法。
 - `signals` 只读扫描项目元数据、框架与 CSS/字体/动效信号，严守 9 顶层键（带非空 `--prompt` 保留第 10 键 `prompt`）与 `route()` 打分零扰动；0.21.0 补齐严格 `nsh` 探测（根 `nsh.json` 须为合法 JSON 对象，否则记 `nsh.json skipped:` 不触发；`Cargo.toml` 匹配精确四包白名单 `nsh`/`nsh-core`/`nsh-base`/`nsh-longbridge` 且显式 `package` 字段优先、与 `GPUI_PATCH_PACKAGES` 不相交）。
 - `palette <id>` 只读：打印某个项目会得到的色板、选择理由，以及浅色和深色两组的色值和对比度表（`--format json` 输出 JSON，深色组在 `dark` 字段里；`--format css` 输出可直接落入 token 层的 `:root`、系统暗色与 `[data-theme="dark"]` 变量块，`style:native-glass` 额外输出 OLED Pure Black 与 opaque-fallback 组，`style:air-bloom` 额外输出 `--bg-air-bloom` 柔雾径向网格配方与减透明不透明回退规则）。`--format css` 在任一对比度门禁失败时 **stdout 严格留空**、stderr 输出全部失败门禁并以退出码 1 结束，不要直接重定向到在用样式表。目前 `style:airy-glass`、`style:ink-paper`、`style:native-glass` 与 `style:air-bloom` 有色板拨盘；对无拨盘条目使用 `palette` / `--palette` / `apply --prompt`，或对 curated-only 的 `style:ink-paper` / `style:air-bloom` 传入 `--palette hue:<0-359>`，均以退出码 2 结束且不写文件。
 - `route` 结果确定可复现：同一需求、同一项目得到同一结果；`--reroll 1` 换下一组。中英文需求都能路由；brand 条目只在点名或 `--include-brands` 时参与。
 - `slop_check.mjs` 退出码 0 表示没有未处理的 FAIL/REFLEX，1 表示有，2 表示参数错误，或路径下没有脚本会读的文件（见「限制」）。豁免写在 `DESIGN.md` 的 `## Anti-slop Waivers` 章节；当 `DESIGN.md` 声明非空 `omitted` 或 `status: seed` / `draft` 时，脚本会输出非阻塞的 `NOTE`（`design-omitted` / `design-status`），不改变退出码 0/1/2。
 
+## 组件版本与兼容范围
+
+接手项目先看锁文件、实际包名、功能开关和宿主版本。再按 [组件清单](assets/upstream-versions.json) 的稳定 ID 查对应指南、上游来源与核查日期。普通设计命令离线工作。只有确认需要引入依赖或升级时才评估迁移，保留原锁文件和可回退版本。
+
+本轮将 [Native Shell](references/implementation-nsh.md) 的源码参考更新到 0.11.1。下方发布记录中的 0.11.0 仍是当时的研究样本。GPUI 默认引擎、可选 Fast 和历史实跑组合分开记录。Web 动效按 [实际发布的 npm 包](references/motion-libraries.md) 核对。参见 [字段说明、读取示例与核查记录](reports/202.md)。
+
+要查上游变化，将 `<skill-dir>` 替换为加载时给出的包目录，Windows 可用 `py -3`。只有 `--live` 会请求公开元数据。无参数等同 `--offline`，使用模拟响应。
+
+```sh
+python "<skill-dir>/scripts/check_upstreams.py" --offline
+python "<skill-dir>/scripts/check_upstreams.py" --live
+```
+
+标准输出是一份 JSON，错误说明写入标准错误。退出码 0 表示完成查询，1 表示部分或全部失败，2 表示参数或输入配置无效。看 `candidate` 前先查 `status`，失败时只保留原核实值和日期。查新不改文件、不安装依赖。仓库的 **Design Atlas upstreams** 工作流在进入默认分支后可手动触发，计划每月 1 日 04:17 UTC 运行。详见[报告字段、任务摘要、重试和停用](reports/203.md)。
+
 ## 自动路由
 
-以下针对要实施的界面，生成配色、预览和只读检查到上面的对应步骤就停止。项目没有 `DESIGN.md`、用户也没点名条目时，skill 读取项目信号（package.json、README、已有 CSS token、依赖）和用户原话，按关键词（中英文）、流派、场景、配色兼容和依赖线索打分，同一视觉家族不会同时进入前三。默认直接取第 1 名继续实施，并在回复开头给出 Picks 块：选中理由、两个备选、怎么切换。用户要求比较时才停下来等选择。规则见 `references/routing.md`。
+新建页面先看项目契约、相邻页面和现有素材。[首屏推导](references/routing.md#first-screen)说明用户最先要辨认什么、能做什么、结果如何核对，再对比一种不同的阅读或操作顺序及其代价。缺少会改变方向的事实才追问。局部组件只看所在界面与状态。仅问建议、比较或诊断时不写文件。
+
+实施时已有 `DESIGN.md` 就沿用，用户要求换风格时才替换。没有契约时，点名一个适用条目就查看并应用，单独的 BI 需求走 `scene:bi`。同时指定场景与风格时列出选项，等待选择。
+
+其余未点名的请求按项目信号和原话自动选型。默认应用第一名并继续，匹配弱也说明依据和限制。Picks 给出选中理由、两个视觉备选和切换方法，与首屏的结构取舍分开。见[选型规则](references/routing.md#decision-rules)。
 
 ## 北欧风格
 
@@ -191,6 +264,8 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 - **来源致谢与证据分级**：Windows 外挂 DComp / 双栏设置页观察参考 `rustyfiles`（MIT，所有来自 patched `gpui-pre` 的运行期观察严格标 `未验证`）；跨平台实时玻璃光学参数命名参考 [tomacco/amazing-glass](https://github.com/tomacco/amazing-glass)（MIT）。Win10 实机、macOS 26 / 13–15、Tauri 与实机 HyperGlass 管线在本仓均标 `未验证`。
 
 ## 设计契约脚手架、静态校验与 1+5 模块化体系（0.13.0）
+
+以下记录 0.13.0 的历史行为。当前版本开发树的 [1+8 模块](references/design-modules.md)支持 `effects`、`shaders` 与 `scenes`。`3d`、`@scenes/*` 和 `--mode reproduce` 仍不接受。
 
 0.13.0 在保留 205 条离线目录与 `theme:*` 材质不变性的前提下，为项目级 `DESIGN.md` 补齐“创建/采集 → 静态校验与漂移检查 → Spec-First 同步 → 演进闭环”能力，并新增总纲参考 `references/design-modules.md`：
 
@@ -355,6 +430,10 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 
 前 10 类是品牌条目（`brand:*`），接着 8 类是通用风格（`style:*`），4 类是材质主题（`theme:*`），最后 1 类是业务场景（`scene:*`）。`style:riso` 已被 `theme:riso` 取代，默认隐藏（`list --all` 可见），仍可 `show`/`apply`。
 
+## 独立复核
+
+[复核提示](references/review-prompt.md)只接收原任务、明确的保留项和中立证据。先判断材料能否支持裁决。若关键证据不足，列出未验证项和补证动作后暂停。证据充分时，按任务是否完成和局部修正能否奏效，区分可交付 `ship`、局部修正 `fix` 与结构重做 `rebuild`。每轮最多五处，最多三轮。复核本身只读，原授权决定后续改动范围。本人回看须标为“自检，非独立复核”。[校准样例](reports/226.md)提供复跑方法。
+
 ## 输出
 
 - 仅处理配色时按请求返回浅深角色报告、小样观察或只读诊断。以下是实施界面的交付项。
@@ -375,7 +454,7 @@ node skills/development-workflows/design-atlas/scripts/slop_check.mjs ./src
 - GPUI 实施规范采用三态证据标注（`run` / `source` / `未验证`），`run` 有两个 MIT 锚点且只对各自的引擎、构建类型与 Windows 版本成立：`devsweep#5`（GPUI `gpui` 0.2.2，`zed-industries/zed` `322cd509`，debug，2026-11-16）实跑了部分 `style:airy-glass` 与窗口材质条目；`stock gpui-pre 0.3.15`（一方 MIT 项目的 GPUI 桌面控制台，未打补丁的 `gpui-pre =0.3.15` + `gpui-kit` `v0.12.0` 线，release，Windows 11 Build 26300 @ 125% DPI，2026-12-06）实跑了系统 Mica / Fluent 中性层、R1 材质表第 1/3/6 行、暗色同步读回、免重启 `Mica -> Opaque`、新增运行时陷阱与双轨验收；该锚点没有公开链接，`Last verified` 行引用机制所在的公开源码。其余 `style:ink-paper` / `semantic-ink` GPUI 表面、`gpui-kit` 指引中未标 `run` 的条目与 Windows API 符号只做到固定源码或 Microsoft Learn 一手核验（`source`）。以下保持「未验证」：未改动宿主系统设置而未测的 9 项 OS 开关（运行中切换系统浅/深色的首帧、关闭系统透明效果、开启高对比度、Windows 11 Bloom 默认壁纸上的对比度、Windows 10 / 11 21H2 的 release 回退、en-US 原生截图、150% 缩放、Snap Layouts 弹出层本身、开启动画效果）；`stock gpui-pre 0.3.15` 结果在 upstream `322cd509` 上的复现；第三方 patched `gpui-pre` 环境的运行期观察；macOS 与 Linux 全部条目。Rust 源码没有机械门禁（`slop_check.mjs` 对纯 Rust 目录以退出码 2 结束并输出 `no scannable files`），其他原生框架没有对应规范。
 - 精修参考、4px 格式塔间距校验、0.16.0 信息层级参考与判断门禁（`DA10`/`DA11`）、0.17.0 工作台侧边栏架构参考与判断门禁（`DA12`）、0.18.0 Web 动效库选型清洗参考与判断门禁（`DA13`，手动豁免绝不覆盖 Tier 3 许可红线、`ADR-0005`、Track B 空闲帧预算或 Floor 门禁）、0.19.0 柔雾渐变色板引擎（`style:air-bloom`）、0.20.0 模数排版系统与混排防孤字参考、非阻塞排版校验、隔离 `signals` 字体生态探测及判断门禁（`DA14`，手动豁免与复核提示声明放行绝不覆盖商业字体许可/洁净室红线、Windows GPUI 双字重、`DA11` `400` 约束或 Floor 门禁）、0.21.0 NSH `v0.11.0` 适配与严格 `signals` 探测、半透明最差 Alpha WCAG 2.1 / `#RGBA`/`#RRGGBBAA` 校验、跨引擎治理与判断门禁（`DA15`，手动豁免绝不覆盖 Floor 门禁、许可/洁净室红线、`ADR-0005`、GPUI 禁局部元素模糊或 Track B 预算）、确定性包/CLI 测试及 `evals.json` schema 检查仅证明结构与命令契约，不证明生成效果更好；真实模型输出对比、人工审美/阅读体感盲测、真机 iOS 缩放实测、真浏览器 `390px` → `320px` 渲染回归、非 Web 原生柔雾渲染、NSH `v0.11.0` 八端真机表现以及 `gpui-kit v1.1.0` / `window-vibrancy v0.9.0`（含 Wayland `ext-background-effect-v1`）实机验证未运行时仍属 `missing evidence` / `未验证`。
 - `gpui v0.3.0`（`531fd5df`）与 `gpui-kit v1.0.0` 在 0.15.0、0.18.0 动效扩展及 0.20.0 跨栈字体对齐中仅完成了公开源码一级核验（`**source**`），0.21.0 刷新后的 `gpui-kit v1.1.0`、`window-vibrancy v0.9.0` 与 `longbridge/nsh v0.11.0` 同样仅完成公开源码一级核验（`**source**`），尚无新的本地实机 `**run**` 锚点；`devsweep#5` 与 `stock gpui-pre 0.3.15` 仅作为历史实测基线保留，不得视为新版本已实跑，实机视觉渲染、动效停帧测量、外挂 DComp 冲突回退验证、`gpui_kit::driver` 实跑及大模型端到端对比均保持 `未验证` / `missing evidence`。
-- 3D 场景建模与灯光、独立 SVG 资产优化、自定义造字/字形拟合管线（`make-font` 类）、单一创意文字动效模板（`kinetic-typography` 类）、代码动画与视频不在本技能范围内。页面里嵌着画布、视频或插画时，仍可改外围界面，不改嵌入物自身的建模、灯光或绘制。
+- 只审查页面时检查嵌入容器、焦点、输入和退路，不展开内部实现。只改外壳时保持嵌入物不变。明确要求[独立绘制或修改内部](references/effects.md#choose-a-write-boundary)时，可处理 SVG、着色器和交互式 3D 网页。通用三维建模、离线影视渲染、造字（`make-font`）、创意文字动效模板（`kinetic-typography`）和音视频制作仍在范围外。
 - `DA1`–`DA15` 不改变 `slop_check` 退出码。纯 Rust GPUI、纯 Rust NSH 与非 Web 目标原生 NSH TSX 不运行面向 Web 的 `slop_check.mjs`（报告机械门禁未运行并走人工条款与原生命令核查；仅显式构建 Web HTML/CSS 产物时运行 `slop_check.mjs`）。gate 19 的中文套话命中会使退出码从 0 变为 1。
 - 目录是离线快照，不自动跟随上游更新。
 

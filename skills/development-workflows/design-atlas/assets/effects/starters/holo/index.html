@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>夜行图鉴 · 年度会员证 | 夜蛾标本馆</title>
+<link rel="stylesheet" href="paper.css">
+<script defer src="layer.js"></script>
+<script defer src="exhibit.js"></script>
+<body>
+<noctua-print>
+  <header>
+    <span class="mark" lang="en">Noctua</span> 夜蛾标本馆
+    <button class="desk" hidden>切换检票台</button>
+  </header>
+  <main>
+    <figure>
+      <div class="plate">
+        <img width="640" height="600" src="plate.svg" alt="月蛾想象图，薄荷绿翅面上有朱色眼斑">
+        <div class="foil" aria-hidden="true" hidden></div>
+      </div>
+      <figcaption>
+        <a href="plate.svg">图版 01 · 月蛾</a>
+        <button class="switch" hidden>全息箔 <span></span></button>
+      </figcaption>
+    </figure>
+    <section aria-labelledby="title">
+      <p class="edition">年度会员证　/　2028</p>
+      <h1 id="title">夜行图鉴</h1>
+      <p class="story">循着翅鳞间的微光，辨认月色下的纹样。</p>
+      <dl>
+        <dt>持卡人</dt><dd>会员 N–0427</dd>
+        <dt>有效期</dt><dd>至 2028 年 12 月 31 日</dd>
+        <dt>权益</dt><dd>全年看展，每次可携一位同伴</dd>
+        <dt>入口</dt><dd>标本厅 · 东门</dd>
+      </dl>
+      <p class="note">虚构展览，入场单仅供预览。</p>
+      <form hidden>
+        <label for="guests">同行人数（0 或 1）</label>
+        <div class="fields">
+          <input id="guests" value="0" inputmode="numeric" autocomplete="off" aria-describedby="error">
+          <button type="submit">查看入场单</button>
+        </div>
+        <p id="error" role="alert"></p>
+      </form>
+      <div class="result" hidden>
+        <p role="status"></p>
+        <button>返回修改</button>
+      </div>
+      <noscript>静态图版保留展览信息。预览入场单和切换画面需要 JavaScript。</noscript>
+    </section>
+  </main>
+</noctua-print>
+</body>
+</html>

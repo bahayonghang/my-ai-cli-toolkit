@@ -154,13 +154,13 @@ class MotionLibrariesContractTests(unittest.TestCase):
             "Libraries.dev",
             "border-beam",
             "thinking-orbs",
-            "gooey",
+            "`liquid-gooey`",
             "voice-ring",
             "distortion-waves",
             "bot-avatars",
-            "metal",
-            "`voice`",
-            "`image`",
+            "`metal-fx`",
+            "`voice-glow`",
+            "`img-fx`",
             "`three`",
             "SwiftUI",
             # Tier 2 end-product free non-OSI sources
@@ -342,7 +342,7 @@ class MotionLibrariesContractTests(unittest.TestCase):
 
     def test_motion_doc_external_evidence_anchors_and_reference_links(self) -> None:
         text = MOTION_DOC.read_text(encoding="utf-8")
-        self.assertIn("Last verified: 2026-12-22 against", text)
+        self.assertRegex(text, r"Last verified: \d{4}-\d{2}-\d{2} against")
         defs = dict(re.findall(r"(?m)^\[([a-z0-9-]+)\]:\s+(\S+)\s*$", text))
         self.assertGreaterEqual(len(defs), 11, "Expected >= 11 primary-source and precedent reference links")
         used = set(re.findall(r"\]\[([a-z0-9-]+)\]", text))

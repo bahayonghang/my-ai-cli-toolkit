@@ -30,57 +30,6 @@ BASELINE_0190_FP_SHA256 = "ef1f8b45c4bd2703c6d648379acf0cb3e46074ca32763c153a44f
 BASELINE_0190_OVERLAYS_SHA256 = "bfdefab515057c74fa5a91770b63974e3d9ed00d30c1aba3ebd411cc0eb949c4"
 BASELINE_0190_ALL_CATALOG_SHA256 = "d3c81b10d0c0ebc9e57227b2dd0d1cbbcde91818af59c9e0840326920962487e"
 
-LOCKED_0120_DESC_TOKENS = (
-    "206",
-    "71 styles",
-    "纸墨",
-    "Flexoki",
-    "GPUI",
-    "Scandinavian",
-    "北欧",
-    "轻盈毛玻璃",
-    "BI",
-    "DESIGN.md",
-    "AI slop",
-    "去 AI 模板味",
-    "native-glass",
-    "Mica",
-    "Acrylic",
-    "HyperGlass",
-    "Tauri",
-    "Swift/AppKit",
-    "设置页",
-)
-
-LOCKED_0130_DESC_TOKENS = (
-    "init/validate DESIGN.md",
-    "校验 DESIGN.md",
-    "脚手架",
-    "漂移检查",
-)
-
-LOCKED_0140_DESC_TOKENS = (
-    "4px Gestalt spacing",
-    "4px 格式塔间距",
-    "微调前先查间距",
-)
-
-LOCKED_0160_DESC_TOKENS = (
-    "information hierarchy",
-    "surface tiers",
-    "focal budget",
-    "信息层级",
-    "KPI 卡",
-    "工作台层次",
-)
-
-LOCKED_0170_DESC_TOKENS = (
-    "workbench sidebar",
-    "translucent rail",
-    "工作台侧边栏",
-    "毛玻璃侧栏",
-)
-
 LOCAL_USER_PATH = re.compile(r"(?:[A-Za-z]:[\\/]+Users[\\/]|/Users/|/home/)[A-Za-z0-9._-]+")
 _FORBIDDEN_NAME = "Ar" + "gus"
 FORBIDDEN_TOKENS = (

@@ -1,0 +1,1518 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-12-27",
+  "components": [
+    {
+      "id": "aceternity",
+      "ecosystem": "web",
+      "repository": "ui.aceternity.com",
+      "path": "changelog",
+      "query": {
+        "kind": "document",
+        "url": "https://ui.aceternity.com/changelog"
+      },
+      "reference": "50e4d5fa12b68bd055b2a1a91c40e6bc2665c5ad46ba4e34db7d401dda87401e",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "Aceternity UI"
+        }
+      ],
+      "compatibility": "review",
+      "upstream": "50e4d5fa12b68bd055b2a1a91c40e6bc2665c5ad46ba4e34db7d401dda87401e",
+      "verified_at": "2026-12-27T16:27:47Z",
+      "license": "Custom free tier, check item terms",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Review changelog and exact grant before use. Never redistribute as a component kit.",
+      "source": "https://ui.aceternity.com/changelog"
+    },
+    {
+      "id": "animate-ui",
+      "ecosystem": "github",
+      "repository": "imskyleen/animate-ui",
+      "path": ".",
+      "query": {
+        "kind": "tag",
+        "url": "https://api.github.com/repos/imskyleen/animate-ui/releases?per_page=100",
+        "prefix": "v"
+      },
+      "reference": "2.4.6",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "Animate UI"
+        }
+      ],
+      "compatibility": "^2.4.6",
+      "upstream": "2.4.6",
+      "verified_at": "2026-12-27T16:27:44Z",
+      "license": "MIT + Commons Clause",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Use the tagged release, review redistribution restrictions and primitive APIs.",
+      "source": "https://github.com/imskyleen/animate-ui/releases/tag/v2.4.6",
+      "head_at_check": "43ac1f4d356eb0c2fd162a45d0b4e735a948a5fb"
+    },
+    {
+      "id": "base-ui-react",
+      "ecosystem": "npm",
+      "package": "@base-ui/react",
+      "repository": "mui/base-ui",
+      "path": "packages/react",
+      "query": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/@base-ui%2freact"
+      },
+      "reference": "1.10.0",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "`@base-ui/react`"
+        }
+      ],
+      "compatibility": "^1.10.0",
+      "upstream": "1.10.0",
+      "verified_at": "2026-12-27T16:27:36Z",
+      "license": "MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Verify React 17–19 and wrapper semantics. Manual migration from the deprecated scope.",
+      "source": "https://registry.npmjs.org/@base-ui%2freact/1.10.0",
+      "identity": "https://github.com/mui/base-ui/blob/HEAD/packages/react/package.json"
+    },
+    {
+      "id": "border-beam",
+      "ecosystem": "npm",
+      "package": "border-beam",
+      "repository": "Jakubantalik/Libraries.dev",
+      "path": "packages/border-beam",
+      "query": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/border-beam"
+      },
+      "reference": "1.4.1",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "`border-beam`"
+        }
+      ],
+      "compatibility": "^1.4.1",
+      "upstream": "1.4.1",
+      "verified_at": "2026-12-27T16:27:33Z",
+      "license": "MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Check react >=18.0.0, react-dom >=18.0.0. Use the published version even if source has moved.",
+      "source": "https://registry.npmjs.org/border-beam/1.4.1",
+      "source_version": "1.6.0",
+      "source_id": "libraries-dev",
+      "published_repository": "Jakubantalik/Libraries.dev",
+      "identity": "https://github.com/Jakubantalik/Libraries.dev/blob/3ea7a872c6d1e4ce0176c52925307891dde8d855/packages/border-beam/package.json"
+    },
+    {
+      "id": "bot-avatars",
+      "ecosystem": "npm",
+      "package": "bot-avatars",
+      "repository": "Jakubantalik/Libraries.dev",
+      "path": "packages/bot-avatars",
+      "query": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/bot-avatars"
+      },
+      "reference": "0.2.2",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "`bot-avatars`"
+        }
+      ],
+      "compatibility": "^0.2.2",
+      "upstream": "0.2.2",
+      "verified_at": "2026-12-27T16:27:34Z",
+      "license": "MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Check react >=18.0.0. Use the published version even if source has moved.",
+      "source": "https://registry.npmjs.org/bot-avatars/0.2.2",
+      "source_version": "0.2.2",
+      "source_id": "libraries-dev",
+      "published_repository": "Jakubantalik/Libraries.dev",
+      "identity": "https://github.com/Jakubantalik/Libraries.dev/blob/3ea7a872c6d1e4ce0176c52925307891dde8d855/packages/bot-avatars/package.json"
+    },
+    {
+      "id": "cult-ui",
+      "ecosystem": "github",
+      "repository": "nolly-studio/cult-ui",
+      "path": ".",
+      "query": {
+        "kind": "commit",
+        "url": "https://api.github.com/repos/nolly-studio/cult-ui/commits?per_page=1"
+      },
+      "reference": "d71b1428b811c2779d46ea41b7ef8c9f9c9991c2",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "Cult UI"
+        }
+      ],
+      "compatibility": "review",
+      "upstream": "d71b1428b811c2779d46ea41b7ef8c9f9c9991c2",
+      "verified_at": "2026-12-27T16:27:43Z",
+      "license": "MIT (free components)",
+      "evidence": "source",
+      "runs": [],
+      "decision": "No tagged release. Review registry changes and exclude paid blocks.",
+      "source": "https://github.com/nolly-studio/cult-ui/commit/d71b1428b811c2779d46ea41b7ef8c9f9c9991c2"
+    },
+    {
+      "id": "distortion-waves",
+      "ecosystem": "npm",
+      "package": "distortion-waves",
+      "repository": "Jakubantalik/Libraries.dev",
+      "path": "packages/distortion-waves",
+      "query": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/distortion-waves"
+      },
+      "reference": "0.1.0",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "`distortion-waves`"
+        }
+      ],
+      "compatibility": "^0.1.0",
+      "upstream": "0.1.0",
+      "verified_at": "2026-12-27T16:27:34Z",
+      "license": "MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Check react >=18.0.0, react-dom >=18.0.0. Use the published version even if source has moved.",
+      "source": "https://registry.npmjs.org/distortion-waves/0.1.0",
+      "source_version": "0.1.0",
+      "source_id": "libraries-dev",
+      "published_repository": "Jakubantalik/Libraries.dev",
+      "identity": "https://github.com/Jakubantalik/Libraries.dev/blob/3ea7a872c6d1e4ce0176c52925307891dde8d855/packages/distortion-waves/package.json"
+    },
+    {
+      "id": "framer-motion",
+      "ecosystem": "npm",
+      "package": "framer-motion",
+      "repository": "motiondivision/motion",
+      "path": "packages/framer-motion",
+      "query": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/framer-motion"
+      },
+      "reference": "15.0.3",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "`framer-motion`"
+        }
+      ],
+      "compatibility": "^15.0.3",
+      "upstream": "15.0.3",
+      "verified_at": "2026-12-27T16:27:37Z",
+      "license": "MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Keep existing imports. Review React 18 or 19 peers before migrating.",
+      "source": "https://registry.npmjs.org/framer-motion/15.0.3",
+      "identity": "https://github.com/motiondivision/motion/blob/HEAD/packages/framer-motion/package.json"
+    },
+    {
+      "id": "gpui",
+      "ecosystem": "cargo",
+      "package": "gpui",
+      "repository": "zed-industries/gpui",
+      "path": "crates/gpui",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui"
+      },
+      "reference": "0.3.0",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "GPUI split crates at v{reference}"
+        }
+      ],
+      "compatibility": "=0.3.0",
+      "upstream": "0.3.0",
+      "verified_at": "2026-12-27T16:27:31Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [
+        "devsweep#5"
+      ],
+      "decision": "Use the matched workspace. Review any replacement with gpui-kit pins and the resolved renderer.",
+      "source": "https://github.com/zed-industries/gpui/blob/v0.3.0/Cargo.toml",
+      "identity": "https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui/Cargo.toml"
+    },
+    {
+      "id": "gpui-base",
+      "ecosystem": "cargo",
+      "package": "gpui-base",
+      "repository": "longbridge/gpui-kit",
+      "path": "crates/base",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui-base"
+      },
+      "reference": "1.1.0",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "gpui-kit v{reference}"
+        }
+      ],
+      "compatibility": "^1.1.0",
+      "upstream": "1.1.0",
+      "verified_at": "2026-12-27T16:27:32Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [
+        "stock-pre"
+      ],
+      "decision": "Keep the kit family aligned and recheck engine features.",
+      "source": "https://github.com/longbridge/gpui-kit/blob/v1.1.0/Cargo.toml",
+      "identity": "https://github.com/longbridge/gpui-kit/blob/69b14e8f8481e4e675b179c38dfff33e29b304f5/crates/base/Cargo.toml"
+    },
+    {
+      "id": "gpui-component",
+      "ecosystem": "cargo",
+      "package": "gpui-component",
+      "repository": "longbridge/gpui-kit",
+      "path": "crates/component",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui-component"
+      },
+      "reference": "1.1.0",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "gpui-kit v{reference}"
+        }
+      ],
+      "compatibility": "^1.1.0",
+      "upstream": "1.1.0",
+      "verified_at": "2026-12-27T16:27:32Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [
+        "stock-pre"
+      ],
+      "decision": "Keep the kit family aligned and recheck engine features.",
+      "source": "https://github.com/longbridge/gpui-kit/blob/v1.1.0/Cargo.toml",
+      "identity": "https://github.com/longbridge/gpui-kit/blob/69b14e8f8481e4e675b179c38dfff33e29b304f5/crates/component/Cargo.toml"
+    },
+    {
+      "id": "gpui-component-macros",
+      "ecosystem": "cargo",
+      "package": "gpui-component-macros",
+      "repository": "longbridge/gpui-kit",
+      "path": "crates/component-macros",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui-component-macros"
+      },
+      "reference": "1.1.0",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "gpui-kit v{reference}"
+        }
+      ],
+      "compatibility": "^1.1.0",
+      "upstream": "1.1.0",
+      "verified_at": "2026-12-27T16:27:32Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Keep the kit family aligned and recheck engine features.",
+      "source": "https://github.com/longbridge/gpui-kit/blob/v1.1.0/Cargo.toml",
+      "identity": "https://github.com/longbridge/gpui-kit/blob/69b14e8f8481e4e675b179c38dfff33e29b304f5/crates/component-macros/Cargo.toml"
+    },
+    {
+      "id": "gpui-fast",
+      "ecosystem": "cargo",
+      "package": "gpui-fast",
+      "repository": "longbridge/gpui-fast",
+      "path": "crates/gpui",
+      "source_package": "gpui",
+      "source_version": "0.3.0",
+      "packaging": "https://github.com/longbridge/gpui-fast/blob/v0.1.24/script/prepare-release.ts",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui-fast"
+      },
+      "reference": "0.1.24",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "gpui-fast = \"{reference}\""
+        }
+      ],
+      "compatibility": "^0.1.24",
+      "upstream": "0.1.24",
+      "verified_at": "2026-12-27T16:27:32Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Optional alternative. Disable the default engine and check all Fast crates together.",
+      "source": "https://github.com/longbridge/gpui-kit/blob/v1.1.0/Cargo.toml",
+      "identity": "https://github.com/longbridge/gpui-fast/blob/v0.1.24/crates/gpui/Cargo.toml"
+    },
+    {
+      "id": "gpui-fast-platform",
+      "ecosystem": "cargo",
+      "package": "gpui-fast-platform",
+      "repository": "longbridge/gpui-fast",
+      "path": "crates/gpui_platform",
+      "source_package": "gpui_platform",
+      "source_version": "0.3.0",
+      "packaging": "https://github.com/longbridge/gpui-fast/blob/v0.1.24/script/prepare-release.ts",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui-fast-platform"
+      },
+      "reference": "0.1.24",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "gpui-fast = \"{reference}\""
+        }
+      ],
+      "compatibility": "^0.1.24",
+      "upstream": "0.1.24",
+      "verified_at": "2026-12-27T16:27:32Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Optional alternative. Disable the default engine and check all Fast crates together.",
+      "source": "https://github.com/longbridge/gpui-kit/blob/v1.1.0/Cargo.toml",
+      "identity": "https://github.com/longbridge/gpui-fast/blob/v0.1.24/crates/gpui_platform/Cargo.toml"
+    },
+    {
+      "id": "gpui-fast-web",
+      "ecosystem": "cargo",
+      "package": "gpui-fast-web",
+      "repository": "longbridge/gpui-fast",
+      "path": "crates/gpui_platform_web",
+      "source_package": "gpui_platform_web",
+      "source_version": "0.3.0",
+      "packaging": "https://github.com/longbridge/gpui-fast/blob/v0.1.24/script/prepare-release.ts",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui-fast-web"
+      },
+      "reference": "0.1.24",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "gpui-fast = \"{reference}\""
+        }
+      ],
+      "compatibility": "^0.1.24",
+      "upstream": "0.1.24",
+      "verified_at": "2026-12-27T16:27:32Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Optional alternative. Disable the default engine and check all Fast crates together.",
+      "source": "https://github.com/longbridge/gpui-kit/blob/v1.1.0/Cargo.toml",
+      "identity": "https://github.com/longbridge/gpui-fast/blob/v0.1.24/crates/gpui_platform_web/Cargo.toml"
+    },
+    {
+      "id": "gpui-kit",
+      "ecosystem": "cargo",
+      "package": "gpui-kit",
+      "repository": "longbridge/gpui-kit",
+      "path": "crates/kit",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui-kit"
+      },
+      "reference": "1.1.0",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "gpui-kit v{reference}"
+        }
+      ],
+      "compatibility": "^1.1.0",
+      "upstream": "1.1.0",
+      "verified_at": "2026-12-27T16:27:31Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Keep the kit family aligned and recheck engine features.",
+      "source": "https://github.com/longbridge/gpui-kit/blob/v1.1.0/Cargo.toml",
+      "identity": "https://github.com/longbridge/gpui-kit/blob/69b14e8f8481e4e675b179c38dfff33e29b304f5/crates/kit/Cargo.toml"
+    },
+    {
+      "id": "gpui-kit-assets",
+      "ecosystem": "cargo",
+      "package": "gpui-kit-assets",
+      "repository": "longbridge/gpui-kit",
+      "path": "crates/assets",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui-kit-assets"
+      },
+      "reference": "1.1.0",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "gpui-kit v{reference}"
+        }
+      ],
+      "compatibility": "^1.1.0",
+      "upstream": "1.1.0",
+      "verified_at": "2026-12-27T16:27:32Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Keep the kit family aligned and recheck engine features.",
+      "source": "https://github.com/longbridge/gpui-kit/blob/v1.1.0/Cargo.toml",
+      "identity": "https://github.com/longbridge/gpui-kit/blob/69b14e8f8481e4e675b179c38dfff33e29b304f5/crates/assets/Cargo.toml"
+    },
+    {
+      "id": "gpui-platform",
+      "ecosystem": "cargo",
+      "package": "gpui_platform",
+      "repository": "zed-industries/gpui",
+      "path": "crates/gpui_platform",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui_platform"
+      },
+      "reference": "0.3.0",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "GPUI split crates at v{reference}"
+        }
+      ],
+      "compatibility": "=0.3.0",
+      "upstream": "0.3.0",
+      "verified_at": "2026-12-27T16:27:30Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Use the matched workspace. Review any replacement with gpui-kit pins and the resolved renderer.",
+      "source": "https://github.com/zed-industries/gpui/blob/v0.3.0/Cargo.toml",
+      "identity": "https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui_platform/Cargo.toml"
+    },
+    {
+      "id": "gpui-platform-apple",
+      "ecosystem": "cargo",
+      "package": "gpui_platform_apple",
+      "repository": "zed-industries/gpui",
+      "path": "crates/gpui_platform_apple",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui_platform_apple"
+      },
+      "reference": "0.3.0",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "GPUI split crates at v{reference}"
+        }
+      ],
+      "compatibility": "=0.3.0",
+      "upstream": "0.3.0",
+      "verified_at": "2026-12-27T16:27:30Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Use the matched workspace. Review any replacement with gpui-kit pins and the resolved renderer.",
+      "source": "https://github.com/zed-industries/gpui/blob/v0.3.0/Cargo.toml",
+      "identity": "https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui_platform_apple/Cargo.toml"
+    },
+    {
+      "id": "gpui-platform-ios",
+      "ecosystem": "cargo",
+      "package": "gpui_platform_ios",
+      "repository": "zed-industries/gpui",
+      "path": "crates/gpui_platform_ios",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui_platform_ios"
+      },
+      "reference": "0.3.0",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "GPUI split crates at v{reference}"
+        }
+      ],
+      "compatibility": "=0.3.0",
+      "upstream": "0.3.0",
+      "verified_at": "2026-12-27T16:27:30Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Use the matched workspace. Review any replacement with gpui-kit pins and the resolved renderer.",
+      "source": "https://github.com/zed-industries/gpui/blob/v0.3.0/Cargo.toml",
+      "identity": "https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui_platform_ios/Cargo.toml"
+    },
+    {
+      "id": "gpui-platform-linux",
+      "ecosystem": "cargo",
+      "package": "gpui_platform_linux",
+      "repository": "zed-industries/gpui",
+      "path": "crates/gpui_platform_linux",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui_platform_linux"
+      },
+      "reference": "0.3.0",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "GPUI split crates at v{reference}"
+        }
+      ],
+      "compatibility": "=0.3.0",
+      "upstream": "0.3.0",
+      "verified_at": "2026-12-27T16:27:30Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Use the matched workspace. Review any replacement with gpui-kit pins and the resolved renderer.",
+      "source": "https://github.com/zed-industries/gpui/blob/v0.3.0/Cargo.toml",
+      "identity": "https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui_platform_linux/Cargo.toml"
+    },
+    {
+      "id": "gpui-platform-macos",
+      "ecosystem": "cargo",
+      "package": "gpui_platform_macos",
+      "repository": "zed-industries/gpui",
+      "path": "crates/gpui_platform_macos",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui_platform_macos"
+      },
+      "reference": "0.3.0",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "GPUI split crates at v{reference}"
+        }
+      ],
+      "compatibility": "=0.3.0",
+      "upstream": "0.3.0",
+      "verified_at": "2026-12-27T16:27:31Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Use the matched workspace. Review any replacement with gpui-kit pins and the resolved renderer.",
+      "source": "https://github.com/zed-industries/gpui/blob/v0.3.0/Cargo.toml",
+      "identity": "https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui_platform_macos/Cargo.toml"
+    },
+    {
+      "id": "gpui-platform-web",
+      "ecosystem": "cargo",
+      "package": "gpui_platform_web",
+      "repository": "zed-industries/gpui",
+      "path": "crates/gpui_platform_web",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui_platform_web"
+      },
+      "reference": "0.3.0",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "GPUI split crates at v{reference}"
+        }
+      ],
+      "compatibility": "=0.3.0",
+      "upstream": "0.3.0",
+      "verified_at": "2026-12-27T16:27:31Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Use the matched workspace. Review any replacement with gpui-kit pins and the resolved renderer.",
+      "source": "https://github.com/zed-industries/gpui/blob/v0.3.0/Cargo.toml",
+      "identity": "https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui_platform_web/Cargo.toml"
+    },
+    {
+      "id": "gpui-platform-windows",
+      "ecosystem": "cargo",
+      "package": "gpui_platform_windows",
+      "repository": "zed-industries/gpui",
+      "path": "crates/gpui_platform_windows",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui_platform_windows"
+      },
+      "reference": "0.3.0",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "GPUI split crates at v{reference}"
+        }
+      ],
+      "compatibility": "=0.3.0",
+      "upstream": "0.3.0",
+      "verified_at": "2026-12-27T16:27:31Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Use the matched workspace. Review any replacement with gpui-kit pins and the resolved renderer.",
+      "source": "https://github.com/zed-industries/gpui/blob/v0.3.0/Cargo.toml",
+      "identity": "https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui_platform_windows/Cargo.toml"
+    },
+    {
+      "id": "gpui-pre-macros",
+      "ecosystem": "cargo",
+      "package": "gpui-pre-macros",
+      "repository": "zed-industries/zed",
+      "path": null,
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui-pre-macros"
+      },
+      "reference": "0.3.16",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "package = \"gpui-pre-macros\", version = \"={reference}\""
+        }
+      ],
+      "compatibility": "=0.3.16",
+      "upstream": "0.3.16",
+      "verified_at": "2026-12-27T16:27:32Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Resolve gpui_macros through the exact Kit alias. The published repository metadata does not identify a matching Git revision.",
+      "source": "https://github.com/longbridge/gpui-kit/blob/v1.1.0/Cargo.toml",
+      "path_reason": "No VCS path in the published archive. Resolve by crate name.",
+      "identity": "https://crates.io/crates/gpui-pre-macros/0.3.16"
+    },
+    {
+      "id": "gpui-renderer-d3d11",
+      "ecosystem": "cargo",
+      "package": "gpui_renderer_d3d11",
+      "repository": "zed-industries/gpui",
+      "path": "crates/gpui_renderer_d3d11",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui_renderer_d3d11"
+      },
+      "reference": "0.3.0",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "GPUI split crates at v{reference}"
+        }
+      ],
+      "compatibility": "=0.3.0",
+      "upstream": "0.3.0",
+      "verified_at": "2026-12-27T16:27:31Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Use the matched workspace. Review any replacement with gpui-kit pins and the resolved renderer.",
+      "source": "https://github.com/zed-industries/gpui/blob/v0.3.0/Cargo.toml",
+      "identity": "https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui_renderer_d3d11/Cargo.toml"
+    },
+    {
+      "id": "gpui-renderer-wgpu",
+      "ecosystem": "cargo",
+      "package": "gpui_renderer_wgpu",
+      "repository": "zed-industries/gpui",
+      "path": "crates/gpui_renderer_wgpu",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui_renderer_wgpu"
+      },
+      "reference": "0.3.0",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "GPUI split crates at v{reference}"
+        }
+      ],
+      "compatibility": "=0.3.0",
+      "upstream": "0.3.0",
+      "verified_at": "2026-12-27T16:27:31Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Use the matched workspace. Review any replacement with gpui-kit pins and the resolved renderer.",
+      "source": "https://github.com/zed-industries/gpui/blob/v0.3.0/Cargo.toml",
+      "identity": "https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/gpui_renderer_wgpu/Cargo.toml"
+    },
+    {
+      "id": "gpui-sum-tree",
+      "ecosystem": "cargo",
+      "package": "gpui_sum_tree",
+      "repository": "zed-industries/gpui",
+      "path": "crates/sum_tree",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/gp/ui/gpui_sum_tree"
+      },
+      "reference": "0.3.0",
+      "references": [
+        {
+          "file": "references/implementation-gpui.md",
+          "anchor": "GPUI split crates at v{reference}"
+        }
+      ],
+      "compatibility": "=0.3.0",
+      "upstream": "0.3.0",
+      "verified_at": "2026-12-27T16:27:31Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Use the matched workspace. Review any replacement with gpui-kit pins and the resolved renderer.",
+      "source": "https://github.com/zed-industries/gpui/blob/v0.3.0/Cargo.toml",
+      "identity": "https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/crates/sum_tree/Cargo.toml"
+    },
+    {
+      "id": "gsap",
+      "ecosystem": "npm",
+      "package": "gsap",
+      "repository": "greensock/GSAP",
+      "path": ".",
+      "query": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/gsap"
+      },
+      "reference": "3.15.1",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "`gsap`"
+        }
+      ],
+      "compatibility": "^3.15.1",
+      "upstream": "3.15.1",
+      "verified_at": "2026-12-27T16:27:35Z",
+      "license": "Standard 'no charge' license: https://gsap.com/standard-license.",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Reuse only when existing licensing and reduced-motion controls cover the intended use.",
+      "source": "https://registry.npmjs.org/gsap/3.15.1",
+      "identity": "https://github.com/greensock/GSAP/blob/HEAD/package.json"
+    },
+    {
+      "id": "img-fx",
+      "ecosystem": "npm",
+      "package": "img-fx",
+      "repository": "Jakubantalik/Libraries.dev",
+      "path": "packages/img-fx",
+      "query": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/img-fx"
+      },
+      "reference": "0.5.1",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "`img-fx`"
+        }
+      ],
+      "compatibility": "^0.5.1",
+      "upstream": "0.5.1",
+      "verified_at": "2026-12-27T16:27:34Z",
+      "license": "MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Check react >=18.0.0, react-dom >=18.0.0, three >=0.149.0. Use the published version even if source has moved.",
+      "source": "https://registry.npmjs.org/img-fx/0.5.1",
+      "source_version": "0.5.2",
+      "source_id": "libraries-dev",
+      "published_repository": "Jakubantalik/img-fx",
+      "identity": "https://github.com/Jakubantalik/Libraries.dev/blob/3ea7a872c6d1e4ce0176c52925307891dde8d855/packages/img-fx/package.json"
+    },
+    {
+      "id": "libraries-dev",
+      "ecosystem": "github",
+      "repository": "Jakubantalik/Libraries.dev",
+      "path": "packages",
+      "query": {
+        "kind": "commit",
+        "url": "https://api.github.com/repos/Jakubantalik/Libraries.dev/commits?per_page=1"
+      },
+      "reference": "3ea7a872c6d1e4ce0176c52925307891dde8d855",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "Libraries.dev"
+        }
+      ],
+      "compatibility": "review",
+      "upstream": "3ea7a872c6d1e4ce0176c52925307891dde8d855",
+      "verified_at": "2026-12-27T16:27:44Z",
+      "license": "MIT (nine UI packages only)",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Track source separately. Ignore repo-wide release tags for package versions. Exclude ML models and paid tiers.",
+      "source": "https://github.com/Jakubantalik/Libraries.dev/commit/3ea7a872c6d1e4ce0176c52925307891dde8d855"
+    },
+    {
+      "id": "liquid-gooey",
+      "ecosystem": "npm",
+      "package": "liquid-gooey",
+      "repository": "Jakubantalik/Libraries.dev",
+      "path": "packages/liquid-gooey",
+      "query": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/liquid-gooey"
+      },
+      "reference": "0.2.2",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "`liquid-gooey`"
+        }
+      ],
+      "compatibility": "^0.2.2",
+      "upstream": "0.2.2",
+      "verified_at": "2026-12-27T16:27:34Z",
+      "license": "MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Check react >=18, react-dom >=18. Use the published version even if source has moved.",
+      "source": "https://registry.npmjs.org/liquid-gooey/0.2.2",
+      "source_version": "0.2.2",
+      "source_id": "libraries-dev",
+      "published_repository": "Jakubantalik/Libraries.dev",
+      "identity": "https://github.com/Jakubantalik/Libraries.dev/blob/3ea7a872c6d1e4ce0176c52925307891dde8d855/packages/liquid-gooey/package.json"
+    },
+    {
+      "id": "metal-fx",
+      "ecosystem": "npm",
+      "package": "metal-fx",
+      "repository": "Jakubantalik/Libraries.dev",
+      "path": "packages/metal-fx",
+      "query": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/metal-fx"
+      },
+      "reference": "2.0.11",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "`metal-fx`"
+        }
+      ],
+      "compatibility": "^2.0.11",
+      "upstream": "2.0.11",
+      "verified_at": "2026-12-27T16:27:34Z",
+      "license": "MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Check react >=18.0.0, react-dom >=18.0.0. Use the published version even if source has moved.",
+      "source": "https://registry.npmjs.org/metal-fx/2.0.11",
+      "source_version": "2.0.11",
+      "source_id": "libraries-dev",
+      "published_repository": "Jakubantalik/metal-fx",
+      "identity": "https://github.com/Jakubantalik/Libraries.dev/blob/3ea7a872c6d1e4ce0176c52925307891dde8d855/packages/metal-fx/package.json"
+    },
+    {
+      "id": "motion",
+      "ecosystem": "npm",
+      "package": "motion",
+      "repository": "motiondivision/motion",
+      "path": "packages/motion",
+      "query": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/motion"
+      },
+      "reference": "15.0.3",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "`motion`"
+        }
+      ],
+      "compatibility": "^15.0.3",
+      "upstream": "15.0.3",
+      "verified_at": "2026-12-27T16:27:36Z",
+      "license": "MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Reuse existing imports. Check React 18 or 19 peers and reduced-motion controls.",
+      "source": "https://registry.npmjs.org/motion/15.0.3",
+      "identity": "https://github.com/motiondivision/motion/blob/HEAD/packages/motion/package.json"
+    },
+    {
+      "id": "motion-primitives",
+      "ecosystem": "github",
+      "repository": "ibelick/motion-primitives",
+      "path": ".",
+      "query": {
+        "kind": "commit",
+        "url": "https://api.github.com/repos/ibelick/motion-primitives/commits?per_page=1"
+      },
+      "reference": "120f64f6ca60348e251f929e9c81f11ccbe45eda",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "Motion Primitives"
+        }
+      ],
+      "compatibility": "review",
+      "upstream": "120f64f6ca60348e251f929e9c81f11ccbe45eda",
+      "verified_at": "2026-12-27T16:27:43Z",
+      "license": "MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "No tagged release. Review the selected component and dependencies at the snapshot.",
+      "source": "https://github.com/ibelick/motion-primitives/commit/120f64f6ca60348e251f929e9c81f11ccbe45eda"
+    },
+    {
+      "id": "nsh-base",
+      "ecosystem": "cargo",
+      "package": "nsh-base",
+      "repository": "longbridge/nsh",
+      "path": "crates/nsh-base",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/ns/h-/nsh-base"
+      },
+      "reference": "0.11.1",
+      "references": [
+        {
+          "file": "references/implementation-nsh.md",
+          "anchor": "longbridge/nsh/releases/tag/v{reference}"
+        }
+      ],
+      "compatibility": "^0.11.1",
+      "upstream": "0.11.1",
+      "verified_at": "2026-12-27T16:27:33Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Keep all three together on the 0.11 line, Rust >=1.97. Check bridge and target before adopting.",
+      "source": "https://github.com/longbridge/nsh/blob/v0.11.1/Cargo.toml",
+      "identity": "https://github.com/longbridge/nsh/blob/9b9260cd8ce04e797729e424c6188f79715bce85/crates/nsh-base/Cargo.toml"
+    },
+    {
+      "id": "nsh-cli",
+      "ecosystem": "cargo",
+      "package": "nsh-cli",
+      "repository": "longbridge/nsh",
+      "path": "crates/nsh-cli",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/ns/h-/nsh-cli"
+      },
+      "reference": "0.11.1",
+      "references": [
+        {
+          "file": "references/implementation-nsh.md",
+          "anchor": "longbridge/nsh/releases/tag/v{reference}"
+        }
+      ],
+      "compatibility": "^0.11.1",
+      "upstream": "0.11.1",
+      "verified_at": "2026-12-27T16:27:33Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Keep all three together on the 0.11 line, Rust >=1.97. Check bridge and target before adopting.",
+      "source": "https://github.com/longbridge/nsh/blob/v0.11.1/Cargo.toml",
+      "identity": "https://github.com/longbridge/nsh/blob/9b9260cd8ce04e797729e424c6188f79715bce85/crates/nsh-cli/Cargo.toml"
+    },
+    {
+      "id": "nsh-core",
+      "ecosystem": "cargo",
+      "package": "nsh-core",
+      "repository": "longbridge/nsh",
+      "path": "crates/nsh-core",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/ns/h-/nsh-core"
+      },
+      "reference": "0.11.1",
+      "references": [
+        {
+          "file": "references/implementation-nsh.md",
+          "anchor": "longbridge/nsh/releases/tag/v{reference}"
+        }
+      ],
+      "compatibility": "^0.11.1",
+      "upstream": "0.11.1",
+      "verified_at": "2026-12-27T16:27:32Z",
+      "license": "Apache-2.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Keep all three together on the 0.11 line, Rust >=1.97. Check bridge and target before adopting.",
+      "source": "https://github.com/longbridge/nsh/blob/v0.11.1/Cargo.toml",
+      "identity": "https://github.com/longbridge/nsh/blob/9b9260cd8ce04e797729e424c6188f79715bce85/crates/nsh-core/Cargo.toml"
+    },
+    {
+      "id": "react-bits",
+      "ecosystem": "github",
+      "repository": "DavidHDev/react-bits",
+      "path": ".",
+      "query": {
+        "kind": "commit",
+        "url": "https://api.github.com/repos/DavidHDev/react-bits/commits?per_page=1"
+      },
+      "reference": "7b3b7c299dcb84a213443be19245cbdf9df617a4",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "React Bits"
+        }
+      ],
+      "compatibility": "review",
+      "upstream": "7b3b7c299dcb84a213443be19245cbdf9df617a4",
+      "verified_at": "2026-12-27T16:27:44Z",
+      "license": "MIT + Commons Clause v1.0",
+      "evidence": "source",
+      "runs": [],
+      "decision": "No tagged release. End-product use only, no component redistribution or ports for redistribution.",
+      "source": "https://github.com/DavidHDev/react-bits/commit/7b3b7c299dcb84a213443be19245cbdf9df617a4"
+    },
+    {
+      "id": "shadcn",
+      "ecosystem": "npm",
+      "package": "shadcn",
+      "repository": "shadcn-ui/ui",
+      "path": "packages/shadcn",
+      "query": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/shadcn"
+      },
+      "reference": "4.24.1",
+      "references": [
+        {
+          "file": "references/implementation.md",
+          "anchor": "shadcn"
+        }
+      ],
+      "compatibility": "^4.24.1",
+      "upstream": "4.24.1",
+      "verified_at": "2026-12-27T16:27:36Z",
+      "license": "MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Inspect components.json and local variants before any authorized CLI invocation.",
+      "source": "https://registry.npmjs.org/shadcn/4.24.1",
+      "identity": "https://github.com/shadcn-ui/ui/blob/HEAD/packages/shadcn/package.json"
+    },
+    {
+      "id": "shadcn-theming",
+      "ecosystem": "web",
+      "repository": "ui.shadcn.com",
+      "path": "docs/theming",
+      "query": {
+        "kind": "document",
+        "url": "https://ui.shadcn.com/docs/theming"
+      },
+      "reference": "0493db92f8fb17daab073d9c217f42c05bf4db90b48e73a04fb2dc91ec191c4a",
+      "references": [
+        {
+          "file": "references/implementation.md",
+          "anchor": "https://ui.shadcn.com/docs/theming"
+        }
+      ],
+      "compatibility": "review",
+      "upstream": "0493db92f8fb17daab073d9c217f42c05bf4db90b48e73a04fb2dc91ec191c4a",
+      "verified_at": "2026-12-27T16:27:46Z",
+      "license": "Documentation only",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Review token names independently of CLI version.",
+      "source": "https://ui.shadcn.com/docs/theming"
+    },
+    {
+      "id": "tailwind-v3",
+      "ecosystem": "npm",
+      "package": "tailwindcss",
+      "repository": "tailwindlabs/tailwindcss",
+      "path": ".",
+      "query": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/tailwindcss",
+        "major": 3
+      },
+      "reference": "3.4.19",
+      "references": [
+        {
+          "file": "references/implementation.md",
+          "anchor": "Tailwind v3"
+        }
+      ],
+      "compatibility": "^3.4.19",
+      "upstream": "3.4.19",
+      "verified_at": "2026-12-27T16:27:36Z",
+      "license": "MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Keep the config-driven 3.x project on its own line. A CSS-first migration requires separate review.",
+      "source": "https://registry.npmjs.org/tailwindcss/3.4.19",
+      "identity": "https://github.com/tailwindlabs/tailwindcss/blob/v3.4.19/package.json"
+    },
+    {
+      "id": "tailwind-v4",
+      "ecosystem": "npm",
+      "package": "tailwindcss",
+      "repository": "tailwindlabs/tailwindcss",
+      "path": "packages/tailwindcss",
+      "query": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/tailwindcss",
+        "major": 4
+      },
+      "reference": "4.3.5",
+      "references": [
+        {
+          "file": "references/implementation.md",
+          "anchor": "Tailwind v4"
+        }
+      ],
+      "compatibility": "^4.3.5",
+      "upstream": "4.3.5",
+      "verified_at": "2026-12-27T16:27:36Z",
+      "license": "MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Use CSS-first @theme only on the matching v4 line. Recheck tokens on upgrade.",
+      "source": "https://registry.npmjs.org/tailwindcss/4.3.5",
+      "identity": "https://github.com/tailwindlabs/tailwindcss/blob/HEAD/packages/tailwindcss/package.json"
+    },
+    {
+      "id": "tauri",
+      "ecosystem": "cargo",
+      "package": "tauri",
+      "repository": "tauri-apps/tauri",
+      "path": "crates/tauri",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/ta/ur/tauri"
+      },
+      "reference": "2.13.1",
+      "references": [
+        {
+          "file": "references/implementation-tauri.md",
+          "anchor": "tauri {reference}"
+        }
+      ],
+      "compatibility": "^2.13.1",
+      "upstream": "2.13.1",
+      "verified_at": "2026-12-27T16:27:33Z",
+      "license": "Apache-2.0 OR MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Check the v2 workspace, Rust >=1.92, JS peers, WebView and host permissions.",
+      "source": "https://github.com/tauri-apps/tauri/blob/tauri-v2.13.1/crates/tauri/Cargo.toml",
+      "identity": "https://github.com/tauri-apps/tauri/blob/e8a798648533627cda58889c09ec970a47e56dc8/crates/tauri/Cargo.toml"
+    },
+    {
+      "id": "tauri-cli",
+      "ecosystem": "cargo",
+      "package": "tauri-cli",
+      "repository": "tauri-apps/tauri",
+      "path": "crates/tauri-cli",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/ta/ur/tauri-cli"
+      },
+      "reference": "2.13.1",
+      "references": [
+        {
+          "file": "references/implementation-tauri.md",
+          "anchor": "tauri-cli {reference}"
+        }
+      ],
+      "compatibility": "^2.13.1",
+      "upstream": "2.13.1",
+      "verified_at": "2026-12-27T16:27:34Z",
+      "license": "Apache-2.0 OR MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Check the v2 workspace, Rust >=1.92, JS peers, WebView and host permissions.",
+      "source": "https://github.com/tauri-apps/tauri/blob/tauri-v2.13.1/crates/tauri-cli/Cargo.toml",
+      "identity": "https://github.com/tauri-apps/tauri/blob/e8a798648533627cda58889c09ec970a47e56dc8/crates/tauri-cli/Cargo.toml"
+    },
+    {
+      "id": "tauri-js-api",
+      "ecosystem": "npm",
+      "package": "@tauri-apps/api",
+      "repository": "tauri-apps/tauri",
+      "path": "packages/api",
+      "query": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/@tauri-apps%2fapi"
+      },
+      "reference": "2.13.0",
+      "references": [
+        {
+          "file": "references/implementation-tauri.md",
+          "anchor": "@tauri-apps/api {reference}"
+        }
+      ],
+      "compatibility": "^2.13.0",
+      "upstream": "2.13.0",
+      "verified_at": "2026-12-27T16:27:35Z",
+      "license": "Apache-2.0 OR MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Keep the v2 JS API and CLI compatible with the locked Rust core.",
+      "source": "https://registry.npmjs.org/@tauri-apps%2fapi/2.13.0",
+      "identity": "https://github.com/tauri-apps/tauri/blob/tauri-v2.13.1/packages/api/package.json"
+    },
+    {
+      "id": "tauri-js-cli",
+      "ecosystem": "npm",
+      "package": "@tauri-apps/cli",
+      "repository": "tauri-apps/tauri",
+      "path": "packages/cli",
+      "query": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/@tauri-apps%2fcli"
+      },
+      "reference": "2.13.1",
+      "references": [
+        {
+          "file": "references/implementation-tauri.md",
+          "anchor": "@tauri-apps/cli {reference}"
+        }
+      ],
+      "compatibility": "^2.13.1",
+      "upstream": "2.13.1",
+      "verified_at": "2026-12-27T16:27:35Z",
+      "license": "Apache-2.0 OR MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Keep the v2 JS API and CLI compatible with the locked Rust core.",
+      "source": "https://registry.npmjs.org/@tauri-apps%2fcli/2.13.1",
+      "identity": "https://github.com/tauri-apps/tauri/blob/tauri-v2.13.1/packages/cli/package.json"
+    },
+    {
+      "id": "thinking-orbs",
+      "ecosystem": "npm",
+      "package": "thinking-orbs",
+      "repository": "Jakubantalik/Libraries.dev",
+      "path": "packages/thinking-orbs",
+      "query": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/thinking-orbs"
+      },
+      "reference": "0.3.2",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "`thinking-orbs`"
+        }
+      ],
+      "compatibility": "^0.3.2",
+      "upstream": "0.3.2",
+      "verified_at": "2026-12-27T16:27:34Z",
+      "license": "MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Check react >=18.0.0. Use the published version even if source has moved.",
+      "source": "https://registry.npmjs.org/thinking-orbs/0.3.2",
+      "source_version": "0.3.2",
+      "source_id": "libraries-dev",
+      "published_repository": "Jakubantalik/Libraries.dev",
+      "identity": "https://github.com/Jakubantalik/Libraries.dev/blob/3ea7a872c6d1e4ce0176c52925307891dde8d855/packages/thinking-orbs/package.json"
+    },
+    {
+      "id": "three",
+      "ecosystem": "npm",
+      "package": "three",
+      "repository": "mrdoob/three.js",
+      "path": ".",
+      "query": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/three"
+      },
+      "reference": "0.188.0",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "`three`"
+        }
+      ],
+      "compatibility": "^0.188.0",
+      "upstream": "0.188.0",
+      "verified_at": "2026-12-27T16:27:37Z",
+      "license": "MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Only for the img-fx peer (>=0.149.0). Check engine changes when moving between 0.x minors.",
+      "source": "https://registry.npmjs.org/three/0.188.0",
+      "identity": "https://github.com/mrdoob/three.js/blob/HEAD/package.json"
+    },
+    {
+      "id": "voice-glow",
+      "ecosystem": "npm",
+      "package": "voice-glow",
+      "repository": "Jakubantalik/Libraries.dev",
+      "path": "packages/voice-glow",
+      "query": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/voice-glow"
+      },
+      "reference": "0.5.0",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "`voice-glow`"
+        }
+      ],
+      "compatibility": "^0.5.0",
+      "upstream": "0.5.0",
+      "verified_at": "2026-12-27T16:27:34Z",
+      "license": "MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Check react >=18.0.0, react-dom >=18.0.0. Use the published version even if source has moved.",
+      "source": "https://registry.npmjs.org/voice-glow/0.5.0",
+      "source_version": "0.5.0",
+      "source_id": "libraries-dev",
+      "published_repository": "Jakubantalik/Libraries.dev",
+      "identity": "https://github.com/Jakubantalik/Libraries.dev/blob/3ea7a872c6d1e4ce0176c52925307891dde8d855/packages/voice-glow/package.json"
+    },
+    {
+      "id": "voice-ring",
+      "ecosystem": "npm",
+      "package": "voice-ring",
+      "repository": "Jakubantalik/Libraries.dev",
+      "path": "packages/voice-ring",
+      "query": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/voice-ring"
+      },
+      "reference": "0.2.0",
+      "references": [
+        {
+          "file": "references/motion-libraries.md",
+          "anchor": "`voice-ring`"
+        }
+      ],
+      "compatibility": "^0.2.0",
+      "upstream": "0.2.0",
+      "verified_at": "2026-12-27T16:27:34Z",
+      "license": "MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Check react >=18.0.0, react-dom >=18.0.0. Use the published version even if source has moved.",
+      "source": "https://registry.npmjs.org/voice-ring/0.2.0",
+      "source_version": "0.2.0",
+      "source_id": "libraries-dev",
+      "published_repository": "Jakubantalik/Libraries.dev",
+      "identity": "https://github.com/Jakubantalik/Libraries.dev/blob/3ea7a872c6d1e4ce0176c52925307891dde8d855/packages/voice-ring/package.json"
+    },
+    {
+      "id": "window-vibrancy",
+      "ecosystem": "cargo",
+      "package": "window-vibrancy",
+      "repository": "tauri-apps/window-vibrancy",
+      "path": ".",
+      "query": {
+        "kind": "cargo",
+        "url": "https://index.crates.io/wi/nd/window-vibrancy"
+      },
+      "reference": "0.9.0",
+      "references": [
+        {
+          "file": "references/implementation-tauri.md",
+          "anchor": "window-vibrancy v{reference}"
+        }
+      ],
+      "compatibility": "^0.9.0",
+      "upstream": "0.9.0",
+      "verified_at": "2026-12-27T16:27:33Z",
+      "license": "Apache-2.0 OR MIT",
+      "evidence": "source",
+      "runs": [],
+      "decision": "Rust >=1.77. Check raw window handles and OS support. Legacy tauri-plugin-vibrancy redirects to this repository.",
+      "source": "https://github.com/tauri-apps/window-vibrancy/blob/window-vibrancy-v0.9.0/Cargo.toml",
+      "identity": "https://github.com/tauri-apps/window-vibrancy/blob/1f1183e9a98b8439326888ac53143d1ee9385b04/Cargo.toml"
+    }
+  ],
+  "runs": {
+    "devsweep#5": {
+      "versions": {
+        "gpui": "0.2.2"
+      },
+      "revision": "zed-industries/zed@322cd509",
+      "environment": "Windows 10.0.26300, 125%, debug",
+      "date": "2026-11-16",
+      "reference": "references/implementation-gpui.md"
+    },
+    "stock-pre": {
+      "versions": {
+        "gpui-pre": "0.3.15",
+        "gpui-base": "0.12.0",
+        "gpui-component": "0.12.0"
+      },
+      "revision": "gpui-kit v0.12.0",
+      "environment": "Windows 11 Build 26300, 125% DPI, release",
+      "date": "2026-12-06",
+      "reference": "references/implementation-gpui.md"
+    }
+  },
+  "signals": [
+    {
+      "query": false,
+      "names": [
+        "@radix-ui/*",
+        "@base-ui/*",
+        "@base-ui-components/*",
+        "@base-ui-components/react"
+      ],
+      "reason": "Scope hints only. Legacy React package deprecated at 1.0.0-rc.0. See @base-ui/react for the new package."
+    },
+    {
+      "query": false,
+      "names": [
+        "@tailwindcss/typography",
+        "@fontsource/*",
+        "@fontsource-variable/*",
+        "next/font"
+      ],
+      "reason": "Typography detection only. Check each face and license against the project."
+    },
+    {
+      "query": false,
+      "names": [
+        "nsh",
+        "nsh-longbridge",
+        "gpui-ce",
+        "gpui-pre",
+        "gpui_renderer_metal"
+      ],
+      "reason": "Legacy detection or override hints. Bare nsh can identify nuta/nsh. Check the resolved package and repository."
+    },
+    {
+      "query": false,
+      "names": [
+        "AppKit",
+        "DWM",
+        "WebView2",
+        "WKWebView",
+        "Wayland",
+        "Metal"
+      ],
+      "reason": "Probe target SDK, OS and host capabilities individually."
+    },
+    {
+      "query": false,
+      "names": [
+        "FRAMEWORKS",
+        "DEP_HINTS"
+      ],
+      "reason": "Other framework and domain hints in scripts/design_catalog.py are classifiers. No shared package version."
+    }
+  ]
+}

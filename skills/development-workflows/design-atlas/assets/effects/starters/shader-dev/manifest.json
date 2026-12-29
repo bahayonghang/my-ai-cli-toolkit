@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "shader-dev",
+  "entry": "work.js",
+  "preview": "index.html",
+  "fallback": "still.svg",
+  "files": [
+    "index.html",
+    "work.js",
+    "still.svg"
+  ],
+  "shared": {
+    "study.css": "shader/study.css",
+    "studio.js": "shader/studio.js",
+    "README.md": "shader/README.md"
+  },
+  "parameters": {
+    "edition": 1,
+    "time": 2,
+    "amount": 54,
+    "units": "Time in seconds [0,12]. The height of the mountain folds [0,100]."
+  },
+  "source": "Design Atlas original 落日声谱, GLSL and SVG. Procedural colour, no textures. Method reference only: https://github.com/MiniMax-AI/skills/blob/02853d885acb1abc157477ce00c4d98a8ed14a71/skills/shader-dev/SKILL.md",
+  "license": "Original work: MIT (my-ai-cli-toolkit/LICENSE). Reference repository: MIT. No external code or font files bundled.",
+  "runtime": "Open index.html offline in a browser with JavaScript and WebGL 2. Without them read still.svg or the original heading.",
+  "libraries": [],
+  "export": "Pause, set the time and amount, click 导出 PNG. Reopen the saved frame. Keep the complete folder for editing and interactive delivery."
+}

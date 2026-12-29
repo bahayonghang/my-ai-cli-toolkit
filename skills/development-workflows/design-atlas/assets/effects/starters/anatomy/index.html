@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>墨路滤筒 F-08 · 图版与读图顺序</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #e6e9e6; color: #152d37; font: 17px/1.6 system-ui, sans-serif }
+  main { display: grid; grid-template-columns: minmax(0, 480px) minmax(290px, 364px);
+    align-items: center; gap: clamp(32px, 6vw, 88px); max-width: 1012px; margin: auto; padding: 6vh 32px }
+  img { display: block; width: 100%; box-shadow: 0 5px 20px #11283914 }
+  h1 { margin: 0; font-size: 1.7rem; letter-spacing: .04em }
+  ol { padding: 0 0 0 1.25em; margin: 24px 0; list-style: upper-alpha }
+  li { padding: .4em 0 .4em .4em }
+  li::marker { color: #904009; font: bold 1rem monospace }
+  p { border-top: 1px solid #9aacb2; margin: 0; padding: 1em 0; color: #354e58; text-wrap: balance }
+  nav { display: flex; flex-wrap: wrap; gap: 12px 24px }
+  a { padding: 10px 0; text-underline-offset: .3em; color: #123f50; font-weight: bold }
+  a:focus-visible { outline: 3px solid #904009; outline-offset: 4px }
+  @media (max-width: 840px) {
+    main { grid-template-columns: 100%; width: min(100%, 480px); padding: 0 0 28px; gap: 24px }
+    article { padding: 0 20px }
+  }
+</style>
+<main>
+  <img src="section.svg" alt="F-08 墨路滤筒纵剖示意，箭头朝下。各段数据和连接顺序见下文。">
+  <article>
+    <h1>沿墨路读图</h1>
+    <ol>
+      <li>入口内径 12 mm，接上腔。</li>
+      <li>上腔内径 48 mm，接滤片。</li>
+      <li>滤片厚度 8 mm，隔开两腔。</li>
+      <li>下腔内径 48 mm，接出口。</li>
+      <li>出口内径 12 mm，通路终点。</li>
+    </ol>
+    <p>F-08 为教学示意。尺寸来自示例部件表。未给出壳厚、孔径或压力条件，无法推断过滤效果。斜线表示壳体剖切面。</p>
+    <nav aria-label="查看原件">
+      <a href="section.svg">打开独立 SVG</a>
+      <a href="parts.txt">核对部件表</a>
+    </nav>
+  </article>
+</main>
+</html>

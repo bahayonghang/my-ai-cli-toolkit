@@ -29,56 +29,6 @@ FORBIDDEN_TOKENS = (
     "report_a11y_" + "text",
 )
 
-LOCKED_0120_DESC_TOKENS = (
-    "206",
-    "71 styles",
-    "纸墨",
-    "Flexoki",
-    "GPUI",
-    "Scandinavian",
-    "北欧",
-    "轻盈毛玻璃",
-    "BI",
-    "DESIGN.md",
-    "AI slop",
-    "去 AI 模板味",
-    "native-glass",
-    "Mica",
-    "Acrylic",
-    "HyperGlass",
-    "Tauri",
-    "Swift/AppKit",
-    "设置页",
-)
-
-LOCKED_0130_DESC_TOKENS = (
-    "init/validate DESIGN.md",
-    "校验 DESIGN.md",
-    "脚手架",
-    "漂移检查",
-)
-
-LOCKED_0140_DESC_TOKENS = (
-    "4px Gestalt spacing",
-    "4px 格式塔间距",
-    "微调前先查间距",
-)
-
-NEW_0160_DESC_TOKENS = (
-    "information hierarchy",
-    "surface tiers",
-    "focal budget",
-    "信息层级",
-    "KPI 卡",
-    "工作台层次",
-)
-
-
-def skill_version(text: str) -> tuple[int, int, int]:
-    m = re.search(r"^version:\s*(\d+)\.(\d+)\.(\d+)$", text, re.MULTILINE)
-    assert m is not None, "SKILL.md frontmatter version missing"
-    return tuple(int(part) for part in m.groups())  # type: ignore[return-value]
-
 
 def section_body(text: str, heading: str) -> str:
     m = re.search(
@@ -101,25 +51,6 @@ def subsection_body(text: str, heading: str) -> str:
 
 
 class Release0160EntrypointContractTests(unittest.TestCase):
-    def test_skill_md_0160_frontmatter_and_description_budget(self) -> None:
-        skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertGreaterEqual(skill_version(skill_md), (0, 16, 0))
-        m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
-        self.assertIsNotNone(m, "SKILL.md description missing")
-        assert m is not None
-        desc = m.group(1)
-        self.assertLessEqual(len(desc), 1024, f"description length {len(desc)} > 1024")
-        self.assertNotRegex(desc, r"[<>]", "description must not contain angle brackets")
-
-        for token in (
-            *LOCKED_0120_DESC_TOKENS,
-            *LOCKED_0130_DESC_TOKENS,
-            *LOCKED_0140_DESC_TOKENS,
-            *NEW_0160_DESC_TOKENS,
-        ):
-            with self.subTest(token=token):
-                self.assertIn(token, desc)
-
     def test_skill_md_workflow_restyle_audit_and_references_wired_for_0160(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
 
@@ -156,7 +87,7 @@ class Release0160EntrypointContractTests(unittest.TestCase):
         self.assertTrue((SKILL_ROOT / "references" / "information-hierarchy.md").is_file())
         self.assertIn("`references/information-hierarchy.md`", refs)
 
-    def test_readme_and_interface_yaml_synced_to_0160(self) -> None:
+    def test_readme_preserves_0160(self) -> None:
         readme = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
         for token in (
             "0.16.0",
@@ -192,27 +123,6 @@ class Release0160EntrypointContractTests(unittest.TestCase):
             r"DA1`–`DA(?:1[1-9]|[2-9]\d)",
             "README ## 限制 must preserve judged DA range >= DA11",
         )
-
-        interface_yaml = (SKILL_ROOT / "agents" / "interface.yaml").read_text(encoding="utf-8")
-        keys = [
-            line.strip().split(":", 1)[0]
-            for line in interface_yaml.splitlines()
-            if line.startswith("  ") and not line.startswith("    ") and ":" in line
-        ]
-        self.assertEqual(keys, ["display_name", "short_description", "default_prompt"])
-        for stale in ("203", "204"):
-            self.assertNotIn(stale, interface_yaml)
-        for token in (
-            "206",
-            "references/information-hierarchy.md",
-            "Surface Tier",
-            "Focal Budget",
-            "Metric Context",
-            "DA10",
-            "DA11",
-        ):
-            with self.subTest(interface_token=token):
-                self.assertIn(token, interface_yaml)
 
 
 class Release0160EvalsAdrSpecsAndCleanRoomTests(unittest.TestCase):

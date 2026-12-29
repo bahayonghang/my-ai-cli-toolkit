@@ -214,13 +214,16 @@ class CssTokenScannerTests(unittest.TestCase):
 
 class YamlParserAndMaskingTests(unittest.TestCase):
     def test_constants_exported(self) -> None:
+        # The 1.0.0 list in ADR-0003 remains the prefix under ADR-0015 (#231).
         self.assertEqual(
             dd.COMPANION_MODULES,
-            ("routes", "components", "icons", "motion", "interaction"),
+            ("routes", "components", "icons", "motion", "interaction", "effects", "shaders", "scenes"),
         )
         self.assertEqual(dd.VALID_STATUSES, ("seed", "draft", "verified"))
-        for mod in ("3d", "scene", "scenes", "shader", "shaders", "lighting", "webgl", "three", "threejs"):
+        for mod in ("3d", "scene", "shader", "lighting", "webgl", "three", "threejs"):
             self.assertIn(mod, dd.OUT_OF_SCOPE_3D_MODULES)
+        for mod in ("effects", "scenes", "shaders"):
+            self.assertNotIn(mod, dd.OUT_OF_SCOPE_3D_MODULES)
 
     def test_split_frontmatter_bom_crlf_legacy_and_unterminated(self) -> None:
         fm, body, body_line = dd.split_frontmatter("\ufeff---\r\nname: Demo\r\n---\r\n# Hi\r\n")

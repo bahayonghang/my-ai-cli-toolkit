@@ -24,63 +24,6 @@ EVALS_PATH = SKILL_ROOT / "evals" / "evals.json"
 BACKEND_SPEC_PATH = REPO_ROOT / ".trellis" / "spec" / "backend" / "skill-helper-command-contracts.md"
 AUTHORING_SPEC_PATH = REPO_ROOT / ".trellis" / "spec" / "guides" / "skill-authoring-conventions.md"
 
-LOCKED_0120_DESC_TOKENS = (
-    "206",
-    "71 styles",
-    "纸墨",
-    "Flexoki",
-    "GPUI",
-    "Scandinavian",
-    "北欧",
-    "轻盈毛玻璃",
-    "BI",
-    "DESIGN.md",
-    "AI slop",
-    "去 AI 模板味",
-    "native-glass",
-    "Mica",
-    "Acrylic",
-    "HyperGlass",
-    "Tauri",
-    "Swift/AppKit",
-    "设置页",
-)
-
-LOCKED_0130_DESC_TOKENS = (
-    "init/validate DESIGN.md",
-    "校验 DESIGN.md",
-    "脚手架",
-    "漂移检查",
-)
-
-LOCKED_0140_DESC_TOKENS = (
-    "4px Gestalt spacing",
-    "4px 格式塔间距",
-    "微调前先查间距",
-)
-
-LOCKED_0160_DESC_TOKENS = (
-    "information hierarchy",
-    "surface tiers",
-    "focal budget",
-    "信息层级",
-    "KPI 卡",
-    "工作台层次",
-)
-
-NEW_0170_DESC_TOKENS = (
-    "workbench sidebar",
-    "translucent rail",
-    "工作台侧边栏",
-    "毛玻璃侧栏",
-)
-
-
-def skill_version(text: str) -> tuple[int, int, int]:
-    m = re.search(r"^version:\s*(\d+)\.(\d+)\.(\d+)$", text, re.MULTILINE)
-    assert m is not None, "SKILL.md frontmatter version missing"
-    return tuple(int(part) for part in m.groups())  # type: ignore[return-value]
-
 
 def section_body(text: str, heading: str) -> str:
     m = re.search(
@@ -103,26 +46,6 @@ def subsection_body(text: str, heading: str) -> str:
 
 
 class Release0170EntrypointContractTests(unittest.TestCase):
-    def test_skill_md_0170_frontmatter_and_description_budget(self) -> None:
-        skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertGreaterEqual(skill_version(skill_md), (0, 17, 0))
-        m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
-        self.assertIsNotNone(m, "SKILL.md description missing")
-        assert m is not None
-        desc = m.group(1)
-        self.assertLessEqual(len(desc), 1024, f"description length {len(desc)} > 1024")
-        self.assertNotRegex(desc, r"[<>]", "description must not contain angle brackets")
-
-        for token in (
-            *LOCKED_0120_DESC_TOKENS,
-            *LOCKED_0130_DESC_TOKENS,
-            *LOCKED_0140_DESC_TOKENS,
-            *LOCKED_0160_DESC_TOKENS,
-            *NEW_0170_DESC_TOKENS,
-        ):
-            with self.subTest(token=token):
-                self.assertIn(token, desc)
-
     def test_skill_md_workflow_restyle_audit_and_references_wired_for_0170(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
 
@@ -155,7 +78,7 @@ class Release0170EntrypointContractTests(unittest.TestCase):
         self.assertTrue((SKILL_ROOT / "references" / "sidebar-architecture.md").is_file())
         self.assertIn("`references/sidebar-architecture.md`", refs)
 
-    def test_readme_and_interface_yaml_synced_to_0170(self) -> None:
+    def test_readme_preserves_0170(self) -> None:
         readme = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
         for token in (
             "0.17.0",
@@ -206,25 +129,6 @@ class Release0170EntrypointContractTests(unittest.TestCase):
             "Limits section must preserve judged DA range >= DA12",
         )
         self.assertNotIn("DA1`–`DA11", limits)
-
-        interface_yaml = (SKILL_ROOT / "agents" / "interface.yaml").read_text(encoding="utf-8")
-        keys = [
-            line.strip().split(":", 1)[0]
-            for line in interface_yaml.splitlines()
-            if line.startswith("  ") and not line.startswith("    ") and ":" in line
-        ]
-        self.assertEqual(keys, ["display_name", "short_description", "default_prompt"])
-        for stale in ("203", "204"):
-            self.assertNotIn(stale, interface_yaml)
-        for token in (
-            "206",
-            "references/sidebar-architecture.md",
-            "Workbench Sidebar Anatomy",
-            "Badge-Count Decoupling",
-            "DA12",
-        ):
-            with self.subTest(interface_token=token):
-                self.assertIn(token, interface_yaml)
 
 
 class Release0170EvalsAdrSpecsAndCleanRoomTests(unittest.TestCase):

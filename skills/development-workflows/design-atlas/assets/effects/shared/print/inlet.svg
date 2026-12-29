@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="800" viewBox="0 0 1600 800">
+  <title>归汐</title>
+  <desc>落日下的海湾，远山层叠，白帆掠过金色的水面。</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#d85342"/>
+      <stop offset=".55" stop-color="#f99c66"/>
+      <stop offset="1" stop-color="#ffdd99"/>
+    </linearGradient>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#ec9265"/>
+      <stop offset=".22" stop-color="#9f8474"/>
+      <stop offset=".48" stop-color="#467276"/>
+      <stop offset="1" stop-color="#113d50"/>
+    </linearGradient>
+    <pattern id="grain" width="7" height="9" patternUnits="userSpaceOnUse">
+      <path fill="#fff6b7" d="M1 1h1v1H1zM4 5h2v1H4z"/>
+      <path fill="#072932" d="M5 2h1v1H5zM1 6h1v2H1z"/>
+    </pattern>
+    <pattern id="lines" width="186" height="41" patternUnits="userSpaceOnUse">
+      <path fill="#ffe69e" d="M3 6q29-2 58 0L3 7zM85 8h64l-29 2zM38 26l102-2-13 2zM9 30h12l-12 2zM160 18h20l-20 2zM1 37h44l-20 1z"/>
+      <path fill="#0c3245" d="M8 13h63l-16 2zM33 32h94l-28 3zM154 32h28v1h-28zM103 17h36l-12 1z"/>
+    </pattern>
+    <path id="bird" d="M0 0Q20 0 28 12Q36 3 57 5Q32 8 28 19Q18 7 0 0Z"/>
+    <g id="pine">
+      <path d="M-5 0Q2-31-6-63L-1-76Q7-28 5 0"/>
+      <path d="M-6-90l12 13 10 2 3 5-27 3-13-3 5-4-3-3zM-13-63l28 1 6 5-4 1 13 6-28 3-6-3-20 3-15-4 15-6zM6-44l20 4 13 10-30-2-15-6-27 7-15-3 12-3-2-3 23-6z"/>
+    </g>
+  </defs>
+
+  <path fill="url(#sky)" d="M0 0h1600v457H0z"/>
+  <circle cx="916" cy="270" r="151" fill="#fff1bd"/>
+  <g fill="#ffe5a4" opacity=".65">
+    <path d="M0 159l132 1 56 6 216 8-111 2-19 5-274 7zM1209 136l175-6 31-7 185-1v20l-247-3z"/>
+    <path d="M222 252l146-7 81 1 40-5 270 11-366 2zM932 276l202-9 66 5 244-3-32 6-240 5zM699 215l147 2-167 2z"/>
+    <path d="M470 309l152-7 42 7 231 2-114 5zM790 334l362-2-44 6z"/>
+  </g>
+  <g fill="#163846">
+    <use xlink:href="#bird" transform="translate(562 161) rotate(-12)"/>
+    <use xlink:href="#bird" transform="translate(493 133) rotate(7) scale(.62)"/>
+    <use xlink:href="#bird" transform="translate(645 133) rotate(-20) scale(.7)"/>
+    <use xlink:href="#bird" transform="translate(665 181) scale(.46)"/>
+  </g>
+
+  <!-- Successive headlands leave the mouth of the inlet open. -->
+  <path fill="#d8795e" d="M0 287l123-38 130 44 67 4 75 31 48 11 50-4 96 16 30-4 89 32 83 17 39 12 87 5 120-26 77-26 102-4 43-32 151-8 84-44 146-36v213H0z"/>
+  <path fill="#aa5c54" d="M0 227l178 29 82 15 85 52 43 5 89 33 89 15 76 20 119 12 99 28 149 10H0zM906 448l163-15 99-30 45-4 97-33 68-35 100-15 122-30v162z"/>
+  <path fill="#754e52" d="M0 219l122 30 47 4 110 68 53 17 15 13 148 28 62 28 89 12 91 31H0zM1106 449l132-30 97-50 79-16 75-48 111-15v160z"/>
+  <path fill="url(#sea)" d="M0 446h1600v354H0z"/>
+  <path fill="url(#lines)" opacity=".46" d="M0 446h1600v354H0z"/>
+  <path fill="#fbc07c" d="M267 458l481-6-24 4zM780 473l327-5-176 7zM497 482l213 1-68 3zM892 491l326 3-89 3zM598 512h342l-53 3zM1006 523l128 2-40 2zM560 566l396-5-78 8zM828 591l289-3-23 6zM680 651h331l-204 4zM776 683l231-2-110 5z"/>
+  <path fill="#ffe9a3" d="M812 448h198l-112 4 55 4-39 3 63 4H844l34-3-19-5 38-3zM881 468h99l-49 6-116 2zM857 481l136 1-43 5-47-1-13 4-46-1 59-6zM920 496l-43 5 85 4-133 5 70-2 37 4-29 4 114 3-57 4-130-2 52-6-123-3 63-6-33-2 70-4-25-5zM838 528l160-1-73 6 17 4-148 1 85-4zM858 544h152l-129 5 96 6-132 3 32-6-75-4zM899 566l-87 8 146 2-49-6 124-7zM737 585l211-6 63 5-109 3-34 4zM798 600l191-3-53 6zM848 612h83l27 6-172 2zM916 631l96-4 32 6zM723 664l185-5-47 6zM871 677l79 1-22 3zM964 698l119-3-16 6zM716 728l206-2-52 5zM835 758l140-3-21 7z"/>
+
+  <g fill="#324655">
+    <path d="M0 288l129 12 42 32 128 32 84 49 68 9 53 33 59 19 55 8H0zM1050 468l150-23 61-27 108-27 81-71 150-38v190z"/>
+    <path opacity=".8" d="M0 484l512 2 69 4-237-1 74 9H0zM1121 477l479-9v25z"/>
+  </g>
+
+  <!-- Main sail, jib, hull and broken reflection. -->
+  <g fill="#0c2737">
+    <path d="M714 377l2 3 3 162h-6zM651 531l60-3 69 2-20 13h-83z"/>
+    <path fill="#fff1c4" d="M710 391l-2 130-58 3q43-65 60-133zM721 427q19 64 48 97l-49-4z"/>
+    <path fill="#bf4f30" d="M713 379l-35 5 35 4z"/>
+    <path d="M599 544l168-3 34 2-77 3 31 4-53 2 18 5-32-2 4-6-16-2zM680 563l54-3-8 6zM703 572h21l-3 5zM662 588h60l-10 3z"/>
+    <path fill="#fff3be" d="M523 541l165 2-73 2zM618 549h65l-33 2z"/>
+  </g>
+  <path fill="#154254" d="M0 363l97 35 141 47 135 72 203 21H0zM1600 347l-168 58-57 43-122 26-92 48-134 21h573z"/>
+  <path fill="#0e2e3e" d="M0 340l63 29 31 54 75 36 93 13 104 70 100 14 53 38 137 18-142 4 192 17-706-2zM1600 366l-88 33-99 72-143 47-80 39-123 19 239-4-173 24 467 3z"/>
+  <g fill="#07212f">
+    <path d="M0 371l103 113 99 35 64 96 84 14 60 42 80 12 54 15-103 6 129 24 96 12 137 60H0zM1600 389l-115 119-63 84-109 14-49 42-148 32 96 1-55 33-243 86h686z"/>
+    <use xlink:href="#pine" transform="translate(181 557) scale(2.4)"/>
+    <use xlink:href="#pine" transform="translate(239 605) scale(1.2)"/>
+    <use xlink:href="#pine" transform="translate(295 644) scale(.85)"/>
+    <use xlink:href="#pine" transform="translate(1432 616) scale(2.1)"/>
+    <use xlink:href="#pine" transform="translate(1366 630) scale(1.6)"/>
+    <use xlink:href="#pine" transform="translate(1281 650) scale(.9)"/>
+    <use xlink:href="#pine" transform="translate(1500 540) scale(3.4)"/>
+  </g>
+  <g fill="#537875">
+    <path d="M0 540l129 54 63 46 118 34-136-26-63-50zM97 660l80 21 59 37 157 53-170-45-47-38zM247 645l73 22-52-9zM370 703l78 27 89 19-57-17zM0 733l176 55-91-33z"/>
+    <path d="M1600 514l-87 86-147 53 130-37 104-79zM1600 661l-92 14-81 48-217 48 230-39 87-53zM1460 635l-83 37-58 3zM1308 687l-77 38-79 12 87-2z"/>
+  </g>
+  <path fill="url(#grain)" opacity=".105" d="M0 0h1600v800H0z"/>
+</svg>

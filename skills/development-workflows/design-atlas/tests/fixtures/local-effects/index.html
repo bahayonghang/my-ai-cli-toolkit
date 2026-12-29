@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof desk · edge light comparison</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper: light-dark(#f4f2eb, #171b1a);
+    --panel: light-dark(#fffef9, #212725);
+    --ink: light-dark(#182c2a, #eef6ef);
+    --error: light-dark(#9e2b1d, #ffac9b);
+    --line: light-dark(#747e77, #829089);
+    --edge: light-dark(#12605d, #98d6bf);
+    --focus: light-dark(#283fbc, #fcc96f);
+  }
+  body { margin: auto; padding: 3vw 5vw; max-width: 54rem; color: var(--ink); background: var(--paper); font: 1rem/1.5 system-ui; }
+  h1, h3, p { margin: 0; }
+  h1, h3 { font: 600 2.5rem/1.2 Georgia, serif; }
+  h2 { font-size: 1rem; margin: 1.6rem 0 .5rem; }
+  h3 { font-size: 1.35rem; }
+  article { position: relative; background: var(--panel); border-block: 1px solid var(--line); }
+  #feature { border: 3px solid var(--edge); border-radius: 1rem; }
+  #feature h3 { font-size: clamp(1.5rem, 7vw, 2rem); }
+  .copy { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding: 1rem; }
+  #feature .copy { padding: 2rem; }
+  .error { color: var(--error); font-weight: 600; }
+  button { min-height: 44px; padding: .5rem 1rem; font: inherit; color: inherit;
+    border: 1px solid; border-radius: .5rem; background: var(--panel); }
+  button[aria-pressed=true] { box-shadow: inset 0 0 0 2px; text-decoration: underline; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin: 2rem 0; border: 1px solid var(--line); }
+  label { padding: .25rem; }
+  .band { position: absolute; inset: 0 1rem auto; height: 12px; overflow: hidden; pointer-events: none; }
+  .wave { width: 100%; height: 100%; display: block; filter: brightness(1.2); color: var(--edge); }
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) { .band { display: none; } }
+  /* Reproduce the failure with an unbounded, hit-testable overlay. */
+  .before .band { inset: 0; height: auto; pointer-events: auto; background: var(--edge); opacity: .75; }
+</style>
+<main>
+  <h1>Proof desk</h1>
+  <p>Print archive / Coastal series</p>
+  <section id="showcase">
+    <h2>Featured proof</h2>
+    <article id="feature"></article>
+  </section>
+  <h2>Review queue</h2>
+  <article id="row"></article>
+  <fieldset>
+    <legend>Preview conditions</legend>
+    <label><input type="checkbox" id="filter" checked> Filter</label>
+    <label><input type="checkbox" id="graphics" checked> Graphics</label>
+    <label><input type="checkbox" id="budget" checked> Within budget</label>
+    <label><input type="checkbox" id="solid"> Reduce transparency</label>
+    <button id="remove">Unmount feature</button>
+  </fieldset>
+</main>
+<template id="proof">
+  <div class="copy">
+    <div>
+      <h3>North shore / <span lang="zh" style="white-space: nowrap">北岸</span></h3>
+      <p>Edition 07 · 8 pages</p>
+      <p class="error">Missing bleed on page 4</p>
+    </div>
+    <button aria-pressed="false">Flag proof</button>
+  </div>
+</template>
+<template id="decoration">
+  <div class="band" aria-hidden="true" hidden>
+    <svg class="wave" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 0 Q20 0 36 6 T72 6 T108 6 T144 6 T180 6 L200 0" fill="none" stroke="currentColor" stroke-width="3"/>
+    </svg>
+  </div>
+</template>
+<script>
+  const byId = id => document.getElementById(id);
+  const before = new URLSearchParams(location.search).has("before");
+  document.body.classList.toggle("before", before);
+  byId("remove").disabled = before;
+  for (const item of document.querySelectorAll("article")) {
+    item.append(byId("proof").content.cloneNode(true));
+    item.querySelector("button").onclick = event => {
+      const pressed = event.currentTarget.ariaPressed !== "true";
+      for (const button of document.querySelectorAll("article button")) button.ariaPressed = String(pressed);
+    };
+    if (before || item.id === "feature") mountWave(item);
+  }
+
+  function mountWave(card) {
+    if (!window.IntersectionObserver || !window.AbortController || !window.matchMedia) return;
+    card.append(byId("decoration").content.cloneNode(true));
+    const band = card.querySelector(".band");
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const forced = matchMedia("(forced-colors: active)");
+    const listeners = new AbortController();
+    const options = {signal: listeners.signal};
+    let active;
+    function stop() {
+      active?.cancel();
+      active = null;
+      band.hidden = true;
+    }
+    function start(event) {
+      if (event.pointerType === "touch") return;
+      if (event.type === "focusin" && !event.target.matches(":focus-visible")) return;
+      if (active || document.hidden || motion.matches || forced.matches || byId("solid").checked ||
+          !byId("budget").checked || !byId("filter").checked || !byId("graphics").checked ||
+          !CSS.supports("filter", "brightness(1.2)") || !band.animate) return;
+      band.hidden = false;
+      active = band.querySelector(".wave").animate(
+        [{transform: "translate3d(-100%, 0, 0)"}, {transform: "translate3d(100%, 0, 0)"}],
+        {duration: 1200, iterations: before ? Infinity : 1}
+      );
+      active.onfinish = event => { if (event.target === active) stop(); };
+    }
+    for (const type of ["pointerenter", "focusin"]) card.addEventListener(type, start, options);
+    if (before) return;
+    for (const type of ["pointercancel", "pointerleave", "focusout"]) card.addEventListener(type, stop, options);
+    for (const target of [motion, forced, document.querySelector("fieldset")]) {
+      target.addEventListener("change", stop, options);
+    }
+    document.addEventListener("visibilitychange", stop, options);
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.at(-1).isIntersecting) stop();
+    });
+    observer.observe(card);
+    byId("remove").addEventListener("click", event => {
+      stop();
+      listeners.abort();
+      observer.disconnect();
+      byId("showcase").remove();
+      event.currentTarget.hidden = true;
+      byId("row").querySelector("button").focus();
+    }, options);
+  }
+</script>
+</html>

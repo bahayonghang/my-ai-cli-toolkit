@@ -13,9 +13,9 @@
  * usage: node slop_check.mjs <file-or-dir ...> [--design DESIGN.md] [--scope page|component|app] [--json]
  * exit:  0 no open FAIL/REFLEX · 1 open FAIL or REFLEX · 2 bad arguments, or no file this script reads
  */
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync, realpathSync } from 'node:fs';
 import { join, extname, dirname, basename, resolve, relative, isAbsolute } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 // ---------------------------------------------------------------------------------------------
 // Tier and class table. Must match the gate table in references/anti-slop.md section 3
@@ -92,6 +92,12 @@ function collectFiles(paths, errors) {
 // ---------------------------------------------------------------------------------------------
 // CSS parser. Upstream stripComments + parseCss L65-L172.
 // ---------------------------------------------------------------------------------------------
+function cssStringEnd(src, start) {
+  let i = start + 1;
+  while (i < src.length && src[i] !== src[start]) { if (src[i] === '\\') i++; i++; }
+  return Math.min(i + 1, src.length);
+}
+
 function stripComments(src) {
   let out = '';
   let i = 0;
@@ -102,9 +108,8 @@ function stripComments(src) {
       out += src.slice(i, stop).replace(/[^\n]/g, ' ');
       i = stop;
     } else if (src[i] === '"' || src[i] === "'") {
-      const q = src[i]; let j = i + 1;
-      while (j < src.length && src[j] !== q) { if (src[j] === '\\') j++; j++; }
-      out += src.slice(i, Math.min(j + 1, src.length)); i = j + 1;
+      const end = cssStringEnd(src, i);
+      out += src.slice(i, end); i = end;
     } else { out += src[i]; i++; }
   }
   return out;
@@ -360,12 +365,121 @@ function clsLits(s, level = 0) {
 
 const JS_EXPR_KW = new Set(['return', 'yield', 'await', 'case', 'default', 'else', 'do', 'throw', 'typeof', 'void', 'delete', 'in', 'of', 'new', 'instanceof']);
 const CLASS_FNS = new Set(['cn', 'clsx', 'classNames', 'classnames', 'twMerge', 'twJoin', 'cva', 'cx', 'tv']);
+
+// Match a direct literal or a static binding list followed by a literal source.
+function moduleReference(src, i, gap) {
+  i = gap(i);
+  const literal = (start, dynamic = false) => {
+    const quote = src[start];
+    if (quote !== '"' && quote !== "'" && !(dynamic && quote === '`')) return null;
+    const end = src.indexOf(quote, start + 1);
+    if (end < 0 || (dynamic && ![')', ','].includes(src[gap(end + 1)]))) return null;
+    const value = src.slice(start + 1, end);
+    if (/[\\\s]/.test(value) || (quote === '`' && value.includes('${'))) return null;
+    return value;
+  };
+  if (src[i] === '(') return literal(gap(i + 1), true);
+  if (src[i] === '"' || src[i] === "'") return literal(i);
+
+  // Advance over comments at token boundaries. A comma or } inside a
+  // comment must not change which names are runtime bindings.
+  const name = () => {
+    const value = /^(?:[\p{ID_Continue}$]+|"[^"\r\n]*"|'[^'\r\n]*')/u.exec(src.slice(i))?.[0];
+    if (value) i = gap(i + value.length);
+    return value;
+  };
+  const from = () => name() === 'from' ? literal(i) : null;
+  const primary = name();
+  if (primary && src[i] !== ',') return from();
+  if (primary) i = gap(i + 1);
+  if (src[i] === '*') {
+    i = gap(i + 1);
+    if (src.startsWith('as', i) && (name() !== 'as' || !name())) return null;
+    return from();
+  }
+  if (src[i] !== '{') return null;
+  let runtime = Boolean(primary);
+  i = gap(i + 1);
+  while (i < src.length && src[i] !== '}') {
+    const first = name();
+    if (!first) return null;
+    const second = name();
+    const typeOnly = first === 'type' && second && second !== 'as';
+    if (!typeOnly) runtime = true;
+    const alias = typeOnly ? name() : second;
+    if (alias && (alias !== 'as' || !name())) return null;
+    if (src[i] === '}') break;
+    if (src[i] !== ',') return null;
+    i = gap(i + 1);
+  }
+  i = gap(i + 1);
+  return runtime ? from() : null;
+}
+
+// In TypeScript an import() in an alias or annotation is erased. Keep the
+// preceding code tokens, ignoring trivia, so a value initializer after a type
+// and an object literal such as { icons: import(...) } still load modules.
+const TYPE_OPERATORS = new Set(['=', '=>', ':', '(', '[', '<', ',', '|', '&', '?', 'typeof', 'keyof', 'extends']);
+function moduleContext(src, gap, strEnd) {
+  // In a value expression, only a closed type argument list introducing a
+  // call can start a type context. A comparison like x < import(...) cannot.
+  function genericCall(i) {
+    let depth = 1;
+    for (let j = gap(i + 1); j < src.length; j = gap(j + 1)) {
+      const c = src[j];
+      if (c === ';') break;
+      if (c === '"' || c === "'") j = strEnd(j) - 1;
+      else if (c === '<') depth++;
+      else if (c === '>' && src[j - 1] !== '=' && --depth === 0) return src[gap(j + 1)] === '(';
+    }
+    return false;
+  }
+  const scopes = [{}];
+  let before = '', last = '', type = false, closed;
+  return (token, i, val) => {
+    const scope = scopes.at(-1);
+    const operand = (type && TYPE_OPERATORS.has(last)) || last === 'as' || last === 'satisfies';
+    if ((token === 'interface' || token === 'class') && last !== '.' && src[gap(i + token.length)] !== ':') scope.header = token;
+    const alias = token === '<' && before === 'type';
+    const generic = token === '<' && (alias || scope.header || (val && (type || genericCall(i))));
+    if (token === '{' || token === '(' || token === '[' || generic) {
+      const body = token === '{' && scope.header;
+      if (body) scope.header = null;
+      const typed = operand || generic || body === 'interface' || (token === '[' && scope.typed);
+      const params = token === '(' && ((!val && last !== '?') || before === 'function' || (scope.classBody && !scope.initializer));
+      scopes.push({ token, typed, outer: type, params, alias, classBody: body === 'class' });
+      type = typed;
+    } else if (token === '}' || token === ')' || token === ']' || (token === '>' && scope.token === '<')) {
+      closed = scopes.length > 1 ? scopes.pop() : null;
+      type = closed?.outer ?? false;
+    } else if (token === ';' || token === ',') {
+      type = scope.typed ?? false;
+      scope.initializer = false;
+    } else if (token === '=>') {
+      // An arrow after a function type continues that type. An arrow after
+      // a value's parameters or return annotation starts executable code.
+      type = last === ')' && closed?.typed;
+    } else if (token === '=') {
+      type = before === 'type' || (last === '>' && closed?.alias);
+      scope.initializer = true;
+    } else if (token === ':') {
+      const parameter = scope.token === '(' && (before === '(' || before === ',' || last === '?');
+      const field = scope.classBody && !scope.initializer;
+      type = type || scope.typed || field || (last === ')' ? closed?.params : parameter || ['const', 'let', 'var'].includes(before));
+    }
+    before = last;
+    last = token;
+    return operand;
+  };
+}
+
 function jsxPseudo(src) {
   const n = src.length;
   const out = new Array(n);
   for (let k = 0; k < n; k++) out[k] = src[k] === '\n' ? '\n' : ' ';
   const classes = [];
   const calls = [];
+  const modules = [];
   let hi = 0, fails = 0, inClass = 0, depth = 0;
   const blank = (a, b) => { for (let k = a; k < b && k < n; k++) out[k] = src[k] === '\n' ? '\n' : ' '; };
   const paint = (a, b) => { for (let k = a; k < b && k < n; k++) out[k] = src[k]; if (b > hi) hi = b; };
@@ -420,11 +534,15 @@ function jsxPseudo(src) {
   }
   function jsScan(i, stop) {
     let level = 0, val = false;
+    const context = moduleContext(src, gap, strEnd);
     while (i < n) {
       const c = src[i];
       if (c === ' ' || c === '\n' || c === '\t' || c === '\r') { i++; continue; }
       if (c === '/' && src[i + 1] === '/') { const e = src.indexOf('\n', i); i = e < 0 ? n : e; continue; }
       if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); i = e < 0 ? n : e + 2; continue; }
+      const word = /[A-Za-z_$]/.test(c);
+      if (c === '=' && src[i + 1] === '>') { context('=>', i, val); i += 2; val = false; continue; }
+      if (!word) context(c, i, val);
       if (c === '"' || c === "'") { i = strEnd(i); val = true; continue; }
       if (c === '`') { i = tplEnd(i); val = true; continue; }
       if (c === '{') { level++; i++; val = false; continue; }
@@ -436,11 +554,18 @@ function jsxPseudo(src) {
         fails++;
       }
       if (c === '/' && !val) { const e = reEnd(i); if (e > 0) { i = e; val = true; continue; } }
-      if (/[A-Za-z_$]/.test(c)) {
+      if (word) {
         let j = i + 1;
         while (j < n && /[\w$]/.test(src[j])) j++;
         const w = src.slice(i, j);
+        const inType = context(w, i, val);
         val = !JS_EXPR_KW.has(w);
+        // Only collect literal module references at code sites. The lexer skips
+        // comments, strings and JSX prose. Ignore type-only imports.
+        if ((w === 'import' || w === 'require' || w === 'export') && src[i - 1] !== '.') {
+          const ref = inType && src[gap(j)] === '(' ? null : moduleReference(src, j, gap);
+          if (ref) modules.push(ref);
+        }
         if (!inClass && CLASS_FNS.has(w) && src[i - 1] !== '.' && src[ws(j)] === '(') calls.push(i);
         i = j;
         continue;
@@ -453,11 +578,11 @@ function jsxPseudo(src) {
   }
   function el(start) {
     if (depth > 200) return -1;
-    const mc = classes.length, mk = calls.length;
+    const mc = classes.length, mk = calls.length, mm = modules.length;
     depth++;
     const e = tag(start);
     depth--;
-    if (e < 0) { blank(start, Math.max(hi, start + 1)); hi = start; classes.length = mc; calls.length = mk; }
+    if (e < 0) { blank(start, Math.max(hi, start + 1)); hi = start; classes.length = mc; calls.length = mk; modules.length = mm; }
     return e;
   }
   function tag(start) {
@@ -534,7 +659,7 @@ function jsxPseudo(src) {
     return -1;
   }
   js(0, false);
-  return { pseudo: out.join(''), classAt: new Map(classes), calls };
+  return { pseudo: out.join(''), classAt: new Map(classes), calls, modules };
 }
 
 function classCalls(src, sites) {
@@ -572,13 +697,34 @@ function scriptSites(src, kind) {
   return sites;
 }
 
+const SCRIPT_TYPE = /^(?:module|(?:text|application)\/(?:x-)?(?:javascript|ecmascript|typescript|jsx|tsx|babel))$/i;
+// Read whole attributes so quoted examples stay in their own values and
+// slashes survive in unquoted MIME types and URLs.
+function markupAttributes(attrs) {
+  const values = new Map();
+  for (const match of attrs.matchAll(/([^\s=/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) {
+    const key = match[1].toLowerCase();
+    if (!values.has(key)) values.set(key, (match[2] ?? match[3] ?? match[4] ?? '').trim());
+  }
+  return values;
+}
+
+function codeScript(attrs) {
+  const values = markupAttributes(attrs);
+  const type = values.get('type');
+  if (type && !SCRIPT_TYPE.test(type)) return null;
+  return { src: values.get('src') ?? null };
+}
+
 function parseDoc(file, raw) {
   const ext = extname(file).toLowerCase();
   if (ext === '.jsx' || ext === '.tsx') {
     const j = jsxPseudo(raw);
+    if (ext === '.tsx' && j.modules.some((ref) => /^(?:nsh|kubai-icons-nsh)(?:\/|$)/.test(ref))) return null;
     const doc = parseHtml(file, j.pseudo, 'jsx');
     doc.styles = [];
     doc.scripts = raw;
+    doc.modules = j.modules;
     doc.classAt = j.classAt;
     doc.virtuals = classCalls(raw, j.calls);
     doc.raw = raw;
@@ -586,6 +732,17 @@ function parseDoc(file, raw) {
   }
   const kind = ext === '.html' ? 'html' : ext.slice(1);
   const doc = parseHtml(file, templateMask(raw, kind), kind);
+  const front = kind === 'astro' ? FRONTMATTER.exec(raw)?.[0] || '' : '';
+  doc.modules = front ? jsxPseudo(front).modules : [];
+  // parseHtml masks comments and script bodies without moving tag offsets.
+  // Inspect each inline script separately and ignore data blocks.
+  for (const [index, tag] of doc.tags.entries()) {
+    if (tag.name !== 'script' || tag.close) continue;
+    const script = codeScript(tag.attrs);
+    if (!script || script.src !== null) continue;
+    const end = doc.tags[index + 1];
+    if (end?.close && end.name === 'script') doc.modules.push(...jsxPseudo(raw.slice(tag.end, end.pos)).modules);
+  }
   doc.raw = raw;
   doc.virtuals = kind === 'html' ? [] : classCalls(raw, scriptSites(raw, kind));
   return doc;
@@ -1929,14 +2086,95 @@ function gate30(ctx) {
       if (text && text.length <= 4 && EMOJI.test(text)) flag(t.line, `emoji icon "${text}" in <${t.name}>`);
     }
   }
-  const libs = new Map([
-    ['material', /material-icons|material-symbols/i], ['heroicons', /heroicon/i], ['lucide', /lucide/i],
-    ['phosphor', /phosphor-icons|@phosphor|\bph-(?:bold|fill|light|duotone)\b/i], ['font-awesome', /font-?awesome|\bfa-(solid|regular|brands|light)\b/i],
-    ['feather', /feather-icons|react-feather/i], ['tabler', /tabler-icons|@tabler\/icons/i], ['bootstrap-icons', /bootstrap-icons|\bbi-[a-z]/i],
-  ]);
-  const hay = ctx.docs.map((d) => d.raw || d.src).join('\n') + ctx.cssFiles.map((f) => f.raw).join('\n');
-  const found = [...libs].filter(([, re]) => re.test(hay)).map(([name]) => name);
+  const found = iconFamilies(ctx);
   if (found.length >= 2) ctx.report('30b', 'FAIL', ctx.docs[0]?.file || firstFile(ctx), 1, `icon libraries mixed: ${found.join(' + ')}`, 'One icon library per page');
+}
+
+// Consume entire CSS strings. Only strings introduced by @import or url(
+// are references, even if a content string itself contains those tokens.
+function* cssReferences(css) {
+  const src = stripComments(css);
+  const token = /@import\s*(?=["'])|(?<![\w-])url\(\s*|["']/gi;
+  let m;
+  while ((m = token.exec(src))) {
+    if (m[0].length === 1) {
+      token.lastIndex = cssStringEnd(src, m.index);
+      continue;
+    }
+    const start = token.lastIndex;
+    const quoted = src[start] === '"' || src[start] === "'";
+    if (quoted) token.lastIndex = cssStringEnd(src, start);
+    else while (token.lastIndex < src.length && !/[\s()'"]/.test(src[token.lastIndex])) token.lastIndex++;
+    const end = token.lastIndex;
+    while (/\s/.test(src[token.lastIndex])) token.lastIndex++;
+    if (m[0][0] === '@' || src[token.lastIndex] === ')') {
+      yield quoted ? src.slice(start + 1, end - 1) : src.slice(start, end);
+    }
+  }
+}
+
+// parseCss already stripped comments. Quoted attribute text can itself
+// contain dots, and an escaped dot is part of the preceding identifier.
+function* selectorClasses(selector) {
+  const token = /\\.|["']|\.([\w-]+)/g;
+  let m;
+  while ((m = token.exec(selector))) {
+    if (m[1]) yield m[1];
+    else if (m[0].length === 1) token.lastIndex = cssStringEnd(selector, m.index);
+  }
+}
+
+function iconPackage(ref) {
+  if (!ref || /^(?:data|blob):/i.test(ref)) return '';
+  const path = ref.split(/[?#]/, 1)[0].replace(/^(?:https?:)?\/\/[^/]*(?:\/(?:npm\/)?|$)/i, '');
+  // A vendored SVG can be imported by a bundler or referenced from markup
+  // or CSS. Match its export path, not a relative JS name like ./kubai-icons-react.
+  if (/(?:^|\/)kubai-icons-static(?:@[^/]+)?\/svg(?:-line|-soft|-duotone(?:-mono)?)?\/[^/]+\.svg$/.test(path)) {
+    return 'kubai-icons-static';
+  }
+  const parts = path.split('/');
+  const modules = parts.lastIndexOf('node_modules');
+  return modules < 0 ? path : parts.slice(modules + 1).join('/');
+}
+
+// One invocation covers a page and its components. Only actual imports, asset
+// references and icon markup count. An import is still no proof of rendering.
+function iconFamilies(ctx) {
+  const packages = [];
+  const marks = [];
+  for (const rule of ctx.rules) for (const cls of selectorClasses(rule.selector)) marks.push(cls);
+  for (const doc of ctx.docs) {
+    for (const ref of doc.modules) packages.push(iconPackage(ref));
+    for (const t of [...doc.tags, ...doc.comps]) {
+      if (t.close) continue;
+      if (t.name === 'script') {
+        packages.push(iconPackage(codeScript(t.attrs)?.src));
+        continue;
+      }
+      if (t.name === 'kubai-icon') packages.push('kubai-icons');
+      const attrs = markupAttributes(t.attrs);
+      if (attrs.has('data-lucide')) packages.push('lucide');
+      if (attrs.has('data-feather')) packages.push('feather-icons');
+      marks.push(attrs.get('class'));
+      if (['img', 'link', 'use'].includes(t.name)) {
+        packages.push(iconPackage(attrs.get('src') || attrs.get('href')));
+      }
+    }
+  }
+  for (const ref of cssReferences(ctx.allCss)) packages.push(iconPackage(ref));
+  const classes = marks.join(' ');
+  const families = [
+    ['kubai', /^kubai-icons(?:-(?:react|solid|vue|svelte|static))?(?=[/@?#]|$)/],
+    ['material', /^(?:material-icons|material-symbols|@mui\/icons-material)\b/, /\bmaterial-(?:icons|symbols)\b/],
+    ['heroicons', /^@?heroicons\b/, /\bheroicons?\b/],
+    ['lucide', /^@?lucide\b/, /\blucide\b/],
+    ['phosphor', /^(?:phosphor-|@phosphor-icons\/)/, /\bph-(?:bold|fill|light|duotone)\b/],
+    ['font-awesome', /^(?:@fortawesome\/|font-?awesome\b)/, /\bfa-(?:solid|regular|brands|light)\b/],
+    ['feather', /^(?:feather-icons|react-feather)\b/, /\bfeather-icons\b/],
+    ['tabler', /^(?:tabler-icons|@tabler\/icons)\b/, /\btabler-icons\b/],
+    ['bootstrap-icons', /^bootstrap-icons\b/, /\bbi-[a-z]/],
+  ];
+  return families.filter(([, pkg, mark]) => packages.some((ref) => pkg.test(ref)) || mark?.test(classes)).map(([name]) => name);
 }
 
 // Gate 33. Upstream check33 L1733-L1756.
@@ -2729,7 +2967,8 @@ export function run(argv, env = {}) {
   const files = collectFiles(opts.paths, errors);
   if (errors.length) return fail(errors.join('; '));
   // Nothing was read, so nothing was checked: that is "did not run", never a pass.
-  if (!files.length) return fail(`no scannable files in ${opts.paths.join(', ')}; the mechanical gates did not run. This script reads only ${SCANNED}`);
+  const noFiles = () => fail(`no scannable files in ${opts.paths.join(', ')}; the mechanical gates did not run. This script reads only ${SCANNED}`);
+  if (!files.length) return noFiles();
 
   let designFile = null;
   if (opts.design) {
@@ -2753,6 +2992,7 @@ export function run(argv, env = {}) {
     cssFiles.push({ file: f, raw });
     rules.push(...parseCss(raw, f));
   };
+  let webFiles = files.length;
   for (const f of files) {
     const ext = extname(f).toLowerCase();
     if (TW_CONFIG.test(basename(f))) { try { rules.push(parseTailwindConfig(readFileSync(f, 'utf8'), f)); } catch { /* unreadable config */ } continue; }
@@ -2760,9 +3000,11 @@ export function run(argv, env = {}) {
     let raw;
     try { raw = readFileSync(f, 'utf8'); } catch { continue; }
     const doc = parseDoc(f, raw);
+    if (!doc) { webFiles--; continue; }
     docs.push(doc);
     for (const st of doc.styles) rules.push(...parseCss(st.css, f, st.lineOffset));
   }
+  if (!webFiles) return noFiles();
   for (const doc of docs) {
     if (doc.kind !== 'html') continue;
     for (const m of (doc.raw || doc.src).matchAll(/<link\b[^>]*>/gi)) {
@@ -2827,7 +3069,7 @@ export function run(argv, env = {}) {
     waived: count((f) => f.grade === 'WAIVED'),
     warn: count((f) => f.grade === 'WARN'),
     note: count((f) => f.grade === 'NOTE'),
-    files: files.length,
+    files: webFiles,
     design: design ? relp(design.file) : null,
     scope: opts.scope,
   };
@@ -2856,7 +3098,12 @@ export function run(argv, env = {}) {
 }
 
 const invokedDirectly = (() => {
-  try { return process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url; } catch { return false; }
+  // Node resolves the installed directory link in the module URL but can leave it in argv.
+  try {
+    return process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
 })();
 if (invokedDirectly) {
   const r = run(process.argv.slice(2));

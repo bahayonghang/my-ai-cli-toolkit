@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潮签 · 文字说明</title>
+<link rel="stylesheet" href="tide.css">
+<main class="guide">
+  <h1>潮签 · 文字说明</h1>
+  <p>这是离线操作说明。没有正在运行的请求。数据为虚构样例，不用于航行。</p>
+  <h2>读数与结果</h2>
+  <p>从零时起，按小时记录 24 个整数，范围为 0 至 999 厘米，用逗号分隔。找出最高读数首次出现的时刻，再用最高值减去最低值，得到当日潮差。</p>
+  <h2>在交互页试一遍</h2>
+  <p>本地计算需要 JavaScript 和 Blob Worker。打开分析页，开始分析，等待读数入队，按“接收”交付结果。失败时按提示修正并重试。</p>
+  <p>也可以等 A 进入待接收状态后取消，重试启动 B，再补送 A。只有 B 可以更新结果。已取消的请求不会恢复。仅保留最近一份已取消的待收结果，离开分析页即清除。</p>
+  <p>边光只在开始时短暂亮起。关光或开启系统减弱动态效果后，仍可用文字和按钮完成任务。</p>
+  <a href="index.html">返回分析页</a>
+</main>
+</html>

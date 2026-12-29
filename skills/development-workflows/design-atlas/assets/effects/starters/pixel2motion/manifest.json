@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "pixel2motion",
+  "entry": "motion.js",
+  "preview": "index.html",
+  "fallback": "mark.svg",
+  "files": ["index.html", "motion.js", "mark.svg", "README.md"],
+  "parameters": {"edition": 1, "durationMs": 2400, "turnDeg": 48, "liftPercent": 4, "delayMs": 100},
+  "source": "Original four-wing study 回羽. Technique reference only: https://github.com/nolangz/pixel2motion/blob/ac0077c429d44b415ad16fe8ab463f892d00d413/SKILL.md",
+  "license": "Original drawing, code and notes: MIT (my-ai-cli-toolkit/LICENSE). Reference repository: MIT. No third-party assets.",
+  "runtime": "Open index.html locally. SVG is sufficient for the still. Playback requires JavaScript, CSS clip-path and animation frames.",
+  "libraries": [],
+  "export": "Keep index.html, motion.js and mark.svg together. Open mark.svg alone to inspect the approved silhouette."
+}

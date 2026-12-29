@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN" dir="ltr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>账单导出 · 校对设置</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --ink: light-dark(#142e36, #e2efef);
+    --muted: light-dark(#405b60, #b4c8cc);
+    --line: light-dark(#c2d1d2, #41565b);
+    --paper: light-dark(#f9fbfa, #12252a);
+    --accent: light-dark(#006453, #87e0c6);
+    --error: light-dark(#ac302a, #ffb2a9);
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; font: 1rem/1.5 Arial, sans-serif; color: var(--ink); background: var(--paper) }
+  main { padding: 16px; height: 100dvh; overflow: auto }
+  h1 { margin: 0; font-size: 1.25rem; line-height: 1.25 }
+  p { margin: 8px 0; color: var(--muted); line-break: strict }
+  article { border-top: 1px solid var(--line); padding-block: 12px }
+  .name, .price { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .name { font-size: .9375rem }
+  .row, .facts { display: flex; align-items: baseline; gap: 8px }
+  .facts { margin-top: 8px; font-size: .875rem; color: var(--muted) }
+  .price { font-variant-numeric: tabular-nums; max-width: 4.5em }
+  .row { margin-top: 8px; align-items: center }
+  button {
+    color: inherit; font: inherit; border: 1px solid var(--line); background: transparent;
+    min-height: 44px; border-radius: 8px; padding: 4px 8px; cursor: pointer;
+  }
+  button:hover, button:focus-visible { border-color: var(--accent) }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+  .view { color: var(--accent) }
+  .error { color: var(--error); font-size: .875rem }
+  .selected .export { font-weight: 700 }
+  .swap { font-family: "Courier New", monospace }
+  img { display: block }
+  output { display: block; color: var(--accent); min-height: 1.5em }
+  fieldset { margin: 16px 0; border: 1px solid var(--line); min-inline-size: 0; padding: 8px }
+  label { display: inline-block; margin: 4px; cursor: pointer }
+  .track { overflow: auto; white-space: nowrap; padding-block: 4px }
+  code { font-size: .875rem }
+  .history { min-height: 100vh }
+</style>
+<main>
+  <h1>校对设置 · <span lang="en">Exports</span></h1>
+  <p>本期《结算清单》共<span style="white-space:nowrap">2 份</span>，核对后再导出。</p>
+  <article>
+    <div class="name"><bdi>结算中心-Exports-2026-12-本期账单与交易明细-华东分部-A7.csv</bdi></div>
+    <div class="facts"><img alt=""><span>待复核</span><span>人民币</span></div>
+    <div class="error" role="alert"></div>
+    <div class="row">
+      <span class="price">¥999.99</span>
+      <button class="export" lang="en">Export</button>
+      <button class="view">查看</button>
+    </div>
+  </article>
+  <article>
+    <div class="name"><bdi>结算中心-Exports-2026-12-本期账单与交易明细-华东分部-B9.csv</bdi></div>
+    <div class="facts"><span>已核准</span><span>人民币</span></div>
+    <div class="row">
+      <span class="price">¥810.00</span>
+      <button class="export" lang="en">Export</button>
+      <button class="view">查看</button>
+    </div>
+  </article>
+  <output>尚未操作</output>
+  <div class="serial">
+    <div class="track" tabindex="0" role="region" aria-label="流水号"><code>INV-2026-12-001285-TRANSACTIONS-EAST-SETTLEMENT-731C</code></div>
+  </div>
+  <fieldset>
+    <legend>模拟更新</legend>
+    <label><input type="checkbox" id="swap">替换字体</label>
+    <label><input type="checkbox" id="selected">选中</label>
+    <label><input type="checkbox" id="invalid">校验错误</label>
+    <label><input type="checkbox" id="busy">加载中</label>
+    <label><input type="checkbox" id="digits">金额跨位</label>
+    <label><input type="checkbox" id="media">缩略图</label>
+    <label><input type="checkbox" id="more">更多记录</label>
+    <label><input type="checkbox" id="long">长译文</label>
+  </fieldset>
+  <div class="history" hidden>历史记录</div>
+</main>
+<script>
+  const find = selector => document.querySelector(selector);
+  const checked = id => find('#' + id).checked;
+  let clicks = 0;
+  for (const button of document.querySelectorAll('button')) {
+    const file = button.closest('article').querySelector('bdi').textContent;
+    button.onclick = () => {
+      find('output').textContent = [button.textContent, file.slice(-6), ++clicks].join(' · ');
+    };
+  }
+  find('fieldset').onchange = () => {
+    document.body.classList.toggle('swap', checked('swap'));
+    find('article').classList.toggle('selected', checked('selected'));
+    find('.error').textContent = checked('invalid') ? '请选择导出目录。' : '';
+    find('.export').disabled = checked('busy');
+    find('.export').textContent = checked('busy') ? 'Preparing…' : 'Export';
+    find('.price').textContent = checked('digits') ? '−¥1,000.00' : '¥999.99';
+    if (checked('media')) {
+      find('img').src = 'data:image/svg+xml,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><path fill="seagreen" d="M2 2h28v28H2z"/><path stroke="white" fill="none" d="M8 10h16M8 16h16M8 22h8"/></svg>');
+    } else {
+      find('img').removeAttribute('src');
+    }
+    find('.history').hidden = !checked('more');
+    find('p').lang = checked('long') ? 'en' : 'zh-CN';
+    if (checked('long')) {
+      find('p').textContent = 'Review the account details and currency of both settlement files before exporting the transaction history for this billing period.';
+    } else {
+      find('p').innerHTML = '本期《结算清单》共<span style="white-space:nowrap">2 份</span>，核对后再导出。';
+    }
+  };
+</script>
+</html>

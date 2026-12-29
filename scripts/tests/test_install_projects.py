@@ -160,6 +160,90 @@ class InstallLinkTests(unittest.TestCase):
             self.assertTrue((dest / "git-worktree" / "SKILL.md").is_file())
 
 
+class AtlasDiscoveryTests(unittest.TestCase):
+    def install(self, project: Path) -> int:
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            return install_projects.main(["--project", str(project), "--skill", "design-atlas"])
+
+    def test_new_atlas_project_exposes_scope_without_project_instructions(self) -> None:
+        with TemporaryDirectory() as raw:
+            project = Path(raw)
+            root = project / ".agents/skills"
+            linked = root / "app-ui-interactions-not-slides/design-atlas"
+            self.assertEqual(self.install(project), 0)
+            self.assertTrue((linked / "SKILL.md").is_file())
+            self.assertEqual(self.install(project), 0)
+            self.assertFalse((root / "design-atlas").exists())
+            self.assertEqual(install_projects.skill_install_dirs(project, "design-atlas"), (".agents",))
+            self.assertEqual({p.name for p in project.iterdir()}, {".agents"})
+            self.assertIn("name: design-atlas\n", (linked / "SKILL.md").read_text(encoding="utf-8"))
+
+    def test_existing_flat_atlas_link_is_reused_and_claude_stays_flat(self) -> None:
+        with TemporaryDirectory() as raw:
+            project = Path(raw)
+            root = project / ".agents/skills"
+            (project / ".claude").mkdir()
+            source = next(s.source_dir for s in install_projects.discover_skills() if s.name == "design-atlas")
+            install_projects.create_dir_link(source, root / "design-atlas")
+            self.assertEqual(self.install(project), 0)
+            self.assertEqual(list(root.iterdir()), [root / "design-atlas"])
+            for dest in (root, project / ".claude/skills"):
+                self.assertEqual((dest / "design-atlas").resolve(), source.resolve())
+            self.assertEqual(install_projects.skill_install_dirs(project, "design-atlas"), (".agents", ".claude"))
+
+    def test_codex_preferred_root_exposes_the_same_scope_as_agents(self) -> None:
+        with TemporaryDirectory() as raw:
+            project = Path(raw)
+            (project / ".codex").mkdir()
+            (project / ".claude").mkdir()
+            self.assertEqual(self.install(project), 0)
+            relative = Path("skills/app-ui-interactions-not-slides/design-atlas")
+            for agent in (".agents", ".codex"):
+                self.assertTrue((project / agent / relative / "SKILL.md").is_file())
+                self.assertFalse((project / agent / "skills/design-atlas").exists())
+            self.assertTrue((project / ".claude/skills/design-atlas/SKILL.md").is_file())
+            self.assertEqual(
+                set(install_projects.skill_install_dirs(project, "design-atlas")),
+                {".agents", ".codex", ".claude"},
+            )
+
+    def test_atlas_never_installs_through_a_redirected_scope(self) -> None:
+        with TemporaryDirectory() as raw, TemporaryDirectory() as other:
+            project = Path(raw)
+            scope = project / ".agents/skills/app-ui-interactions-not-slides"
+            install_projects.create_dir_link(Path(other), scope)
+            # Older Python versions on Windows lack the isjunction helper.
+            with patch.object(install_projects, "is_junction", return_value=False):
+                self.assertEqual(self.install(project), 1)
+            self.assertEqual(list(Path(other).iterdir()), [])
+            self.assertTrue(install_projects.is_dir_link(scope))
+
+    def test_atlas_preserves_conflicts_and_never_nests_under_another_skill(self) -> None:
+        for conflict in ("design-atlas/keeper", "app-ui-interactions-not-slides/SKILL.md"):
+            with self.subTest(conflict=conflict), TemporaryDirectory() as raw:
+                project = Path(raw)
+                root = project / ".agents/skills"
+                keeper = root / conflict
+                keeper.parent.mkdir(parents=True)
+                keeper.write_text("keep", encoding="utf-8")
+                self.assertEqual(self.install(project), 1)
+                self.assertEqual(keeper.read_text(encoding="utf-8"), "keep")
+                self.assertFalse((root / "app-ui-interactions-not-slides/design-atlas").exists())
+
+    def test_atlas_reports_duplicate_locations_without_replacing_either(self) -> None:
+        with TemporaryDirectory() as raw:
+            project = Path(raw)
+            root = project / ".agents/skills"
+            self.assertEqual(self.install(project), 0)
+            scoped = root / "app-ui-interactions-not-slides/design-atlas"
+            flat = root / "design-atlas"
+            install_projects.create_dir_link(scoped.resolve(), flat)
+            self.assertEqual(self.install(project), 1)
+            self.assertTrue(install_projects.is_dir_link(flat))
+            self.assertTrue(install_projects.is_dir_link(scoped))
+            self.assertEqual(flat.resolve(), scoped.resolve())
+
+
 class PickerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:

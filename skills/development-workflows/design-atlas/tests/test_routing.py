@@ -79,6 +79,54 @@ class RoutingBase(unittest.TestCase):
 
 
 class FixtureRoutingTests(RoutingBase):
+    def test_glass_requires_an_affirmative_surface_request(self) -> None:
+        for prompt in (
+            "GPUI 工作台 不想用玻璃", "GPUI 不要加毛玻璃", "GPUI 不要 Mica 或 Acrylic",
+            "GPUI do not add frosted glass", "Do not add glass to this Windows desktop",
+            "Windows without Mica or Acrylic", "GPUI 玻璃制品销售表",
+            "Desktop inventory of glass bottles", "GPUI stained glass workshop",
+            "GPUI 不想要毛玻璃", "GPUI 不启用毛玻璃", "Tauri 不需要任何原生毛玻璃",
+            "Windows without Mica, Acrylic or glass", "Desktop without Mica Alt or Acrylic",
+            "GPUI no Mica Alt or Acrylic", "No Mica Alt, Acrylic, or frosted glass on Windows",
+            "桌面工作台不要使用 Mica Alt、Acrylic 和毛玻璃", "Windows 不要磨砂玻璃或亚克力",
+            "Desktop inventory of glass cups", "GPUI catalog of glass vases",
+            "GPUI inventory of glass jars", "Desktop sales of glass beads",
+            "GPUI 玻璃订单管理", "Windows 毛玻璃杯库存", "桌面玻璃商品卡片",
+            "GPUI 不使用毛玻璃订单卡片",
+        ):
+            with self.subTest(prompt=prompt):
+                result = self.route(prompt)
+                self.assertFalse(any("glass" in p["cluster"] for p in result["picks"]))
+
+    def test_glass_modifiers_apply_to_the_material(self) -> None:
+        for prompt in (
+            "GPUI 显式 Mica，轻盈的字体", "GPUI 轻盈的布局，用 Mica",
+            "GPUI 不想用合成玻璃，改用 Mica", "GPUI 玻璃制品销售表，窗口使用毛玻璃",
+            "Desktop glass bottles inventory with a Mica window",
+            "Windows without Mica Alt, use Acrylic", "GPUI 不想要合成玻璃，但保留原生毛玻璃",
+            "Desktop inventory of glass cups with a frosted glass sidebar",
+            "GPUI glass navigation", "Desktop frosted glass over the sales table",
+            "GPUI 使用毛玻璃订单卡片", "Tauri 使用磨砂玻璃库存面板",
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(self.route(prompt)["picks"][0]["id"], "style:native-glass")
+        for prompt in (
+            "GPUI 轻盈的毛玻璃", "Desktop airy frosted glass", "GPUI 不要 Mica，用轻盈玻璃",
+            "Windows 使用轻盈毛玻璃商品卡片", "GPUI 使用合成玻璃订单面板",
+            "GPUI 使用轻盈的玻璃订单卡片", "GPUI 使用合成的 玻璃订单卡片",
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(self.route(prompt)["picks"][0]["id"], "style:airy-glass")
+
+    def test_material_words_in_project_prose_never_supply_intent(self) -> None:
+        def picks(description):
+            signals = {"root": "workbench", "project": {"description": description}}
+            return self.route("GPUI 工作台", signals=signals)["picks"]
+
+        for blurb in ("Win11 Mica Alt Acrylic", "轻盈毛玻璃", "native glass with HyperGlass"):
+            with self.subTest(blurb=blurb):
+                self.assertEqual(picks(blurb), picks(""))
+
     def test_fixture_count_and_language_split(self) -> None:
         self.assertGreaterEqual(len(FIXTURES), 24)
         chinese = sum(bool(dc.HAN.search(prompt)) for prompt, _ in FIXTURES)

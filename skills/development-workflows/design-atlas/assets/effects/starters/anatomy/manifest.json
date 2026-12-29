@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "anatomy",
+  "entry": "section.svg",
+  "preview": "index.html",
+  "fallback": "parts.txt",
+  "files": ["section.svg", "index.html", "parts.txt"],
+  "parameters": {"drawing": "F-08", "source": "parts.txt", "viewBox": [0, 0, 480, 648], "ink": "#ef932b"},
+  "source": "Original Design Atlas ink path study with illustrative dimensions. Method only: https://github.com/wheresryan22/anatomy/blob/1482e8469b0a9e0d8cc18ea2740a01423d29ae80/SKILL.md",
+  "license": "Original files: MIT (my-ai-cli-toolkit/LICENSE). Method reference: MIT. No external assets or fonts included.",
+  "runtime": "Open index.html in an SVG browser with a local Chinese font. No script or server required. Read parts.txt without graphics.",
+  "libraries": [],
+  "export": "Edit named groups and live text in section.svg. Keep the source table with the drawing. Save a standalone SVG and reopen it at 480 × 648, narrow and enlarged."
+}

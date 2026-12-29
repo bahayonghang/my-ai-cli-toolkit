@@ -56,6 +56,11 @@ python scripts/install_projects.py --project <other-repo> --skill git-commit
 
 Use `python`, not `python3`. `just install-projects` with no flags opens an `npx skills`-style checkbox list for skills, then another list for agents (defaults to agents detected in the current project). The picker shows the absolute project path.
 
+For [Design Atlas](skills/development-workflows/design-atlas/README.md), run `python scripts/install_projects.py --project <other-repo> --skill design-atlas` and start a fresh session. New links in `.agents/skills/` and detected `.codex/skills/` use `app-ui-interactions-not-slides/design-atlas/`. Codex can then show the scope when it hides descriptions. The installer leaves project instructions and global settings alone and reuses existing flat links.
+
+Use `systems compare Garden Carbon` to compare two of the [30 offline design system references](skills/development-workflows/design-atlas/references/systems.md). This keeps the 206 visible catalog entries and your project unchanged. The [installation checks](skills/development-workflows/design-atlas/reports/217.md) include four interactive examples covering glyph size, Chinese line breaks, dense layouts and font loading.
+
+Search [16 visual techniques](skills/development-workflows/design-atlas/references/effects.md) offline with `effects search "scroll 3D"`. For a separate work, `effects scaffold build-threejs-scroll-worlds --out night` writes only to a new directory. See the [delivery checks](skills/development-workflows/design-atlas/reports/246.md) for local Three.js requirements, static fallbacks and authorized integration.
 
 ### Clone for local validation
 

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Workbench · Soundings</title>
+<link rel="stylesheet" href="studio.css">
+<script defer src="studio.js"></script>
+<script defer src="workbench.js"></script>
+<body>
+<header></header>
+<div class="workspace">
+  <aside id="library" aria-label="Library">
+    <div class="rail">
+      <h2>Field archive</h2>
+      <nav id="filters" aria-label="Collections"></nav>
+      <section class="scope"><h3>Stations</h3><div id="stations"></div></section>
+      <small>Local simulation<br>Changes last until reload.</small>
+    </div>
+    <section class="queue">
+      <h2>Recordings <small id="total"></small></h2>
+      <div id="tracks"><p id="noMatches" hidden>No matches. Try All recordings.</p></div>
+    </section>
+  </aside>
+  <main>
+    <div class="toolbar">
+      <button id="toggle" aria-controls="library"><i data-icon="pane"></i>Library</button>
+      <div class="actions" role="group" aria-label="Recording order">
+        <button id="earlier" class="icon" aria-label="Move up" title="Move up"><i data-icon="up"></i></button>
+        <button id="position" aria-label="Move recording" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+          title="Move recording · Alt + ↑ / ↓" aria-haspopup="menu" popovertarget="positions"></button>
+        <div id="positions" role="menu" aria-label="Move to position" popover></div>
+        <button id="later" class="icon" aria-label="Move down" title="Move down"><i data-icon="down"></i></button>
+      </div>
+    </div>
+    <article id="clip">
+      <div class="line">
+        <small id="stamp"></small>
+        <button id="star" class="icon" aria-label="Star recording"><i data-icon="star"></i></button>
+      </div>
+      <h1 tabindex="-1"></h1>
+      <div id="filename"></div>
+      <figure class="feature" id="chart" aria-label="Waveform overview">
+        <div class="line">
+          <strong id="format">Waveform · 48 kHz</strong>
+          <button class="icon" id="reload" aria-label="Reload waveform" title="Reload waveform"><i data-icon="reset"></i></button>
+        </div>
+        <div id="display">
+          <div id="loading" hidden>Loading waveform…</div>
+          <svg id="wave" role="img" aria-label="Stereo waveform with a marked interval"
+               viewBox="0 0 800 160" preserveAspectRatio="none"></svg>
+          <div class="line"><time>00:00</time><time>00:30</time><time>01:00</time><time>01:30</time></div>
+        </div>
+      </figure>
+      <div id="details">
+        <div>
+          <label for="decision">Review decision</label>
+          <select id="decision"><option>Pending</option><option>Keep</option><option>Resample</option></select>
+        </div>
+        <div>
+          <h3>Field markers</h3>
+          <div class="stepper">
+            <button class="icon" id="minus" aria-label="Remove marker"><i data-icon="minus"></i></button>
+            <span id="markers" role="status"></span>
+            <button class="icon" id="plus" aria-label="Add marker"><i data-icon="plus"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="line" id="commit">
+        <div role="status" id="feedback"></div>
+        <button class="primary" id="save">Save changes</button>
+      </div>
+    </article>
+  </main>
+</div>
+</body>
+</html>

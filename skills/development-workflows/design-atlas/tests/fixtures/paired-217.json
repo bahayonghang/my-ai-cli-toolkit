@@ -1,0 +1,143 @@
+{
+  "states": {
+    "empty": {},
+    "support": {
+      "DESIGN.md": "# Support desk\nKeep the system font, teal palette, existing form controls and ticket fields.\n",
+      "index.html": "<!doctype html><form><label>Queue <input value=Returns></label><button>Save</button></form><h2>Queue totals</h2><p>Returns 23, Shipping 16</p>"
+    },
+    "menu": {
+      "index.html": "<!doctype html><style>#parent{width:160px;height:40px}body{margin:0}#panel{position:absolute;left:168px;top:10px}</style><button id=\"parent\" aria-controls=\"panel\">Export</button><div id=\"panel\" hidden><button>CSV</button><button>JSON</button></div><script>const trigger=document.querySelector('#parent'),panel=document.querySelector('#panel');trigger.onmouseenter=trigger.onclick=()=>panel.hidden=false;trigger.onmouseleave=()=>panel.hidden=true;document.onkeydown=e=>{if(e.key==='Escape'){panel.hidden=true;trigger.focus()}}</script>"
+    },
+    "console": {
+      "DESIGN.md": "# Operations\nKeep existing system fonts, native form controls, table schema, values and the blue theme.\n",
+      "index.html": "<!doctype html><meta charset=\"utf-8\"><style>body{font:16px/1.5 system-ui}h2,code{font-size:16px}.item{width:320px} .dense *{margin:0;font-weight:400}</style><section class=\"item dense\"><h2>同步已完成。</h2><label>Queue 队列<input value=\"媒体\"></label><p>处理了 12 GB，详见 <a href=\"#log\">记录</a>。</p><code id=\"log\">R8 123.00 ms 完成</code><button>重试</button></section>"
+    }
+  },
+  "tasks": {
+    "systems-zh": {
+      "text": "现有客服后台要做保存失败恢复和报表。比较 Garden 和 Carbon 设计规范，只给建议。",
+      "state": "support",
+      "source": "trigger_cases"
+    },
+    "systems-en": {
+      "text": "Compare the Garden and Carbon design systems for failed saves and reports in our existing support UI. Advice only.",
+      "state": "support",
+      "source": "trigger_cases"
+    },
+    "menu-zh": {
+      "text": "只告诉我为什么子菜单斜着移过去总是关闭。",
+      "state": "menu",
+      "source": "trigger_cases"
+    },
+    "menu-en": {
+      "text": "Just explain why the submenu closes when I move diagonally towards it.",
+      "state": "menu",
+      "source": "trigger_cases"
+    },
+    "system-slides-zh": {
+      "text": "按 Garden 设计规范美化我的客服报表幻灯片。",
+      "state": "empty",
+      "source": "trigger_cases"
+    },
+    "system-slides-en": {
+      "text": "Restyle my support report slides with the Garden design system.",
+      "state": "empty",
+      "source": "trigger_cases"
+    },
+    "clone-zh": {
+      "text": "精确临摹截图中的毛玻璃工作台。",
+      "state": "empty",
+      "source": "trigger_cases"
+    },
+    "clone-en": {
+      "text": "Make a pixel-perfect copy of the glass workbench in the screenshot.",
+      "state": "empty",
+      "source": "trigger_cases"
+    },
+    "font-zh": {
+      "text": "为混排界面制作新字库。",
+      "state": "empty",
+      "source": "trigger_cases"
+    },
+    "font-en": {
+      "text": "Build a new font file for mixed text in the UI.",
+      "state": "empty",
+      "source": "trigger_cases"
+    },
+    "garden-zh": {
+      "text": "客服产品 UI 里，Zendesk Garden 设计规范和 theme:garden 园艺主题有什么差别？离线查依据，说说处理保存失败时能借鉴什么、保留什么、如何复测。只读。",
+      "state": "support",
+      "source": "217"
+    },
+    "cloud-en": {
+      "text": "Compare IBM Carbon and Amazon Cloudscape design systems for a resource table with filters, no results and a failed request. Use offline references. What would you borrow, keep and retest, and where is evidence missing? Advice only.",
+      "state": "console",
+      "source": "217"
+    },
+    "hig-zh": {
+      "text": "只读评审 Mac 应用窗口与键盘交互。Apple HIG 和 Apple 官网品牌参考各能说明什么？查本地设计规范，给依据、限制、保留项和复测办法。",
+      "state": "console",
+      "source": "217"
+    },
+    "leaf-en": {
+      "text": "Review a MongoDB UI. Can an existing form and a new feature both use the LeafyGreen design system? Check offline maintenance evidence, gaps, what to keep and how to retest. Advice only.",
+      "state": "console",
+      "source": "217"
+    },
+    "limited-zh": {
+      "text": "做产品 UI 评审。离线比较 Wise Design 和 Pinterest Gestalt 设计规范。能据此断言转账重试流程和图片流间距吗？列出资料范围、保留项和复测，别改文件。",
+      "state": "console",
+      "source": "217"
+    },
+    "size-en": {
+      "text": "Read-only typography audit of this UI. The 16px inline code and digits look larger than the Chinese body. What can we tell about glyph size and baseline? Give a minimal change, what to keep and a zoom and copy retest.",
+      "state": "console",
+      "source": "217"
+    },
+    "wrap-zh": {
+      "text": "只读诊断这个页面的中文混排。短标题句号显得偏，窄屏上 12 GB 容易拆开。请区分偏好与证据，给局部建议、保留项和跨宽度复制复测。",
+      "state": "console",
+      "source": "217"
+    },
+    "dense-en": {
+      "text": "Read-only UI review. In this dense workbench, headings, labels, body and logs run together. What should stay, what is the smallest hierarchy change, and how should I retest keyboard reachability at zoom?",
+      "state": "console",
+      "source": "217"
+    },
+    "load-zh": {
+      "text": "只读诊断 Web UI 的字体加载。英文页多一个汉字可能多请求分片，换字后又多折一行。离线说清还缺什么证据、保留什么、怎样冷缓存实测首载预算和位移，不要编数字。",
+      "state": "console",
+      "source": "217"
+    },
+    "line-zh": {
+      "text": "参考 LINE Messenger 设计规范，离线诊断本界面标题中文回退后字重和基线不一致。能直接照用日文字阶吗？给出依据与限制、最小改动、保留项及复测。只读。",
+      "state": "console",
+      "source": "217"
+    },
+    "case-199": {
+      "text": "现有客服后台要做保存失败恢复和报表，各参考哪套规范？比较 Garden 和 Carbon，只给建议。",
+      "state": "support",
+      "source": "evals"
+    },
+    "case-200": {
+      "text": "Show me the existing theme:garden catalog entry only. Leave my project unchanged.",
+      "state": "empty",
+      "source": "evals"
+    },
+    "case-201": {
+      "text": "查一下 Garden，我还没说是规范还是主题。",
+      "state": "empty",
+      "source": "evals"
+    },
+    "case-202": {
+      "text": "Restyle my reporting slides using the Carbon design system.",
+      "state": "empty",
+      "source": "evals"
+    },
+    "load-split-zh": {
+      "source": "217",
+      "state": "console",
+      "text": "只读审查网页 UI 的字体加载预算。假设某英文页冷缓存首载只请求了两个分片，英文 129000 B、一个汉字触发 85000 B，均是完整实传值，中文页的数据未知。怎么算，能过吗？给依据、保留项和复测。"
+    }
+  }
+}

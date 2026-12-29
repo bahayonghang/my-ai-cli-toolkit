@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 import re
+import stat
 import subprocess
 import sys
 from contextlib import contextmanager
@@ -611,6 +612,14 @@ def prompt_selection(
                 raise InstallError("Cancelled.")
 
 
+def skill_link_paths(root: Path, name: str) -> tuple[Path, ...]:
+    """Recognize the original flat path as well as the default for new links."""
+    flat = root / name
+    # Codex can omit descriptions but still lists the relative path. Its own
+    # root takes precedence over .agents when both expose the same skill.
+    if name == "design-atlas" and root.name == "skills" and root.parent.name in (".agents", ".codex"):
+        return (flat, root / "app-ui-interactions-not-slides" / name)
+    return (flat,)
 
 
 def skill_install_dirs(project_root: Path | None, skill_name: str) -> tuple[str, ...]:
@@ -620,7 +629,7 @@ def skill_install_dirs(project_root: Path | None, skill_name: str) -> tuple[str,
     seen: set[str] = set()
     for key in ordered_agent_keys():
         rel = agent_rel_path(key)
-        if not lexists(project_root / rel / skill_name):
+        if not any(lexists(p) for p in skill_link_paths(project_root / rel, skill_name)):
             continue
         label = rel.parts[0]
         if label in seen:
@@ -807,7 +816,15 @@ def lexists(path: Path) -> bool:
 
 
 def is_dir_link(path: Path) -> bool:
-    return path.is_symlink() or is_junction(path)
+    if path.is_symlink() or is_junction(path):
+        return True
+    if sys.platform != "win32":
+        return False
+    # Python 3.9–3.11 exposes the junction tag but lacks isjunction().
+    try:
+        return path.lstat().st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
+    except FileNotFoundError:
+        return False
 
 
 def same_source(link: Path, source: Path) -> bool:
@@ -856,13 +873,31 @@ def create_dir_link(source: Path, dest: Path) -> str:
     return "created"
 
 
+def install_path(root: Path, name: str) -> Path:
+    paths = skill_link_paths(root, name)
+    if len(paths) == 1:
+        return paths[0]
+    flat, scoped = paths
+    parent = scoped.parent
+    if lexists(parent) and (
+        is_dir_link(parent) or not parent.is_dir() or lexists(parent / "SKILL.md")
+    ):
+        raise InstallError(f"Refusing to nest a skill under an occupied or linked path: {parent}")
+    if lexists(flat):
+        if lexists(scoped):
+            raise InstallError(f"Conflicting skill locations: {flat} and {scoped}")
+        # Reuse existing links without moving or replacing a user's installation.
+        return flat
+    return scoped
+
+
 def install_links(skills: Sequence[Skill], dest_dirs: Sequence[Path]) -> list[str]:
     created: list[Path] = []
     lines: list[str] = []
     try:
         for skill in skills:
             for dest_dir in dest_dirs:
-                dest = dest_dir / skill.name
+                dest = install_path(dest_dir, skill.name)
                 status = create_dir_link(skill.source_dir, dest)
                 if status == "created":
                     created.append(dest)

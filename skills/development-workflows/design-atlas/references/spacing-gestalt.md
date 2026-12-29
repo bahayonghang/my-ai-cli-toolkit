@@ -82,7 +82,7 @@ Treat whitespace as logical structure rather than leftover emptiness. Enforce fo
 2. **Nested containment invariant**: `inner-gap <= container-padding < outer-gap`. Inside any card, dialog, toolbar, or panel, the gap between internal elements (`inner-gap`) must not exceed the container's own internal padding (`container-padding`), and the container's padding must stay strictly smaller than the gap separating that container from external siblings (`outer-gap`).
 3. **Common region restraint (fewer boxes, more whitespace)**: Prefer proximity, alignment, and typographic contrast to group related content before adding borders, tinted cards, or wrapper boxes. Re-wrapping flat spacing inside extra borders adds visual noise and risks violating Gate `4` (no cards nested inside cards) in [anti-slop.md](anti-slop.md).
 4. **Concentric radii, similarity, and alignment continuity**:
-   - Concentric nested corner radii remain owned exclusively by `DA4` in [anti-slop.md](anti-slop.md): use `inner-radius = outer-radius - gap` whenever `DESIGN.md` does not name an explicit inner radius.
+   - Concentric nested corner radii remain owned exclusively by `DA4` in [anti-slop.md](anti-slop.md). Preserve named inner tokens, circles and intentional pills. For ordinary unnamed corners apply `inner-radius = outer-radius - gap` per axis and clamp at zero.
    - Peer items meant for scanning or comparison keep consistent alignment edges and internal rhythm while binding each record's metadata and actions tightly to its title — aligning with Gate `3` (record attachment) and Gate `9` (varied section separators instead of one uniform gap everywhere) in [anti-slop.md](anti-slop.md).
 
 ## 4. Default 4px Fallback for Hallmark `theme:*` Materials
@@ -130,10 +130,33 @@ Whenever a page or component looks subtly off, crowded, or unstructured, run thi
 
 1. **Snap to 4px tokens**: Audit paddings, margins, and gaps; replace arbitrary off-grid `px` values (`> 2px`, outside declared legacy brand scales) with the **4px Spacing Scale** semantic tokens.
 2. **Audit proximity ratios**: Check every title, metadata row, label/input pair, and action group for `intra-group < sibling-group < section` at desktop (`1440px`) and mobile (`390px` / `320px`) widths.
-3. **Verify nested containment**: Measure every card, panel, dialog, and toolbar against `inner-gap <= container-padding < outer-gap`, and verify nested corners follow `DA4` (`inner-radius = outer-radius - gap`).
+3. **Verify nested containment**: Measure every card, panel, dialog, and toolbar against `inner-gap <= container-padding < outer-gap`, and verify nested corners follow `DA4` as described below.
 4. **Strip redundant wrapper boxes**: Remove borders, dividers, or wrapper cards that were added to compensate for flat spacing; let whitespace and alignment carry the common region first.
 
 Only after all four steps hold should you reach for colour, surface depth, or [craft-polish.md](craft-polish.md) micro-interaction adjustments.
+
+### Compare like roles
+
+Start with a pair the visitor actually sees together. Match role, size, state and content before comparing edges or gaps. A lookup column and a busy queue can both work with different rhythms. In diagnosis give the smallest useful recommendation and stop. In Build or an authorized Restyle, apply only supported changes and repeat the [rendered checks](implementation.md#rendered-evidence).
+
+These are comparison prompts in source order, independent of gate numbers and the earlier counterexamples. J needs judgement. A contract check sees declared values. M sees source. Record missing evidence separately. Keep all Floor protections and current waiver rules. There is no visual score.
+
+| Item | Evidence | Keep | When to change and smallest repair |
+| --- | --- | --- | --- |
+| 1 | Surface Tier, J near DA4 | A compact button and a large panel may share a token if their roles are clear. | A panel radius rounds a short action into a tag. Restore its control token before inventing a size ramp. |
+| 2 | J DA4 | Use a declared inner token first. Preserve circles. | A doubled contour pinches. With no inner token, derive the inner curve from the actual gap as below. |
+| 3 | J, 66 covers only some labels | A pill can identify the selected segment in a set. | A status, option and commit button all look clickable. Flatten just the passive status or restore the button shape. |
+| 4 | Contract drift, J DA15 for applicable desktop cases | A selected item differs from idle siblings by design. | Two idle actions of the same role and size look unrelated. Remove the stray variant override. |
+| 5 | Contract `spacing-off-grid`, J DA9 | Use existing 20, 40 and 64px steps, declared brand scales and optical exceptions alongside common 4, 8, 12, 16, 24, 32 and 48px gaps. | A one-off gap breaks the row rhythm. Reuse the local semantic step. The common steps form no whitelist. |
+| 6 | Contract `spacing-hierarchy-inversion`, J DA9, 3 | The reason sits closest to its own record. | A caption reads as the next title. Shorten the offending inner gap or widen the sibling gap, then reread both records. |
+| 7 | J DA9, DA15 where applicable | One inset contains the longest wrapped label, error and focus outline. | Text touches a rim or a ring clips. Remove the negative offset or clipping constraint before adding padding to another wrapper. |
+| 8 | J 44b, 3, DA9 | Keep a poster's intentional breathing room and a readable index with no sales button. | Empty space hides lookup or review. Trim that space and compare the first task control's full bounds and IDs of complete records above the fold. |
+| 9 | J DA4, DA12, review Q9 | An asymmetric glyph can sit a pixel above its mathematical centre. | Check title, body, baseline, icon and action rails together. Realign a shifted column without undoing the optical adjustment. |
+| 10 | M 30b, J DA8, DA4, DA9 | Keep a specified or established icon family. For a fresh choice compare Kubai Icons first at real sizes. | Even within one library, a heavy stroke and tight gap can suggest priority. Normalize the affected stroke or spacing. Compare visible weight, meaning, label gap and hit area together. |
+| 11 | J DA12 | Preserve native menus and flat navigation. | A child reads as a peer. Reinstate the missing indent, guide or disclosure cue and test keyboard expansion, collapse and focus. |
+| 12 | J 3 | Align comparable fields, edges and bottom actions across like records. | A rack inventory and an instruction share equal cards without a comparison axis. Give the instruction reading priority and unbox the incidental detail. |
+
+For nested corners measure between the two outer edges, including border and padding once. For each corner compute `rx = max(0, outerRx - horizontalGap)` and `ry = max(0, outerRy - verticalGap)`. With a 12px frame and 4px gap, both axes give 8px. If the right gap is 8px and the top gap 4px, the top-right radii are 4px horizontally and 8px vertically. A gap of 14px yields zero on that axis. Recheck the painted edge and any explicit inner token. A screenshot alone cannot establish which token was intended.
 
 ## 6. Ownership Boundaries & Sources
 
@@ -144,7 +167,7 @@ Only after all four steps hold should you reach for colour, surface depth, or [c
 - [craft-polish.md](craft-polish.md): sole owner of selective feedback, overlay, mixed-script reading, streaming, and surface micro-polish — entered only after **Spacing-First Triage** confirms spacing structure is sound.
 - [information-hierarchy.md](information-hierarchy.md): owns **Surface Tier** (`canvas` → `card` → `inset`, where `inset` tonal separation is used only when whitespace alone cannot carry grouping), **Focal Budget**, **Metric Context**, and **Explanation Chain**, while this file remains the sole owner of the **4px Spacing Scale**, **Gestalt Spacing Hierarchy**, and **Spacing-First Triage**.
 - [sidebar-architecture.md](sidebar-architecture.md): owns four-zone **Workbench Sidebar Anatomy**, sparse-sidebar spacing step-ups, **Badge-Count Decoupling**, and translucent sidebar layering, building on this file's **4px Spacing Scale** and **Gestalt Spacing Hierarchy**.
-- [design-md-format.md](design-md-format.md) and [design-modules.md](design-modules.md): own `DESIGN.md` format rules, `theme:*` material invariance, and the 1+5 Companion Module system.
+- [design-md-format.md](design-md-format.md) and [design-modules.md](design-modules.md) own `DESIGN.md` format rules, `theme:*` material invariance, and the 1+8 Companion Module system.
 
 ### Sources & evidence limits
 

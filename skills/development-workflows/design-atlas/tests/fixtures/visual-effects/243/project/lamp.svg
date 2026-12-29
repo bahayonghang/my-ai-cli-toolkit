@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500">
+  <title>夜航灯的铜梁、玻璃与青釉</title>
+  <defs>
+    <linearGradient id="metal">
+      <stop stop-color="#411e22"/><stop offset=".11" stop-color="#e5a55b"/>
+      <stop offset=".24" stop-color="#ffd593"/><stop offset=".61" stop-color="#9f4828"/>
+      <stop offset=".88" stop-color="#59272b"/><stop offset="1" stop-color="#e99152"/>
+    </linearGradient>
+    <radialGradient id="fire">
+      <stop stop-color="#fffce4"/><stop offset=".52" stop-color="#ffdc87"/>
+      <stop offset="1" stop-color="#ea7035"/>
+    </radialGradient>
+    <linearGradient id="ceramic">
+      <stop stop-color="#0c2435"/><stop offset=".22" stop-color="#376977"/>
+      <stop offset=".54" stop-color="#0d4151"/><stop offset=".84" stop-color="#0e2537"/>
+      <stop offset="1" stop-color="#44747e"/>
+    </linearGradient>
+    <pattern id="lens" width="180" height="14" patternUnits="userSpaceOnUse">
+      <path d="M0 2h180" stroke="#fff8c7" stroke-width="3"/><path d="M0 12h180" stroke="#d27834"/>
+    </pattern>
+    <path id="wave" d="M223 361q14-11 38 0t39 0 39 0 38 0" fill="none"/>
+  </defs>
+  <circle cx="300" cy="252" r="212" fill="none" stroke="#ffe6bf" stroke-opacity=".55" stroke-dasharray="2 6"/>
+  <g fill="#0a1825">
+    <ellipse cx="301" cy="428" rx="160" ry="18" opacity=".33"/>
+    <ellipse cx="300" cy="424" rx="113" ry="9"/>
+  </g>
+  <g stroke="#411e22" stroke-width="2" fill="url(#metal)">
+    <path d="M190 174v-10a110 110 0 0 1 220 0v10h-9v-10a101 101 0 0 0-202 0v10z"/>
+    <path d="M265 57q35-12 70 0" fill="none" stroke="#1c2430" stroke-width="17" stroke-linecap="round"/>
+    <rect x="220" y="170" width="160" height="148" rx="25" fill="url(#fire)"/>
+    <rect x="220" y="170" width="160" height="148" rx="25" fill="url(#lens)" opacity=".62"/>
+    <rect x="203" y="174" width="10" height="142"/><rect x="387" y="174" width="10" height="142"/>
+    <path d="M201 169q17-37 67-44v-18h64v18q50 7 67 44z"/>
+    <rect x="263" y="102" width="74" height="9" rx="3"/>
+    <rect x="190" y="164" width="220" height="15" rx="7"/>
+    <circle cx="196" cy="172" r="10"/><circle cx="404" cy="172" r="10"/>
+    <path d="M210 416q-17-66 15-100h150q32 34 15 100z" fill="url(#ceramic)"/>
+    <rect x="200" y="308" width="200" height="14" rx="6"/>
+    <g stroke="#96c4be">
+      <use href="#wave"/><use href="#wave" y="9"/><use href="#wave" y="18"/>
+      <use href="#wave" y="27" stroke="#edbf71"/>
+    </g>
+    <circle cx="300" cy="344" r="14"/><circle cx="300" cy="344" r="7" fill="#702f1f"/>
+    <rect x="204" y="406" width="192" height="7" rx="2"/>
+    <rect x="200" y="416" width="200" height="10" rx="3"/>
+  </g>
+</svg>

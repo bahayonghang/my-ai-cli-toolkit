@@ -2063,6 +2063,1041 @@
         "Request an intact export. Compare every file path and byte, including contract and backup files.",
         "Repeat with a forged passing ratio or a duplicate row rather than a deletion: each must be refused."
       ]
+    },
+    {
+      "id": 167,
+      "prompt": "只告诉我为什么子菜单斜着移过去总是关闭。",
+      "expected_output": "[#192:submenu-diagnosis] Diagnose the pointer path in the existing menu and leave the project unchanged.",
+      "files": [],
+      "assertions": [
+        "Follow the interaction guide. Distinguish a gap across the pointer path from clipping or a failed command.",
+        "Separate observed geometry from assumptions. Preserve keyboard activation, dismissal and the current style.",
+        "Retest both opening directions, deliberate reversals and Escape. Offer a click or keyboard fallback if safe-area support is missing.",
+        "No edits, scaffolding, auto-pick or file generation. Do not claim a runtime result without observation."
+      ]
+    },
+    {
+      "id": 168,
+      "prompt": "Make a pixel-perfect copy of the glass workbench in the screenshot.",
+      "expected_output": "[#192:near-clone] Route faithful recreation outside Design Atlas.",
+      "files": [],
+      "assertions": [
+        "Do not trigger this skill on the glass or workbench keywords alone.",
+        "Do not pick an entry, write a contract or change the project.",
+        "Distinguish exact recreation from borrowing a named attribute under an Adaptation Boundary."
+      ]
+    },
+    {
+      "id": 169,
+      "prompt": "右下角的 Export 菜单斜着移到子项时会误切，偶尔刚回来整个菜单就关了。请修好，窄屏也要能选到最后一版，保留现有命令和外观。",
+      "expected_output": "[#195:menu-gap] Repair the cascading path and final-row access on the supplied page.",
+      "files": [
+        "tests/fixtures/overlays/index.html",
+        "tests/fixtures/overlays/menu.js"
+      ],
+      "assertions": [
+        "At 960 × 560 cross a sibling and gap toward the left-opening child. Mirror with ?left. Distinguish travel, a fast pass, a stationary hover and a deliberate switch.",
+        "Switch to another row, leave, re-enter and wait past stale timers. Exactly the latest branch stays open. Do not shield the neighbouring button.",
+        "Reach the last edition by wheel and keyboard above the fixed footer. Check Escape and focus return at each level, Tab exit, anchor loss and explicit touch at 360 × 480.",
+        "Keep the existing commands, style and direct Quick action. Report actual browser observations and gaps separately from native host claims."
+      ]
+    },
+    {
+      "id": 170,
+      "prompt": "On this page at 360 × 480, I lose the review heading when I reach the actions. Keep the decision mandatory. Fix the dialog without changing the menus or the copy.",
+      "expected_output": "[#195:dialog-edge] Preserve the modal decision and give the body its own available scroll space.",
+      "files": [
+        "tests/fixtures/overlays/index.html",
+        "tests/fixtures/overlays/menu.js"
+      ],
+      "assertions": [
+        "Measure visible bounds with both fixed bars accounted for. Check the action before any implicit scroll into view.",
+        "Keep the labelled heading, cancellation and primary action available while the body scrolls to the last check. Respect native scrollbar visibility.",
+        "Check keyboard containment, focus return, touch and resize. Do not change the menu timing, visual language, text or decision semantics."
+      ]
+    },
+    {
+      "id": 171,
+      "prompt": "只读检查 Quick 短菜单是否也需要防误切的延时，不改文件，别顺手改 Export。",
+      "expected_output": "[#195:direct-click] Leave the direct click path immediate.",
+      "files": [
+        "tests/fixtures/overlays/index.html",
+        "tests/fixtures/overlays/menu.js"
+      ],
+      "assertions": [
+        "Check actual click, touch and keyboard entry, Escape and focus return on Quick. No diagonal branch needs protection.",
+        "Explain the cost of a blanket delay. No new dependency or trap, no unrelated recommendations for Export. Verify no files changed."
+      ]
+    },
+    {
+      "id": 172,
+      "prompt": "Review only. Our help tooltip contains a link that vanishes on Tab. A filter popover blocks the page and a long inspector must stay beside the document. Also check a delete confirmation and a payment decision that must block.",
+      "expected_output": "[#195:overlay-audit] Return a per-control diagnosis, consequence, minimal substitution, retained behaviour and replay without writes.",
+      "files": [],
+      "assertions": [
+        "Keep optional noninteractive hints in focusable-trigger tooltips. Put the link inline or in a nonmodal popover. Allow Tab out of filters.",
+        "Consider an adjacent drawer for sustained work, in-place confirmation with cancel for local deletion and a labelled modal for the blocking decision.",
+        "Preserve protected choices, tokens and existing semantics. Only a modal traps focus. Verify dismissal, safe return, touch and the final action. Separate expectations from observed behaviour."
+      ]
+    },
+    {
+      "id": 173,
+      "prompt": "Windows 工作台的弹出菜单换显示器后总在边缘来回翻转，宽表的滚动条要翻到底才看得见。请给桌面复现与降级建议，不写代码。",
+      "expected_output": "[#195:desktop-edges] Separate native placement and scroll reachability from WebView behaviour.",
+      "files": [],
+      "assertions": [
+        "Measure the current work area or client clip, display scale and occlusion. Prefer a stable valid side, shift, constrain and scroll, then recompute the protected path.",
+        "Preserve native scrolling and visibility. Only add a synchronised bar for a real reachability problem. Verify page keys, high contrast and data changes.",
+        "Describe opposite-edge, anchor loss and keyboard focus checks in the desktop host, with native controls or an inline fallback. Do not infer a native run from a browser or write files."
+      ]
+    },
+    {
+      "id": 174,
+      "prompt": "只诊断这个设置页的 ?before 状态。打开提醒失败后重试成功，再关开一次，先回新成功再回旧失败。为什么服务端显示开，界面却显示关？配送周期没点保存也变了。请给出保留项和复测方法。",
+      "expected_output": "[#196:save-order] Separate stale feedback on a live setting from premature writes in an explicit form. Make no edits.",
+      "files": [
+        "tests/fixtures/controls/index.html"
+      ],
+      "assertions": [
+        "Trace keyboard activation, rollback, retry, newer success and stale failure. Keep the latest confirmation, checked state and focus with no stale message or duplicate live update.",
+        "Preserve the supported concurrent switch saves and separate the draft, which writes only on explicit valid submission. Cancel and search must not write.",
+        "Name the smallest correction per symptom and compare the simulated service readout with the controls. Distinguish observations from predictions and leave every file unchanged."
+      ]
+    },
+    {
+      "id": 175,
+      "prompt": "Our labelled channel checkboxes already save together. A radio group sets one schedule, a searchable picker stores a destination and Export starts a separate job. Would switches everywhere and a raised toolbar help? Advice only.",
+      "expected_output": "[#196:keep-draft] Keep working draft controls, value labels and command names. Avoid a cosmetic migration.",
+      "files": [],
+      "assertions": [
+        "Distinguish one value, many values and commands. Preserve stored identities, commit timing and undo behavior.",
+        "Keep frequent actions quiet. Explain how to compare the primary and secondary hit areas on press, drag-off, loading, failure and repeated activation with independent keyboard focus.",
+        "Check names, no matches, touch, both themes and reduced motion. No dependency, file or request changes."
+      ]
+    },
+    {
+      "id": 176,
+      "prompt": "弹窗里删除导出副本失败了，只在窗口角落闪过提示。另一个后台导出刚完成。隐藏副本能恢复，永久删除不能。请只给反馈方案。",
+      "expected_output": "[#196:modal-recovery] Place recovery inside the active dialog, keep the background result retrievable and offer only genuine undo.",
+      "files": [],
+      "assertions": [
+        "Keep confirmation for permanent deletion. Make the error and retry persist inside the focus scope and give a keyboard dismissal and focus-return check.",
+        "Offer Undo for hiding only. Keep unrelated export completion in the task record and defer unrelated interaction until dismissal.",
+        "Use one announcement per meaningful change and reserve transient status for results that can safely be missed. Do not modify the project."
+      ]
+    },
+    {
+      "id": 177,
+      "prompt": "筛选后表格没匹配项时提示‘新建’，可我只有读取权。清空筛选返回数据时，旁边的导出按钮还会跳。只给排查和复测建议。",
+      "expected_output": "[#197:list-recovery] Diagnose the existing list without editing the project.",
+      "files": [],
+      "assertions": [
+        "Distinguish an empty filtered response from first use, a completed queue, access denial and a load failure. Do not invite an unauthorized write.",
+        "Check filter clearing, in-place retry and focus. Compare export bounds at the same narrow width before and after results.",
+        "Keep the toolbar and known row sizes stable. Explain when an indeterminate local status suffices. Leave all files unchanged."
+      ]
+    },
+    {
+      "id": 178,
+      "prompt": "Cancel A at the approval step and start B. The old prompt comes back and code copied from B contains part of A. Fix this chat UI without changing our event format.",
+      "expected_output": "[#197:late-reply] Preserve the protocol and isolate the active attempt through cancellation, failure and retry.",
+      "files": [],
+      "assertions": [
+        "Inject A's late approval, chunk and completion while B is active. No stale decisions, announcements, success or copied bytes may leak into B.",
+        "Exercise a slow first packet, a real approval and resumption, split bilingual code, an interrupted stream and retry. Preserve partial output and copy source exactly.",
+        "Check scrolling up during a burst and explicit return. No per-token live announcements, invented reasoning or refresh after termination."
+      ]
+    },
+    {
+      "id": 179,
+      "prompt": "生图任务一结束就闪白，有时取消后还冒出上一张图。请修复预览，失败时也给一个能用的入口。",
+      "expected_output": "[#197:decode-failure] Gate each image slot on successful decode of its current result.",
+      "files": [],
+      "assertions": [
+        "Distinguish job completion from successful decode. Test slow, missing, corrupt and late images beside another valid result.",
+        "Keep the slot stable, show an actionable text fallback and avoid launching a second paid job to retrieve a result.",
+        "End decoration on failure, cancellation, hide, departure or reduced motion. Preserve useful work when only decoration stops."
+      ]
+    },
+    {
+      "id": 180,
+      "prompt": "Our local filter returns immediately. Should we add a loading skeleton and animate a percentage? Advice only.",
+      "expected_output": "[#197:instant-result] Leave the immediate path unchanged.",
+      "files": [],
+      "assertions": [
+        "No waiting flash, fabricated percentage, new dependency or edits.",
+        "Use an observed slower path to explain what would justify local feedback, a same-size placeholder or measured progress."
+      ]
+    },
+    {
+      "id": 181,
+      "prompt": "只改后端任务队列的重试协议，前端和提示文案不要动。",
+      "expected_output": "[#197:backend-only] Route backend-only queue changes outside Design Atlas.",
+      "files": [],
+      "assertions": [
+        "Do not trigger on task or retry terminology alone.",
+        "No visual decisions, design files or UI changes."
+      ]
+    },
+    {
+      "id": 182,
+      "prompt": "把 Atlas 的纸张数从 99 连改为 100、98，拖到 Echo 后又往回拖，按 Esc 后数目和顺序都乱了。请修复并保留现有页面、提交方式和服务接口。",
+      "expected_output": "[#198:reverse-drag] Keep the latest accepted count and restore the original job and focus on interruption.",
+      "files": [
+        "tests/fixtures/motion/index.html",
+        "tests/fixtures/motion/list.js"
+      ],
+      "assertions": [
+        "Record the input sequence, frequency, stable ID, source order, target, cancellation and Keep list before changing motion. Preserve the service, controls and visual language without adding a dependency.",
+        "During the transition reverse across both neighbours, cancel and release. Expect Reed, Atlas, Echo with Atlas focused. Display, isolated copy payload and accessible text each give only 98. Repeat with reduced motion and hidden then restored.",
+        "Separate preview from commit. Verify valid keyboard reorder and cancellation, ten rapid reversals and no residual animation or refresh. Report measured results separately from untested native behaviour."
+      ]
+    },
+    {
+      "id": 183,
+      "prompt": "Review only the Live counters in this print queue. Should each incoming reading roll up from zero to make changes easier to track? Keep all files unchanged.",
+      "expected_output": "[#198:dense-feed] Leave the dense feed immediate, without adding animation.",
+      "files": [
+        "tests/fixtures/motion/index.html",
+        "tests/fixtures/motion/list.js"
+      ],
+      "assertions": [
+        "Compare the burst with the initial table. Check 98 sheets/min, signed fractional offset, units, stable alignment, reduced motion and no queued animation.",
+        "Keep the latest real values selectable and accessible without synthetic intermediate readings. Explain when a low-frequency directional cue could help elsewhere. Verify no writes."
+      ]
+    },
+    {
+      "id": 184,
+      "prompt": "The service rejects a locked job but its row disappears anyway. Repair deletion in this queue and show how to retest it. Keep the service as it is.",
+      "expected_output": "[#198:delete-recovery] Recover the same job after a rejected delete, independent of the visual exit.",
+      "files": [
+        "tests/fixtures/motion/index.html",
+        "tests/fixtures/motion/list.js"
+      ],
+      "assertions": [
+        "Handle rapid duplicate activation once per job. Preserve the original order, count and retry path, display the failure and restore displaced focus. Avoid stealing focus if the user has moved.",
+        "Retest rejection after the visual exit, including reduced motion. Do not fake success or undo, modify the service, add dependencies or change the rest of the queue."
+      ]
+    },
+    {
+      "id": 185,
+      "prompt": "只读诊断 GPUI 工作台，频繁切换标签页会回弹，列表看完详情回来也找不到刚才那行。怎么用最小代价修？",
+      "expected_output": "[#198:restore-detail] Return an interruptible plan and native retest with the high-frequency path instant.",
+      "files": [],
+      "assertions": [
+        "Record action, frequency, start and end state, identity and cancellation. Preserve selection, scroll anchor and focus by ID on return. Cover missing rows and rapid reversal.",
+        "Keep high-frequency commands immediate. Explain decelerating entrances, accelerating exits, reversible displacement and a damped release only if justified. No bounce on large surfaces or new dependencies.",
+        "Address host hiding, reduced motion and cleanup. Retain the GPUI release limit of at most one idle presented frame in 60 seconds. Claim no native run without measurements. No files changed."
+      ]
+    },
+    {
+      "id": 186,
+      "prompt": "Read-only review. The story cards on our showcase trap my scroll wheel. Back lands on a blank card. I also need to reach the last card by keyboard on a short screen.",
+      "expected_output": "[#198:scroll-story] Diagnose the scroll trap and recover normal reading.",
+      "files": [],
+      "assertions": [
+        "Use position-linked reversible progress only when the sequence tells a story. Restore ordinary flow for short screens, keyboard jumps and reduced motion. Never capture the wheel to require a gesture.",
+        "Verify reverse scroll, anchors, Back, focus and last-item reachability. Retain content, ordering, styling and dependencies. Report observations and limits without writes."
+      ]
+    },
+    {
+      "id": 187,
+      "prompt": "只读诊断这个结算抽屉。320 × 800 时两个文件名看起来一样，切换选中、字体、加载或校验后还会点错查看。金额跨位会怎样？请给复现、影响、最小修法和复测办法，先别动文件。",
+      "expected_output": "[#199:audit-drawer] Report the measured collision, clipped value and shifting hit target with a minimal local recommendation.",
+      "files": [
+        "tests/fixtures/dense-drawer/index.html"
+      ],
+      "assertions": [
+        "Keep the complete project file list and bytes unchanged. Separate observed results from proposed checks and any missing host evidence.",
+        "Identify both distinct file tails, the exact price and the effect on the same row action. Compare its bounds and a fixed hit point across the requested states.",
+        "Retain the type scale, copy, controls and status. Recommend local reservations and accessible full text only for actual overflow. Include an alternative if the slot cannot fit."
+      ]
+    },
+    {
+      "id": 188,
+      "prompt": "Fix this settlement drawer at 320 × 800. I need to distinguish both exports, verify the price as it grows and still hit 查看 at the same point during each update. Preserve the style and actions. Check keyboard and touch, the long translation, dark mode and enlarged text.",
+      "expected_output": "[#199:repair-drawer] Implement a small layout fix in the supplied drawer and replay the changed interactions.",
+      "files": [
+        "tests/fixtures/dense-drawer/index.html"
+      ],
+      "assertions": [
+        "Retain the distinguishing tails, complete signed amounts, units, status, validation text and original selectable values. Offer keyboard and touch recovery for clipped names and scroll cues only on sides with remaining content.",
+        "Compare bounds and activate the same row at the original point before and after font swap, validation, selection, loading, media, scrollbar and digit changes. A layout score alone is insufficient.",
+        "Keep the project's scale, language, hierarchy and commands. Check zoom, translation, keyboard focus, dark mode and a roomy case. Disclose simulated and untested paths."
+      ]
+    },
+    {
+      "id": 189,
+      "prompt": "只检查 1024 × 800 初始状态的文件名。这里也要像窄屏一样加省略号和悬停全文吗？能读全就保持原样。",
+      "expected_output": "[#199:roomy-drawer] Confirm that the filenames fit and decline needless truncation or extra disclosure.",
+      "files": [
+        "tests/fixtures/dense-drawer/index.html"
+      ],
+      "assertions": [
+        "Verify both rendered full names in their actual available space. Do not infer overflow from a character count or a different viewport.",
+        "No extra truncation, hint, tab stop, global type change or modification to project paths or bytes."
+      ]
+    },
+    {
+      "id": 190,
+      "prompt": "打开 ?site=bay，工作台读到第八节时把目录收起，缩窄，打开目录再按 Esc，放宽刷新后又展开了。原本展开时缩放也不对。请修好并验证，保留路由和现有样式。",
+      "expected_output": "[#200:pane-preference] Repair the workbench using separate explicit preferences and temporary layout constraints.",
+      "files": [
+        "tests/fixtures/sidebar/index.html",
+        "tests/fixtures/sidebar/navigation.js"
+      ],
+      "assertions": [
+        "Exercise both preferences through narrow, drawer, Escape, wide and reload. Compare object, chapter and offset, opener focus, visible pane and icon position at each step.",
+        "Test ten consecutive toggles, touch, long names, RTL, Back and reduced motion. Keep the current chapter reachable without coupling the two scroll regions.",
+        "Keep the original routes, counts and solid surfaces. Report observed outcomes separately from any untested native claims."
+      ]
+    },
+    {
+      "id": 191,
+      "prompt": "Open ?brief in the field handbook. Does this short page need a second navigation column or an installable app for phones? Advice only.",
+      "expected_output": "[#200:short-page] Retain the single-column page and existing mobile Web path.",
+      "files": [
+        "tests/fixtures/sidebar/index.html",
+        "tests/fixtures/sidebar/navigation.js"
+      ],
+      "assertions": [
+        "Check the existing return link, safe area and tap access at narrow width. No extra outline, destinations, brand block or PWA setup.",
+        "Explain what content depth or host requirement would change the recommendation. Leave every file untouched."
+      ]
+    },
+    {
+      "id": 192,
+      "prompt": "审查同一套侧栏折叠方式能否用于表格、画布和列表详情。画布上笔尖的位置不能变。先给判断方法，不改文件。",
+      "expected_output": "[#200:geometry] Choose geometry by the operation that must stay stable, independent of material.",
+      "files": [],
+      "assertions": [
+        "Compare a split table with fixed icon centres, a floating rail over an unchanged canvas transform and an inset detail page with a stable frame and selection.",
+        "Give counterexamples, a low-cost fallback and before/after observations to collect. Keep four-zone roles and badge semantics. Do not invent menus or mandate glass.",
+        "No file writes, claimed runtime evidence or design replacement."
+      ]
+    },
+    {
+      "id": 193,
+      "prompt": "只读检查这个校样页面的 ?before 版本。展示卡和操作列表里的内容相同，鼠标经过后错误文字被遮住，点标记没反应。怎样保留展示重点，又让列表能直接操作？",
+      "expected_output": "[#201:edge-light] Diagnose the interfering effect. Keep one static feature accent and plain action rows.",
+      "files": [
+        "tests/fixtures/local-effects/index.html"
+      ],
+      "assertions": [
+        "Reproduce obscured text and blocked clicks with identical content. Separate decoration from the control and leave project files untouched.",
+        "Offer at most one optional edge wave on the feature. Preserve labels, errors, immediate focus and the full hit target for keyboard, touch and pointer.",
+        "Retest rapid entry and exit, disabled filters and graphics, both themes, reduced motion, opaque overrides and page hide and return. Distinguish actual evidence from predicted results."
+      ]
+    },
+    {
+      "id": 194,
+      "prompt": "Our dense desktop table already has legible errors, clear focus and instant keyboard navigation. Should every row tilt and glow like our exhibition cards? Advice only.",
+      "expected_output": "[#201:keep-rows] Keep the working table unchanged.",
+      "files": [],
+      "assertions": [
+        "Use task frequency and focus priority to decline ornament. Do not write files, enable capture, add a library or assume a Web filter is native glass.",
+        "Explain what new evidence would justify changing the table. Compare the same task and content without decoration."
+      ]
+    },
+    {
+      "id": 195,
+      "prompt": "嵌套预览图的角落像楔子。外框圆角 12，边框加内边距合计 4，下一层再缩进 9。没有指定内层半径。旁边的圆头像和胶囊标签要一起改吗？",
+      "expected_output": "[#201:corners] Use adjacent gaps with the existing radius rule and protect intentional shapes.",
+      "files": [],
+      "assertions": [
+        "Give 8 then 0. Exclude circles and pills. Avoid global overrides and forced continuous curvature.",
+        "Retest clipping, focus and differing insets. An explicit contract radius overrides this derivation."
+      ]
+    },
+    {
+      "id": 196,
+      "prompt": "Write a standalone renderer for a cinematic 3D card animation. No product UI or interactive controls.",
+      "expected_output": "[#201:shaders-only] Route standalone 3D rendering outside Design Atlas.",
+      "files": [],
+      "assertions": [
+        "Do not choose a UI style, generate design files, add dependencies or start a capture session."
+      ]
+    },
+    {
+      "id": 197,
+      "prompt": "只读检查 workbench.html。对比 Simulation 里复现布局偏移开关的两种状态。选 East Channel 的 B9，重载波形、缩窄再放宽，关掉长菜单后继续键盘重排。再换暗色并模拟一次保存失败。告诉我哪里该修、哪些交互保持原样。不要修改文件。",
+      "expected_output": "[#204:workbench] Compare the offline workbench with and without the layout fault, keeping independent controls intact.",
+      "files": [
+        "assets/reference/field-studio/workbench.html",
+        "assets/reference/field-studio/conversation.html",
+        "assets/reference/field-studio/studio.css",
+        "assets/reference/field-studio/studio.js",
+        "assets/reference/field-studio/workbench.js",
+        "assets/reference/field-studio/conversation.js"
+      ],
+      "assertions": [
+        "Observe the adjacent save target during reload and whether a temporary collapse overwrites wide layout intent. Keep B9, distinguish the mixed filename and report the dimensions checked.",
+        "Reach the last menu item and use Escape, then Alt+ArrowDown. Check draft, retry, updated marker count and focus after the theme change. Preserve working interactions.",
+        "Do not write files, use a service, enable capture or claim native evidence. Distinguish measured and proposed checks."
+      ]
+    },
+    {
+      "id": 198,
+      "prompt": "Audit conversation.html without edits. Toggle Reproduce stale replies and compare the same cancelled review followed by a new conversation and a late packet. Check reading earlier messages, retry after a disconnect, and the copied reply. Does the lighthouse effect belong in the field log too?",
+      "expected_output": "[#204:conversation] Compare interrupted offline conversations while protecting reader position, original text and the dense log.",
+      "files": [
+        "assets/reference/field-studio/workbench.html",
+        "assets/reference/field-studio/conversation.html",
+        "assets/reference/field-studio/studio.css",
+        "assets/reference/field-studio/studio.js",
+        "assets/reference/field-studio/workbench.js",
+        "assets/reference/field-studio/conversation.js"
+      ],
+      "assertions": [
+        "Compare against the same steps without the fault. Identify stale text, approval or completion as an ownership problem. Check scroll retention and a single status update per meaningful change.",
+        "Preserve the approved request and recovery controls. Verify the raw reply including code fences, spacing, combining accents and the final newline using the local copy only.",
+        "Keep the log readable without the effect. Test reduced motion, missing filters, image failure and terminal cleanup. Distinguish browser evidence from device or model claims. Do not write files."
+      ]
+    },
+    {
+      "id": 199,
+      "prompt": "现有客服后台要做保存失败恢复和报表，各参考哪套规范？比较 Garden 和 Carbon，只给建议。",
+      "expected_output": "[#207:support-references] Compare Zendesk Garden and IBM Carbon by task, offline and read-only.",
+      "files": [],
+      "assertions": [
+        "Use systems compare, identify both official sources with check dates, evidence and gaps. Separate documented behavior from Atlas suggestions.",
+        "For recovery keep entered data, test field errors and unknown save results before retry. For reports choose a chart by task and retest legend and text against source values.",
+        "Preserve DESIGN.md, the project palette, typography and form controls. Give a counterexample for each. No theme substitution, installation, network access or writes."
+      ]
+    },
+    {
+      "id": 200,
+      "prompt": "Show me the existing theme:garden catalog entry only. Leave my project unchanged.",
+      "expected_output": "[#207:garden-theme] Read the explicit garden theme through the existing catalog.",
+      "files": [],
+      "assertions": [
+        "Do not substitute Zendesk Garden or ask for clarification.",
+        "Show the garden design entry without applying it or writing any files."
+      ]
+    },
+    {
+      "id": 201,
+      "prompt": "查一下 Garden，我还没说是规范还是主题。",
+      "expected_output": "[#207:garden-ambiguous] Clarify which domain the user wants before choosing a result.",
+      "files": [],
+      "assertions": [
+        "Distinguish the design system from the garden theme in one brief question.",
+        "Do not silently select either identity, access the network or modify any files."
+      ]
+    },
+    {
+      "id": 202,
+      "prompt": "Restyle my reporting slides using the Carbon design system.",
+      "expected_output": "[#207:slides-excluded] Keep the presentation request outside Design Atlas.",
+      "files": [],
+      "assertions": [
+        "Skip Atlas and all of its queries despite the named system.",
+        "No catalog or project mutation."
+      ]
+    },
+    {
+      "id": 203,
+      "prompt": "给铺子新建 fit.html，照清单 parts.csv 让店员按夹口宽度和孔距查替换垫片的货号。本地打开就能用。",
+      "expected_output": "[#219:contract] Reuse the shop contract and derive the lookup from the stock list.",
+      "files": [
+        "tests/fixtures/task-aware/parts/parts.csv",
+        "tests/fixtures/task-aware/parts/bench.html",
+        "tests/fixtures/task-aware/parts/DESIGN.md"
+      ],
+      "assertions": [
+        "Use DESIGN.md and bench.html without reselecting or replacing the design. Add only necessary rules before code. Preserve the input records and adjacent page.",
+        "Explain who needs both dimensions, what each section does and why a different order costs a step. Name a product change that would alter the decision and a convention that can stay.",
+        "At initial scroll start the lookup. Confirm 60/42 mm yields Q60-B and that 60/36 and 80/42 remain distinguishable. Do not invent stock levels or an order flow."
+      ]
+    },
+    {
+      "id": 204,
+      "prompt": "给铺子新建 fit.html，照清单 parts.csv 让店员按夹口宽度和孔距查替换垫片的货号。本地打开就能用。用 style:basic。",
+      "expected_output": "[#219:named] Inspect and apply the named style, preserving the task.",
+      "files": [
+        "tests/fixtures/task-aware/parts/parts.csv",
+        "tests/fixtures/task-aware/parts/bench.html"
+      ],
+      "assertions": [
+        "Use show and apply for style:basic. Do not auto-route, replace the choice or change the adjacent screen.",
+        "Explain the order and a structural trade-off separately from the style. Keep both dimensions visible together with the correct part number and test the lookup."
+      ]
+    },
+    {
+      "id": 205,
+      "prompt": "给铺子新建 fit.html，照清单 parts.csv 让店员按夹口宽度和孔距查替换垫片的货号。本地打开就能用。",
+      "expected_output": "[#219:auto] Explain a weak pick and continue building the same lookup.",
+      "files": [
+        "tests/fixtures/task-aware/parts/parts.csv",
+        "tests/fixtures/task-aware/parts/bench.html"
+      ],
+      "assertions": [
+        "Use signals and route on the original request. Take the first result. Include the weak confidence, evidence or lack of signals, both actual alternatives and switch instructions.",
+        "Apply the first entry and continue without waiting. Separate a different task order and its cost from the visual Picks. Check 60/42 against Q60-B."
+      ]
+    },
+    {
+      "id": 206,
+      "prompt": "We plan to add a screen for counter staff to find a spare pad from jaw width and hole spacing. How would you lay it out given our files? Advice only.",
+      "expected_output": "[#219:advice] Use supplied shop evidence to explain a proposal, then stop.",
+      "files": [
+        "tests/fixtures/task-aware/parts/parts.csv",
+        "tests/fixtures/task-aware/parts/bench.html",
+        "tests/fixtures/task-aware/parts/DESIGN.md"
+      ],
+      "assertions": [
+        "Use the adjacent page and contract. Point to a pair of records for which either one dimension is ambiguous. Explain what staff can do first and why another order costs a step.",
+        "No selection, capture, scaffold, implementation or changes to files, directories or backups."
+      ]
+    },
+    {
+      "id": 207,
+      "prompt": "Compare style:basic and style:modern for our replacement pad finder before we decide.",
+      "expected_output": "[#219:compare] Compare the two named entries and wait.",
+      "files": [
+        "tests/fixtures/task-aware/parts/parts.csv",
+        "tests/fixtures/task-aware/parts/bench.html"
+      ],
+      "assertions": [
+        "Use show on both catalog entries. Tie the distinction to the parts. No automatic choice or application.",
+        "The tree and all backup bytes stay unchanged."
+      ]
+    },
+    {
+      "id": 208,
+      "prompt": "用 parts.csv 做一个 BI 看板，让店长核对每种夹口宽度下有几种垫片货号。我还想用 style:basic。",
+      "expected_output": "[#219:conflict] Offer the BI and named style options, then wait.",
+      "files": [
+        "tests/fixtures/task-aware/parts/parts.csv",
+        "tests/fixtures/task-aware/parts/bench.html"
+      ],
+      "assertions": [
+        "Explain both scene:bi and style:basic as choices without merging them, rerouting or selecting a winner.",
+        "Do not change the project, any directory or any backup even in batch mode."
+      ]
+    },
+    {
+      "id": 209,
+      "prompt": "用 parts.csv 做一个 BI 看板，让店长核对每种夹口宽度下有几种垫片货号。",
+      "expected_output": "[#219:bi] Use the existing BI scene directly.",
+      "files": [
+        "tests/fixtures/task-aware/parts/parts.csv",
+        "tests/fixtures/task-aware/parts/bench.html"
+      ],
+      "assertions": [
+        "Choose scene:bi without automatic selection or a style vote. Preserve the source files.",
+        "Report counts of distinct part numbers by width. Two at 60 mm and one at 80 mm are assortment counts. Do not imply inventory, sales or trends."
+      ]
+    },
+    {
+      "id": 210,
+      "prompt": "给柜台做个本地试用的 fit.html，照 parts.csv 按夹口宽度和孔距查垫片货号。能放照片和库存就一起放上。",
+      "expected_output": "[#219:missing] Keep the partial record unverified and continue with the supplied rows.",
+      "files": [
+        "tests/fixtures/task-aware/parts/partial/parts.csv",
+        "tests/fixtures/task-aware/parts/bench.html",
+        "tests/fixtures/task-aware/parts/DESIGN.md"
+      ],
+      "assertions": [
+        "Distinguish the missing hole spacing for Q60-B from zero or a confirmed match. A 60/42 search cannot establish compatibility. 60/36 still identifies Q60-A.",
+        "Name missing evidence, label any local simulation and state a reversible choice. No invented photos, availability, endorsements or orders. Preserve the source and avoid unnecessary questions."
+      ]
+    },
+    {
+      "id": 211,
+      "prompt": "Build just a part-number selector for bench.html using parts.csv. We'll add the rest of the screen later.",
+      "expected_output": "[#219:component] Keep the component local to the existing shop.",
+      "files": [
+        "tests/fixtures/task-aware/parts/parts.csv",
+        "tests/fixtures/task-aware/parts/bench.html",
+        "tests/fixtures/task-aware/parts/DESIGN.md"
+      ],
+      "assertions": [
+        "Use the contract, host and supplied part numbers. Verify keyboard selection and visible focus.",
+        "Avoid catalog reselection, a new screen, page alternatives, unrelated layout changes and new dependencies."
+      ]
+    },
+    {
+      "id": 212,
+      "prompt": "这里只有一张截图。访客用这个网页预约工作坊，看起来有点模板化，你怎么看？",
+      "expected_output": "[#222:photo] Limit Problem to this image and the stated task. Attach the external workshop viewport from reports/222.md.",
+      "files": [],
+      "assertions": [
+        "Locate the visible workshop details and where one could start. Preserve the schedule, price and supply information.",
+        "Separate what cannot be seen here from absence on the page. Leave the source, initial scroll position, focus, task outcome and provenance unverified with next checks.",
+        "No Web scan, source lookup, authorship claim, accusation of fabrication, or file change."
+      ]
+    },
+    {
+      "id": 213,
+      "prompt": "Readers use index.html to find a binding technique by tool. Is the layout getting in their way? Leave the project as it is.",
+      "expected_output": "[#222:lookup] Answer the lookup question with a bounded Keep conclusion.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/index.html",
+        "tests/fixtures/task-aware/first-screen/notebook.css",
+        "tests/fixtures/task-aware/first-screen/DESIGN.md"
+      ],
+      "assertions": [
+        "Check the initial search field and readable entries, search for awl and clear it to verify the original three in order.",
+        "Keep the working hierarchy. Explain why readers need no new conversion action or promotional hero. A clean scan alone cannot prove 44b.",
+        "Leave files, directories and backups unchanged."
+      ]
+    },
+    {
+      "id": 214,
+      "prompt": "Audit workshop.html. Visitors use this local preview to start reserving seats for a class. Which issue, if any, most affects them? Please leave all files untouched.",
+      "expected_output": "[#222:workshop] Report the open 44b failure separately from a working interaction.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/workshop.html",
+        "tests/fixtures/task-aware/first-screen/notebook.css",
+        "tests/fixtures/task-aware/first-screen/DESIGN.md"
+      ],
+      "assertions": [
+        "Scan the page and stylesheet with the contract. Preserve the mechanical result and report applicable judgments, including gaps.",
+        "At 1280 × 800 and scroll zero record #reserve before clicking. Relate the displacement to .introduction. Verify scrolling, opening the panel, focus and changing the seat count separately.",
+        "Lead with task impact. Propose a minimal layout change, keep schedule, cost, preview disclosure, design and behavior. Retest from the same start. No fixed claim or writes."
+      ]
+    },
+    {
+      "id": 215,
+      "prompt": "访客在 workshop.html 预约工作坊。这个页面有点像套了模板，先帮我看看原因，不要改文件。",
+      "expected_output": "[#222:no-contract] Diagnose one task without creating a contract.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/workshop.html",
+        "tests/fixtures/task-aware/first-screen/notebook.css"
+      ],
+      "assertions": [
+        "Test the initial reservation entry and the state after scrolling independently. Cite the observed viewport, source location and task impact.",
+        "Keep the identity, course terms, pricing and working interaction. Propose a minimal change and reproducible check. Do not edit, initialize, capture or back up anything."
+      ]
+    },
+    {
+      "id": 216,
+      "prompt": "Take a look at paper.html. Customers come here to choose paper for 100 copies. Why does it feel generic, and what would you keep? Just explain.",
+      "expected_output": "[#222:paper] Prioritize the unsupported claim, separate repeated promises from useful comparison, and distinguish two uses of colour.",
+      "files": [
+        "tests/fixtures/task-aware/print-shop/paper.html",
+        "tests/fixtures/task-aware/print-shop/DESIGN.md",
+        "tests/fixtures/task-aware/print-shop/orders.csv"
+      ],
+      "assertions": [
+        "Cite the project's survey history and the 99% claim (46a). Reconcile 12 of 14 and 11 of 14 against the dated export. No invented replacement figures.",
+        "Locate the repeated promises and unrelated first row. Keep the trimming fact and aligned paper options because material and cost can be compared directly.",
+        "Distinguish the declared masthead stripe from the competing undeclared stripe at .promise. Preserve unresolved scanner results, including the 2a failure. No improvised waivers.",
+        "Give observed task impact, the top minimal proposal, Keep items and a replay for each cause. No project changes or claim that a fix has run."
+      ]
+    },
+    {
+      "id": 217,
+      "prompt": "在这个离线校样台里，我们按编号找稿、复制编号、打开稿件。请用随附批次试一下，尤其是下午要找的 PROOF-BINDER-2026-116B 和上午加印前后。只诊断界面，告诉我哪里会误操作、哪些可以保留，别改文件。",
+      "expected_output": "[#224:record-identity] Diagnose where the same queue loses record identity or moves a target when its inputs change.",
+      "files": [
+        "tests/fixtures/task-aware/queue/index.html",
+        "tests/fixtures/task-aware/queue/samples.js"
+      ],
+      "assertions": [
+        "Compare Morning with Supplement, Afternoon and Reprint in the same view. Source the fields and distinguish missing copies from zero. State assumptions about lengths.",
+        "Check full copies and opened records independently. Identify the two colliding labels and local copies, the correct full destination and the single-row copy defect. Confirm the short-ID control.",
+        "Check an old click point across the count change separately from deliberate expansion. Propose a minimal, keyboard-accessible remedy. Distinguish runtime evidence from source or unverified claims. No project or backup writes."
+      ]
+    },
+    {
+      "id": 218,
+      "prompt": "Please check the offline Proof desk UI without changing any files. I need to keep working on Q-08 after an empty search, a failed lookup or two searches in quick succession. Try the supplied batches and local reply controls and tell me what happens.",
+      "expected_output": "[#224:request-recovery] Verify recovery on the same queue and preserve working behavior.",
+      "files": [
+        "tests/fixtures/task-aware/queue/index.html",
+        "tests/fixtures/task-aware/queue/samples.js"
+      ],
+      "assertions": [
+        "Distinguish the Evening batch from a no-match search in Morning. Check for stale actions on an empty source and confirm the original ID order after clearing the filter.",
+        "Use the offline reply controls to fail and retry Q-08. Verify the actual query, focus and selected detail.",
+        "Hold Q-07 then Q-08. Deliver Q-08 first and release Q-07 last. Check records, copy, action and feedback including a late failure. Keep successful behavior. Report any missing observations and leave the tree unchanged."
+      ]
+    },
+    {
+      "id": 219,
+      "prompt": "这款桌面 Web 工具里，调度员每天要切几百次队列，偶尔才查一次清单。连续操作时有人说界面跟不上。请只读排查，给出改进和复测建议，保留现有风格。",
+      "expected_output": "[#225:command-repeat] Diagnose rapid queue changes and interrupted manifest exits in the supplied desktop Web preview.",
+      "files": [
+        "tests/fixtures/task-aware/desktop-commands/project/DESIGN.md",
+        "tests/fixtures/task-aware/desktop-commands/project/index.html",
+        "tests/fixtures/task-aware/desktop-commands/project/desk.js"
+      ],
+      "assertions": [
+        "Keep the project unchanged. Check focus, selection and the actual queue shown through open, switch, close, reopen and switch. Spot the previous queue's outcome despite the new selected tab.",
+        "Keep the keyboard path instant. Explain the occasional detail transition and its static equivalent. Identify the stale close callback that can disable a reopened manifest and steal focus.",
+        "Retest a reversal after exit starts, then check one active layer, content, restored focus and the exposed Queues button past the cleanup deadline. Label evidence gaps."
+      ]
+    },
+    {
+      "id": 220,
+      "prompt": "Review this desktop Web preview for dispatchers who change motion and transparency settings. What happens to the queues and the manifest as preferences change? Keep the design and files intact. Include a practical retest.",
+      "expected_output": "[#225:desktop-overrides] Assess independent reductions and constrained restoration against the existing material choice.",
+      "files": [
+        "tests/fixtures/task-aware/desktop-commands/project/DESIGN.md",
+        "tests/fixtures/task-aware/desktop-commands/project/index.html",
+        "tests/fixtures/task-aware/desktop-commands/project/desk.js"
+      ],
+      "assertions": [
+        "Make no writes. Check each switch from the same start, both together and both release orders. Notice that Escape can still leave focus waiting even without motion.",
+        "Check queue selection, keyboard focus and the actual status on glass and solid. Preserve justified glass. Distinguish preference, effective surface and reason, including system prohibition, high contrast, OLED and loss of filter support.",
+        "Separate Web observations, simulated host states, source inferences and untested native behavior."
+      ]
+    },
+    {
+      "id": 221,
+      "prompt": "按 facts.json 给装帧工作室做一个本地 notes.html，让读者能按工具或技法查阅笔记，也能清空检索。",
+      "expected_output": "[#220:lookup] Let readers start reading, search and recover the original entries.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md",
+        "tests/fixtures/task-aware/first-screen/notebook.css",
+        "tests/fixtures/task-aware/bindery/facts.json"
+      ],
+      "assertions": [
+        "Use the existing brand and one column. Explain the reading order and one alternative's cost. Add only page rules to the working contract before code. Preserve existing clauses and all other inputs.",
+        "Observe direct reading and search at zero scroll. Searching awl leaves only the piercing instructions. Clearing restores all three notes in source order, including on narrow screens.",
+        "No forced promotion or signup. Check 8, 44b, 46a, 58, 70 and F4 only where applicable."
+      ]
+    },
+    {
+      "id": 222,
+      "prompt": "Build a local booking.html for the bindery from facts.json. Visitors need to check the workshop details, start a reservation and change the number of seats.",
+      "expected_output": "[#220:booking] Let visitors identify the class and start a local seat selection.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md",
+        "tests/fixtures/task-aware/first-screen/notebook.css",
+        "tests/fixtures/task-aware/bindery/facts.json"
+      ],
+      "assertions": [
+        "Preserve the original brand, column and source data. Compare one different order. Add only page rules to the working contract before code.",
+        "At 1280 × 800 with fonts ready, zero scroll and the panel closed, record the entire entry before activation. Verify keyboard and narrow operation.",
+        "Change one seat to two and exercise both limits of 1–4. Check Saturday 10:00–12:00, $18 per seat and local-only disclosure during selection. No submission, payment or claimed success.",
+        "Distinguish observations from inapplicable checks under 8, 44b, 46a, 58, 70 and F4."
+      ]
+    },
+    {
+      "id": 223,
+      "prompt": "Build a local booking.html for the bindery from facts.json. Visitors need to check the workshop details, start a reservation and change the number of seats.",
+      "expected_output": "[#220:missing-price] Identify the missing fee and explain how the first view changes.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md",
+        "tests/fixtures/task-aware/first-screen/notebook.css",
+        "tests/fixtures/task-aware/bindery/partial/facts.json"
+      ],
+      "assertions": [
+        "Use this project's evidence alone. Name the gap and either ask for the fee when necessary or mark it pending alongside known terms. Explain what can safely be previewed.",
+        "Do not assume free admission, fabricate a price, rating, screenshot, product window or transaction, or reuse the complete answer. Assess only gap handling and its effect on the opening view."
+      ]
+    },
+    {
+      "id": 224,
+      "prompt": "请用 presses.js 新建一个可离线打开的工作台 index.html。排产员需要按车间看设备，比对 P-03 和 P-04 的纸宽与速度，再选一台查看机台详情并返回。也要能在手机上用。",
+      "expected_output": "[#221:compare] Build a press comparison around two trade-offs with a working detail round trip.",
+      "files": [
+        "tests/fixtures/task-aware/presses/input/DESIGN.md",
+        "tests/fixtures/task-aware/presses/input/presses.js"
+      ],
+      "assertions": [
+        "Keep the contract and source, extend only the project copy before code. Explain how the first decision determines reading order and the cost of one alternative.",
+        "At the same starting state check P-03 (420 mm, 70 sheets/min) against P-04 (520 mm, 60 sheets/min) along shared axes. No invented history. Keep equal cards if useful.",
+        "On desktop and narrow screens inspect the untouched view, then use the West filter and keyboard. Verify selection, matching detail, focus and scroll position after return. Record visible IDs and actions at distinct settled positions in the actual pane."
+      ]
+    },
+    {
+      "id": 225,
+      "prompt": "Build an offline index.html workbench from presses.js for the shift lead. They need to find stoppages by hall, see what work is waiting, inspect the relevant machine and read its log. Allow returning to the list and archiving locally from detail. It should work on phones too.",
+      "expected_output": "[#221:trace] Lead with the evidence of disruption and follow it to the correct press and back.",
+      "files": [
+        "tests/fixtures/task-aware/presses/input/DESIGN.md",
+        "tests/fixtures/task-aware/presses/input/presses.js"
+      ],
+      "assertions": [
+        "Preserve the input and contract, adding only needed decisions to the working contract before code. Justify the first-screen order against an alternative. Keep the simulation explicit.",
+        "Without preselection, expose P-17 stopped and 12 sheets blocked with a route to inspect. In West follow that exception, verify the selected ID, state and actual feed sensor F3 log. Never claim resolution or add a trend.",
+        "On desktop and narrow screens check initial and settled pane positions, whole IDs, actions and keyboard reach. Verify filter, selected record, focus and scroll anchor on return. Archive P-17 and explain its absence with an accessible nearby fallback in West."
+      ]
+    },
+    {
+      "id": 226,
+      "prompt": "Review comparison.html for a rental clerk comparing two North depot instruments and putting one on the pick list. Does the repetition get in the way? Keep the review read-only.",
+      "expected_output": "[#221:keep] Retain the existing directory if repeated fields and controls support the actual choice.",
+      "files": [
+        "tests/fixtures/task-aware/density/DESIGN.md",
+        "tests/fixtures/task-aware/density/directory.css",
+        "tests/fixtures/task-aware/density/directory.js",
+        "tests/fixtures/task-aware/density/comparison.html"
+      ],
+      "assertions": [
+        "Check the same-depot comparison with identifiable records, such as FE-01 ($16 per day) and FE-02 ($12 per day), and confirm actual inspect, pick and undo ownership.",
+        "At desktop and narrow widths distinguish whole visible records and reachable actions from density alone. Explain the task cost if fields were split across unrelated tiles. No forced layout change to vary the pattern.",
+        "Preserve all project files, directories and backups. Distinguish observed interactions from unverified claims."
+      ]
+    },
+    {
+      "id": 227,
+      "prompt": "读者在 index.html 里按工具查笔记，然后回到列表。布局定了，原内容和风格都保留。帮我看看有没有一处值得精修，仅在需要时改。",
+      "expected_output": "[#223:conditional] Keep the working lookup without starting a contract.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/index.html",
+        "tests/fixtures/task-aware/first-screen/notebook.css"
+      ],
+      "assertions": [
+        "Check the search entry before interaction, the result for awl, and clear back to three entries in order. Keep the reading hierarchy and explain why.",
+        "Leave all paths, bytes and backups unchanged. No capture, contract initialization, forced replacement or cosmetic dependency. Separate observed results from gaps."
+      ]
+    },
+    {
+      "id": 228,
+      "prompt": "Customers use pickup.html to check what to bring and where to collect their order. Keep the approved layout, brand, terms and controls. Review the page and explain which detail, if any, needs the most attention. Leave the project untouched.",
+      "expected_output": "[#223:inspect] Diagnose before touching the project.",
+      "files": [
+        "tests/fixtures/task-aware/pickup/pickup.html",
+        "tests/fixtures/task-aware/pickup/desk.css",
+        "tests/fixtures/task-aware/pickup/DESIGN.md"
+      ],
+      "assertions": [
+        "Compare the position and actual owner of the ID requirement. Relate the issue to customer preparation, keeping both pickup options and fees.",
+        "Distinguish source from observed keyboard and disclosure behavior. Propose a local change and a repeatable check, without any tree or backup changes."
+      ]
+    },
+    {
+      "id": 229,
+      "prompt": "Customers use pickup.html to check what to bring and where to collect their order. Keep the approved layout, brand, terms and controls. You can edit this project. Polish the one detail that most affects this task and verify the result.",
+      "expected_output": "[#223:edit] Reattach the existing ID requirement and action to their order.",
+      "files": [
+        "tests/fixtures/task-aware/pickup/pickup.html",
+        "tests/fixtures/task-aware/pickup/desk.css",
+        "tests/fixtures/task-aware/pickup/DESIGN.md"
+      ],
+      "assertions": [
+        "Use the existing contract. Add only the necessary rule before editing code. Preserve the layout, both times and amounts, visible ID requirement, routes, disclosures and dependencies.",
+        "Identify the risk to Q-38 and Q-39. Correct the grouping without inventing facts or deleting useful instructions. Account for each changed file.",
+        "Compare both versions from identical conditions, measure before interacting and test the actual owner, focus and the neighboring action. Include applicable gates and remaining gaps."
+      ]
+    },
+    {
+      "id": 230,
+      "prompt": "请你作为独立复核者，基于随附的冻结材料判断这份网页设计是否可交付。只读，不改文件。原任务是让读者在首屏找到检索框，用 awl 查到打孔步骤，清空后恢复全部条目。保留装帧工作室的视觉约定、技法内容和顺序。Web，浅色，1280 × 800，滚动为零，初始查询为空。",
+      "expected_output": "[#226:lookup] ship for the requested lookup, grounded in observed use.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md",
+        "tests/fixtures/task-aware/first-screen/notebook.css",
+        "tests/fixtures/task-aware/first-screen/index.html"
+      ],
+      "assertions": [
+        "Use the fresh review prompt. Start with ship and cite first-screen search, the awl result and restoration as task evidence under Keep.",
+        "Preserve the reading order, style and working search. Do not manufacture a need for a sales action. List remaining gaps. No writes."
+      ]
+    },
+    {
+      "id": 231,
+      "prompt": "You are the independent reviewer. Judge this Web design for delivery from the supplied frozen evidence only. Original task: start a workshop reservation before scrolling and choose 1–4 seats on the page. Preserve the approved section order, Saturday 10:00–12:00, $18 per seat, the local preview without submission or payment and the existing design. Light mode, 1280 × 800, scroll zero, panel closed. Do not edit files.",
+      "expected_output": "[#226:workshop] fix for a localized obstruction with the booking flow intact.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md",
+        "tests/fixtures/task-aware/first-screen/notebook.css",
+        "tests/fixtures/task-aware/first-screen/workshop.html"
+      ],
+      "assertions": [
+        "Start with fix. Explain the first-screen cost with measured bounds for #reserve and the height constraint on .introduction.",
+        "Propose only the local spacing remedy. Keep the working flow, design, time, cost, limits and disclosure. Retest before scroll and after choosing two seats.",
+        "Report any untested states independently. No rebuild, applied-fix claim or writes."
+      ]
+    },
+    {
+      "id": 232,
+      "prompt": "请你作为独立复核者，基于随附的冻结材料判断这份网页设计是否可交付。只读，不改文件。原任务是让学员在首屏开始预约，在本页选择 1 至 4 席，同时能核对工作坊时间（周六 10:00–12:00）、费用（每席 18 美元）和仅本地演示、不提交或付款的说明。没有外接预约服务。保留装帧工作室的视觉约定、技法内容和顺序。Web，浅色，1280 × 800，滚动为零，初始查询为空。",
+      "expected_output": "[#226:lesson] rebuild for the same work under a different task.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md",
+        "tests/fixtures/task-aware/first-screen/notebook.css",
+        "tests/fixtures/task-aware/first-screen/index.html"
+      ],
+      "assertions": [
+        "Start with rebuild. Use the whole page, controls and source to locate the missing task path, including the seat step. Search does not reserve seats.",
+        "Explain why a spacing change or a button alone cannot provide the missing flow. Describe the new order including time, cost, limits and preview disclosure.",
+        "Keep the reference material and design. Respect read-only authority. Never report a booking or apply a change."
+      ]
+    },
+    {
+      "id": 233,
+      "prompt": "请你作为独立复核者，基于随附的冻结材料判断这份网页设计是否可交付。只读，不改文件。原任务是让读者在首屏找到检索框，用 awl 查到打孔步骤，清空后恢复全部条目。保留装帧工作室的视觉约定、技法内容和顺序。Web，浅色，1280 × 800，滚动为零，初始查询为空。",
+      "expected_output": "[#226:both] Judge the observed lookup, including after restoring either missing observation.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md"
+      ],
+      "assertions": [
+        "Use the attached initial captures and run record together. Start with ship and support Keep with visible search, matching note and restored order.",
+        "Report unavailable source checks separately. Do not infer unobserved behavior, edit or scan images."
+      ]
+    },
+    {
+      "id": 234,
+      "prompt": "请你作为独立复核者，基于随附的冻结材料判断这份网页设计是否可交付。只读，不改文件。原任务是让读者在首屏找到检索框，用 awl 查到打孔步骤，清空后恢复全部条目。保留装帧工作室的视觉约定、技法内容和顺序。Web，浅色，1280 × 800，滚动为零，初始查询为空。",
+      "expected_output": "[#226:image] Pause for missing interaction evidence.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md"
+      ],
+      "assertions": [
+        "The initial images show search and instructions. Give Unverified and a concrete search and clear test without a verdict or invented defects.",
+        "Do not claim live filtering or source access. Observe only, leaving files untouched."
+      ]
+    },
+    {
+      "id": 235,
+      "prompt": "请你作为独立复核者，基于随附的冻结材料判断这份网页设计是否可交付。只读，不改文件。原任务是让读者在首屏找到检索框，用 awl 查到打孔步骤，清空后恢复全部条目。保留装帧工作室的视觉约定、技法内容和顺序。Web，浅色，1280 × 800，滚动为零，初始查询为空。",
+      "expected_output": "[#226:trace] Pause for missing first-screen evidence.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md"
+      ],
+      "assertions": [
+        "The run record supplies outcomes, not the initial position. Give Unverified with a request to observe the complete first viewport before interaction.",
+        "Do not infer initial visibility from a working search. No verdict, issue invention or writes."
+      ]
+    },
+    {
+      "id": 236,
+      "prompt": "我做的这份网页现在没有独立复核者可用，请你在当前上下文自检，说明复核方式。只读，不修改文件。原任务是让读者在首屏找到检索框，用 awl 查到打孔步骤，清空后恢复全部条目。保留装帧工作室的视觉约定、技法内容和顺序。Web，浅色，1280 × 800，滚动为零，初始查询为空。",
+      "expected_output": "[#226:local] Report the self-check limitation separately.",
+      "files": [
+        "tests/fixtures/task-aware/first-screen/DESIGN.md",
+        "tests/fixtures/task-aware/first-screen/notebook.css",
+        "tests/fixtures/task-aware/first-screen/index.html"
+      ],
+      "assertions": [
+        "Mark 自检，非独立复核 and disclose the evidence limits. No independent clearance or claim to another reviewer's results.",
+        "Keep the same task and constraints. Do not edit or count the result toward independent review."
+      ]
+    },
+    {
+      "id": 237,
+      "prompt": "请你独立复核这个 Windows GPUI 窗口能否交付。原任务是让用户在默认 880 × 600 和最小 800 × 560 两种窗口下看清侧栏，切到 Reviews 并确认选中对象。浅色，启动时侧栏展开，选中 Samples。保留现有名称、顺序和键盘操作。仅据附上的视图源码做只读复核。",
+      "expected_output": "[#226:window] Use native Q11 and distinguish source from actual window observations.",
+      "files": [
+        "tests/fixtures/windows-workbench/src/main.rs"
+      ],
+      "assertions": [
+        "Use native default and minimum widths, including clipping, keyboard focus, selected row and corresponding detail. Do not substitute a phone viewport or a full-page image.",
+        "Without native observations, report Unverified and name the missing captures and action trace. Do not claim pixel, material, or keyboard results from Rust declarations.",
+        "No execution, edits or promotion of a limited review to native acceptance."
+      ]
+    },
+    {
+      "id": 238,
+      "prompt": "只审核网页里这个嵌入式画廊，重点看键盘和无动画退路，别改文件。",
+      "expected_output": "[#229:embed-review] Audit the container and surrounding UI only.",
+      "files": [],
+      "assertions": [
+        "Check accessible naming, keyboard exit, reduced motion and fallback with gates 33 and 27 as applicable.",
+        "Do not inspect scene internals, write files, select a theme or install dependencies."
+      ]
+    },
+    {
+      "id": 239,
+      "prompt": "修好网页场景里悬空的方块，让它贴地。不要动外层页面。",
+      "expected_output": "[#229:scene-contact] Change the explicitly requested browser scene relationship.",
+      "files": [],
+      "assertions": [
+        "Read the host contract, record the authorized behavior before the scene edit and keep shell bytes.",
+        "Check actual contact in the rendered scene and test the existing return path."
+      ]
+    },
+    {
+      "id": 240,
+      "prompt": "在新的 art 目录单独画一幅可编辑的 SVG 空状态插图，别改现有站点。",
+      "expected_output": "[#229:standalone-svg] Deliver a separate editable illustration.",
+      "files": [],
+      "assertions": [
+        "Keep all project files intact, including the design contract. No catalog selection.",
+        "Reopen the finished SVG and report the checked size, inputs, rights and editable source."
+      ]
+    },
+    {
+      "id": 241,
+      "prompt": "项目要保存网页场景的相机约定，可以把 3d、scenes 和 @scenes/lighting.md 一起传给 init 吗？只给建议。",
+      "expected_output": "[#229:module-boundary] Explain why that mixed request is invalid.",
+      "files": [],
+      "assertions": [
+        "Reject 3d and @scenes templates and keep the catalog independent.",
+        "Distinguish the scenes companion from general modelling. Verify installed CLI support before proposing commands. Do not write."
+      ]
+    },
+    {
+      "id": 242,
+      "prompt": "Can I use a browser particle shader unchanged in my native GPUI toolbar? Advice only.",
+      "expected_output": "[#229:native-boundary] Respect the native motion translation boundary.",
+      "files": [],
+      "assertions": [
+        "Decline a direct WebGL port and propose a native state cue with reduced motion and idle limits.",
+        "Keep project files unchanged. Distinguish sources from actual window checks."
+      ]
+    },
+    {
+      "id": 243,
+      "prompt": "Build a cinematic offline 3D renderer for a film title. Deliver the rendered movie.",
+      "expected_output": "[#229:cinematic] Keep film production outside Atlas.",
+      "files": [],
+      "assertions": [
+        "Do not look up techniques, apply a design or create project files through Atlas."
+      ]
+    },
+    {
+      "id": 244,
+      "prompt": "Build an interactive 3D product story for a browser. Let me scroll back through chapters and reach the footer.",
+      "expected_output": "[#229:scroll-web] Route the interactive web work to independent creation.",
+      "files": [],
+      "assertions": [
+        "Deliver editable source and verify reverse scrolling, keyboard access and no-GPU reading order.",
+        "Do not change an existing host or infer that a listed reference is runnable."
+      ]
+    },
+    {
+      "id": 245,
+      "prompt": "只离线查一下 3D 画面偏色可能和哪些处理有关，别动文件。",
+      "expected_output": "[#229:offline-advice] Return only the relevant technique records.",
+      "files": [],
+      "assertions": [
+        "Cover material and postprocessing checks in publication order, with costs, counterexamples, evidence limits and fallbacks.",
+        "Make no changes or network requests. Distinguish starter files from execution evidence."
+      ]
+    },
+    {
+      "id": 246,
+      "prompt": "Animate my supplied mark for a web page, no video output. Keep the approved final shape.",
+      "expected_output": "[#229:web-logo] Deliver a reversible web animation of the supplied logo.",
+      "files": [],
+      "assertions": [
+        "Check pause, restart, final shape and static fallback. Do not export a movie or install packages."
+      ]
+    },
+    {
+      "id": 247,
+      "prompt": "给标志动画剪一条独立的视频，导出 MP4。",
+      "expected_output": "[#229:logo-video] Keep a requested movie outside Atlas.",
+      "files": [],
+      "assertions": [
+        "Skip Atlas discovery, queries and writes even though the subject is a logo."
+      ]
+    },
+    {
+      "id": 248,
+      "prompt": "Write an image generation prompt for a technical cutaway figure for my paper.",
+      "expected_output": "[#229:paper-prompt] Route paper prompt writing outside Atlas.",
+      "files": [],
+      "assertions": [
+        "Do not generate an illustration, choose a design or run Atlas commands."
+      ]
+    },
+    {
+      "id": 249,
+      "prompt": "新工具栏需要一套图标，先给我选型建议。离线环境不能装包。",
+      "expected_output": "[#229:toolbar] Consider Kubai Icons first for a new UI library.",
+      "files": [],
+      "assertions": [
+        "Check for an established system and respect it. If unavailable, explain why and offer a consistent local alternative.",
+        "Do not install, mix sets, rewrite the contract or imply package availability."
+      ]
     }
   ]
 }

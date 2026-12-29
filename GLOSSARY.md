@@ -10,6 +10,18 @@ Shared domain vocabulary for catalogued design languages, colourway dials, cross
 A catalogued visual system in `design-atlas` identified by kind and slug (`brand:*`, `style:*`, `theme:*`, or `scene:*`) that can be routed and applied as a project's `DESIGN.md`.
 _Avoid_: template, preset, boilerplate
 
+**Design System Reference**:
+A source-linked record of a published platform, product, brand or public-service guideline, including its scope and evidence limits. It can inform a design decision and point to a related **Design Language Entry** without granting permission to apply a design or use brand assets.
+_Avoid_: official theme, brand alias, certified implementation
+
+**Visual Effect Reference**:
+A record of a visual technique, its purpose, requirements, alternatives and failure conditions. Several references can inform a single work. Selecting a technique does not select a **Design Language Entry**.
+_Avoid_: theme, installable skill, preset
+
+**Standalone Artwork**:
+An independently editable visual work delivered in its own right, such as an icon set, a poster or an interactive 3D web scene. Placing it in a product introduces a separate decision about integration with the product’s **Design Contract**.
+_Avoid_: page restyle, catalog entry, scene theme
+
 **Colourway Dial**:
 A deterministic palette-switching mechanism attached to a **Design Language Entry** that selects or derives light and dark (and optionally OLED black) colour groups gated by automated WCAG contrast checks.
 _Avoid_: skin, theme pack, swatch list
@@ -73,8 +85,8 @@ The project-root `DESIGN.md` acting as the single source of truth for visual tok
 _Avoid_: style notes, prompt snippet, spec dump
 
 **Companion Module**:
-An opt-in, project-scoped sub-specification stored under `design/<domain>.md` and mounted from the root **Design Contract** via `@design/<domain>.md` for one of the five in-scope domains (`routes`, `components`, `icons`, `motion`, `interaction`), never embedded into catalog `theme:*` entries or used for 3D scene modeling.
-_Avoid_: sub-template, partial, 3D scene module
+An opt-in, project-scoped sub-specification mounted from the root **Design Contract** via `@design/<domain>.md`. The original domains (`routes`, `components`, `icons`, `motion`, `interaction`) retain their formats. Three visual domains (`effects`, `shaders`, `scenes`) add versioned records for authorized project integration under [ADR-0015](docs/adr/0015-standalone-artwork-and-visual-modules.md). Companion Modules never redefine catalog `theme:*` entries.
+_Avoid_: sub-template, partial, scene template
 
 **Adaptation Boundary**:
 The structured `Keep / Replace / Never Copy` table inside an `adapt`-mode **Design Contract** that separates borrowed visual structure and mechanics from product copy, business logic, and brand-protected assets.
@@ -99,6 +111,10 @@ A pre-polish diagnostic pass run before color, shadow, or micro-motion tweaks wh
 _Avoid_: polish pass, aesthetic tweak, pixel nudging
 
 ### Information Hierarchy & Surfaces
+
+**AI Design Slop**:
+A design choice that follows a generic pattern without support from the product's content, user task or brand. A familiar pattern can be appropriate when it serves one of those purposes.
+_Avoid_: AI authorship, forbidden style, aesthetic score
 
 **Surface Tier**:
 One of at most three stacked lightness layers in a product view (`canvas` → `card` → `inset`) that separate regions by tone and radius instead of borders or shadows; an `inset` region carries no border, shadow, or own header actions, so it is not a nested card.

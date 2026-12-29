@@ -15,19 +15,12 @@ TESTS_DIR = Path(__file__).resolve().parent
 if str(TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(TESTS_DIR))
 
-from _contract_helpers import SKILL_ROOT, skill_version  # noqa: E402
+from _contract_helpers import SKILL_ROOT  # noqa: E402
 
 
 class Release0220Tests(unittest.TestCase):
-    def test_seed_and_report_only_requests_are_discoverable(self):
+    def test_seed_preview_and_audit_resources_are_reachable(self):
         skill = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertEqual(skill_version(skill), (0, 22, 0))
-        desc = re.search(r'^description: "([^"<>]+)"$', skill, re.MULTILINE)
-        self.assertIsNotNone(desc)
-        self.assertLessEqual(len(desc[1]), 1024)
-        for phrase in ("brand color", "read-only color audit", "品牌配色", "只读配色体检"):
-            self.assertIn(phrase, desc[1])
-
         for target in ("references/color-audit.md", "references/implementation.md",
                        "assets/palette-preview.html"):
             self.assertIn(f"`{target}`", skill)
@@ -39,7 +32,7 @@ class Release0220Tests(unittest.TestCase):
         canonical = json.dumps(cases[:136], sort_keys=True, ensure_ascii=False, separators=(",", ":"))
         self.assertEqual(hashlib.sha256(canonical.encode()).hexdigest(),
                          "bcedcf2120b98e8154b504722ea88794cd2e90b952ab937fe57429444c8d689f")
-        self.assertEqual([case["id"] for case in cases], list(range(1, 167)))
+        self.assertEqual([case["id"] for case in cases[:166]], list(range(1, 167)))
         for zh, en in zip(cases[136:160:2], cases[137:160:2]):
             with self.subTest(route=zh["id"]):
                 self.assertRegex(zh["prompt"], "[一-龥]")

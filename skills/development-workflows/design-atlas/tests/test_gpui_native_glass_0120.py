@@ -221,9 +221,13 @@ class GpuiNativeGlass0120Tests(unittest.TestCase):
         rows = [row for row in parse_markdown_table(dedented) if row and row[0].isdigit()]
         self.assertEqual(len(rows), 9)
         self.assertIn("SPI_GETHIGHCONTRAST", rows[0][1])
-        self.assertIn('theme = "black"', rows[1][1])
+        # #193 migrates the original Windows order to desktop-materials §2.
+        self.assertIn("desktop-materials.md", sec1)
+        self.assertIn("AdvancedEffectsEnabled == false", rows[1][1])
+        self.assertNotIn("follow system", rows[1][1].lower())
         self.assertIn("In-app reduce transparency = on", rows[2][1])
-        self.assertIn("AdvancedEffectsEnabled == false", rows[3][1])
+        self.assertIn('theme = "black"', rows[3][1])
+        self.assertNotIn("explicit allow", rows[7][1])
         self.assertIn("< 22621", rows[4][1])
         self.assertIn("popups/menus/secondary windows forced `Opaque`", rows[4][1])
         self.assertIn('backdrop = "hyperglass"', rows[5][1])

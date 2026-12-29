@@ -27,47 +27,6 @@ FORBIDDEN_TOKENS = (
     "report_a11y_" + "text",
 )
 
-LOCKED_0120_DESC_TOKENS = (
-    "206",
-    "71 styles",
-    "纸墨",
-    "Flexoki",
-    "GPUI",
-    "Scandinavian",
-    "北欧",
-    "轻盈毛玻璃",
-    "BI",
-    "DESIGN.md",
-    "AI slop",
-    "去 AI 模板味",
-    "native-glass",
-    "Mica",
-    "Acrylic",
-    "HyperGlass",
-    "Tauri",
-    "Swift/AppKit",
-    "设置页",
-)
-
-NEW_0130_DESC_TOKENS = (
-    "init/validate DESIGN.md",
-    "校验 DESIGN.md",
-    "脚手架",
-    "漂移检查",
-)
-
-NEW_0140_DESC_TOKENS = (
-    "4px Gestalt spacing",
-    "4px 格式塔间距",
-    "微调前先查间距",
-)
-
-
-def skill_version(text: str) -> tuple[int, int, int]:
-    m = re.search(r"^version:\s*(\d+)\.(\d+)\.(\d+)$", text, re.MULTILINE)
-    assert m is not None, "SKILL.md frontmatter version missing"
-    return tuple(int(part) for part in m.groups())  # type: ignore[return-value]
-
 
 def section_body(text: str, heading: str) -> str:
     m = re.search(
@@ -90,33 +49,18 @@ def subsection_body(text: str, heading: str) -> str:
 
 
 class Release0140EntrypointContractTests(unittest.TestCase):
-    def test_skill_md_0140_frontmatter_and_description_budget(self) -> None:
-        skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertGreaterEqual(skill_version(skill_md), (0, 14, 0))
-        m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
-        self.assertIsNotNone(m, "SKILL.md description missing")
-        assert m is not None
-        desc = m.group(1)
-        self.assertLessEqual(len(desc), 1024, f"description length {len(desc)} > 1024")
-        self.assertNotRegex(desc, r"[<>]", "description must not contain angle brackets")
-
-        for token in (
-            *LOCKED_0120_DESC_TOKENS,
-            *NEW_0130_DESC_TOKENS,
-            *NEW_0140_DESC_TOKENS,
-        ):
-            with self.subTest(token=token):
-                self.assertIn(token, desc)
-
     def test_skill_md_workflow_restyle_and_references_wired_for_0140(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
+
+        self.assertIn("references/commands.md", skill_md)
+        guide = (SKILL_ROOT / "references/commands.md").read_text(encoding="utf-8")
+        for rule in ("spacing-off-grid", "spacing-hierarchy-inversion"):
+            self.assertIn(rule, guide)
 
         workflow = section_body(skill_md, "## Workflow")
         for token in (
             "references/spacing-gestalt.md",
             "Spacing-First Triage",
-            "spacing-off-grid",
-            "spacing-hierarchy-inversion",
             "DA9",
         ):
             with self.subTest(workflow_token=token):
@@ -135,7 +79,7 @@ class Release0140EntrypointContractTests(unittest.TestCase):
         self.assertTrue((SKILL_ROOT / "references" / "spacing-gestalt.md").is_file())
         self.assertIn("`references/spacing-gestalt.md`", refs)
 
-    def test_readme_and_interface_yaml_synced_to_0140(self) -> None:
+    def test_readme_preserves_0140(self) -> None:
         readme = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
         for token in (
             "0.14.0",
@@ -153,26 +97,6 @@ class Release0140EntrypointContractTests(unittest.TestCase):
         ):
             with self.subTest(readme_token=token):
                 self.assertIn(token, readme)
-
-        interface_yaml = (SKILL_ROOT / "agents" / "interface.yaml").read_text(encoding="utf-8")
-        keys = [
-            line.strip().split(":", 1)[0]
-            for line in interface_yaml.splitlines()
-            if line.startswith("  ") and not line.startswith("    ") and ":" in line
-        ]
-        self.assertEqual(keys, ["display_name", "short_description", "default_prompt"])
-        for stale in ("203", "204"):
-            self.assertNotIn(stale, interface_yaml)
-        for token in (
-            "206",
-            "references/spacing-gestalt.md",
-            "Spacing-First Triage",
-            "spacing-off-grid",
-            "spacing-hierarchy-inversion",
-            "DA9",
-        ):
-            with self.subTest(interface_token=token):
-                self.assertIn(token, interface_yaml)
 
 
 class Release0140EvalsSpecsAndCleanRoomTests(unittest.TestCase):

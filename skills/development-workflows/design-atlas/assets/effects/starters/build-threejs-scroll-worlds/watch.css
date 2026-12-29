@@ -1,0 +1,82 @@
+* { box-sizing: border-box }
+[hidden] { display: none }
+html { --stage: 0px; scroll-padding-top: var(--stage) }
+body {
+  margin: 0;
+  color: #142f38;
+  background: #f3efe3;
+  font: 17px/1.85 system-ui, sans-serif;
+}
+main { display: grid; grid-template-columns: 55% 45% }
+figure {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  margin: 0;
+  height: 100svh;
+  background: #102334;
+  color: #f6eedc;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  z-index: 1;
+}
+figcaption, nav { display: flex; align-items: center; margin-inline: 6%; min-height: 64px }
+figcaption { justify-content: space-between; font: 13px/1.4 ui-monospace, monospace }
+figcaption span, .index span { letter-spacing: .15em; text-transform: uppercase }
+.stage { position: relative }
+img, canvas { width: 100%; height: 100%; position: absolute; object-fit: contain }
+a, button, summary { color: inherit; cursor: pointer; min-height: 44px; padding: 6px 0 }
+button { background: transparent; border: none; font: 14px system-ui, sans-serif }
+a, button { text-decoration: underline; text-underline-offset: .38em }
+nav { font-size: 15px; gap: 4px; justify-content: space-between; min-height: 80px }
+nav a { text-decoration: none; border-bottom: 2px solid transparent }
+nav a[aria-current] { border-color: currentColor; color: #f8c47f }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px }
+section:focus, footer:focus { outline: none }
+a:hover, button:hover, summary:hover { text-decoration: underline }
+section, footer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: min(76%, 26rem);
+  min-height: 100svh;
+  padding: 48px 0;
+  margin: auto;
+}
+p { margin: 0 }
+section > p:not(.index), footer > p:not(.index) { text-wrap: balance }
+.index { display: flex; align-items: center; gap: 16px; color: #88411f; font-size: 14px }
+.index::before { content: ""; height: 1px; background: #ad8553; flex: 1; order: 1 }
+.index span { font: 14px ui-monospace, monospace; order: 2 }
+h1, h2 { margin: 32px 0 20px; font: 500 clamp(42px, 5vw, 76px)/1.2 'Songti SC', SimSun, serif }
+h2 { font-size: clamp(36px, 4vw, 60px) }
+i { display: block; font: italic .98em/1.16 Georgia, serif; letter-spacing: -.05em }
+details { font-size: 16px; margin-top: 24px; padding: 4px 0; border-block: 1px solid #bbb49f }
+summary { color: #15535a }
+details[open] { padding-bottom: 16px }
+.links { display: flex; gap: 12px 24px; align-items: center; flex-wrap: wrap; margin-top: 32px }
+.links a { font-size: 16px }
+.links a:first-child { text-decoration: none; background: #183f43; color: white; padding: 8px 20px }
+.links a:first-child:hover { background: #86502e }
+.links a:first-child:focus-visible { outline-color: #90512c }
+[role="status"] { font-size: 14px; line-height: 1.6; margin-top: 20px; color: #465657 }
+footer { border-top: 1px solid #ad8553; gap: 16px; min-height: 56svh }
+footer .links { margin-top: 8px }
+@media (max-width: 800px) {
+  html { --stage: 43svh }
+  main { display: block }
+  figure { height: var(--stage) }
+  figcaption, nav { min-height: 48px; margin-inline: 5% }
+  nav { font-size: 14px }
+  figcaption { font-size: 11px }
+  section, footer { width: min(86%, 28rem); padding: 28px 0; min-height: calc(100svh - var(--stage)) }
+  h1, h2 { margin: 16px 0 }
+  h1 { font-size: clamp(32px, 10.4vw, 42px) }
+  i { font-size: .72em; display: inline-block }
+  body { font-size: 16px }
+  details { margin-top: 16px }
+  .links { margin-top: 20px }
+}
+@media (max-height: 420px) {
+  figcaption, nav { min-height: 44px }
+}

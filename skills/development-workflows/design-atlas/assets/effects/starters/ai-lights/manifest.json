@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "id": "ai-lights",
+  "entry": "tide.js",
+  "preview": "index.html",
+  "fallback": "guide.html",
+  "files": ["index.html", "tide.js", "tide.css", "guide.html"],
+  "parameters": {
+    "edition": 1,
+    "accent": "#83ead8",
+    "pulseMs": 720,
+    "hourlyCm": [82, 68, 57, 54, 61, 78, 108, 142, 167, 179, 176, 160, 137, 117, 106, 111, 128, 149, 175, 202, 210, 189, 148, 110]
+  },
+  "source": "Original Tideprint interface, program and fictional observations. Method reference only: https://github.com/arla6ka/design.how/blob/1ce5304466db2ba47a7a7524603e86df77c702bd/vault/ai-lights/skill/SKILL.md",
+  "license": "Original work: MIT (my-ai-cli-toolkit/LICENSE). Technique reference: MIT. System fonts. No bundled third-party code or images.",
+  "runtime": "Open index.html locally with JavaScript and Blob workers. Web Animations optional. Open guide.html without scripts.",
+  "libraries": [],
+  "export": "Keep the whole folder. Edit the observations in index.html, accent in tide.css and duration in tide.js. Record settings here and reopen index.html. Receive the result or cancel and retry."
+}

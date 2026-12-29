@@ -57,6 +57,17 @@ Couple line length (**measure**), unitless `line-height` (**leading**), and font
 - **Heading vs. multi-line description boundary**: A 2-line `32px` section heading at `line-height: 1.2` is **compliant** (no line collision, `>= 1.0` Floor `55a`); a 3-line `14px` card description at `line-height: 1.2` **violates** the `>= 1.4` body / wrapping `>= 3`-line explanatory rule and clips under WCAG 1.4.12 user overrides (`1.5x` line-height, `0.12em` letter-spacing, `0.16em` word-spacing, `2x` paragraph spacing).
 - **Unitless `line-height` always**: Never declare fixed `px`, `rem`, `em`, `pt`, or `%` line-height tokens (fixed values inherit rigidly and collide when text scales or wraps).
 
+### Dense workbench hierarchy
+
+Open the [offline handover desk](../assets/reference/dense-hierarchy/index.html). In a read-only diagnosis, give the observations and smallest proposed change. Leave the project untouched.
+
+1. **Find the owner.** Ask which switch sends only the highest-priority alert. Compare equal and grouped spacing with the arrow keys. Keep text, type, ink, indentation, dividers, controls and current values fixed. Measure title bottom to description top and description bottom to next title top. Record the actual choice, then verify the accessible description and the log after Space. If readers pair the wrong items, try a smaller inner gap and larger outer gap first. Fix a wrong control association separately.
+2. **Respect roles.** Headings identify sections, labels name controls, logs record events, and long replies need room for several lines. Keep readable existing dense scales and DA3 exceptions. A fifth size or equal gaps alone prove no defect. Keep body copy at least `14px`. Preserve native role and weight restrictions, including Windows GPUI, when adapting a Web observation.
+3. **Test the same text.** Change only width, then leading, then paragraph gap. Record rendered widths, actual line counts per script, gaps and any clipped tails in “logging” and “pickup”. For horizontal text, `ch` follows the advance of “0” and `ic` that of “水”, possibly from a fallback face. If metrics are unavailable the estimates are `0.5em` and `1em` respectively. Supply a bounded `rem` or `em` width before unsupported units. Neither unit guarantees a character count. [CSS font-relative lengths](https://www.w3.org/TR/css-values-4/#font-relative-lengths)
+4. **Retest.** At narrow widths, 200% zoom and with text spacing overrides, check the full note, next control and focus. If content clips, let the row grow and wrap before changing size. Press Enter on 复位 and verify the initial values, log, line breaks and focus on 等距. See [browser observations and replay](../reports/215.md).
+
+Report lost content, wrong associations or inaccessible actions as measured failures. Treat a clearer rhythm with both tasks successful as a preference. Without rendering or actual task evidence, mark fit or attribution unverified. Keep native behavior and population-wide reading speed outside the browser result.
+
 ### Modern CSS Typography Hygiene & Quick-Fix Matrix
 
 | Objective Rule | High-Level Standard Mechanism | Anti-Pattern to Avoid |
@@ -93,13 +104,35 @@ When narrow containers cause text overflow, respect the priority chain in [desig
 - **Do:** Skip directly to parent column reduction for Keep-list copy, floor-bound text, or whole-component tightness; apply shorten → one-step-down → reflow only on non-protected slots with headroom; confine ellipsis + `min-inline-size: 0` to recoverable identifiers; separate stacked labels and descriptions via weight and ink contrast.
 - **Don't:** Truncate error messages, pricing disclaimers, or status explanations with `text-overflow: ellipsis`, shorten legal/Keep-list text to squeeze a 4-column card row, or drop stacked card descriptions to `11px` grey text.
 
+### Distinguishing similar identifiers
+
+When two rows look identical, compare the original strings and the rendered slots. Keep the full amount, sign, currency, unit and decision status visible. Give them a separate row if necessary. Let the identifier track shrink before sacrificing an action or its focus ring.
+
+- Measure the **full** label in the space available without a disclosure control. On Web compare its intrinsic width with the usable inline size after fonts settle. Recheck on resize, zoom, data or language changes. Measuring an already shortened label or reserving a permanent button can make the result oscillate or stick. If everything fits, show it unchanged and remove redundant hints and tab stops.
+- On real overflow, preserve the distinguishing **tail** of same-prefix filenames, including the part before a shared extension. For a serial, retain the head and check digits at the end. Elide only a shared middle at grapheme boundaries. If the remaining values still collide, widen or reflow. Use one accessible name from the full source. Offer selectable, exact text via keyboard and touch, e.g. a labelled disclosure with focus return. Hover alone leaves both paths stranded. Respect existing masking and copy permissions.
+- For an indivisible value wider than its own row, allow local keyboard and touch scrolling. Hint only at a side with more content. Compare the two content edges against the clip after scrolling, resizing and changing direction, including RTL. At the start show only the far cue, in the middle both, at the end only the near cue, and when it fits neither. Keep cues outside text and hit areas. Native scrolling without decoration is a safe fallback.
+
+### Moving click targets
+
+When the next action slides away during an update, fix the viewport, scroll offset, locale and row identity. Record its rectangle and a point just inside the vulnerable edge. Change **one state at a time**, then combine them. Compare the bounds during and after each change. Hit-test and activate at the original point with a safe sample action, verify the same command on the same row and check keyboard focus. A page-wide layout score can miss a wrong click.
+
+| Trigger | Smallest local reservation |
+| --- | --- |
+| Media decodes or async data arrives | Match placeholder and final image aspect ratio, text tracks and insets. Preserve the slot on error. |
+| Busy label or bold selection pushes a neighbour | Size for the wider translated state including spinner and real weight. Keep one accessible label. An existing selection tint can avoid changing metrics. |
+| Inline validation moves the actions | Reserve room for the expected wrapped message. Longer errors must still grow in flow. Move the action group above unpredictable detail if needed. |
+| Font swaps or a scrollbar appears | Compare actual fallback and loaded line boxes. Match metrics or reserve the larger extent. Use a stable gutter for classic scrollbars where supported, skip extra padding for overlays. |
+| A price crosses a digit boundary | Measure the widest formatted sample including sign, separators and decimals. Tabular figures equalize individual digits only. Align the value to the end of a reserved track. |
+
+Avoid freezing every row to the tallest possible translation. If the targets already hold, keep the fluid layout. Test the smallest supported width, text zoom, light and dark. For Web and Tauri WebView inspect client rectangles and hit targets within the document. Verify window changes separately in Tauri. For GPUI use shaped text and hit bounds, for AppKit use the control's fitting size and hit test, and for Native Shell check the active renderer's layout and input path. Without reliable measurement prefer natural flow, full rows and native scrolling. Record untested hosts separately.
+
 ## 5. CJK Mixed-Script Typography & Orphan-Unit Binding
 
 Mixed Chinese/English product UI fails most visibly at narrow widths when a numeral detaches from its currency or unit—for example, `"蓝牙耳机 Pro X2 限时 299 元"` narrowing from `390px` to `320px` and dropping `"元"` alone onto the next line.
 
 ### Orphan-Unit Binding Rules
 
-- **Localized numeral + unit binding**: Bind the numeral and its immediately attached short unit, currency, or status suffix locally (for example `<span class="nowrap-unit">299&#x00A0;元</span>` with `white-space: nowrap`, or non-breaking joiners on `299 元`, `10 kg`, `99.9%`, `3 天`) so `"299 元"` wraps as an indivisible unit when `390px` narrows to `320px` while surrounding CJK/Latin words break naturally.
+- **Localized numeral + unit binding**: Bind the numeral and its immediately attached short unit, currency, or status suffix locally (for example `<span class="nowrap-unit">299 元</span>` with `white-space: nowrap` on `299 元`, `10 kg`, `99.9%`, `3 天`) so `"299 元"` wraps as an indivisible unit when `390px` narrows to `320px` while surrounding CJK/Latin words break naturally.
 - **CJK long-form measure & leading**: Set Chinese long-form reading columns to `28–40` full-width CJK characters per line paired with unitless `line-height: 1.6–1.8` (wider than Latin `1.5` because square Han glyphs have denser visual mass and no ascender/descender air).
 - **Script metadata & bidi isolation**: Always declare accurate `lang` (`lang="zh-CN"`, `lang="en"`) and `dir` attributes, and wrap user-supplied or mixed-direction inserts (usernames, filenames, SKU codes, RTL snippets) in `<bdi>` so punctuation and numerals never reorder unexpectedly. Always write HTML tag examples like `<bdi>`, `<br>`, and `<input>` inside inline code or fenced blocks in documentation and `DESIGN.md`.
 - **Wrapping enhancements & hard bans**:
@@ -111,12 +144,26 @@ Mixed Chinese/English product UI fails most visibly at narrow widths when a nume
 ````html
 <!-- Good: localized Orphan-Unit Binding preserves natural CJK wrapping at 390px -> 320px -->
 <p lang="zh-CN" class="promo-line">
-  蓝牙耳机 <bdi>Pro X2</bdi> 限时 <span class="nowrap-unit">299&nbsp;元</span>
+  蓝牙耳机 <bdi>Pro X2</bdi> 限时 <span class="nowrap-unit">299 元</span>
 </p>
 ````
 
 - **Do:** Bind numerals with short units/currencies locally (`299 元`, `10 kg`) via **Orphan-Unit Binding**, use `28–40` full-width characters and `1.6–1.8` line-height for Chinese long-form reading, declare `lang`/`dir` and wrap mixed inserts in `<bdi>`, and test `390px` → `320px` line breaks.
 - **Don't:** Set global `word-break: keep-all`, type manual spaces around Latin tokens in Chinese copy, insert hardcoded `<br>` tags to patch orphans, or apply `text-wrap: balance` to long multi-line paragraphs.
+
+### Mixed-script line breaks
+
+Open the [offline punctuation, spacing and wrapping comparison](../assets/reference/mixed-script/index.html). For a **read-only diagnosis**, report the observed defect, preference and missing evidence separately. Keep the project's copy, fonts, direction and links. Suggest one local change with its downside and a retest. Leave project files and the Design Contract untouched.
+
+- **Full stop.** Compare the same short centred heading with its box centre marked. Wait for the actual face and check its punctuation. Only if a final full-width stop leaves visible space on the right *and* the heading looks left-heavy, try shifting this single horizontal LTR line within its spare room. The demo estimates half the mark's trailing ink gap. Judge by eye. A centred or tightly fitted mark, uncertain face, line wrap or changed direction calls for natural centring. Never assign a global negative margin.
+- **Breaks.** At 320, 390 and a recorded wider content width (640 px here), compare natural flow with just the fixed phrase protected. Record every line ending and check all following lines for new gaps, isolated marks or overflow. Revert unnecessary protection. Let lists and input wrap naturally. Keep only short quantities together. Allow a long link to wrap visually or a long identifier to scroll locally with keyboard access. Never freeze a whole paragraph.
+- **Spacing and copy.** Compare CSS `text-autospace: normal` against natural spacing on the same string. Measure the actual change, repeat with authored spaces, and check the unavailable path. If unsupported, ineffective or doubled, leave natural spacing. Do not pad or rewrite the source. Select and paste code, URLs, identifiers, bidirectional text, amounts and units into plain text. Check every character in logical order, including punctuation and original spaces.
+
+Use Tab, Space and arrow keys, then activate 复位 and verify both settings and rendered results. Check narrow screens again. The [browser record and replay](../reports/214.md) separate actual observations from simulated fallback. Native layouts need their own evidence.
+
+Narrow a short heading and a paragraph using the actual locale, fonts and type scale. Check that a closing mark such as `，` does not start a line and that `《` does not end one. Try language-aware line breaking (e.g. `line-break: strict` for Chinese when needed). Keep ordinary native wrapping when optional balancing or punctuation controls are unavailable. Recheck the long translation at text zoom.
+
+Compare the baseline of Latin digits, Han text and the unit after fallback and final fonts load. Prefer a shared text baseline over centring separate boxes. Use tabular figures for changing values if the face supplies them. Otherwise reserve the measured width and retain the project's face. Keep `INV-27-A9`, `−¥1,000.00` and `sum(x)` intact. Wrap around each token, never force breaks inside it. For exact copy, bind visually with a local nonwrapping span and leave source characters, spacing and direction intact. Verify the selectable value against the original.
 
 ## 6. Typeface Selection, Pairing, `<= 200 KB` Web Font Budget & Commercial Licensing
 
@@ -125,6 +172,16 @@ Mixed Chinese/English product UI fails most visibly at narrow widths when a nume
 - **Two Contexts**: Separate **Type for a moment** (hero displays, editorial headlines, wordmarks where silhouette and voice lead) from **Type to live with** (UI chrome, body prose, tables, logs where long-session reading comfort leads).
 - **Glyph legibility checks**: Before committing a body or code face, inspect ambiguous glyph groups (`Il1`, `O0`, `rn` vs `m`), check moderate-to-generous x-height, and test against real mixed Latin/CJK/numeric copy rather than Lorem Ipsum.
 - **Pairing anti-collision**: Pair roles with clear structural contrast (e.g., editorial serif display + clean sans body, or one superfamily separated by size/optical/weight contrast); never pair two near-identical neo-grotesques.
+
+### Inline code size and baseline
+
+When code looks larger at the same 16px, check the actual faces first. In the [offline proof](../assets/reference/inline-size/index.html), compare the Latin x-height, the ink of the Han character `校` and the digits against the same body. The em square sets the scale. Each glyph occupies a different part of it. A Latin x-height cannot stand in for Han ink. The baseline aligns the runs while the line box reserves vertical space, including room for descenders like `gyp`.
+
+Diagnose read-only. Compare the actual component with its Design Contract. Keep the text, body size, weight, language, family and width fixed within each trial.
+
+1. Inspect Rendered Fonts for the Han, digit, Latin and code runs separately. Record computed sizes and weights, the faces actually used, line count and total line-box height. Unknown face or weight? Label the gap. A declared stack, a successful load or matching widths cannot identify the rendered face.
+2. Use Tab and an arrow key to try one local code size step. Compare the orange baseline marks on the same line. Test a baseline shift separately, only for a visible offset. Check the next line after each change. Simulate a missing target face, then copy the code, reset and repeat at 200% and a narrow width. Compare every copied character, `Il1`, `O0`, `rn` versus `m` and the bottom of `gyp`. See the [browser observations and fallback](../reports/213.md).
+3. Report clipping, collisions, changed copy or a broken contract with the failing state. If the line clips, first check its available height and overflow. A different optical proportion alone is a preference. Keep a legible pairing unless the user asks to tune it. A local adjustment of inline code has no universal ratio. For movement during font replacement, evaluate the fallback face's `size-adjust` and vertical metrics separately under the budget below.
 
 ### Web Font Performance Budget (`<= 200 KB`)
 
@@ -135,6 +192,14 @@ Mixed Chinese/English product UI fails most visibly at narrow widths when a nume
   - Declare `font-display: swap` (or `optional` when zero layout shift outranks late webfont swap) alongside metric-matched system fallbacks (`size-adjust`, `ascent-override`, `descent-override`).
   - Subset cleanly via `unicode-range` by script/locale—never strip required multilingual punctuation, currency symbols, or emphasis weights (bold/italic) needed by the page.
   - Confirm readable reflow and zero clipping at `200%` browser text zoom.
+
+### Font swaps and transfer
+
+Start with the [offline ticket](../assets/reference/font-loading/index.html). Use Tab, arrows and Space to change one factor, then Reset and replay. The font states and coverage choices are simulated with local stacks. The width, lines and button offset come from this browser. Use the [separate HTTP and byte checks](../reports/216.md) for transfer evidence.
+
+- **Observed movement.** Keep the text, container, zoom, locale, scroll and action fixed. Capture rendered faces, token width, line count × line height and the button rectangle on fallback, success and failure. A different shape or width alone does not establish movement. If the button moves, try reserving just the observed lines or matching fallback metrics. Recheck the original hit point, keyboard action and failed load at narrow widths. Remove unused space when the target already stays put. No pixel delta here is a universal limit.
+- **One character.** Compare two cold English loads differing only by 中 in the language control. Match U+4E2D against the selected face, its actual coverage and the network request. Keep the language name and interaction. If a suitable system face already covers the mark, the same character need not download anything. Subset known fixed copy only with permission. For changing content test script ranges, punctuation, currency, real emphasis faces and missing-glyph fallback. Never remove needed text to meet a budget.
+- **Read-only finding.** Give the observed cause, smallest local option, what to preserve and how to repeat. Keep aesthetic preference separate. Report absent rendered-face or transfer evidence as unverified. The existing font signal only suggests an inspection. Without browser access, preserve system fallback and leave the result open. Web observations do not establish native behavior.
 
 ### Commercial Licensing & Clean-Room Boundary
 
@@ -232,7 +297,7 @@ During an audit or Restyle diagnosis, inspect only the dimensions activated by c
   4. [`dembrandt/dembrandt-skills@modular-scale-typography`][prec-modular-scale] (MIT, `28a409a`, `skills.sh` 1.3K installs, TopInspo GitHub ★195): adopted density-calibrated modular scale, `<= 4` stops new-build default & `H1–H3` rule, Measure×Leading table, **Fluid Convergence Guard**, local three-step slot fix (bounded by core column-reduction & Keep list), and identifier/explanation truncation separation; omitted proprietary engine coupling and blanket dark-mode `500` weight bumps (Windows GPUI / `DA11` conflict).
   5. [`arla6ka/design.how@make-font`][prec-design-how] (MIT, `1ce5304`, `skills.sh` 908 / 310 same-source mirror not double-counted, TopInspo GitHub ★502): explicitly out of scope (font-creation pipeline); retained only commercial glyph zero-tracing clean-room awareness.
   6. [`arla6ka/design.how@kinetic-typography`][prec-design-how] (MIT, `1ce5304`, TopInspo GitHub ★502; deduplicated from unrelated same-name repo [`iart-ai/kinetic-typography-skills`][prec-kinetic-unrelated] 10.3K): explicitly out of scope (single-effect kinetic text template); retained only embedded-canvas reduced-motion static-frame awareness.
-- **Honest evidence boundary (`missing evidence` / `未验证`)**: Static contract tests, `validate` unit tests, `signals` tests, waiver fixtures, and `evals.json` schema validation verify structural invariants, rule logic, link reachability, registry parity, and signal non-interference only. Live multi-model typography rendering comparisons, blind human reading-comfort studies, physical iOS Safari `16px` zoom runs, real-browser CJK `390px` → `320px` visual regression, and live GPUI native font-fallback captures remain `missing evidence` / `未验证` until executed and recorded.
+- **Honest evidence boundary (`missing evidence` / `未验证`)**: Static contract tests, `validate` unit tests, `signals` tests, waiver fixtures, and `evals.json` schema validation verify structural invariants, rule logic, link reachability, registry parity, and signal non-interference only. The [mixed-script browser replay](../reports/214.md) checked `临时入口` and `10 km` in containers of `320px`, `390px` and `640px`. The original `299 元` example at `390px` → `320px`, live multi-model typography rendering comparisons, blind human reading-comfort studies, physical iOS Safari `16px` zoom runs and live GPUI native font-fallback captures remain `missing evidence` / `未验证` until executed and recorded.
 
 - **Do:** Keep all typography engineering rules in this single clean-room reference while preserving `206`/`207` catalog byte-invariance, rejecting out-of-scope font-creation and single-effect kinetic text pipelines, and labeling unexecuted runtime claims `missing evidence` / `未验证`.
 - **Don't:** Copy upstream skill text or commercial glyph outlines, merge font-creation or kinetic-text templates into `design-atlas`, or present static contract checks as proof of live human reading comfort or device rendering.

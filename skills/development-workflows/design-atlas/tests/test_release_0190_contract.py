@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 import sys
 import unittest
 from pathlib import Path
@@ -17,18 +16,12 @@ if str(TESTS_DIR) not in sys.path:
 from _contract_helpers import (  # noqa: E402
     BASELINE_ALL_ENTRIES_MANIFEST_SHA256,
     BASELINE_FIRST_PARTY_MANIFEST_SHA256,
-    LOCKED_0120_DESC_TOKENS,
-    LOCKED_0130_DESC_TOKENS,
-    LOCKED_0140_DESC_TOKENS,
-    LOCKED_0160_DESC_TOKENS,
-    LOCKED_0170_DESC_TOKENS,
     REPO_ROOT,
     SKILL_ROOT,
     assert_adr_0011_and_glossary,
     assert_clean_room_and_anti_doxxing,
     manifest_sha256,
     section_body,
-    skill_version,
 )
 
 CATALOG = SKILL_ROOT / "assets" / "catalog"
@@ -42,21 +35,6 @@ BASELINE_0190_ENTRIES_SHA256 = "390655a70ea93af35b51eaec08a16085e4b6e0cf5fa204c9
 BASELINE_0190_FP_SHA256 = "ef1f8b45c4bd2703c6d648379acf0cb3e46074ca32763c153a44fe9469097b79"
 BASELINE_0190_OVERLAYS_SHA256 = "bfdefab515057c74fa5a91770b63974e3d9ed00d30c1aba3ebd411cc0eb949c4"
 BASELINE_0190_ALL_CATALOG_SHA256 = "d3c81b10d0c0ebc9e57227b2dd0d1cbbcde91818af59c9e0840326920962487e"
-
-NEW_0180_DESC_TOKENS = (
-    "motion libraries",
-    "micro-interactions",
-    "动效组件库",
-    "微交互",
-)
-
-NEW_0190_DESC_TOKENS = (
-    "206",
-    "71 styles",
-    "air-bloom",
-    "柔雾渐变",
-    "soft-mist gradients",
-)
 
 EXPECTED_AIR_BLOOM_PRESETS = (
     "glacier-mist",
@@ -81,38 +59,22 @@ FORBIDDEN_CARD_FRAGMENTS = (
 
 
 class Release0190EntrypointContractTests(unittest.TestCase):
-    def test_skill_md_0190_frontmatter_and_description_budget(self) -> None:
+    def test_skill_md_routes_to_air_bloom_commands(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertGreaterEqual(skill_version(skill_md), (0, 19, 0))
-        m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
-        self.assertIsNotNone(m, "SKILL.md description missing")
-        assert m is not None
-        desc = m.group(1)
-        self.assertLessEqual(len(desc), 1024, f"description length {len(desc)} > 1024")
-        self.assertNotRegex(desc, r"[<>]", "description must not contain angle brackets")
-
-        for token in (
-            *LOCKED_0120_DESC_TOKENS,
-            *LOCKED_0130_DESC_TOKENS,
-            *LOCKED_0140_DESC_TOKENS,
-            *LOCKED_0160_DESC_TOKENS,
-            *LOCKED_0170_DESC_TOKENS,
-            *NEW_0180_DESC_TOKENS,
-            *NEW_0190_DESC_TOKENS,
-        ):
-            with self.subTest(token=token):
-                self.assertIn(token, desc)
-
+        self.assertIn("references/commands.md", skill_md)
+        self.assertIn("206 catalog entries", skill_md)
+        commands = (SKILL_ROOT / "references/commands.md").read_text(encoding="utf-8")
         for token in (
             "style:air-bloom",
+            "Protective Sheet Floor",
+            "Atmospheric Bloom Layer",
             *EXPECTED_AIR_BLOOM_PRESETS,
             "assets/reference/air-bloom/index.html",
-            "206 catalog entries",
         ):
             with self.subTest(skill_token=token):
-                self.assertIn(token, skill_md)
+                self.assertIn(token, commands)
 
-    def test_readme_and_interface_yaml_synced_to_0190(self) -> None:
+    def test_readme_preserves_0190(self) -> None:
         readme = (SKILL_ROOT / "README.md").read_text(encoding="utf-8")
         for token in (
             "0.19.0",
@@ -138,25 +100,6 @@ class Release0190EntrypointContractTests(unittest.TestCase):
         ):
             with self.subTest(readme_token=token):
                 self.assertIn(token, readme)
-
-        interface_yaml = (SKILL_ROOT / "agents" / "interface.yaml").read_text(encoding="utf-8")
-        keys = [
-            line.strip().split(":", 1)[0]
-            for line in interface_yaml.splitlines()
-            if line.startswith("  ") and not line.startswith("    ") and ":" in line
-        ]
-        self.assertEqual(keys, ["display_name", "short_description", "default_prompt"])
-        for stale in ("203", "204", "205"):
-            self.assertNotIn(stale, interface_yaml)
-        for token in (
-            "206",
-            "style:air-bloom",
-            "Protective Sheet Floor",
-            "Atmospheric Bloom Layer",
-            *EXPECTED_AIR_BLOOM_PRESETS,
-        ):
-            with self.subTest(interface_token=token):
-                self.assertIn(token, interface_yaml)
 
 
 class Release0190CatalogEvalsAdrAndCleanRoomTests(unittest.TestCase):

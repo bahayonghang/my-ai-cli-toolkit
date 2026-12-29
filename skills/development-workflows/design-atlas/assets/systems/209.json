@@ -1,0 +1,223 @@
+[
+  {
+    "id": "system:vercel-geist",
+    "owner": "Vercel",
+    "name": "Geist",
+    "official": "Geist Design System",
+    "aliases": ["Geist 设计系统", "Vercel 设计系统"],
+    "category": "开发与云",
+    "platforms": ["Web"],
+    "tasks": ["排版层级", "文字层级", "字号层级", "排版角色", "按钮文字", "字阶", "type hierarchy", "typography scale", "type roles"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "系统介绍和排版示例公开可查，未核实版本支持或更新周期。",
+    "sources": [
+      {
+        "url": "https://vercel.com/geist/typography",
+        "fact": "Geist 排版样式按角色组合字号、行高、字距和字重。标题、按钮和标签有各自的用法。"
+      },
+      {
+        "url": "https://vercel.com/geist/introduction",
+        "fact": "Vercel 的 Web 设计系统分别列出 React 组件、颜色和字体资源，字体包括 Geist Sans 和 Geist Mono。"
+      }
+    ],
+    "limits": "排版页面不能证明目标字体在中文、长数字和窄按钮上的实际字形与占位。",
+    "use": "部署详情中标题、构建耗时和重试按钮难以区分，需要校准排版层级。",
+    "avoid": "单查 Geist 字体的字形或授权时另核对字体资料。避免从系统名称推断项目需要换字体。",
+    "borrow": "并排记录标题、数据和按钮文字的四项排版值，先找出混淆的两个角色，再单独调整一项复测。",
+    "keep": "保留 DESIGN.md、项目字体、正文下限、按钮控件、单位和复制值。",
+    "counterexample": "只替换为 Geist 字体，标题、耗时与重试按钮仍同样醒目，读者仍难定位操作。",
+    "retest": "用中英文部署名和长耗时读数对照前后版本，缩窄并放大到 200%，检查标题可辨、数字与单位完整、按钮可读可点。",
+    "catalog": "brand:vercel"
+  },
+  {
+    "id": "system:github-primer",
+    "owner": "GitHub",
+    "name": "Primer",
+    "official": "Primer",
+    "aliases": ["Primer Design System", "Primer Product UI", "Primer 设计系统", "GitHub 设计系统"],
+    "category": "开发与云",
+    "platforms": ["Web"],
+    "tasks": ["代码评审", "代码审阅", "代码审查", "评审意见", "审阅评论", "评论草稿", "code review", "pull request", "review comment"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "产品文档有组件状态和迁移指南入口，未核实项目所用版本的支持周期。",
+    "sources": [
+      {
+        "url": "https://primer.style/product/",
+        "fact": "Product UI 列出基础令牌、组件状态和两类模式。界面模式涉及保存，场景模式涉及编辑。"
+      },
+      {
+        "url": "https://primer.style/",
+        "fact": "GitHub 的 Primer 将产品界面 Product UI、营销界面 Brand UI 和品牌工具 Brand Toolkit 分开。"
+      },
+      {
+        "url": "https://primer.style/product/ui-patterns/saving/",
+        "fact": "显式保存失败时应保留用户填写的内容并反馈失败。指南提醒不要在同一表单混用自动保存和显式保存。"
+      }
+    ],
+    "limits": "保存指南不能确定项目的评审权限、批准条件或服务端如何处理重试。",
+    "use": "代码评审时分清编辑评论、保存草稿和正式提交评审这几个步骤。",
+    "avoid": "避免把 Brand UI 的营销按钮直接用于批准变更，尤其是草稿与提交并存时。",
+    "borrow": "按 Product UI 的保存模式标明发布时点。提交失败时保留评论和所在行，说明如何修改。",
+    "keep": "保留 DESIGN.md、现有编辑器、草稿、评审权限和批准规则。",
+    "counterexample": "把保存草稿和正式发布都标成「完成」，评审者可能把未写完的意见发出去。",
+    "retest": "键盘编辑行内评论，触发校验失败，检查原文和行号仍在。修正并提交后核对仅发布一次。",
+    "catalog": null
+  },
+  {
+    "id": "system:radix-themes",
+    "owner": "Radix",
+    "name": "Radix Themes",
+    "official": "Radix Themes",
+    "aliases": ["Radix 主题", "Radix Themes 设计系统"],
+    "category": "开发与云",
+    "platforms": ["Web"],
+    "tasks": ["组件选型", "主题组件", "组件主题", "预设外观", "对话框焦点", "模态对话框", "键盘可达", "themed components", "component selection", "modal dialog", "dialog focus"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "Themes 文档列出发布记录，未核实当前项目依赖的版本及其支持周期。",
+    "sources": [
+      {
+        "url": "https://www.radix-ui.com/themes/docs/overview/getting-started",
+        "fact": "Themes 提供预设样式的组件和主题、间距、排版指南。页面另列 Colors，并指向无预设样式的 Primitives。"
+      },
+      {
+        "url": "https://www.radix-ui.com/themes/docs/theme/typography",
+        "fact": "Themes 字阶将每档字号与行高、字距配套使用。"
+      },
+      {
+        "url": "https://www.radix-ui.com/primitives/docs/components/dialog",
+        "fact": "Primitives 的 Dialog 文档说明模态模式将焦点保持在对话框内，按 Esc 可关闭并让焦点回到触发控件。"
+      }
+    ],
+    "limits": "主题示例不能证明项目实际封装后的焦点管理符合预期。Primitives 文档描述的是相应基础组件。",
+    "use": "组件选型时评估预设主题、字阶和间距是否适合已有的设置对话框。",
+    "avoid": "只需验证键盘行为时，别根据 Themes 的外观判断通过。先核实项目实际使用的组件和模式。",
+    "borrow": "分别核对表单的预设视觉样式与底层交互，对照 Primitives 文档检查模态对话框的键盘路径。",
+    "keep": "保留 DESIGN.md、项目字体和令牌、控件名称、模态语义及既有快捷键。",
+    "counterexample": "对话框间距和颜色都符合预期，但按 Tab 仍会把焦点移到背景控件。",
+    "retest": "键盘触发模态对话框，反复按 Tab 和 Shift+Tab 确认焦点留在框内，按 Esc 关闭后核对焦点回到触发按钮。",
+    "catalog": null
+  },
+  {
+    "id": "system:gitlab-pajamas",
+    "owner": "GitLab",
+    "name": "Pajamas",
+    "official": "Pajamas Design System",
+    "aliases": ["Pajamas 设计系统", "GitLab 设计系统"],
+    "category": "开发与云",
+    "platforms": ["Web"],
+    "tasks": ["代码评审", "代码审阅", "代码审查", "合并请求", "评审组件", "组件选型", "组件状态", "code review", "merge request", "component states"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "组件指南说明正在替换 UI Kit 的基础组件，未核实产品代码的迁移进度。",
+    "sources": [
+      {
+        "url": "https://design.gitlab.com/get-started/uik-components/",
+        "fact": "Pajamas 的 Figma 组件指南说明如何组织变体，举出按钮与流水线徽章，并列出焦点、禁用和保存中等属性状态。"
+      },
+      {
+        "url": "https://design.gitlab.com/",
+        "fact": "GitLab 将品牌视觉资料与产品的基础、组件和交互模式分列。"
+      }
+    ],
+    "limits": "Figma 变体不能证明项目的运行时组件已实现该状态或正确拦截操作。",
+    "use": "代码评审页已有提交组件，需要检查等待、无权限或校验失败等状态是否齐全。",
+    "avoid": "避免根据 GitLab 标识设计表单，也别用设计稿里的灰色按钮代替权限检查。",
+    "borrow": "对照现有组件逐项核实允许提交、保存中和无权提交。为缺失状态补上原因和可用操作。",
+    "keep": "保留 DESIGN.md、项目组件、权限判定和合并条件。",
+    "counterexample": "只为提交按钮换灰色，键盘仍能在保存中重复触发。",
+    "retest": "在可写与只读账号间切换，检查禁用原因可读。用键盘提交并模拟慢响应，确认等待期间重复按键不会再提交。",
+    "catalog": null
+  },
+  {
+    "id": "system:mongodb-leafygreen",
+    "owner": "MongoDB",
+    "name": "LeafyGreen",
+    "official": "LeafyGreen Design System",
+    "aliases": ["LeafyGreen 设计系统", "MongoDB 设计系统", "Leafy Green"],
+    "category": "开发与云",
+    "platforms": ["Web"],
+    "tasks": ["LeafyGreen 表单", "LeafyGreen表单", "MongoDB 表单", "MongoDB表单", "新 MongoDB 功能", "新MongoDB功能", "MongoDB 新功能", "MongoDB新功能", "新 MongoDB 产品", "新MongoDB产品", "LeafyGreen form", "LeafyGreen forms", "new MongoDB feature", "new MongoDB features", "new MongoDB product", "new MongoDB products"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "LeafyGreen 处于维护模式。新 MongoDB 产品和功能按官方提示先查 Via，选型前复核适用范围。",
+    "sources": [
+      {
+        "url": "https://www.mongodb.design/component/typography/live-example",
+        "fact": "页面顶部的公告说明 LeafyGreen 已进入维护模式，并指引新 MongoDB 产品和功能使用 Via。"
+      },
+      {
+        "url": "https://www.mongodb.design/pattern/forms",
+        "fact": "表单指南区分初次设置与修改既有设置。前者可按已知顺序分步，后者不使用步骤条。"
+      }
+    ],
+    "limits": "维护公告不能说明每个组件的支持期限。未核实 Via 的组件覆盖和兼容性。",
+    "use": "维护已有 LeafyGreen 表单时，按初次设置或修改设置查相应模式。",
+    "avoid": "新 MongoDB 功能先复核 Via 的官方指引和组件支持，避免默认沿用 LeafyGreen。",
+    "borrow": "编辑已有连接时让用户直接定位目标字段，初次配置才考虑按依赖顺序分步。",
+    "keep": "保留 DESIGN.md、原表单控件、已存值和校验规则，不自动迁移。",
+    "counterexample": "把首次配置向导套在改名入口，用户只改一个连接名却要重新填写所有选项。",
+    "retest": "从旧表单打开已存连接，只改名称后取消再打开，核对原值未变。再保存并重开，检查只有名称变化。",
+    "catalog": "brand:mongodb"
+  },
+  {
+    "id": "system:hashicorp-helios",
+    "owner": "HashiCorp",
+    "name": "Helios",
+    "official": "Helios Design System",
+    "aliases": ["Helios 设计系统", "HashiCorp 设计系统", "HDS"],
+    "category": "开发与云",
+    "platforms": ["Web"],
+    "tasks": ["云面板", "云控制台", "观测面板", "焦点环", "键盘焦点", "焦点可见", "cloud dashboard", "cloud console", "focus ring", "keyboard focus"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "基础页提供版本切换和支持入口，未核实各版本的维护期限。",
+    "sources": [
+      {
+        "url": "https://helios.hashicorp.design/foundations",
+        "fact": "Helios 基础页列出焦点环、令牌、主题和排版。主题选项包含与 IBM Carbon 视觉语言对齐的方案。"
+      },
+      {
+        "url": "https://helios.hashicorp.design/foundations/focus-ring",
+        "fact": "Helios 建议用令牌设置焦点环。与 HDS 默认样式相比，Carbon 主题通常在控件内侧绘制轮廓，危险操作也沿用相同的焦点样式。"
+      }
+    ],
+    "limits": "主题对齐不能证明控件行为一致，焦点环文档也不能确认目标页面的实际焦点顺序。",
+    "use": "云面板有多个外观相似的资源操作，需要辨认键盘当前指向哪个控件。",
+    "avoid": "Helios 和 Carbon 各有独立规范。避免因主题相近就互换两者的组件和令牌。",
+    "borrow": "沿资源行依次查看链接、菜单按钮和危险操作，检查获得焦点时的轮廓在各自背景上是否清晰、完整。",
+    "keep": "保留 DESIGN.md、项目主题、控件、焦点顺序和资源权限。",
+    "counterexample": "菜单按钮有焦点环，但滚动容器裁掉了最右侧的轮廓，键盘用户看不清当前位置。",
+    "retest": "用 Tab 和 Shift+Tab 走过首末两行，打开菜单再按 Esc，核对焦点回到原按钮，切换主题后检查轮廓是否被裁切。",
+    "catalog": "brand:hashicorp"
+  },
+  {
+    "id": "system:grafana-saga",
+    "owner": "Grafana",
+    "name": "Saga",
+    "official": "Saga Design System",
+    "aliases": ["Grafana Labs Design System", "Saga 设计系统", "Grafana 设计系统"],
+    "category": "开发与云",
+    "platforms": ["Web"],
+    "tasks": ["云面板", "观测面板", "监控面板", "仪表盘", "面板插件", "插件开发", "仪表板", "cloud dashboard", "observability dashboard", "dashboard panel", "panel plugin"],
+    "checked": "2026-12-28",
+    "access": "public",
+    "maintenance": "概览说明团队维护 Figma 资源和 React 组件，未核实个别插件的支持版本。",
+    "sources": [
+      {
+        "url": "https://grafana.com/developers/saga/about/overview/",
+        "fact": "Grafana Labs 的 Saga 按基础、组件、可复用的交互模式和资源组织内容。插件开发者可通过 @grafana/ui 的 Storybook 查 React 组件。"
+      }
+    ],
+    "limits": "公开概览无法确定目标插件是否提供所需控件，也无法决定告警阈值、单位或异常含义。",
+    "use": "云面板里多个监控图共用筛选和刷新操作，需要让同类操作的范围可预测。",
+    "avoid": "避免把示例中的颜色、数值或无数据状态直接当作业务告警规则。",
+    "borrow": "先核实当前插件能用的面板组件。对照相邻面板的时间选择和刷新行为，区分全局与局部筛选。",
+    "keep": "保留 DESIGN.md、现有插件、查询口径、告警阈值、单位和状态含义。",
+    "counterexample": "只改了单个面板的时间窗口，却让整页标题显示新时间，读者会错误对比两条曲线。",
+    "retest": "切换两张面板共用的全局时间范围，再单独刷新一张。对照两处时间标签和返回数据，确认联动范围与告警规则未变。",
+    "catalog": null
+  }
+]

@@ -2,6 +2,9 @@
 """List, search, show, and apply design-atlas catalog entries.
 
 Commands:
+  effects {list,search,show}  read offline visual techniques (effects -h)
+  effects scaffold ID --out DIR  create a standalone starter in a new directory
+  systems {list,search,show,compare}  read offline design system references (systems -h)
   list   [--kind brand|style|theme|scene] [--category ID] [--all] [--format text|json]
   search QUERY [--kind brand|style|theme|scene] [--all] [--format text|json]
   show   ID                      ID is kind:slug, or a slug when it is unique
@@ -12,10 +15,11 @@ Commands:
   signals [--root DIR] [--prompt TEXT]
   route  --prompt TEXT [--root DIR] [--n 3] [--reroll N] [--kind K ...]
          [--include-brands] [--format text|json]
-  validate [--design PATH] [--root DIR] [--check-drift] [--check-color-roles] [--strict]
-         [--format text|json]
+  validate [--design PATH] [--root DIR] [--check-drift] [--check-color-roles]
+         [--check-visual-modules] [--strict] [--format text|json]
   init   --mode MODE [--root DIR] [--name TEXT] [--source ID_OR_DESC]
          [--modules LIST] [--force]
+  init   --add-modules LIST [--root DIR]
 
 list and search hide entries that a theme supersedes; --all shows them with a
 [superseded → theme:x] mark. show and apply still accept them and print a note
@@ -34,6 +38,7 @@ validate checks DESIGN.md without changing it. --check-color-roles tests
 pairs by mode, state and surface. A warning (exit 0; --strict: error, exit 1)
 can mean missing evidence or zero coverage, not just low contrast. Add
 --check-drift to compare declared tokens to CSS, not to verify rendered UI.
+--check-visual-modules checks only mounted effects, shaders and scenes.
 
 Four styles have a colourway dial: airy-glass, ink-paper, native-glass and
 air-bloom. apply writes both light and dark groups. Auto-pick uses a chromatic
@@ -84,10 +89,10 @@ signals, then picks n entries with distinct clusters. The result is
 deterministic: no date or random salt. See references/routing.md.
 
 init scaffolds a new DIR/DESIGN.md (UTF-8, LF) in scratch, adapt, or capture
-mode, with optional 1+5 Companion Module stubs under DIR/design/<mod>.md
-(routes, components, icons, motion, interaction). mode=reproduce and 3D/scene
-modules exit 2 with zero disk writes. Existing target files stop with exit 3
-unless --force backs them up to <name>.bak-YYYYMMDD-HHMMSS first.
+mode, with optional 1+8 Companion Modules under DIR/design/<mod>.md.
+init --add-modules extends an existing DESIGN.md with effects, shaders or
+scenes only. Invalid input (including reproduce and 3d) exits 2. Creation
+refuses overwrites with exit 3 unless --force backs up conflicting files.
 
 Exit codes: 0 success, 1 search found nothing, nothing is routable, a
 colourway failed its contrast gates, or validate found errors, 2 bad input,
@@ -98,16 +103,23 @@ from __future__ import annotations
 
 import argparse
 import colorsys
+import errno
 import hashlib
 import json
 import math
 import os
 import re
+import secrets
+import stat
 import sys
+from contextlib import ExitStack
 from datetime import datetime
 from pathlib import Path
+from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
 
 import palette as colourway  # noqa: E402
 
@@ -117,6 +129,21 @@ KINDS = ("brand", "style", "theme", "scene")
 
 def load_index() -> dict:
     return json.loads((CATALOG / "index.json").read_text(encoding="utf-8"))
+
+
+def system_catalog_ids() -> set[str]:
+    index = load_index()
+    entries = index.get("entries") if isinstance(index, dict) else None
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("expected non-empty entries")
+    ids = set()
+    for entry in entries:
+        key = entry.get("id") if isinstance(entry, dict) else None
+        if (not isinstance(key, str) or not re.fullmatch(r"[a-z]+:[a-z0-9][a-z0-9.-]*", key)
+                or key.split(":", 1)[0] not in KINDS or key in ids):
+            raise ValueError("invalid or duplicate entry ID")
+        ids.add(key)
+    return ids
 
 
 def enrich(index: dict) -> list[dict]:
@@ -1958,6 +1985,68 @@ def normalize_prompt(prompt: str) -> str:
     return " ".join(prompt.casefold().split())
 
 
+GLASS_CLUSTERS = {"glass", "native-desktop-glass"}
+DESKTOP = re.compile(
+    r"(?<![a-z0-9_])(?:gpui|tauri|appkit|nsh|windows|macos|desktop|native shell)(?![a-z0-9_])|桌面"
+)
+GLASS = re.compile(
+    r"(?<![a-z])(?:glass(?:morphism)?|frosted|mica(?:[ _-]alt)?|acrylic|hyperglass|vibrancy|system backdrop)(?![a-z])"
+    r"|毛玻璃|磨砂(?:玻璃)?|原生玻璃|合成玻璃|液态玻璃|玻璃|系统材质|云母|亚克力"
+)
+AIRY_GLASS_ZH = r"(?:轻盈|合成)的?\s*(?:毛|磨砂)?玻璃"
+GLASS_SUBJECT = re.compile(
+    r"玻璃(?:制品|器皿|工艺|瓶|杯|厂|批发|生产|加工|贸易)|(?:彩绘|彩色)玻璃画"
+    # 玻璃订单 is a business subject, but 毛玻璃订单卡片 requests a surface.
+    rf"|(?:(?P<surface>{AIRY_GLASS_ZH}|(?:毛|磨砂|原生|液态)玻璃)|玻璃)(?:销售|库存|商品|订单)"
+    r"|\b(?:stained glass|(?:inventory|catalog(?:ue)?|sales|orders?|stock) of glass"
+    r"|glass (?:bottles?|cups?|jars?|vases?|beads?|products?|factory|sales|art|manufacturing|inventory))\b"
+)
+GLASS_PHRASE = (
+    r"(?:(?:any|the|airy|native|frosted|liquid|synthesi[sz]ed|gpui|tauri|desktop)[ -]+|"
+    r"(?:任何|轻盈|桌面|原生|合成)的?\s*)*"
+    rf"(?:{GLASS.pattern})"
+)
+NO_GLASS = re.compile(
+    r"(?:\b(?:no|without|avoid|disable|remove|not|don['’]t|instead of)\s+"
+    r"(?:(?:use|add|enable|include|using|adding|want|want to use)\s+)?"
+    r"|(?:不(?:想要|想|要|需要|再|必)?|禁用|拒绝|去掉|关闭|避免|取消|别)\s*"
+    r"(?:使用|开启|添加|加入|启用|保留|采用|加|用)?\s*)"
+    rf"{GLASS_PHRASE}(?:\s*(?:[,，、]\s*(?:(?:and|or|nor)\b)?|或是?|和|与|\b(?:or|and|nor)\b)\s*{GLASS_PHRASE})*"
+)
+
+
+def prefer_desktop_glass(
+    scored: list[dict], text: str, exclusions: int, frameworks: list[str],
+) -> list[dict]:
+    """Disambiguate compound material requests without reordering unrelated candidates."""
+    if not GLASS.search(text):
+        if exclusions:
+            return [r for r in scored if r["cluster"] not in GLASS_CLUSTERS]
+        return scored
+    if re.search(r"(?<![a-z])(?:bi|business intelligence)(?![a-z])|经营分析|数据看板", text):
+        return scored
+    if "style:airy-glass" in text and "style:native-glass" in text:
+        return scored
+    if re.search(rf"{AIRY_GLASS_ZH}|\b(?:airy|synthesi[sz]ed)[ -](?:frosted )?glass\b", text):
+        preferred = "style:airy-glass"
+    elif re.search(r"(?<![a-z])(?:web|css|webview|html|browser)(?![a-z])|网页|浏览器", text):
+        return scored
+    elif DESKTOP.search(text) or {"gpui", "tauri", "swift-appkit", "nsh"}.intersection(frameworks):
+        preferred = "style:native-glass"
+    else:
+        return scored
+    target = next((r for r in scored if r["id"] == preferred), None)
+    if target:
+        # "Context menu" can otherwise outweigh a window request as a café keyword.
+        others = (r["score"] for r in scored if r is not target and r["kind"] in {"style", "theme"})
+        floor = max(2, max(others, default=0)) + 2
+        if target["score"] < floor:
+            target["parts"]["kw"] += floor - target["score"]
+            target["score"] = floor
+            target["hits"].append("airy glass" if preferred == "style:airy-glass" else "desktop glass")
+    return scored
+
+
 def rank(scored: list[dict], prompt: str, root_name: str) -> list[dict]:
     salt = normalize_prompt(prompt)
 
@@ -2028,11 +2117,14 @@ def route(
         if named_genre:
             genre, genre_hits = named_genre, [named_style.group()]
     df_en, df_zh = doc_frequencies(records)
+    glass_prompt, subjects = GLASS_SUBJECT.subn(r"\g<surface> ", normalize_prompt(prompt))
+    glass_prompt, exclusions = NO_GLASS.subn(" ", glass_prompt)
     scored = [
         score_record(
             r,
-            prompt=prompt,
-            project=project,
+            prompt=glass_prompt if r["cluster"] in GLASS_CLUSTERS else prompt,
+            # Project prose about desktop products cannot select a window material.
+            project="" if r["cluster"] in GLASS_CLUSTERS else project,
             genre=genre,
             palette_band=palette.get("band"),
             hint_words=hint_words,
@@ -2041,6 +2133,7 @@ def route(
         )
         for r in records
     ]
+    scored = prefer_desktop_glass(scored, glass_prompt, exclusions + subjects, (signals or {}).get("frameworks", []))
     root_name = Path(signals["root"]).name if signals and signals.get("root") else ""
     pool = rank(scored, prompt, root_name)
     previous: set[str] = set()
@@ -2157,6 +2250,7 @@ def run_validate(args: argparse.Namespace) -> int:
             root=root,
             check_drift=args.check_drift,
             check_color_roles=args.check_color_roles,
+            check_visual_modules=args.check_visual_modules,
             strict=args.strict,
             catalog_dir=CATALOG,
         )
@@ -2171,104 +2265,300 @@ def run_validate(args: argparse.Namespace) -> int:
     return 0 if result["ok"] else 1
 
 
-def run_init(args: argparse.Namespace) -> int:
-    """Scaffold DESIGN.md and optional 1+5 companion module stubs.
+def _init_entry(parent: Path, name: str, *, directory=False, allow_case=False) -> Path | None:
+    """Inspect the directory entry itself, including dangling links and case aliases."""
+    matches = [p for p in parent.iterdir() if p.name.casefold() == name.casefold()]
+    if not matches:
+        return None
+    path = matches[0]
+    if len(matches) != 1 or (not allow_case and path.name != name):
+        raise ValueError(f"case conflict for {parent / name}")
+    info = path.lstat()
+    regular = stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+    if _is_link(info) or not (stat.S_ISDIR(info.st_mode) if directory else regular):
+        raise ValueError(f"unsafe link or wrong file type: {path}")
+    return path
 
-    Validation and in-memory rendering complete before any disk modification.
-    Exit codes: 0 ok, 2 bad input, 3 refused overwrite.
-    """
-    import design_doc  # noqa: PLC0415
 
-    root: Path = args.root
-    if not root.is_dir():
-        print(f"error: --root is not a directory: {root}", file=sys.stderr)
-        return 2
-
-    try:
-        mode = design_doc.validate_init_mode(args.mode)
-        modules = design_doc.parse_modules_arg(args.modules)
-    except ValueError as error:
-        print(f"error: {error}", file=sys.stderr)
-        return 2
-
-    design_dir = root / "design"
-    if modules and design_dir.exists() and not design_dir.is_dir():
-        print(
-            f"error: companion module directory path is not a directory: {design_dir}",
-            file=sys.stderr,
-        )
-        return 2
-
-    existing_design = sorted(
-        p for p in root.iterdir() if p.is_file() and p.name.lower() == "design.md"
+def _is_link(info: os.stat_result) -> bool:
+    return stat.S_ISLNK(info.st_mode) or bool(
+        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
     )
-    existing_modules: list[Path] = []
-    if modules and design_dir.is_dir():
-        wanted_lower = {f"{mod}.md" for mod in modules}
-        existing_modules = sorted(
-            p for p in design_dir.iterdir() if p.is_file() and p.name.lower() in wanted_lower
-        )
 
-    conflicts = [*existing_design, *existing_modules]
-    if conflicts and not args.force:
-        listed = ", ".join(str(p) for p in conflicts)
-        print(
-            f"error: target file(s) already exist: {listed}. "
-            "Implement from them, or rerun with --force to back them up and replace them.",
-            file=sys.stderr,
-        )
-        return 3
 
-    source_entry: dict | None = None
+def _init_targets(root: Path, modules: tuple[str, ...], incremental: bool) -> dict[Path, Path]:
+    """Map requested paths to existing files using their actual spelling."""
+    from design_doc import VISUAL_MODULES
+
+    if not root.is_dir():
+        raise ValueError(f"--root is not a directory: {root}")
+    for part in (root, *root.parents):
+        if _is_link(part.lstat()):
+            # macOS places standard temporary project directories under these system aliases.
+            if (sys.platform == "darwin" and part in (Path("/var"), Path("/tmp"))
+                    and part != root and part.resolve() == Path("/private") / part.name):
+                continue
+            raise ValueError(f"--root must not traverse a link: {root}")
+    main = _init_entry(root, "DESIGN.md", allow_case=True)
+    if incremental and not main:
+        raise ValueError("--add-modules requires an existing DESIGN.md")
+    existing = {root / "DESIGN.md": main} if main else {}
+    if modules and (directory := _init_entry(root, "design", directory=True)):
+        for mod in modules:
+            name = f"{mod}.md"
+            match = _init_entry(directory, name, allow_case=mod not in VISUAL_MODULES)
+            if match:
+                existing[directory / name] = match
+    return existing
+
+
+def _same_entry(path: Path, info: os.stat_result) -> bool:
+    try:
+        current = path.lstat()
+        return not _is_link(current) and os.path.samestat(info, current)
+    except OSError:
+        return False
+
+
+def _discard_init_file(path: Path, info: os.stat_result) -> None:
+    if _same_entry(path, info):
+        path.unlink()
+
+
+def _discard_init_directory(path: Path, info: os.stat_result) -> None:
+    # A different writer may have claimed the directory in the meantime.
+    if _same_entry(path, info) and not any(path.iterdir()):
+        path.rmdir()
+
+
+class _InitFile(NamedTuple):
+    path: Path
+    info: os.stat_result
+    data: bytes
+
+    def matches(self, path: Path) -> bool:
+        try:
+            return _same_entry(path, self.info) and path.read_bytes() == self.data
+        except OSError:
+            return False
+
+    def check(self) -> None:
+        if not self.matches(self.path) or self.path.lstat().st_nlink != 1:
+            raise OSError(f"file changed during init: {self.path}")
+
+    def move_exclusive(self, target: Path) -> None:
+        from effect_starters import publish
+
+        if any(p.name.casefold() == target.name.casefold() for p in target.parent.iterdir()):
+            raise FileExistsError(f"cannot move {self.path} to occupied path: {target}")
+        self.check()
+        publish(self.path, target)
+
+    def link_or_move(self, target: Path) -> bool:
+        """Return True when a hard link leaves the source in place."""
+        self.check()
+        try:
+            os.link(self.path, target, follow_symlinks=False)
+            return True
+        except OSError as error:
+            if (error.errno not in (errno.ENOTSUP, errno.EOPNOTSUPP, errno.ENOSYS)
+                    and getattr(error, "winerror", None) not in (1, 50)):
+                raise
+            self.move_exclusive(target)
+            return False
+
+
+def _stage_init(target: Path, data: bytes, cleanup: ExitStack) -> _InitFile:
+    stage = target.with_name(f".{target.name}.{secrets.token_hex(12)}.tmp")
+    with stage.open("xb") as stream:
+        info = os.fstat(stream.fileno())
+        cleanup.callback(_discard_init_file, stage, info)
+        if stream.write(data) != len(data):
+            raise OSError(f"short write: {target}")
+        stream.flush()
+        os.fsync(stream.fileno())
+    return _InitFile(stage, info, data)
+
+
+class _InitBackup(NamedTuple):
+    original: _InitFile
+    path: Path
+    moved: bool = False
+
+    def replace(self, stage: _InitFile, target: Path) -> _InitBackup:
+        old = self.original.path
+        if not self.original.link_or_move(self.path):
+            # The original now lives only at the backup path. Never overwrite a late arrival.
+            saved = self.original._replace(path=self.path)
+            try:
+                saved.check()
+                stage.move_exclusive(target)
+            except OSError:
+                saved.move_exclusive(old)
+                raise
+            return self._replace(moved=True)
+
+        # A hard-linked backup keeps the original readable until replacement.
+        try:
+            if not self.original.matches(self.path) or not self.original.matches(old):
+                raise OSError(f"contract changed during init: {old}")
+            if old == target or (target.exists() and old.samefile(target)):
+                stage.check()
+                stage.path.replace(target)
+            else:
+                # --force normalizes the name on case-sensitive volumes.
+                stage.link_or_move(target)
+                try:
+                    old.unlink()
+                except OSError:
+                    _discard_init_file(target, stage.info)
+                    raise
+        except OSError:
+            if _same_entry(old, self.original.info):
+                _discard_init_file(self.path, self.original.info)
+            raise
+        return self
+
+    def restore(self, target: Path, written: _InitFile) -> None:
+        old = self.original.path
+        if self.moved:
+            saved = self.original._replace(path=self.path)
+            saved.check()
+            if written.matches(target):
+                target.unlink()
+                saved.move_exclusive(old)
+            return
+        if not self.original.matches(self.path) or not written.matches(target):
+            return
+        if old == target or (old.exists() and old.samefile(target)):
+            self.path.replace(old)
+        elif not old.exists():
+            os.link(self.path, old)
+            target.unlink()
+            self.path.unlink()
+
+
+def _undo_init(target: Path, written: _InitFile, backup: _InitBackup | None) -> None:
+    # Preserve both the new occupant and the recovery copy on conflict.
+    if backup:
+        backup.restore(target, written)
+    elif written.matches(target):
+        target.unlink()
+
+
+def _write_init(outputs: dict[Path, bytes], existing: dict[Path, Path], incremental: bool,
+                snapshots: dict[Path, _InitFile]) -> None:
+    """Publish complete siblings and undo only our own writes on failure."""
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f" if incremental else "%Y%m%d-%H%M%S")
+    backups = {}
+    for target, original in existing.items():
+        if target in outputs:
+            name = f"{original.name}.bak-{stamp}"
+            if _init_entry(original.parent, name):
+                raise ValueError(f"backup already exists: {original.parent / name}")
+            backups[target] = _InitBackup(snapshots[original], original.with_name(name))
+
+    with ExitStack() as undo:
+        for target, data in outputs.items():
+            backup = backups.get(target)
+            if incremental and backup:
+                target = backup.original.path
+            if not target.parent.exists():
+                target.parent.mkdir()
+                undo.callback(_discard_init_directory, target.parent, target.parent.lstat())
+            if _is_link(target.parent.lstat()):
+                raise OSError(f"unsafe directory: {target.parent}")
+            with ExitStack() as cleanup:
+                stage = _stage_init(target, data, cleanup)
+                if backup:
+                    backup = backup.replace(stage, target)
+                else:
+                    stage.link_or_move(target)
+                undo.callback(_undo_init, target, stage, backup)
+        undo.pop_all()
+    for backup in backups.values():
+        print(f"backup: {backup.path}")
+
+
+def _plan_additions(root: Path, modules: tuple[str, ...], existing: dict[Path, Path]) -> dict[Path, bytes]:
+    import design_doc
+
+    main = root / "DESIGN.md"
+    result = design_doc.validate_design_file(existing[main], root=root, adding_visual_modules=True)
+    if result["errors"]:
+        raise ValueError(f"invalid DESIGN.md: {result['errors'][0]['message']}")
+    original = existing[main].read_bytes()
+    updated = design_doc.append_visual_mounts(original, modules)
+    missing = tuple(mod for mod in modules if root / "design" / f"{mod}.md" not in existing)
+    outputs = {
+        root / "design" / f"{mod}.md": design_doc.render_visual_stub(mod, root.resolve().name, missing).encode("utf-8")
+        for mod in missing
+    }
+    if updated != original:
+        outputs[main] = updated
+    return outputs
+
+
+def _plan_creation(args: argparse.Namespace, mode: str, modules: tuple[str, ...]) -> tuple[dict[Path, bytes], list[str]]:
+    import design_doc
+
+    root = args.root
+    source_entry = None
     if args.source and args.source.strip():
         try:
-            index = load_index()
-            items = enrich(index)
-            source_entry = resolve(items, args.source.strip())
+            source_entry = resolve(enrich(load_index()), args.source.strip())
         except LookupError:
-            source_entry = None
-
-    project_name = (
-        args.name.strip()
-        if args.name and args.name.strip()
-        else (root.resolve().name or "Untitled Design System")
+            pass
+    text, stubs, notes = design_doc.render_init_contract(
+        mode=mode,
+        name=(args.name or "").strip() or root.resolve().name or "Untitled Design System",
+        root=root,
+        source=args.source,
+        source_entry=source_entry,
+        modules=modules,
     )
+    outputs = {root / "DESIGN.md": text.encode("utf-8")}
+    outputs.update({root / "design" / f"{mod}.md": stub.encode("utf-8") for mod, stub in stubs.items()})
+    return outputs, notes
 
+
+def run_init(args: argparse.Namespace) -> int:
+    """Create a contract or extend one in place. Validate and plan before writing."""
+    import design_doc
+
+    incremental = args.add_modules is not None
     try:
-        design_text, module_stubs, notes = design_doc.render_init_contract(
-            mode=mode,
-            name=project_name,
-            root=root,
-            source=args.source,
-            source_entry=source_entry,
-            modules=modules,
-        )
-    except ValueError as error:
+        if incremental and (args.force or any(v is not None for v in (args.modules, args.name, args.source))):
+            raise ValueError("--add-modules cannot be combined with --modules, --name, --source or --force")
+        mode = None if incremental else design_doc.validate_init_mode(args.mode)
+        lists = args.add_modules if incremental else args.modules
+        if lists and len(lists) != 1:
+            raise ValueError("pass one comma-separated list of modules")
+        modules = design_doc.parse_modules_arg(lists[0] if lists else None, incremental=incremental)
+        existing = _init_targets(args.root, modules, incremental)
+        snapshots = {path: _InitFile(path, path.lstat(), path.read_bytes()) for path in existing.values()
+                     if args.force or (incremental and path.parent == args.root)}
+        if incremental:
+            outputs = _plan_additions(args.root, modules, existing)
+            notes = [] if outputs else ["requested modules already mounted, no changes"]
+        elif existing and not args.force:
+            listed = ", ".join(str(p) for p in existing.values())
+            print(f"error: target file(s) already exist: {listed}. "
+                  "Implement from them, or rerun with --force to back them up and replace them.",
+                  file=sys.stderr)
+            return 3
+        else:
+            outputs, notes = _plan_creation(args, mode, modules)
+        _write_init(outputs, existing, incremental, snapshots)
+    except (ValueError, OSError, RuntimeError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
-
-    if args.force and conflicts:
-        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-        for path in conflicts:
-            backup = path.with_name(f"{path.name}.bak-{stamp}")
-            path.rename(backup)
-            print(f"backup: {backup}")
-
-    if modules:
-        design_dir.mkdir(parents=True, exist_ok=True)
-
-    design_target = root / "DESIGN.md"
-    design_target.write_text(design_text, encoding="utf-8", newline="\n")
-    print(f"wrote: {design_target} (mode={mode})")
-
-    for mod in modules:
-        mod_target = design_dir / f"{mod}.md"
-        mod_target.write_text(module_stubs[mod], encoding="utf-8", newline="\n")
-        print(f"wrote: {mod_target}")
-
+    for path in outputs:
+        suffix = f" (mode={mode})" if mode and path.name == "DESIGN.md" else ""
+        actual = existing.get(path, path) if incremental else path
+        print(f"wrote: {actual}{suffix}")
     for note in notes:
         print(f"note: {note}")
-
     return 0
 
 
@@ -2300,6 +2590,66 @@ def main(argv: list[str] | None = None) -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     commands = parser.add_subparsers(dest="command", required=True)
+
+    effects = commands.add_parser(
+        "effects", help="look up visual techniques or create an offline starter",
+        description="Read techniques or start a work without applying a design or installing dependencies.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""Examples:
+  %(prog)s list --format json
+  %(prog)s search 偏色
+  %(prog)s show ai-lights
+  %(prog)s scaffold algorithmic-art --out "作品 01"
+
+Exit 0 on success, 1 for no match, ambiguity or unavailable files,
+2 for invalid usage, path or write failure, 3 for an existing target.
+Starter availability describes local files only. Runtime support requires a separate check.""",
+    )
+    effect_actions = effects.add_subparsers(dest="action", required=True)
+    for action, help_text in (
+        ("list", "list all 16 techniques in source order"),
+        ("search", "search by name, alias or symptom in English or Chinese"),
+        ("show", "read one exact ID or unique name"),
+    ):
+        query = effect_actions.add_parser(action, help=help_text, allow_abbrev=False)
+        if action != "list":
+            query.add_argument("query", type=str.strip, metavar="ID" if action == "show" else "QUERY")
+        query.add_argument("--format", choices=("text", "json"), default="text")
+
+    starter = effect_actions.add_parser(
+        "scaffold", help="copy editable files into a new directory", allow_abbrev=False,
+        description="Copy an offline starter. No installs, commands or overwrites.",
+    )
+    starter.add_argument("id", metavar="ID", type=str.strip, help="exact ID from effects list")
+    starter.add_argument("--out", required=True, action="append", metavar="DIR",
+                         help="one new local directory under an existing parent")
+
+    systems = commands.add_parser(
+        "systems", help="read offline design system references",
+        description="Read offline references. Use catalog IDs separately for apply.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""Examples:
+  %(prog)s list
+  %(prog)s search Garden
+  %(prog)s search --scenario "保存失败和报表"
+  %(prog)s show "IBM Carbon"
+  %(prog)s compare Garden Carbon --format json
+
+Exit 0 for success, 1 for no match, 2 for invalid or ambiguous input.""",
+    )
+    actions = systems.add_subparsers(dest="action", required=True)
+    listing = actions.add_parser("list", help="list references")
+    search = actions.add_parser("search", help="search by exact name or scenario")
+    show = actions.add_parser("show", help="read a uniquely named reference")
+    query = search.add_mutually_exclusive_group(required=True)
+    query.add_argument("name", nargs="?")
+    query.add_argument("--scenario", action="append", help="find task phrases in a Chinese or English prompt")
+    show.add_argument("name")
+    compare = actions.add_parser("compare", help="compare two distinct references in argument order")
+    compare.add_argument("names", nargs=2, metavar="NAME")
+    for action in (listing, search, show, compare):
+        action.allow_abbrev = False
+        action.add_argument("--format", choices=("text", "json"), default="text")
 
     list_cmd = commands.add_parser("list", help="list entries grouped by category")
     list_cmd.add_argument("--kind", choices=KINDS)
@@ -2372,7 +2722,8 @@ def main(argv: list[str] | None = None) -> int:
             "  python design_catalog.py validate --root . --check-color-roles --format json\n"
             "Include CSS drift and fail on warnings:\n"
             "  python design_catalog.py validate --root . --check-color-roles --check-drift --strict --format json\n"
-            "Neither verifies the rendered UI."
+            "Add --check-visual-modules to inspect mounted visual contracts.\n"
+            "These checks cannot verify rendered UI, GPU support or asset rights."
         ),
     )
     validate_cmd.add_argument("--design", type=Path, help="path to DESIGN.md")
@@ -2388,6 +2739,11 @@ def main(argv: list[str] | None = None) -> int:
         help="report contrast and missing evidence by declared colour role, state and mode",
     )
     validate_cmd.add_argument(
+        "--check-visual-modules",
+        action="store_true",
+        help="check versioned effects, shaders and scenes, typed references and fallbacks",
+    )
+    validate_cmd.add_argument(
         "--strict",
         action="store_true",
         help="escalate WARN diagnostics to ERROR (exit 1)",
@@ -2396,12 +2752,19 @@ def main(argv: list[str] | None = None) -> int:
 
     init_cmd = commands.add_parser(
         "init",
-        help="scaffold a new DESIGN.md contract (scratch / adapt / capture) and 1+5 module stubs",
+        help="create a DESIGN.md contract (1+8) or add visual modules to an existing contract",
+        allow_abbrev=False,
     )
-    init_cmd.add_argument(
+    action = init_cmd.add_mutually_exclusive_group(required=True)
+    action.add_argument(
         "--mode",
-        required=True,
         help="initialization mode: scratch, adapt, or capture",
+    )
+    action.add_argument(
+        "--add-modules", metavar="LIST", action="append",
+        help="extend an existing DESIGN.md with effects,shaders,scenes (comma-separated). "
+             "Pass one list. Only --root may accompany this option. "
+             "Preserve existing modules and back up a changed main file.",
     )
     init_cmd.add_argument("--root", type=Path, default=Path.cwd())
     init_cmd.add_argument("--name", help="design system display name")
@@ -2410,12 +2773,30 @@ def main(argv: list[str] | None = None) -> int:
         help="reference catalog ID/slug or free-text description (for adapt mode)",
     )
     init_cmd.add_argument(
-        "--modules",
-        help="comma-separated Companion Modules (routes, components, icons, motion, interaction)",
+        "--modules", action="append",
+        help="create comma-separated Companion Modules (routes, components, icons, motion, "
+             "interaction, effects, shaders, scenes). Pass one list.",
     )
-    init_cmd.add_argument("--force", action="store_true")
+    init_cmd.add_argument("--force", action="store_true", help="back up and replace targets in creation mode")
 
     args = parser.parse_args(argv)
+    if args.command == "effects":
+        import effect_references
+
+        if getattr(args, "query", None) == "" or getattr(args, "id", None) == "":
+            effects.error("expected a non-empty name, symptom or ID")
+        if args.action == "scaffold" and len(args.out) != 1:
+            starter.error("specify exactly one --out directory")
+        return effect_references.run(args)
+    if args.command == "systems":
+        import system_references
+
+        try:
+            catalog = system_catalog_ids()
+        except (OSError, ValueError) as exc:
+            print(f"systems: assets/catalog/index.json: {exc}", file=sys.stderr)
+            return 2
+        return system_references.run(args, catalog)
     if args.command == "validate":
         return run_validate(args)
     if args.command == "init":

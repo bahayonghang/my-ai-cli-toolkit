@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "threejs-shaders",
+  "entry": "beacon.js",
+  "preview": "index.html",
+  "fallback": "still.svg",
+  "files": [],
+  "shared": {
+    "index.html": "three/index.html",
+    "beacon.js": "three/beacon.js",
+    "lamp.js": "three/lamp.js",
+    "page.css": "three/page.css",
+    "page.js": "three/page.js",
+    "still.svg": "three/still.svg",
+    "README.md": "three/README.md"
+  },
+  "parameters": {
+    "azimuth": 18, "elevation": 12, "distance": 7, "targetY": 1.51,
+    "material": true, "glaze": 34, "post": false, "glow": 46, "staticMode": false
+  },
+  "source": "Original Design Atlas harbour lamp, geometry, shaders and vector study. Method only: https://github.com/CloudAI-X/threejs-skills/blob/9dd1234d3a3bbc23be6d0d46bce63c2962b940c6/skills/threejs-shaders/SKILL.md",
+  "license": "Original files MIT (my-ai-cli-toolkit/LICENSE). Method reference MIT. Local three package MIT, retain its LICENSE. No vendor files included.",
+  "runtime": "Local HTTP, ES modules, import maps, WebGL2. See README.md for local files. Without these use still.svg.",
+  "libraries": ["three@0.177.0 including its own examples/jsm/postprocessing/Pass.js"],
+  "export": "Keep the folder with edited parameters. Open index.html via loopback HTTP and use 保存画面 to export the current PNG. Reopen it and compare with the same view."
+}

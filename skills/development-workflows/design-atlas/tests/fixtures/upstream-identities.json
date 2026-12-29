@@ -1,0 +1,19 @@
+{
+  "checked_on": "2026-12-27",
+  "previous_lock": {"nsh-core": "0.11.0", "nsh-base": "0.11.0"},
+  "unrelated_registry_entry": {"name": "nsh", "vers": "0.4.2", "repository": "nuta/nsh"},
+  "unrelated_tags": ["shaders-metal-d745e2f8fb7d", "tauri-driver-v3.0.0-alpha.2", "voice-glow@0.2.0"],
+  "kit_workspace": {
+    "gpui": "=0.3.0",
+    "gpui_platform": "=0.3.0",
+    "gpui_apple": {"package": "gpui_platform_apple", "version": "=0.3.0"},
+    "gpui_web": {"package": "gpui_platform_web", "version": "=0.3.0"},
+    "gpui_macros": {"package": "gpui-pre-macros", "version": "=0.3.16"}
+  },
+  "gooey_package": {
+    "name": "liquid-gooey",
+    "repository": "Jakubantalik/Libraries.dev",
+    "directory": "packages/liquid-gooey"
+  },
+  "no_tags": {"repository": "ibelick/motion-primitives", "sha": "120f64f6ca60348e251f929e9c81f11ccbe45eda"}
+}

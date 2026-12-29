@@ -9,7 +9,7 @@ structural, opaque and translucent worst-case alpha contrast
 format (`ambiguous-hex-alpha`), spacing-grid/hierarchy, non-blocking typography
 structure (`typography-fixed-line-height`, `typography-scale-inversion`,
 `typography-body-floor`), and CSS token-drift checks, and renders in-memory
-init contracts (scratch / adapt / capture) with 1+5 companion module stubs.
+init contracts (scratch / adapt / capture) with 1+8 companion module stubs.
 Never writes project files directly.
 """
 
@@ -28,10 +28,12 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 import palette as colourway  # noqa: E402
 import color_roles  # noqa: E402
+import visual_modules  # noqa: E402
 
-COMPANION_MODULES = ("routes", "components", "icons", "motion", "interaction")
+VISUAL_MODULES = visual_modules.MODULES
+COMPANION_MODULES = ("routes", "components", "icons", "motion", "interaction", *VISUAL_MODULES)
 OUT_OF_SCOPE_3D_MODULES = frozenset(
-    {"3d", "scene", "scenes", "shader", "shaders", "lighting", "webgl", "three", "threejs"}
+    {"3d", "scene", "shader", "lighting", "webgl", "three", "threejs"}
 )
 VALID_STATUSES = ("seed", "draft", "verified")
 INIT_MODES = ("scratch", "adapt", "capture")
@@ -1105,7 +1107,10 @@ def mask_markdown_code(text: str) -> str:
     Inline backtick spans are bounded by blank lines (CommonMark paragraph boundaries)
     so an unclosed backtick in one paragraph never corrupts later paragraphs.
     """
-    no_fences = _mask_fenced_blocks(text)
+    return _mask_inline_code(_mask_fenced_blocks(text))
+
+
+def _mask_inline_code(no_fences: str) -> str:
     # Split on blank-line separators while preserving exact separators
     parts = re.split(r"(\n[ \t]*\n)", no_fences)
     masked_parts = [
@@ -1704,7 +1709,7 @@ class _CatalogSource(NamedTuple):
 
 
 def _catalog_color_source(
-    raw_text: str, catalog_dir: Path | None, *, unique: bool
+    raw_text: str, catalog_dir: Path | None, *, unique: bool, standalone: bool = False
 ) -> _CatalogSource | None:
     """Validate entry, source and optional palette against the offline catalog."""
     if "design-atlas:" not in raw_text:
@@ -1716,6 +1721,10 @@ def _catalog_color_source(
     scan_text = mask_markdown_code(body_text)
     m = PROVENANCE_RE.search(scan_text)
     if not m or (unique and PROVENANCE_RE.search(scan_text, m.end())):
+        return None
+    # Only the unindented, standalone marker emitted by apply can choose a
+    # material. A quoted example or indented code must not restyle a project.
+    if standalone and m.group(0) not in scan_text.splitlines():
         return None
     entry_id, declared_source = m.groups()
     cat = (catalog_dir or DEFAULT_CATALOG).resolve()
@@ -1755,6 +1764,12 @@ def _catalog_color_source(
         except ValueError:
             return None
     return _CatalogSource(cat, entry, spec, pal_name)
+
+
+def verified_catalog_entry_id(raw_text: str) -> str | None:
+    """Return the one verified Atlas entry in the document body, if any."""
+    source = _catalog_color_source(raw_text, None, unique=True, standalone=True)
+    return source.entry["id"] if source else None
 
 
 def _catalog_baseline_translucent_pairs(
@@ -1849,13 +1864,17 @@ def _is_placeholder_match(inner: str) -> bool:
 
 
 def _check_module_mounts(
-    masked_body: str, body_start_line: int, root: Path, diagnostics: list[dict]
+    masked_body: str, body_start_line: int, root: Path, diagnostics: list[dict],
+    visual_mounts: dict[str, list[int]] | None = None,
 ) -> None:
     root_resolved = root.resolve()
     for offset, line in enumerate(masked_body.split("\n")):
         line_no = body_start_line + offset
         for m in MODULE_MOUNT_RE.finditer(line):
             raw_mount = m.group(1)
+            if visual_mounts is not None and raw_mount in visual_modules.MOUNTS:
+                visual_mounts.setdefault(visual_modules.MOUNTS[raw_mount], []).append(line_no)
+                continue
             normalized = raw_mount.replace("\\", "/")
             if (
                 raw_mount.startswith(("/", "\\"))
@@ -2869,6 +2888,8 @@ def validate_design_file(
     root: Path,
     check_drift: bool = False,
     check_color_roles: bool = False,
+    check_visual_modules: bool = False,
+    adding_visual_modules: bool = False,
     strict: bool = False,
     catalog_dir: Path | None = None,
 ) -> dict:
@@ -2877,6 +2898,7 @@ def validate_design_file(
     raw_text = raw_bytes.decode("utf-8", errors="replace")
     diagnostics: list[dict] = []
     rows = [] if check_color_roles else None
+    visual_mounts = {} if check_visual_modules else None
 
     fm: dict[str, object] | None = None
     line_map: dict[str, int] = {}
@@ -3057,7 +3079,8 @@ def validate_design_file(
                             )
 
         # 6. invalid-module-mount
-        _check_module_mounts(masked_body, body_start_line, root, diagnostics)
+        mount_text = _visible_visual_text(body) if check_visual_modules or adding_visual_modules else masked_body
+        _check_module_mounts(mount_text, body_start_line, root, diagnostics, visual_mounts)
 
         # 7. missing-adaptation-boundary
         if fm is not None:
@@ -3108,6 +3131,11 @@ def validate_design_file(
     if rows is not None:
         report = _color_role_report(rows, diagnostics, line_map.get("colors"))
 
+    visual_report = None
+    if visual_mounts is not None:
+        visual_report = visual_modules.check(root, visual_mounts)
+        diagnostics.extend(visual_report["diagnostics"])
+
     if strict:
         for item in diagnostics:
             if item["severity"] == "WARN":
@@ -3134,6 +3162,7 @@ def validate_design_file(
         "warnings": warnings,
         "diagnostics": diagnostics,
         **({"color_roles": report} if report is not None else {}),
+        **({"visual_modules": visual_report} if visual_report is not None else {}),
     }
 
 
@@ -3151,6 +3180,8 @@ def format_validate_text(result: dict) -> str:
     lines = [f"validate: {result['design']} ({', '.join(meta)})"]
     for diag in result.get("diagnostics", []):
         loc = f"line {diag['line']}: " if diag.get("line") is not None else ""
+        if "module" in diag and "field" in diag:
+            loc = f"{diag['module']} {diag['field']} {loc}"
         lines.append(f"[{diag['severity']}] {diag['rule']}: {loc}{diag['message']}")
     summary = result.get("summary", {})
     err_count = summary.get("errors", 0)
@@ -3176,12 +3207,23 @@ def format_validate_text(result: dict) -> str:
             lines.append(line)
         if result["ok"] and warn_count:
             verdict = "WARN"
+    if visual := result.get("visual_modules"):
+        scope = ", ".join(visual["scope"]) or "none"
+        coverage = f"{visual['checked_modules']} module(s), {visual['records']} record(s)"
+        if visual["zero_coverage"]:
+            coverage += " (zero coverage)"
+            if result["ok"]:
+                verdict = "NO VISUAL COVERAGE"
+        lines.append(f"visual modules ({scope}): {coverage}")
+        lines.append(visual["limits"])
+        if result["ok"] and warn_count:
+            verdict = "WARN"
     lines.append(f"summary: {err_count} error(s), {warn_count} warning(s) — {verdict}")
     return "\n".join(lines)
 
 
 # ---------------------------------------------------------------------------
-# DESIGN.md init scaffolding, CSS token capture, and 1+5 companion module stubs
+# DESIGN.md init scaffolding, CSS token capture, and 1+8 companion module stubs
 # ---------------------------------------------------------------------------
 
 _VALID_TOKEN_KEY_RE = re.compile(r"^[a-zA-Z0-9_-]+$")
@@ -3316,6 +3358,9 @@ COMPANION_MODULE_SUMMARIES: dict[str, str] = {
     "icons": "Icon stroke/size scale, baseline alignment, and accessible label rules",
     "motion": "Duration/easing tokens, GPU-composited properties, and reduced-motion fallbacks",
     "interaction": "Focus rings, keyboard navigation, async feedback thresholds, and error recovery",
+    "effects": "Effect purpose, target, input, trigger, stop conditions and accessible fallback",
+    "shaders": "Rendering backend, parameters, texture provenance, colour output and failure handling",
+    "scenes": "Space, camera, ordered chapters, resources, budget and alternate reading path",
 }
 
 
@@ -3356,18 +3401,20 @@ def validate_init_mode(mode: str) -> str:
     return norm
 
 
-def parse_modules_arg(raw: str | None) -> tuple[str, ...]:
-    """Parse and validate comma-separated Companion Module names (1+5 whitelist)."""
+def parse_modules_arg(raw: str | None, *, incremental: bool = False) -> tuple[str, ...]:
+    """Parse the eight supported Companion Module names in first-use order."""
     if raw is None:
         return ()
-    allowed_str = ", ".join(COMPANION_MODULES)
+    allowed = VISUAL_MODULES if incremental else COMPANION_MODULES
+    option = "--add-modules" if incremental else "--modules"
+    allowed_str = ", ".join(allowed)
     result: list[str] = []
     seen: set[str] = set()
     for part in raw.split(","):
         token = part.strip()
         if not token:
             raise ValueError(
-                f"empty module name in --modules {raw!r}; "
+                f"empty module name in {option} {raw!r}; "
                 f"allowed Companion Modules: {allowed_str}"
             )
         low = token.lower()
@@ -3377,15 +3424,57 @@ def parse_modules_arg(raw: str | None) -> tuple[str, ...]:
                 f"templates are out of scope for design-atlas; "
                 f"allowed Companion Modules: {allowed_str}"
             )
-        if low not in COMPANION_MODULES:
+        if low not in allowed:
             raise ValueError(
-                f"unknown companion module {token!r}; "
+                f"unknown companion module {token!r} for {option}; "
                 f"allowed Companion Modules: {allowed_str}"
             )
         if low not in seen:
             seen.add(low)
             result.append(low)
     return tuple(result)
+
+
+def _companion_mount(mod: str) -> str:
+    return f"- @design/{mod}.md — {COMPANION_MODULE_SUMMARIES[mod]}"
+
+
+def _visible_visual_text(body: str, *, adding=False) -> str:
+    blocks = visual_modules.visible_text(body, _mask_inline_code_segment, require_closed=adding)
+    return _mask_inline_code(blocks)
+
+
+def append_visual_mounts(original: bytes, modules: tuple[str, ...]) -> bytes:
+    """Preserve all original bytes, including BOM, line endings and trailing spaces."""
+    text = original.decode("utf-8")
+    if not text.lstrip("\ufeff").strip() or "\0" in text:
+        raise ValueError("expected a nonempty UTF-8 DESIGN.md")
+    _, body, _ = split_frontmatter(text)
+    visible = _visible_visual_text(body, adding=True)
+    # Reject case and path aliases even on a host where they resolve to the same file.
+    wanted = {f"design/{name}.md": name for name in modules}
+    mounted = set()
+    for match in re.finditer(MODULE_MOUNT_RE.pattern, visible, re.M | re.I):
+        raw = match.group(1)
+        path = Path(raw.replace("\\", "/")).as_posix().casefold()
+        if path in wanted:
+            if path != raw or path in mounted:
+                raise ValueError(f"ambiguous mount @{raw} in DESIGN.md, expected a single @{path}")
+            mounted.add(path)
+    missing = [name for path, name in wanted.items() if path not in mounted]
+    if not missing:
+        return original
+    heading = "## Visual modules"
+    headings = re.findall(r"^##? .+$", visible, re.M)
+    prefix = "" if headings and headings[-1] == heading else f"{heading}\n\n"
+    additions = prefix + "\n".join(_companion_mount(name) for name in missing) + "\n"
+    newline = re.search(r"\r\n?|\n", text)
+    separator = newline.group() if newline else "\n"
+    suffix = ("\n" if text.endswith(("\r", "\n")) else "\n\n") + additions
+    updated = _visible_visual_text(body + suffix)
+    if not updated.endswith(additions):
+        raise ValueError("cannot append visible mounts inside an unfinished Markdown block")
+    return original + suffix.replace("\n", separator).encode("utf-8")
 
 
 def _format_captured_color(resolved: str) -> str | None:
@@ -3699,7 +3788,60 @@ def _optional_spacing_refs(
     return f"`{target}` (4px target)"
 
 
-def _render_companion_stub(mod: str, project_name: str) -> str:
+VISUAL_VERSION = visual_modules.VERSION
+VISUAL_EXAMPLES = {
+    "effects": {
+        "id": "focus",
+        "purpose": "Identify the active chapter control without relying on colour",
+        "target": "chapter navigator",
+        "trigger": "focus-visible",
+        "stop": "blur, unmount or document hidden",
+        "input": "keyboard",
+        "fallback": "Keep the native outline and visible chapter title at all times",
+    },
+    "shaders": {
+        "id": "edge",
+        "backend": "WebGL 2",
+        "parameters": [{"name": "width", "type": "number", "value": 2, "unit": "px"}],
+        "textures": [{"source": "generated", "parameters": [
+            {"name": "seed", "type": "integer", "value": 7, "unit": "unitless"}
+        ]}],
+        "output": "Convert linear RGB to sRGB once at the canvas boundary",
+        "fallback": "Skip the edge pass on compile failure or context loss and keep the CSS outline",
+    },
+    "scenes": {
+        "id": "tour",
+        "space": "Right-handed, one metre per world unit, Y up",
+        "camera": "Perspective, 45 degrees, frame the current chapter",
+        "chapters": ["overview", "detail"],
+        "resources": [{"source": "generated", "parameters": [
+            {"name": "segments", "type": "integer", "value": 12, "unit": "count"}
+        ]}],
+        "budget": [{"name": "frame", "type": "number", "value": 16.7, "unit": "ms"}],
+        "fallback": "Read the overview and detail as HTML sections with previous and next links",
+    },
+}
+
+
+def render_visual_stub(mod: str, project_name: str, created: tuple[str, ...]) -> str:
+    """Link examples only when all three targets belong to this creation plan."""
+    refs = []
+    if all(name in created for name in VISUAL_MODULES):
+        target = {"effects": "shaders", "shaders": "scenes", "scenes": "effects"}[mod]
+        refs.append({"module": target, "id": VISUAL_EXAMPLES[target]["id"]})
+    item = {**VISUAL_EXAMPLES[mod], "refs": refs}
+    payload = {"version": VISUAL_VERSION, "module": mod, "items": [item]}
+    return _normalize_md(
+        f"# {mod.title()} — {project_name}\n\n"
+        f"{COMPANION_MODULE_SUMMARIES[mod]}. Replace the example with project decisions.\n\n"
+        "Use `../DESIGN.md` tokens. Where mounted, follow `icons.md` for glyphs, "
+        "`motion.md` for timing and reduced motion, and `interaction.md` for input behaviour.\n\n"
+        "## Visual contract\n\n"
+        f"```json\n{json.dumps(payload, indent=2, ensure_ascii=False)}\n```\n"
+    )
+
+
+def _render_companion_stub(mod: str, project_name: str, created: tuple[str, ...]) -> str:
     if mod == "routes":
         body = (
             f"# Routes & Layout Shells — {project_name}\n\n"
@@ -3743,7 +3885,14 @@ def _render_companion_stub(mod: str, project_name: str) -> str:
             f"# Iconography Contract — {project_name}\n\n"
             "Domain scope: vector icon geometry, stroke weight, sizing scale, and accessibility semantics.\n"
             "Token single source of truth: `../DESIGN.md`.\n\n"
+            "## Library choice\n\n"
+            "Keep the specified or established family. For a new library, prefer Kubai Icons "
+            "if meaning, style, size and platform match. Record the locked version and notices. "
+            "For an offline gap, missing symbol, incompatible host or request for original work, "
+            "explain the constraint and use a matching original SVG or text. "
+            "Do not install, replace or mix families without approval.\n\n"
             "## Geometry & Scale\n\n"
+            "Adapt these defaults to the chosen family. Compare the same action in menu and toolbar.\n\n"
             "- Grid and stroke: 24px optical viewBox with uniform `1.5px` stroke width, round caps, and round joins.\n"
             "- Approved sizes: `16px` (inline controls and badges), `20px` (navigation and buttons), `24px` (empty states and section headers).\n"
             "- Color inheritance: use `currentColor` so icon contrast tracks `colors.ink`, `colors.muted`, and `colors.on-primary` (at least 3:1 for UI graphics).\n\n"
@@ -3774,7 +3923,7 @@ def _render_companion_stub(mod: str, project_name: str) -> str:
             "- Animate only GPU-composited properties (`transform`, `opacity`); never animate `width`, `height`, `top`, or `left`.\n"
             "- Honor `@media (prefers-reduced-motion: reduce)` by reducing motion durations to `0ms` or instant opacity cross-fades under `100ms`.\n"
         )
-    else:  # interaction
+    elif mod == "interaction":
         body = (
             f"# Interaction & Accessibility Contract — {project_name}\n\n"
             "Domain scope: keyboard navigation, focus visibility, async feedback thresholds, and error recovery.\n"
@@ -3788,6 +3937,8 @@ def _render_companion_stub(mod: str, project_name: str) -> str:
             "- Keep form errors inline beside the invalid field with concrete recovery copy; never rely on color alone without text or icon.\n"
             "- Preserve user input on recoverable failures and provide a single-click retry control.\n"
         )
+    else:
+        return render_visual_stub(mod, project_name, created)
     return _normalize_md(body)
 
 
@@ -4053,7 +4204,7 @@ def render_init_contract(
     if norm_modules:
         body_lines.extend(["", "## Companion Modules", ""])
         for mod in norm_modules:
-            body_lines.append(f"- @design/{mod}.md — {COMPANION_MODULE_SUMMARIES[mod]}")
+            body_lines.append(_companion_mount(mod))
 
     body_lines.extend(
         [
@@ -4110,5 +4261,5 @@ def render_init_contract(
     )
 
     design_md = _normalize_md("\n".join(fm_lines) + "\n" + "\n".join(body_lines))
-    module_stubs = {mod: _render_companion_stub(mod, clean_name) for mod in norm_modules}
+    module_stubs = {mod: _render_companion_stub(mod, clean_name, norm_modules) for mod in norm_modules}
     return design_md, module_stubs, notes

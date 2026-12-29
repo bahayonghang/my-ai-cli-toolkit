@@ -4,6 +4,8 @@ status: accepted
 
 # 0003: Design Contract Lifecycle, CLI Ownership, and Modular Boundaries
 
+[ADR-0015](0015-standalone-artwork-and-visual-modules.md) amends two limits below in the development tree following the 1.0.0 baseline. It permits explicitly requested interactive web scenes and shaders and extends the five optional modules with `effects`, `shaders` and `scenes`. The [tested commits](../../skills/development-workflows/design-atlas/reports/246.md) distinguish this work from the historical contract for 0.13.0 through 1.0.0. Lifecycle, command ownership, faithful reproduction exclusions and rejection of `3d` and `@scenes/*` templates still apply.
+
 `design-atlas` must support creating, validating, and evolving project-level **Design Contracts** (`DESIGN.md`) without breaking its existing offline catalog, its skill routing boundaries, or its anti-AI-slop mechanical gates. We lock three architectural boundaries for `design-atlas 0.13.0`:
 
 - **Creation modes and scope firewall**: `design-atlas` provides `scratch`, `adapt` (with an explicit **Adaptation Boundary** table separating `Keep / Replace / Never Copy`), and `capture` (deduplicated, size-capped CSS token extraction) modes through `design_catalog.py init`. It explicitly refuses a `reproduce` website-cloning mode—which remains owned by `image-to-ui-skill`—and refuses 3D scene/lighting templates (`@scenes/*`). Catalog `theme:*` **Design Language Entries** remain material definitions rather than page outlines.

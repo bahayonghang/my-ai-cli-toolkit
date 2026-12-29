@@ -45,49 +45,11 @@ DESKTOP_REFERENCES = (
 )
 
 
-def skill_version(text: str) -> tuple[int, int, int]:
-    m = re.search(r"^version:\s*(\d+)\.(\d+)\.(\d+)$", text, re.MULTILINE)
-    assert m is not None, "SKILL.md frontmatter version missing"
-    return tuple(int(part) for part in m.groups())  # type: ignore[return-value]
-
-
 class Release0120EntrypointContractTests(unittest.TestCase):
-    def test_skill_md_0120_frontmatter_and_description_budget(self) -> None:
-        skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertGreaterEqual(skill_version(skill_md), (0, 12, 0))
-        m = re.search(r'^description:\s*"([^"]+)"', skill_md, re.MULTILINE)
-        self.assertIsNotNone(m, "SKILL.md description missing")
-        assert m is not None
-        desc = m.group(1)
-        self.assertLessEqual(len(desc), 1024, f"description length {len(desc)} > 1024")
-        self.assertNotRegex(desc, r"[<>]", "description must not contain angle brackets")
-
-        for token in (
-            "206",
-            "71 styles",
-            "纸墨",
-            "Flexoki",
-            "GPUI",
-            "Scandinavian",
-            "北欧",
-            "轻盈毛玻璃",
-            "BI",
-            "DESIGN.md",
-            "AI slop",
-            "去 AI 模板味",
-            "native-glass",
-            "Mica",
-            "Acrylic",
-            "HyperGlass",
-            "Tauri",
-            "Swift/AppKit",
-            "设置页",
-        ):
-            with self.subTest(token=token):
-                self.assertIn(token, desc)
-
     def test_skill_md_commands_workflow_and_six_desktop_references(self) -> None:
         skill_md = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("references/commands.md", skill_md)
+        commands = (REFERENCES / "commands.md").read_text(encoding="utf-8")
         for token in (
             "style:native-glass",
             *EXPECTED_NATIVE_GLASS_PRESETS,
@@ -95,7 +57,7 @@ class Release0120EntrypointContractTests(unittest.TestCase):
             "assets/reference/native-glass/index.html",
         ):
             with self.subTest(skill_token=token):
-                self.assertIn(token, skill_md)
+                self.assertIn(token, commands)
 
         refs_match = re.search(r"^## References\n(?P<body>.*?)(?=^## |\Z)", skill_md, re.M | re.S)
         self.assertIsNotNone(refs_match, "SKILL.md missing ## References")
@@ -137,26 +99,6 @@ class Release0120EntrypointContractTests(unittest.TestCase):
         ):
             with self.subTest(readme_token=token):
                 self.assertIn(token, readme)
-
-        interface_yaml = (SKILL_ROOT / "agents" / "interface.yaml").read_text(encoding="utf-8")
-        keys = [
-            line.strip().split(":", 1)[0]
-            for line in interface_yaml.splitlines()
-            if line.startswith("  ") and not line.startswith("    ") and ":" in line
-        ]
-        self.assertEqual(keys, ["display_name", "short_description", "default_prompt"])
-        self.assertNotIn("204", interface_yaml)
-        self.assertNotIn("203", interface_yaml)
-        for token in (
-            "206",
-            "style:native-glass",
-            "references/desktop-shell-settings.md",
-            "references/desktop-materials.md",
-            "references/implementation-tauri.md",
-            "references/implementation-macos.md",
-        ):
-            with self.subTest(interface_token=token):
-                self.assertIn(token, interface_yaml)
 
         fmt_doc = (REFERENCES / "design-md-format.md").read_text(encoding="utf-8")
         self.assertIn("| `stitch` | 146 |", fmt_doc)

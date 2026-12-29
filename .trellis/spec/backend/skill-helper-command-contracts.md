@@ -705,6 +705,41 @@ backup_existing(root)         # only after every check passed
 > trailing semicolon. Strip comments before reading, or
 > `/* --brand: #f00 */` is read as a token.
 
+## Scenario: design-atlas visual references and standalone starters
+
+[#229](../../../skills/development-workflows/design-atlas/reports/229.md) and
+[#230](../../../skills/development-workflows/design-atlas/reports/230.md) share one offline
+command group. Substitute the loaded skill directory for `<skill-dir>`.
+
+```text
+python "<skill-dir>/scripts/design_catalog.py" effects list [--format text|json]
+python "<skill-dir>/scripts/design_catalog.py" effects search <term> [--format text|json]
+python "<skill-dir>/scripts/design_catalog.py" effects show <id-or-name> [--format text|json]
+python "<skill-dir>/scripts/design_catalog.py" effects scaffold <id> --out <new-directory>
+```
+
+- Lookup preserves publication order and keeps the host tree unchanged. JSON has
+  `items` and `message`. Exact IDs take precedence over aliases. Ambiguous
+  `show icons` exits 1. For a symptom such as `偏色`, use `search` to compare
+  material and postprocessing. Design languages, `scene:bi`, system references
+  and Companion Modules retain separate namespaces.
+- `starter_available` requires a valid local per-ID manifest and its files.
+  Scaffolding takes the exact ID and a new directory under an existing parent.
+  Validate the complete bundle, shared assets and destination before writing.
+  Reject traversal, redirected paths and case collisions. Preserve conflicting
+  targets and clean up a partial write. No downloads, installation, template
+  execution, theme selection or host contract change.
+- Success exits 0. No match, ambiguity or unavailable starter exits 1. Invalid
+  usage, a malformed index, an unsafe path or a write failure exits 2.
+  Check the entire index before returning a match or creating a directory.
+  Target conflict exits 3.
+  The receipt identifies editable source, preview, required runtime, libraries,
+  fallback and next step. Rendering and delivery require separate checks.
+- [Regression](../../../skills/development-workflows/design-atlas/tests/test_delivery_246.py)
+  checks all 16 published IDs and cross-command failures. See the
+  [delivery index](../../../skills/development-workflows/design-atlas/reports/246.md)
+  for per-ID runtime evidence and missing coverage.
+
 ## Scenario: design-atlas Design Contract CLI (init, validate, slop_check NOTE)
 
 Source: `design-atlas` 0.13.0 (`#127`–`#131`), extended in 0.14.0 (`#135`–`#138`), 0.16.0 (`#144`–`#147`, ADR-0006), 0.17.0 (`#154`–`#157`, ADR-0008), 0.18.0 (`#166`–`#170`, ADR-0010), 0.20.0 (`#171`–`#175`, ADR-0012), and 0.21.0 (`#176`–`#181`, ADR-0013). Pure-stdlib contract engine in
@@ -714,7 +749,7 @@ Source: `design-atlas` 0.13.0 (`#127`–`#131`), extended in 0.14.0 (`#135`–`#
 
 ### 1. Scope / Trigger
 
-Apply when scaffolding a project-root `DESIGN.md` (and optional 1+5 Companion
+Apply when creating or extending a project-root `DESIGN.md` (and optional 1+8 Companion
 Modules under `design/`), statically validating `DESIGN.md` and CSS token drift,
 or reading `DESIGN.md` lifecycle metadata (`omitted` / `status`) in
 `slop_check.mjs`.
@@ -727,12 +762,15 @@ python "<skill-dir>/scripts/design_catalog.py" init \
   --root "<project-root>" \
   [--name "<title>"] \
   [--source "<entry-id-or-description>"] \
-  [--modules routes,components,icons,motion,interaction] \
+  [--modules routes,components,icons,motion,interaction,effects,shaders,scenes] \
   [--force]
+
+python "<skill-dir>/scripts/design_catalog.py" init \
+  --root "<project-root>" --add-modules effects,shaders,scenes
 
 python "<skill-dir>/scripts/design_catalog.py" validate \
   [--design <DESIGN.md> | --root "<project-root>"] \
-  [--check-color-roles] [--check-drift] [--strict] [--format text|json]
+  [--check-color-roles] [--check-drift] [--check-visual-modules] [--strict] [--format text|json]
 
 node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   [--design <DESIGN.md>] [--scope page|component|app] [--json]
@@ -756,6 +794,14 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   an existing same-cause diagnostic or weakening structural failures.
   `--check-drift` independently compares CSS tokens. Neither command
   can confirm painted colours, interaction states or mode overrides.
+- Only `validate --check-visual-modules` (#232) reports `visual_modules`.
+  Read only canonical visual mounts in the main contract and report scope,
+  checked module and record counts, zero coverage and field diagnostics.
+  Resolve references by module and ID without following cycles. Validate
+  declarations and safe paths without fetching sources, reading asset bytes
+  or executing generators. Empty `items` warns, `--strict` escalates it.
+  Invalid records, unsafe paths and unresolved targets fail in both modes.
+  See [the repair example](../../../skills/development-workflows/design-atlas/references/design-modules.md#check-and-repair-a-visual-reference).
 - **Shared read-only CSS token scanner & `signals` invariance**:
   `design_catalog.py` exposes `scan_css_tokens(root)` (reusing `token_blocks`,
   `dark_token_blocks`, `strip_css_comments`, and `resolve_var`) so `signals`,
@@ -770,10 +816,33 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
 - **Scope firewall (`init`)**:
   - `--mode reproduce` exits `2` with an explicit redirect to
     `image-to-ui-skill`.
-  - `--modules` whitelists strictly `routes`, `components`, `icons`, `motion`,
-    `interaction` (deduped in input order); out-of-scope 3D/scene modules
-    (`3d`, `scene`, `scenes`, `shader`, `shaders`, `lighting`, `webgl`,
-    `three`, `threejs`, `scenes/*`, `3d*`) or unknown names exit `2`.
+  - ADR-0015 (#231) extends the original five names after 1.0.0. Creation
+    accepts `routes`, `components`, `icons`, `motion`, `interaction`, `effects`,
+    `shaders`, `scenes`, deduplicated in input order. Unknown names, paths,
+    `3d`, `scene`, `shader` and `@scenes/*` remain invalid even in mixed lists.
+  - `--add-modules` accepts only the three visual names and an optional
+    `--root`. Require a nonempty, valid UTF-8 main document. Keep previous
+    bytes and files, append only missing visible mounts and create only
+    missing files. Addition preflight and appending use the same visible
+    visual mounts as `--check-visual-modules`. Count nested list entries,
+    excluding quoted fences and code indented relative to the list item.
+    Check paths during addition and leave record validation opt-in.
+    Back up a changed main file with a microsecond suffix.
+    Keep the spelling of a unique case-insensitive main filename.
+    Repeating an unchanged request creates no backup. Accept one list
+    per invocation. Reject repeated list options, ambiguous paths,
+    links and backup collisions before writing. Stage complete files in
+    the same directory, check identity and bytes before publication and
+    prefer exclusive hard links for new files and backups. On filesystems
+    without hard links use a no-replace rename if available. That path
+    temporarily moves the original to the backup name. Roll back owned
+    writes on I/O failure. Preserve another writer's changes and any
+    needed recovery copy. The caller must still pause other writers.
+    See [creation and conflict tests](../../../skills/development-workflows/design-atlas/tests/test_design_init.py).
+  - See [Visual contract v1](../../../skills/development-workflows/design-atlas/references/design-modules.md#visual-contract-v1)
+    for the single JSON section, typed references, parameters, resource
+    sources and per-module fallback fields. Existing custom mounts keep
+    the original validation rules.
 - **Anti-raw-dump capture caps (`init --mode capture`)**: `capture_tokens_from_project`
   deduplicates scanned CSS custom properties with semantic priority ordering and
   enforces hard caps (`CAPTURE_MAX_COLORS=24`, `CAPTURE_MAX_DARK_COLORS=16`,
@@ -917,7 +986,7 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
 
 | Command | Exit `0` | Exit `1` | Exit `2` | Exit `3` |
 | :--- | :--- | :--- | :--- | :--- |
-| `design_catalog.py init` | Wrote `DESIGN.md` (+ requested `design/<mod>.md`) | — | Bad `--root`, invalid `--mode` (incl. `reproduce`), invalid/3D `--modules`, or `design` path is a file | Existing `DESIGN.md` or requested `design/<mod>.md` without `--force` |
+| `design_catalog.py init` | Created or extended the contract, including unchanged additions | — | Invalid mode, module, option combination or path, invalid existing contract for additions, backup collision or I/O failure | Creation would overwrite files without `--force` |
 | `design_catalog.py validate` | 0 `ERROR` findings (`WARN` allowed unless `--strict`) | >= 1 `ERROR` finding (or >= 1 `WARN` under `--strict`) | Missing `DESIGN.md`, unreadable file, or invalid `--root` / `--design` | — |
 | `slop_check.mjs` | 0 open FAIL and 0 open REFLEX (`NOTE` allowed) | >= 1 open FAIL or REFLEX | Bad arguments or `no scannable files` (stdout empty) | — |
 
@@ -930,9 +999,12 @@ node "<skill-dir>/scripts/slop_check.mjs" <file-or-dir ...> \
   symlinks), `mode: adapt` boundary checks, unrounded WCAG 2.x contrast,
   CSS light/dark drift scanning, `--strict` escalation, `--format json`, and
   all 205 offline catalog entries passing `validate` with exit `0`.
-- `tests/test_design_init.py`: `scratch` / `adapt` / `capture` modes, 1+5
-  companion stubs, anti-dump capture caps, `reproduce` and 3D module exit-`2`
-  rejections, overwrite protection (exit `3`) and `--force` backup, and every
+- `tests/test_visual_modules.py` covers #231 examples, creation, additions,
+  parser and path failures, typed references, strict and read-only checks.
+- `tests/test_design_init.py`: `scratch` / `adapt` / `capture` modes, 1+8
+  companion stubs, idempotent incremental mounts, conflict and partial-write
+  recovery, anti-dump capture caps, `reproduce` and `3d` exit-`2` rejections,
+  overwrite protection (exit `3`) and `--force` backup, and every
   generated `DESIGN.md` passing `validate` with exit `0` (`capture` also passing
   `validate --check-drift` with 0 `token-drift`).
 - `tests/slop_check.test.mjs`: `design-omitted` and `design-status` non-blocking

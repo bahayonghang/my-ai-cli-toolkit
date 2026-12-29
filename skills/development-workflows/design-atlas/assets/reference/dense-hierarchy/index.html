@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>交接台 · 阅读层级对照</title>
+  <link rel="stylesheet" href="desk.css">
+  <script src="desk.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>交接台</h1>
+    <span>阅读层级对照</span>
+  </header>
+  <noscript>脚本不可用，只能阅读初始版面，无法切换排版或测量。</noscript>
+  <form>
+    <section aria-labelledby="alerts">
+      <h2 id="alerts">工单提醒</h2>
+      <fieldset>
+        <legend>设置间距</legend>
+        <label><input type="radio" name="spacing" value="even" checked>等距</label>
+        <label><input type="radio" name="spacing" value="grouped">分组</label>
+      </fieldset>
+      <output aria-label="实测间距" id="gaps"></output>
+      <p class="task">找出只在最高优先级来单时提醒的开关。</p>
+      <div class="settings">
+        <div>
+          <h3><label><input type="checkbox" aria-describedby="handover" checked>值班交接</label></h3>
+          <p id="handover">下一班接手时，发送仍在处理的工单清单。</p>
+        </div>
+        <div>
+          <h3><label><input type="checkbox" aria-describedby="urgent">紧急插单</label></h3>
+          <p id="urgent">仅在队列出现最高优先级的工单时提醒。</p>
+        </div>
+        <div>
+          <h3><label><input type="checkbox" aria-describedby="daily">每日汇总</label></h3>
+          <p id="daily">每天收班时，列出今天转交和关闭的工单。</p>
+        </div>
+      </div>
+      <h3 class="log-heading">本地操作日志</h3>
+      <div role="log" aria-label="最近操作">模拟值班，无消息发出。</div>
+    </section>
+    <section aria-labelledby="note">
+      <h2 id="note">夜班交接说明</h2>
+      <fieldset>
+        <legend>正文行宽</legend>
+        <label><input type="radio" name="measure" value="15">窄</label>
+        <label><input type="radio" name="measure" value="27.5" checked>中</label>
+        <label><input type="radio" name="measure" value="40">宽</label>
+      </fieldset>
+      <div class="adjust">
+        <label><input type="checkbox" name="leading">增加行高</label>
+        <label><input type="checkbox" name="paragraph">增加段距</label>
+      </div>
+      <output aria-label="实测正文" id="metrics"></output>
+      <article>
+        <p>夜间队列里还有两张工单。请先核对站点和接单时间，再把进展写进交接记录。遇到重复派单，保留最早的编号，把后续回复归到同一条记录，方便早班跟进。</p>
+        <p lang="en">Two jobs are pending in the night queue. Check the site and pickup time before logging progress. Keep the original job number and group any replies under it so the day crew can follow up.</p>
+      </article>
+    </section>
+    <footer>
+      <button type="reset">复位</button>
+      <span>用方向键切换选项，空格勾选。复位后焦点回到等距。</span>
+    </footer>
+  </form>
+</main>
+</body>
+</html>

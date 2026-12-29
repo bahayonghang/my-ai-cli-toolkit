@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform 11 · Font loading</title>
+<link rel="stylesheet" href="demo.css">
+<!-- Web font replay -->
+<main>
+  <h1>Did the button move?</h1>
+  <p id="mode">Offline simulation · Local fonts only. Layout is measured here. Network bytes are unknown.</p>
+  <div class="bench">
+    <form>
+      <label for="phase">Font state</label>
+      <select id="phase">
+        <option value="fallback">Initial fallback</option>
+        <option value="loaded">Loaded</option>
+        <option value="failed">Failed</option>
+      </select>
+      <label><input type="checkbox" id="reserve"> Reserve two lines</label>
+      <label><input type="checkbox" id="han"> Include 中</label>
+      <label><input type="checkbox" id="system"> Use system Han</label>
+      <button type="reset">Reset</button>
+    </form>
+    <section aria-label="Booking sample">
+      <details>
+        <summary>Language · Chinese<span lang="zh" id="mark"></span></summary>
+        <p>Language preview only. The booking stays in English.</p>
+      </details>
+      <div id="ticket">
+        <div id="slot"><div id="departure" lang="en">11:11 EAST</div></div>
+        <button id="action">View ticket</button>
+        <p>Platform 11 · <strong>¥18.50</strong> → <span id="stop" lang="zh">站</span></p>
+      </div>
+      <div id="result" role="status"></div>
+    </section>
+  </div>
+  <aside aria-live="polite">
+    <b id="state"></b>
+    <p id="measure"></p>
+    <p id="coverage"></p>
+  </aside>
+  <p>Compare the same time and route. Reset, reserve two lines, then replay the swap. Try adding 中 with and without system coverage.</p>
+</main>
+<script src="demo.js"></script>
+</html>
