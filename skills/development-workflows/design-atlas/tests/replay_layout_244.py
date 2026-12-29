@@ -209,7 +209,7 @@ def run(options, out, package=None):
         (desk / "DESIGN.md.bak").write_bytes(b"earlier\r\n")
         data["before"] = capture(browser, desk, "before", out)
         baseline = snapshot(desk)
-        with (desk / "DESIGN.md").open("a", encoding="utf-8") as contract:
+        with (desk / "DESIGN.md").open("a", encoding="utf-8", newline="\n") as contract:
             contract.write("\nUse 4px within a ticket and 16px between tickets. Align Inspect controls at 8px radius.\n")
         shutil.copyfile(DESK / "repair.css", desk / "arrange.css")
         after = snapshot(desk)

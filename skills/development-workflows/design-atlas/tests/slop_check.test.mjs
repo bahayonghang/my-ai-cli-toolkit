@@ -304,6 +304,38 @@ test('30b reads each icon attribute once and keeps unquoted asset paths intact',
   }
 });
 
+test('30b identifies local Kubai SVG assets without resolving relative JS modules as packages', () => {
+  const eye = 'kubai-icons-static/svg-line/eye.svg';
+  const lucide = '<i data-lucide="folder"></i>';
+  const cases = [
+    [eye, 1],
+    [`./${eye}`, 1],
+    [`local/${eye}?v=1#eye`, 1],
+    [`node_modules/${eye}`, 1],
+    [`//cdn.jsdelivr.net/npm/${eye}`, 1],
+    ['/vendor/kubai-icons-static@0.36.0/svg-duotone-mono/eye.svg', 1],
+    [`local/my-${eye}`, 0],
+    ['local/kubai-icons-static-copy/svg-line/eye.svg', 0],
+    ['local/kubai-icons-static/docs/eye.svg', 0],
+    [`//${eye}`, 0],
+    [`eye.svg?next=/node_modules/${eye}`, 0],
+    [`eye.svg#/node_modules/${eye}`, 0],
+  ];
+  for (const [src, expected] of cases) {
+    const body = `<img src="${src}">${lucide}`;
+    const result = withProject({ 'index.html': page({ body }) }, check);
+    assert.equal(hits(result, '30b', ['REFLEX']).length, expected, src);
+    assert.equal(result.code, expected, src);
+  }
+  for (const [css, expected] of [
+    [`.eye { mask: url(../assets/${eye}) }`, 1],
+    [`p::after { content: "url(./${eye})" }`, 0],
+  ]) {
+    const result = withProject({ 'index.html': page({ body: lucide, css }) }, check);
+    assert.equal(hits(result, '30b', ['REFLEX']).length, expected, css);
+  }
+});
+
 test('30b recognizes other Kubai Web adapters, the custom element and CDN assets', () => {
   for (const [name, src] of [
     ['App.vue', '<script setup>import { Folder } from "kubai-icons-vue/line"; import { Search } from "lucide-vue-next"</script>'],
