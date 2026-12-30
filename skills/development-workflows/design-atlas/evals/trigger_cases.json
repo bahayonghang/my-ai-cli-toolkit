@@ -78,7 +78,9 @@
     {"family":"lookup","lang":"zh","text":"只查离线目录，比较纸墨和北欧风格。"},
     {"family":"lookup","lang":"en","text":"Compare the ink-paper and Scandinavian designs from the offline catalog only."},
     {"family":"audit","lang":"zh","text":"只审核这个页面有没有 AI 模板味，列出应保留的操作。"},
-    {"family":"audit","lang":"en","text":"Audit this page for AI slop. List the actions to keep. No edits."}
+    {"family":"audit","lang":"en","text":"Audit this page for AI slop. List the actions to keep. No edits."},
+    {"family":"motion-pattern","lang":"zh","text":"只诊断这个组件：语速滑杆拖完松手后读数自己变了，动效也停不下来。"},
+    {"family":"motion-pattern","lang":"en","text":"Explain why this speed slider component drifts after release and how its motion should stop. No edits."}
   ],
   "should_not_trigger": [
     {"family":"copy","lang":"zh","text":"只改产品介绍文案，别动界面。"},

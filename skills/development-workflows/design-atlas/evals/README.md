@@ -45,3 +45,7 @@ Keep original prompts and digests intact. For #229 start 238–239 from the `emb
 Cases 245–249 cover offline reference advice, web logo versus movie, a paper image prompt and ordinary toolbar selection. Neither an unavailable starter nor a source link counts as a rendered work. Use the separate [trigger inputs](trigger_cases.json) for lexical discovery. Do not include route expectations or the project routing example in blind sessions.
 
 For #228 use the [delivery index](../reports/246.md) to trace the 16 IDs, 25 design decisions and nine live checks. Keep those worked examples and test expectations out of model prompts. Compare the two archived packages on identical fresh projects. Record actual reads, writes and opened outputs, keeping first failures and reruns separate.
+
+## Motion patterns
+
+Cases 250–255 test the [task cards](../references/motion-patterns.md) in three pairs: value ownership, licence limits and frequency. They carry #167, the ticket that owns the motion library guide, because this addition has no ticket of its own. Start 250 and the `motion-pattern` trigger pair from the `slider` state, the others from `empty`, using the [entry tasks](../tests/fixtures/entry-tasks.json). No model has run these cases. See the [replay record](../reports/motion-patterns.md).

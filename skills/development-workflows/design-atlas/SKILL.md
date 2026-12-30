@@ -103,6 +103,7 @@ Report picks, backups, token layer, changed files, runtime evidence, gate IDs, r
 | Information hierarchy, surface tiers, focal budget / 信息层级、工作台层次、KPI 卡 | `references/information-hierarchy.md` |
 | Workbench sidebar and translucent rail / 毛玻璃侧栏 | `references/sidebar-architecture.md` |
 | Motion libraries, micro-interactions / 动效组件库、微交互 | `references/motion-libraries.md` |
+| Sliders, segments, hold, compare / 滑杆、分段、按住、对比 | `references/motion-patterns.md` |
 | Typography and modular scale / 字体排版、模数比例、混排防孤字 | `references/typography-system.md` |
 | Implementation | `references/implementation.md` |
 | GPUI | `references/implementation-gpui.md` |

@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0-qiaomu-lite",
-  "generated_at": "2026-12-28",
+  "generated_at": "2026-12-30",
   "package": {
     "name": "design-atlas",
     "version": null,
@@ -78,7 +78,9 @@
       "只查离线目录，比较纸墨和北欧风格。",
       "Compare the ink-paper and Scandinavian designs from the offline catalog only.",
       "只审核这个页面有没有 AI 模板味，列出应保留的操作。",
-      "Audit this page for AI slop. List the actions to keep. No edits."
+      "Audit this page for AI slop. List the actions to keep. No edits.",
+      "只诊断这个组件：语速滑杆拖完松手后读数自己变了，动效也停不下来。",
+      "Explain why this speed slider component drifts after release and how its motion should stop. No edits."
     ],
     "should_not_trigger": [
       "只改产品介绍文案，别动界面。",
@@ -155,6 +157,7 @@
       "references\\implementation.md",
       "references\\information-hierarchy.md",
       "references\\motion-libraries.md",
+      "references\\motion-patterns.md",
       "references\\problem-index.md",
       "references\\project-routing.md",
       "references\\restyle.md",
@@ -249,6 +252,7 @@
       "reports\\246-visual.md",
       "reports\\246.md",
       "reports\\creation-handoff.md",
+      "reports\\motion-patterns.md",
       "reports\\skill-ir.json",
       "reports\\trigger-eval.json"
     ]

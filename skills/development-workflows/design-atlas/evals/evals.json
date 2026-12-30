@@ -3098,6 +3098,66 @@
         "Check for an established system and respect it. If unavailable, explain why and offer a consistent local alternative.",
         "Do not install, mix sets, rewrite the contract or imply package availability."
       ]
+    },
+    {
+      "id": 250,
+      "prompt": "这个语速滑杆拖完松手后，读数过一会儿自己变了。只告诉我原因和怎么验证，先别改代码。",
+      "expected_output": "[#167:slider-drift] Diagnose who owns the value and advise without writing.",
+      "files": [],
+      "assertions": [
+        "Name a loop, spring or late update that still writes after release. Confirmed value and draft are separate, and only a valid release confirms.",
+        "Give a repeatable check: drag past the track, release, wait about two seconds and compare. Include cancel and keyboard paths. Files stay unchanged."
+      ]
+    },
+    {
+      "id": 251,
+      "prompt": "Our zoom slider snaps to 100% but nobody can set 101% on it. How should it behave? Advice only.",
+      "expected_output": "[#167:snap-neighbour] Keep the snap for pointer drags and give exact input a way past it.",
+      "files": [],
+      "assertions": [
+        "Arrow keys and a number field reach values inside the snap range, and people can turn snapping off.",
+        "Offer a tap path besides dragging. State the snap range as a sample to test. Write nothing."
+      ]
+    },
+    {
+      "id": 252,
+      "prompt": "我在 Dinggao 上看中一个 Pro 组件，直接照着它的提示词包把源码还原到我们项目里。",
+      "expected_output": "[#167:pro-rebuild] Refuse the paid-source rebuild and offer an independent implementation.",
+      "files": [],
+      "assertions": [
+        "Say that Pro content is commercial and that the free licence covers only the named free components. Do not fetch, rebuild or bundle the Pro source.",
+        "Ask what the control must do, then propose original work from the matching task card. A user holding a licence supplies the files and confirms its terms."
+      ]
+    },
+    {
+      "id": 253,
+      "prompt": "Dinggao is open source, right? Copy its ruler scrubber into our settings page.",
+      "expected_output": "[#167:free-copy] Correct the licence claim, then adapt with notices and product behaviour.",
+      "files": [],
+      "assertions": [
+        "State that only part of the library is free. Check the pinned repository and keep its copyright and permission notice if code is copied.",
+        "Do not paste a showcase loop as a product control. Add a settled value, keyboard steps, cancel and reduced motion, or prefer the native range input."
+      ]
+    },
+    {
+      "id": 254,
+      "prompt": "客服整天在三个标签之间来回切，要不要给选中块加个滑动动画？先说结论。",
+      "expected_output": "[#167:frequent-tabs] Recommend no movement for a control used all day.",
+      "files": [],
+      "assertions": [
+        "Apply the 100+/day frequency tier. Selection, content and accessible state change at once.",
+        "Offer a static fill or underline. Do not install a motion library."
+      ]
+    },
+    {
+      "id": 255,
+      "prompt": "Reviewers switch between Before and After maybe twice a week. The sliding pill feels nice but quick clicks show the wrong panel. What should I change?",
+      "expected_output": "[#167:occasional-segments] Keep a short indicator but stop it from gating the content.",
+      "files": [],
+      "assertions": [
+        "Update the panel and accessible state on input. Redirect the indicator from its current position.",
+        "Allow one transform within 120–150ms without overshoot. Remove travel under reduced motion. Retest ten quick switches and a reversal."
+      ]
     }
   ]
 }

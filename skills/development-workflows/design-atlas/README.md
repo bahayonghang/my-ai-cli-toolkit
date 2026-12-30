@@ -24,6 +24,8 @@ For product UI, start with the [problem index](references/problem-index.md). Dia
 
 用 `effects scaffold ai-lights --out 潮签` 创建[本地任务边光](references/effects/ai-lights.md)。打开 `index.html`，等 A 待接收后取消，重试 B，再补送 A。对照[实屏结果](reports/242.md)检查状态、焦点和无光操作。
 
+滑杆松手后读数自己变、连点时指示块跳动、复制后按钮变宽，或只能长按才能完成，可直接查[六类动效做法](references/motion-patterns.md)。每类写明取值归谁、怎样取消、最小动效、退路和复测。灵感来自 [Dinggao](https://dinggao.design/library)，卡片与样例均为独立编写，未复制源码、提示词或规范正文。该库多数条目需付费，[许可分档](references/motion-patterns.md#source-and-licence)列出可用范围。见[样例回放与未验范围](reports/motion-patterns.md)。
+
 ## 适用场景
 
 同一品牌的查阅页和预约页可以共用字形与色板，首屏顺序取决于读者要做什么。工作台比较时对齐记录，排障时让异常能回查到原对象。见[任务、输入和复测](reports/227.md)及[真实模型同题对照](reports/227-models.md)。

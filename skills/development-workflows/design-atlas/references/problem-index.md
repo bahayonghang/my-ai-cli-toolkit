@@ -14,6 +14,8 @@ For multiple symptoms in the same task, compare the offline [workbench](../asset
 
 **动效** · 切换跳动 / [abrupt reversal or bounce](craft-polish.md#state-motion-and-interruption) · 返回丢位置 / [list to detail](craft-polish.md#returning-to-a-list) · 拖动取消错位 / [drag cancellation](craft-polish.md#drag-target-and-cancellation) · 删除失败 / [delete and restore](craft-polish.md#deleting-an-item) · 滚动被锁 / [scroll-driven stories](craft-polish.md#scroll-driven-stories) · 数字回跳 / [stale or duplicated digits](craft-polish.md#changing-numbers).
 
+滑杆松手后读数漂移、难停在默认值 / a slider drifts or misses its default → [continuous value](motion-patterns.md#continuous-value). 连点时指示块跳动 / the segment marker jumps → [segments](motion-patterns.md#segments-and-switches). 复制后按钮变宽 / the button resizes after Copy → [confirm in place](motion-patterns.md#confirm-in-place). 只能长按才能完成 / holding is the only way → [press and hold](motion-patterns.md#press-and-hold).
+
 Check the last valid state and focus first. Consult [motion libraries](motion-libraries.md) for frequency, dependencies, reduced motion and GPUI translation.
 
 ## Interaction

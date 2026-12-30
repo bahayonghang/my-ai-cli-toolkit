@@ -71,6 +71,7 @@ Update state, accessibility, hit testing and focus with the action. An exiting v
 - **Web / Tauri WebView.** Use CSS transitions for simple reversals or cancel and retarget WAAPI or an installed equivalent. Pair CSS reduced motion with a live JS preference check. Handle page visibility and host hiding separately. If unsupported, render the final state directly. Reduced motion leaves transparency preferences alone.
 - **Native.** Retarget the existing platform animator or update directly. Observe host visibility and accessibility settings. In [GPUI](implementation-gpui.md), use the resolved spring primitives only during active interaction or settling. Sync reduced motion in stock GPUI, stop requesting frames at rest and verify Track B in release (at most one idle presented frame in 60 seconds). A browser trace cannot establish that budget.
 - **Replay.** Toggle open and closed ten times quickly, then reverse mid-flight to open. Check one usable layer, correct focus, no invisible hit area, settled opacity and no pending refresh. Repeat while hiding and restoring the window and with reduced motion enabled during travel.
+- **By task.** For a slider, segmented control, inline confirmation, hold action, image comparison or task capsule, use its [motion pattern](motion-patterns.md).
 
 #### Returning to a list
 

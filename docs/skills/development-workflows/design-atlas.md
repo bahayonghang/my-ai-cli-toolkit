@@ -35,10 +35,10 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill design-atlas
 | `skills/development-workflows/design-atlas/assets` | 目录 | 340 | 素材资源 |
 | `skills/development-workflows/design-atlas/evals` | 目录 | 3 | 评测样例 |
 | `skills/development-workflows/design-atlas/README.md` | 文件 | 1 | 顶层文件 |
-| `skills/development-workflows/design-atlas/references` | 目录 | 42 | 引用资料 |
-| `skills/development-workflows/design-atlas/reports` | 目录 | 63 | 顶层目录 |
+| `skills/development-workflows/design-atlas/references` | 目录 | 43 | 引用资料 |
+| `skills/development-workflows/design-atlas/reports` | 目录 | 64 | 顶层目录 |
 | `skills/development-workflows/design-atlas/scripts` | 目录 | 15 | 可执行脚本 |
-| `skills/development-workflows/design-atlas/tests` | 目录 | 298 | 自动化测试 |
+| `skills/development-workflows/design-atlas/tests` | 目录 | 302 | 自动化测试 |
 
 ## 脚本、引用与测试资源
 

@@ -23,8 +23,8 @@
   ],
   "missing_description_concepts": [],
   "summary": {
-    "total": 86,
-    "passed": 86,
+    "total": 88,
+    "passed": 88,
     "false_positive": 0,
     "false_negative": 0,
     "pass_rate": 1.0
@@ -814,6 +814,34 @@
         "matched_concepts": [
           "action",
           "audit",
+          "ui"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "只诊断这个组件：语速滑杆拖完松手后读数自己变了，动效也停不下来。",
+        "family": "motion-pattern",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "action",
+          "motion",
+          "ui"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Explain why this speed slider component drifts after release and how its motion should stop. No edits.",
+        "family": "motion-pattern",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.6,
+        "matched_concepts": [
+          "action",
+          "motion",
           "ui"
         ],
         "negative_pattern": null

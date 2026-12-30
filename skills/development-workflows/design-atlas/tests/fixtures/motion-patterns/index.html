@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tape 14 · Tape desk</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --canvas: #f4f2ec; --sheet: #fbfaf6; --ink: #24302e; --quiet: #55625f;
+  --line: #7b8884; --action: #1f6455; --on-action: #fbfaf6; --fault: #9b3324;
+  --settle: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #161d1c; --sheet: #1e2725; --ink: #e6ebe8; --quiet: #a9b6b2;
+    --line: #7f8d89; --action: #8fcbb9; --on-action: #14201d; --fault: #f0a394;
+  }
+}
+*, ::before { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 1rem/1.5 "Segoe UI", system-ui, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 48px 24px; }
+h1 { margin: 0; font-size: 1.75rem; line-height: 1.25; font-weight: 600; text-wrap: balance; }
+header p { margin: 8px 0 32px; color: var(--quiet); }
+.row { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 8px 24px; padding: 24px 0; border-top: 1px solid var(--line); }
+.row h2 { margin: 0; padding-top: 10px; font-size: 1rem; line-height: 1.5; font-weight: 600; }
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.note { margin: 8px 0 0; min-height: 1.5em; color: var(--quiet); }
+.note + label { display: inline-block; margin-top: 8px; }
+.fault { color: var(--fault); }
+button, input[type="number"], .segments label { min-height: 44px; font: inherit; color: inherit; }
+button { padding: 8px 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--sheet); cursor: pointer; }
+button:hover { border-color: var(--ink); }
+button:active { background: var(--canvas); }
+button:disabled { border-style: dashed; color: var(--quiet); cursor: not-allowed; }
+button.main { border-color: var(--action); background: var(--action); color: var(--on-action); }
+button.main:hover, button.main:active { border-color: var(--ink); }
+input[type="number"] { width: 96px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--sheet); font-variant-numeric: tabular-nums; }
+input[aria-invalid="true"] { border-color: var(--fault); }
+:focus-visible, .segments input:focus-visible + label { outline: 3px solid var(--action); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+/* Continuous value: the rail carries the thumb, so only transform changes. */
+#speed { position: relative; flex: 1 1 240px; height: 44px; touch-action: pan-y; cursor: ew-resize; border-radius: 6px; }
+#speed::before { content: ""; position: absolute; inset: 20px 0; border-radius: 2px; background: var(--line); }
+#home { position: absolute; top: 2px; left: calc(11px + (100% - 22px) / 3); width: 2px; height: 40px; margin-left: -1px; background: var(--ink); }
+#rail { position: absolute; inset: 0 22px 0 0; transform: translateX(calc(var(--at) * 100%)); pointer-events: none; }
+#rail::before { content: ""; position: absolute; top: 11px; left: 0; width: 22px; height: 22px; border: 2px solid var(--sheet); border-radius: 50%; background: var(--action); }
+
+/* Segments: equal columns, a decorative marker behind real radios. */
+.segments { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 0 1 360px; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--sheet); }
+.segments input { position: absolute; opacity: 0; pointer-events: none; }
+.segments label { position: relative; display: grid; place-items: center; padding: 8px; border-radius: 5px; cursor: pointer; }
+.segments label:hover { text-decoration: underline; }
+.segments input:checked + label { color: var(--on-action); font-weight: 600; }
+#marker { position: absolute; inset: 0 auto 0 0; width: calc(100% / 3); border-radius: 5px; background: var(--action); transform: translateX(calc(var(--pick) * 100%)); transition: transform 140ms var(--settle); }
+#notes { margin: 12px 0 0; padding: 0; list-style: none; }
+#notes li { padding: 4px 0; }
+
+/* Confirm in place: both labels share one cell. */
+#copy { display: inline-grid; }
+#copy span { grid-area: 1 / 1; transition: opacity 120ms ease-out; }
+#copy:not([data-state="done"]) .done, #copy[data-state="done"] .rest { visibility: hidden; opacity: 0; }
+
+/* Press and hold: the fill lasts exactly as long as the hold. */
+#hold { position: relative; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+#hold b { position: relative; font-weight: 600; }
+#fill { position: absolute; inset: 0; background: var(--line); opacity: 0.35; transform: scaleX(0); transform-origin: left; }
+#hold[data-state="holding"] #fill, #hold[data-state="ready"] #fill { transform: scaleX(1); }
+#hold[data-state="holding"] #fill { transition: transform 900ms linear; }
+
+@media (max-width: 560px) {
+  main { padding: 32px 16px; }
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .row h2 { padding-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #marker, #copy span, #hold[data-state="holding"] #fill { transition: none; }
+  #hold[data-state="holding"] #fill { transform: scaleX(0); }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Tape 14, harbour interview</h1>
+    <p>24 minutes, 6 notes. Nothing here leaves this page.</p>
+  </header>
+
+  <section class="row" aria-labelledby="speed-name">
+    <h2 id="speed-name">Playback speed</h2>
+    <div>
+      <div class="line">
+        <div id="speed" role="slider" tabindex="0" aria-labelledby="speed-name" aria-valuemin="0.5" aria-valuemax="2">
+          <span id="home" aria-hidden="true"></span><span id="rail" aria-hidden="true"></span>
+        </div>
+        <input id="exact" type="number" min="0.5" max="2" step="0.01" aria-label="Exact speed" aria-describedby="speed-note">
+      </div>
+      <p class="note" id="speed-note">0.50 to 2.00. The mark is normal speed.</p>
+      <label><input id="snap" type="checkbox" checked> Snap to normal speed while dragging</label>
+    </div>
+  </section>
+
+  <section class="row" aria-labelledby="show-name">
+    <h2 id="show-name">Notes to show</h2>
+    <div>
+      <div class="segments" role="radiogroup" aria-labelledby="show-name">
+        <span id="marker" aria-hidden="true"></span>
+        <input type="radio" name="show" id="all" value="all" checked><label for="all">All</label>
+        <input type="radio" name="show" id="marked" value="marked"><label for="marked">Marked</label>
+        <input type="radio" name="show" id="open" value="open"><label for="open">Open</label>
+      </div>
+      <ul id="notes" aria-label="Notes"></ul>
+    </div>
+  </section>
+
+  <section class="row" aria-labelledby="share-name">
+    <h2 id="share-name">Share</h2>
+    <div>
+      <div class="line">
+        <button id="copy" type="button"><span class="rest">Copy link</span><span class="done">Copied</span></button>
+        <button id="reveal" type="button">Show link</button>
+      </div>
+      <p class="note" id="share-note" role="status"></p>
+      <label><input id="refuse" type="checkbox"> Simulate a refused clipboard</label>
+    </div>
+  </section>
+
+  <section class="row" aria-labelledby="archive-name">
+    <h2 id="archive-name">Archive</h2>
+    <div>
+      <div class="line" id="archive-ask">
+        <button id="hold" type="button" aria-describedby="archive-note"><span id="fill" aria-hidden="true"></span><b>Hold to archive</b></button>
+        <button id="tap" type="button">Archive in two taps</button>
+      </div>
+      <div class="line" id="archive-confirm" hidden>
+        <button id="yes" class="main" type="button">Archive tape 14</button>
+        <button id="no" type="button">Keep it here</button>
+      </div>
+      <div class="line" id="archive-done" hidden>
+        <button id="undo" type="button">Bring it back</button>
+      </div>
+      <p class="note" id="archive-note" role="status">Hold, then release to finish.</p>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+// Read by the browser replay. Each entry is one accepted write.
+const writes = window.writes = []
+
+// Continuous value
+{
+  const MIN = 0.5, MAX = 2, HOME = 1, REACH = 0.03 * (MAX - MIN)
+  const speed = $('speed'), exact = $('exact'), note = $('speed-note'), range = note.textContent
+  let confirmed = HOME, draft = HOME, drag = null
+
+  const show = value => {
+    draft = Math.round(Math.min(MAX, Math.max(MIN, value)) * 100) / 100
+    speed.style.setProperty('--at', (draft - MIN) / (MAX - MIN))
+    speed.setAttribute('aria-valuenow', draft)
+    speed.setAttribute('aria-valuetext', draft.toFixed(2) + ' times')
+    exact.value = draft.toFixed(2)
+    exact.removeAttribute('aria-invalid')
+    note.textContent = range
+    note.classList.remove('fault')
+  }
+  const commit = () => {
+    if (draft === confirmed) return
+    confirmed = draft
+    writes.push('speed ' + confirmed.toFixed(2))
+  }
+  const cancel = () => {
+    if (drag === null) return
+    const pointer = drag
+    drag = null
+    if (speed.hasPointerCapture(pointer)) speed.releasePointerCapture(pointer)
+    show(confirmed)
+  }
+  const follow = event => {
+    const box = speed.getBoundingClientRect()
+    const value = MIN + (event.clientX - box.left - 11) / (box.width - 22) * (MAX - MIN)
+    show($('snap').checked && Math.abs(value - HOME) <= REACH ? HOME : value)
+  }
+  speed.addEventListener('pointerdown', event => {
+    if (drag !== null || !event.isPrimary || event.button !== 0) return
+    drag = event.pointerId
+    speed.setPointerCapture(drag)
+    follow(event)
+  })
+  speed.addEventListener('pointermove', event => { if (event.pointerId === drag) follow(event) })
+  speed.addEventListener('pointerup', event => {
+    if (event.pointerId !== drag) return
+    drag = null
+    commit()
+  })
+  speed.addEventListener('pointercancel', cancel)
+  speed.addEventListener('lostpointercapture', cancel)
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancel() })
+  speed.addEventListener('keydown', event => {
+    if (event.key === 'Escape') return cancel()
+    if (drag !== null) return
+    const next = {
+      ArrowRight: confirmed + 0.01, ArrowUp: confirmed + 0.01,
+      ArrowLeft: confirmed - 0.01, ArrowDown: confirmed - 0.01,
+      PageUp: confirmed + 0.1, PageDown: confirmed - 0.1, Home: MIN, End: MAX,
+    }[event.key]
+    if (next === undefined) return
+    event.preventDefault()
+    show(next)
+    commit()
+  })
+  exact.addEventListener('change', () => {
+    if (exact.value === '' || !exact.checkValidity()) {
+      exact.setAttribute('aria-invalid', 'true')
+      note.textContent = 'Enter a speed from 0.50 to 2.00. Still playing at ' + confirmed.toFixed(2) + '.'
+      note.classList.add('fault')
+      return
+    }
+    show(Number(exact.value))
+    commit()
+  })
+  show(HOME)
+}
+
+// Segments
+{
+  const notes = [
+    ['Check the ferry name at 03:12', 'marked'], ['Ask Ines for the 1987 photograph', 'open'],
+    ['Quote on tides, 11:40', 'marked'], ['Spelling of Kattegat', 'done'],
+    ['Second voice at 18:05', 'open'], ['Closing remark is usable', 'marked'],
+  ]
+  const radios = [...document.querySelectorAll('[name="show"]')]
+  const pick = () => {
+    const index = radios.findIndex(radio => radio.checked), kind = radios[index].value
+    $('marker').style.setProperty('--pick', index)
+    $('notes').replaceChildren(...notes.filter(row => kind === 'all' || row[1] === kind).map(row => {
+      const item = document.createElement('li')
+      item.textContent = row[0]
+      return item
+    }))
+  }
+  for (const radio of radios) radio.addEventListener('change', pick)
+  pick()
+}
+
+// Confirm in place
+{
+  const copy = $('copy'), note = $('share-note')
+  let attempt = 0, rest = 0
+  // Replaceable so a replay can deliver an old reply late.
+  window.clipboard = () => new Promise((accept, refuse) =>
+    setTimeout(() => $('refuse').checked ? refuse(Error('refused')) : accept(), 60))
+  copy.addEventListener('click', async () => {
+    const mine = ++attempt
+    clearTimeout(rest)
+    copy.dataset.state = 'busy'
+    let worked = true
+    try { await window.clipboard() } catch { worked = false }
+    if (mine !== attempt) return
+    copy.dataset.state = worked ? 'done' : 'rest'
+    note.classList.toggle('fault', !worked)
+    note.textContent = worked ? 'Link copied.' : 'The link was not copied. Try again, or use Show link.'
+    if (worked) {
+      writes.push('copy')
+      rest = setTimeout(() => { copy.dataset.state = 'rest'; note.textContent = '' }, 1800)
+    }
+  })
+  $('reveal').addEventListener('click', () => {
+    attempt++
+    clearTimeout(rest)
+    copy.dataset.state = 'rest'
+    note.classList.remove('fault')
+    note.textContent = 'desk.example/tape-14'
+  })
+}
+
+// Press and hold
+{
+  const HOLD = 900
+  const hold = $('hold'), label = hold.querySelector('b'), note = $('archive-note'), start = note.textContent
+  let pointer = null, timer = 0
+  const steps = { ask: $('archive-ask'), confirm: $('archive-confirm'), done: $('archive-done') }
+  const go = (name, focus) => {
+    for (const key in steps) steps[key].hidden = key !== name
+    if (focus) $(focus).focus()
+  }
+  const reset = message => {
+    clearTimeout(timer)
+    pointer = null
+    hold.dataset.state = 'rest'
+    label.textContent = 'Hold to archive'
+    note.textContent = message
+  }
+  const archive = () => {
+    reset('Tape 14 is archived.')
+    writes.push('archive')
+    go('done', 'undo')
+  }
+  const inside = event => {
+    const box = hold.getBoundingClientRect()
+    return event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom
+  }
+  const abort = () => { if (pointer !== null) reset('Not archived. ' + start) }
+  hold.addEventListener('pointerdown', event => {
+    if (pointer !== null || !event.isPrimary || event.button !== 0) return
+    pointer = event.pointerId
+    hold.dataset.state = 'holding'
+    label.textContent = 'Keep holding'
+    timer = setTimeout(() => { hold.dataset.state = 'ready'; label.textContent = 'Release now' }, HOLD)
+  })
+  window.addEventListener('pointermove', event => { if (event.pointerId === pointer && !inside(event)) abort() })
+  window.addEventListener('pointerup', event => {
+    if (event.pointerId !== pointer) return
+    if (hold.dataset.state === 'ready' && inside(event)) archive()
+    else abort()
+  })
+  window.addEventListener('pointercancel', event => { if (event.pointerId === pointer) abort() })
+  window.addEventListener('blur', abort)
+  document.addEventListener('visibilitychange', () => { if (document.hidden) abort() })
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') abort() })
+  hold.addEventListener('contextmenu', event => event.preventDefault())
+  const ask = () => { note.textContent = 'Archive this tape? You can bring it back.'; go('confirm', 'yes') }
+  // Enter, Space and assistive activation arrive as a click with no pointer detail.
+  hold.addEventListener('click', event => { if (event.detail === 0) ask() })
+  $('tap').addEventListener('click', ask)
+  $('yes').addEventListener('click', archive)
+  $('no').addEventListener('click', () => { note.textContent = start; go('ask', 'tap') })
+  $('undo').addEventListener('click', () => { writes.push('restore'); note.textContent = 'Tape 14 is back. ' + start; go('ask', 'tap') })
+}
+</script>
+</body>
+</html>
