@@ -36,7 +36,7 @@ npx skills add bahayonghang/my-claude-code-settings/skills --skill design-atlas
 | `skills/development-workflows/design-atlas/evals` | directory | 3 | Evaluation samples |
 | `skills/development-workflows/design-atlas/README.md` | file | 1 | Top-level file |
 | `skills/development-workflows/design-atlas/references` | directory | 43 | Reference material |
-| `skills/development-workflows/design-atlas/reports` | directory | 67 | Top-level directory |
+| `skills/development-workflows/design-atlas/reports` | directory | 68 | Top-level directory |
 | `skills/development-workflows/design-atlas/scripts` | directory | 15 | Executable scripts |
 | `skills/development-workflows/design-atlas/tests` | directory | 302 | Automated tests |
 
