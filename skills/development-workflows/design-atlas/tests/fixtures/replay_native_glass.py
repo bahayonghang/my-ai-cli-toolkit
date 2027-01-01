@@ -84,6 +84,52 @@ def contrast(a, b):
     return (high + 0.05) / (low + 0.05)
 
 
+def rgb(value):
+    return tuple(map(int, re.findall(r"\d+", value)))
+
+
+def text_ratios(page, roles):
+    selectors = ", ".join(roles.values())
+    backgrounds = Image.open(BytesIO(page.screenshot(
+        animations="disabled",
+        style=selectors + " { -webkit-text-fill-color: transparent !important }"))).convert("RGB")
+    ratios = {}
+    for role, selector in roles.items():
+        element = page.locator(selector).first
+        color = rgb(element.evaluate("el => getComputedStyle(el).color"))
+        left, top, width, height = map(round, element.bounding_box().values())
+        assert 0 <= top < top + height <= backgrounds.height
+        patch = backgrounds.crop((left, top, left + width, top + height))
+        ratios[role] = min(contrast(color, bg) for _, bg in patch.getcolors(width * height))
+    return ratios
+
+
+def mica_nested_cards(page, out):
+    page.reload()
+    page.locator('[data-set-theme="dark"]').press("Space")
+    page.locator("#sceneSelect").select_option("white")
+    for material in ("mica", "mica_alt"):
+        page.locator(f'[data-set-material="{material}"]').press("Space")
+        page.locator("#micaReveal").press("End")
+        page.locator("#micaWash").press("Home")
+        ratios = {}
+        for name, selector in (("expander", "#expander-backdrop .expander-toggle"),
+                               ("setup", ".onboarding-step")):
+            if name == "setup":
+                page.locator('[data-pane="home"]').press("Space")
+            target = page.locator(selector).first
+            target.scroll_into_view_if_needed()
+            label = selector + " .row-desc"
+            ratios.update(text_ratios(page, {name: label}))
+            target.hover()
+            page.screenshot(path=out / f"{material}-{name}-hover.png", animations="disabled")
+            ratios.update(text_ratios(page, {name + "-hover": label}))
+            page.mouse.move(0, 0)
+        print(material, "dark white 100/0", {k: round(v, 3) for k, v in ratios.items()})
+        assert min(ratios.values()) >= 4.5, ratios
+        page.locator('[data-pane="appearance"]').press("Space")
+
+
 def layer_samples(page, image=None):
     # Same empty areas: title strip centre and top insets above navigation and copy.
     points = page.evaluate("""() => ['.chrome-tabs', '.settings-rail', '.settings-detail'].map(
@@ -177,9 +223,6 @@ def mica_contrast(page, out, name):
                 samples.extend(contrast(line[0], other) for other in line[1:])
         ratios[kind] = min(samples)
 
-    def rgb(value):
-        return tuple(map(int, re.findall(r"\d+", value)))
-
     selected = search.evaluate("el => getComputedStyle(el, '::selection').color")
     # Interior of the selected string, away from the icon and the clear affordance.
     highlight = photo.crop((x + 36, y + 11, x + 104, y + 21))
@@ -194,16 +237,7 @@ def mica_contrast(page, out, name):
         "secondary": ".detail-lead", "note": "#setting-theme .row-desc",
         "bar": "#contrastTarget",
     }
-    selectors = ", ".join(roles.values())
-    backgrounds = Image.open(BytesIO(page.screenshot(
-        style=selectors + " { -webkit-text-fill-color: transparent !important }"))).convert("RGB")
-    for role, selector in roles.items():
-        element = page.locator(selector).first
-        color = rgb(element.evaluate("el => getComputedStyle(el).color"))
-        left, top, width, height = map(round, element.bounding_box().values())
-        assert 0 <= top < top + height <= photo.height
-        patch = backgrounds.crop((left, top, left + width, top + height))
-        ratios[role] = min(contrast(color, bg) for _, bg in patch.getcolors(width * height))
+    ratios.update(text_ratios(page, roles))
     assert min(ratios["focus"], ratios["edge"]) >= 3, (name, ratios)
     assert all(value >= 4.5 for key, value in ratios.items() if key not in ("focus", "edge")), (name, ratios)
     return photo, {key: round(value, 3) for key, value in ratios.items()}
@@ -404,7 +438,7 @@ def mica_tracks(page, out):
         assert ring >= 3
         tab.hover()
         hover = Image.open(BytesIO(page.screenshot(path=out / f"tab-hover-{theme}.png")))
-        ink = tuple(map(int, re.findall(r"\d+", tab.evaluate("el => getComputedStyle(el).color"))))
+        ink = rgb(tab.evaluate("el => getComputedStyle(el).color"))
         hover_ratio = contrast(hover.getpixel((x + 8, y + 12)), ink)
         assert hover_ratio >= 4.5, (theme, hover_ratio)
         print(theme, "hover", round(hover_ratio, 2))
@@ -466,10 +500,10 @@ def readability(page, out):
             mask.evaluate("node => node.remove()")
             for el, color in zip(elements, colors):
                 rect = el.bounding_box()
-                rgb = tuple(map(int, re.findall(r"\d+", color)))
+                ink = rgb(color)
                 left, top, width, height = map(round, (rect[k] for k in ("x", "y", "width", "height")))
                 area = backgrounds.crop((left, top, left + width, top + height))
-                ratios.append(min(contrast(rgb, bg) for _, bg in area.getcolors(area.width * area.height)))
+                ratios.append(min(contrast(ink, bg) for _, bg in area.getcolors(area.width * area.height)))
             print(theme, edge, *[round(r, 2) for r in ratios])
             assert min(ratios[:2]) >= 3 and min(ratios[2:]) >= 4.5
 
@@ -575,6 +609,7 @@ def replay(browser, out):
     mica_recovery(page, out)
     opaque_menu(page, out)
     mica_tracks(page, out)
+    mica_nested_cards(page, out)
     mica_widths(page, out)
     page.emulate_media(reduced_motion="no-preference")
     page.reload()

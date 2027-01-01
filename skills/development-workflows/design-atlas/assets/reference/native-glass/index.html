@@ -798,6 +798,12 @@ select:disabled {
   background-color: color-mix(in srgb, var(--mica-sheet) var(--mica-body), transparent);
 }
 
+/* Two light washes stack beneath nested labels, especially on hover. */
+:root[data-theme="dark"]:is([data-material="mica"], [data-material="mica_alt"])
+  :is(.onboarding-box, .setting-card[data-expander]) {
+  background-color: var(--opaque-dark-card-bg);
+}
+
 :root[data-material="hyperglass"] .app-shell {
   background-color: color-mix(in srgb, var(--color-window-bg) calc(var(--hg-surface-opacity) * 100%), transparent);
 }
