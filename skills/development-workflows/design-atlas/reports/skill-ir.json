@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0-qiaomu-lite",
-  "generated_at": "2026-12-30",
+  "generated_at": "2027-01-01",
   "package": {
     "name": "design-atlas",
     "version": null,
@@ -251,6 +251,10 @@
       "reports\\246-models.md",
       "reports\\246-visual.md",
       "reports\\246.md",
+      "reports\\256.md",
+      "reports\\257.md",
+      "reports\\258.md",
+      "reports\\259.md",
       "reports\\creation-handoff.md",
       "reports\\motion-patterns.md",
       "reports\\skill-ir.json",
