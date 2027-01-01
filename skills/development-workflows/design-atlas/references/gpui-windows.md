@@ -13,25 +13,25 @@ This file follows the evidence policy in [implementation-gpui.md](implementation
 Clean-room notice: no text, code, shaders, or configuration in this file comes from AGPL-3.0 third-party repositories or from the `longbridge/gpui-kit` skills (`NOASSERTION`). Note that `longbridge/gpui-kit`'s [LICENSE-DOCS.md][kit-docs-license] (`CC BY 4.0`) applies solely to `website/` documentation prose and illustrations and does not change this repository's clean-room zero-copy isolation from `skills/` (Last verified: 2026-12-24 against [LICENSE-DOCS.md][kit-docs-license]).
 
 ## 1. Window material and rendering pitfalls
-+
-+### Mica diagnosis
-+
-+Start the answer with the Design Contract and the shipped Windows target. Identify the owner and role of this `HWND` (main, secondary or popup). Check the resolved GPUI source and patches. A custom build with the same version number is not upstream evidence. Report **preference, effective material and reason** separately. A call, cached choice, dependency or screenshot alone leaves the live result and cause unknown. Keep working Solid or Synthesized Glass when chosen.
-+
-+1. **Check eligibility before suspecting paint.** For Mica or Mica Alt, check High Contrast, system then app Reduce Transparency, then OLED. Also rule out unknown Windows build or build below 22621, unsupported window and failed backdrop. Any blocker means Solid for this request: retain the preference, use a solid root and flatten all surfaces, including flyouts. Never thin the root to bypass a fallback. See R1 below and the [material decision](desktop-materials.md#material-decision).
-+2. **Compare the same window inactive and in the unobstructed foreground** (section 4, Track B). [Mica](https://learn.microsoft.com/en-us/windows/apps/design/style/mica) is an opaque system material tinted by theme and wallpaper. It does not show live windows behind the app. Neutral colour on deactivation alone is expected. Check the actual backdrop result and title strip together. Even a matching DWM attribute can be stale.
-+3. **Isolate one layer** on the same wallpaper, theme, data and selection. Give the smallest change, what should stay and a test that could rule it out. For advice, describe the comparison without editing.
-+
-+| Symptom | Comparison and stopping point |
-+| --- | --- |
-+| Title and workspace both flat | Only on a supported, successful backdrop, trace root, title and workspace fills in paint order. Keep local washes fixed. Expose the title strip by weakening only a redundant root tint. If the strip recovers but the workspace still looks flat, check for a second full-area fill there. Remove only unintended cover. Keep solid reading surfaces, charts and self-drawn menus. |
-+ | Title looks right, only selected navigation text fades | Keep host material, root and readable areas. Compare the same row selected and unselected. Strengthen only its **Surface Wash** behind the text, then check selection fill and foreground separately. If the ink fails even on a solid ground, fix the selected text pair instead of adding wash. Use a local solid fill if protection is unreliable. |
-+
-+When advising on faded text, explain both tempting shortcuts: lowering container opacity fades the text, icons and focus along with the background. Blurring the text softens the very stroke edges the reader needs. Check the nearest input too: improving a selected label must not hide its control boundary.
-+
-+For **either** symptom give this native retest. In light and dark themes, use busy real wallpapers. Select by keyboard and check the worst composited patch: body, selected and secondary text ≥4.5:1, keyboard focus and essential control edges ≥3:1 against adjacent colours. Repeat under Reduce Transparency (all surfaces opaque, same patch independent of wallpaper) and separately under High Contrast. Release restrictions one at a time. Repeat with the retained preference only when all checks permit it. Without native observations mark results **未验证**. Swatches and Web simulations cannot verify this window.
-+
-+### Window backing and paint
+
+### Mica diagnosis
+
+Start the answer with the Design Contract and the shipped Windows target. Identify the owner and role of this `HWND` (main, secondary or popup). Check the resolved GPUI source and patches. A custom build with the same version number is not upstream evidence. Report **preference, effective material and reason** separately. A call, cached choice, dependency or screenshot alone leaves the live result and cause unknown. Keep working Solid or Synthesized Glass when chosen.
+
+1. **Check eligibility before suspecting paint.** For Mica or Mica Alt, check High Contrast, system then app Reduce Transparency, then OLED. Also rule out unknown Windows build or build below 22621, unsupported window and failed backdrop. Any blocker means Solid for this request: retain the preference, use a solid root and flatten all surfaces, including flyouts. Never thin the root to bypass a fallback. See R1 below and the [material decision](desktop-materials.md#material-decision).
+2. **Compare the same window inactive and in the unobstructed foreground** (section 4, Track B). [Mica](https://learn.microsoft.com/en-us/windows/apps/design/style/mica) is an opaque system material tinted by theme and wallpaper. It does not show live windows behind the app. Neutral colour on deactivation alone is expected. Check the actual backdrop result and title strip together. Even a matching DWM attribute can be stale.
+3. **Isolate one layer** on the same wallpaper, theme, data and selection. Give the smallest change, what should stay and a test that could rule it out. For advice, describe the comparison without editing.
+
+| Symptom | Comparison and stopping point |
+| --- | --- |
+| Title and workspace both flat | Only on a supported, successful backdrop, trace root, title and workspace fills in paint order. Keep local washes fixed. Expose the title strip by weakening only a redundant root tint. If the strip recovers but the workspace still looks flat, check for a second full-area fill there. Remove only unintended cover. Keep solid reading surfaces, charts and self-drawn menus. |
+ | Title looks right, only selected navigation text fades | Keep host material, root and readable areas. Compare the same row selected and unselected. Strengthen only its **Surface Wash** behind the text, then check selection fill and foreground separately. If the ink fails even on a solid ground, fix the selected text pair instead of adding wash. Use a local solid fill if protection is unreliable. |
+
+When advising on faded text, explain both tempting shortcuts: lowering container opacity fades the text, icons and focus along with the background. Blurring the text softens the very stroke edges the reader needs. Check the nearest input too: improving a selected label must not hide its control boundary.
+
+For **either** symptom give this native retest. In light and dark themes, use busy real wallpapers. Select by keyboard and check the worst composited patch: body, selected and secondary text ≥4.5:1, keyboard focus and essential control edges ≥3:1 against adjacent colours. Repeat under Reduce Transparency (all surfaces opaque, same patch independent of wallpaper) and separately under High Contrast. Release restrictions one at a time. Repeat with the retained preference only when all checks permit it. Without native observations mark results **未验证**. Swatches and Web simulations cannot verify this window.
+
+### Window backing and paint
 
 - **R1 maps the [material decision](desktop-materials.md#material-decision) to GPUI.** At startup and on each change, apply the first matching row and update the window, root fill and tokens together. Keep the [saved preference](desktop-shell-settings.md) during overrides.
 
