@@ -1,6 +1,6 @@
 # Domain Glossary
 
-Shared domain vocabulary for catalogued design languages, colourway dials, cross-platform desktop glass materials, academic diagram prompting, programmatic video creation, and evidence grading in this repository.
+Shared domain vocabulary for catalogued design languages, colourway dials, cross-platform desktop glass materials, academic diagram prompting, programmatic video creation, interactive visual essay authoring, and evidence grading in this repository.
 
 ## Language
 
@@ -251,3 +251,25 @@ _Avoid_: model prompt, vendor preset, hardcoded model
 **Contact Sheet Gate**:
 A low-cost pre-delivery visual inspection sampling `6–12` key frames into a single grid—paired with an interactive pose-preview page for procedural characters—to catch proportion defects, clipped copy, or privacy leaks before full high-resolution rendering or delivery.
 _Avoid_: quick glance, final watch, full rerender
+
+### Interactive Essay Authoring
+
+**Essay Blueprint**:
+A structured intermediate specification for an interactive or visual technical essay—declaring target host, narrative hook, widget inventory, rendering medium, **Widget State Contract**, controls placement, self-explanatory first frame, geometry reservation, reduced-motion fallback, secondary colourblind channel, and any waived library dependencies—validated before implementing widget code.
+_Avoid_: article outline, widget wishlist, prompt draft
+
+**Widget State Contract**:
+The pure, deterministic, DOM-free and clock-free state interface driving an embedded interactive visual—ensuring rendered geometry, numeric readouts, and explanatory copy derive from one unit-testable source of truth.
+_Avoid_: inline handler logic, duplicated calculation, animation guess
+
+**Rendering Medium Ladder**:
+The ordered selection discipline choosing the lightest browser medium capable of expressing a visual honestly: semantic HTML/CSS first, persistent inline SVG with CSS/WAAPI transitions second, HiDPI `<canvas>` only for dense pixels or high-count primitives, and Web Workers/`OffscreenCanvas` for heavy compute—avoiding main-thread `requestAnimationFrame` DOM teardown loops.
+_Avoid_: canvas-first, library-default, rAF-everything
+
+**Zero-Shift Control Floor**:
+The layout and input stability baseline for interactive essay widgets: reserved geometry (`aspect-ratio` or minimum height) with `tabular-nums`, controls anchored directly beneath the visual above variable-height explanations, self-explanatory first frames and preset switches, `touch-action: manipulation` on buttons without scroll hijacking, and `setPointerCapture` drag locking paired with keyboard equivalents.
+_Avoid_: desktop-only polish, jumping buttons, on-rails autoplay
+
+**Dual-Channel Accessibility Audit**:
+The verification pass ensuring every interactive figure conveys state through at least one non-colour secondary channel (shape, stroke, pattern, symbol, or text), exposes accessible names/`<title>`/roles, provides a static `prefers-reduced-motion` fallback, and distinguishes offline static checks from browser runtime evidence (`missing evidence` when unrun, noting DevTools FPS distortion).
+_Avoid_: colour-only status, visual glance, unverified a11y claim
