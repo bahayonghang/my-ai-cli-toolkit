@@ -48,11 +48,12 @@ Enforce the cross-engine **UI Layer Boundary** ([design-system-core.md](design-s
 
 Apply the [material decision](desktop-materials.md#material-decision) per target. A surface shader alone grants neither desktop backing nor capture capability. Keep window-level backing (`window.backdrop`) distinct from surface-level `glassEffect` (`"regular" | "clear" | "regular interactive"`, **source**, runtime `未验证`).
 
-In a mixed workspace follow the actual build output and the owner of the window, not the workspace dependency list. Share selected fill, foreground and focus roles, then verify the final composite on each target:
+In a mixed workspace, state the boundary in the answer: dependencies identify candidates, not window capabilities. Share selected fill, foreground and focus roles, not component rules. Keep `nsh/base` inside NSH and GPUI controls in the native shell. Follow the actual build output and window owner, then verify the final composite on each target:
 
 - Native NSH window: check its own OS and window capabilities. Replay selection, focus and opaque fallback on that device.
 - NSH Web: check the rendered page in the browser, including a solid fallback without local effects. The page has no DWM window material of its own.
-- NSH embedded in GPUI: test the mounted panel as the host changes theme and transparency settings. The host owns the backing. Use a solid panel when composition is uncertain. Probe a [Windows GPUI owner](gpui-windows.md#mica-diagnosis) separately. NSH signal and component rules apply only inside the NSH subtree.
+- NSH embedded in GPUI: test the mounted panel as the host changes theme and transparency settings. The host owns the backing. Use a solid panel when composition is uncertain. Probe a [Windows GPUI owner](gpui-windows.md#mica-diagnosis) separately.
+
 | Target platform | `window.backdrop` / `glassEffect` capability | Mandatory fallback & optical budget |
 | --- | --- | --- |
 | **macOS 26+ & iOS 26+** | Native OS Liquid Glass backing and `glassEffect` variants (`"regular"`, `"clear"`, `"regular interactive"`) | Keep **Translucent Contrast Floor** (`>= 4.5:1` over worst-case `#FFFFFF`/`#000000` via `design_catalog.py validate`) and solid fallback under Reduce Transparency / High Contrast. |
