@@ -53,6 +53,36 @@
     },
     "slider": {
       "index.html": "<!doctype html><meta charset=\"UTF-8\"><label>Speed <input type=\"range\" min=\"50\" max=\"200\" value=\"100\"></label><output>100</output><script>const r=document.querySelector('input'),o=document.querySelector('output');let held=false,t=0;r.onpointerdown=()=>held=true;r.onpointerup=()=>held=false;r.oninput=()=>o.value=r.value;setInterval(()=>{if(!held){r.value=100+Math.round(20*Math.sin(t+=.1));o.value=r.value}},100)</script>"
+    },
+    "flat-window": {
+      "DESIGN.md": "# 修复台\nWindows 主窗使用 Mica，标题区延续窗框底色。工单列表沿用纸白底。\n",
+      "build.txt": "desk.exe   x86_64-pc-windows-msvc\ngpui 0.3.0 (path: vendor/gpui-team)\n",
+      "logs/start.txt": "09:32 window=desk role=main preference=mica\n09:32 window=desk set_background_appearance(MicaBackdrop)\n",
+      "theme.toml": "[light]\nwindow = \"#F8F8F8\"\nworkspace = \"#F8F8F8\"\ntickets = \"#FFFFFF\"\n"
+    },
+    "grey-selection": {
+      "DESIGN.md": "# 校样室\nWindows GPUI 主窗用 Mica。左侧按批次切换，右侧校样保持纸色。\n",
+      "logs/desk.txt": "build=26100 target=windows ui=gpui-0.3.0 window=main active=true\npreference=mica resolved=mica override=none\nfocus=batches row=16 selected=true\n",
+      "theme.toml": "[rail]\nsurface = \"#F4F4F4D0\"\nlabel = \"#222631\"\n[rail.selected]\nsurface = \"#FFFFFF26\"\nlabel = \"#848894\"\nnote = \"#91959F\"\n"
+    },
+    "shared-workspace": {
+      "DESIGN.md": "# Dispatch\nQueue and priority use the same colours throughout. The Windows console follows the system.\n",
+      "Cargo.toml": "[workspace]\nmembers = [\"console\", \"queue\"]\n[workspace.dependencies]\ngpui = \"=0.3.0\"\nnsh-core = \"=0.11.1\"\n",
+      "release/targets.txt": "console.exe: GPUI / windows / main\nqueue: longbridge/nsh / web\nqueue-panel: longbridge/nsh / embedded in console.exe\n",
+      "shared/colors.json": "{\"priority\":\"#905530\",\"queue\":\"#263D55\"}\n"
+    },
+    "keep-finishes": {
+      "DESIGN.md": "# 入库工具\nWindows GPUI 的点收台用 Solid，照片分拣窗选的是 Synthesized Glass（style:airy-glass）。\n",
+      "acceptance.txt": "点收台：键盘搜索箱号、选择库位、提交，交接无误。\n照片分拣窗：选中批次、核对副标题、退回上一级，日班和晚班都能看清焦点。\n"
+    },
+    "comment-overlay": {
+      "session/review.toml": "[window]\ntheme = \"system\"\nbackdrop = \"mica\"\n\n[review]\nclip = \"Harbour at dawn\"\ntimecode = \"00:02:14:08\"\nsidebar = \"comments\"\nselected = 27\n\n[controls]\ntoolbar = [\"标记\", \"评论\"]\ncomment_actions = \"更多\"\nmenu_layer = \"window\"\n"
+    },
+    "scan-overlay": {
+      "session/reader.toml": "[window]\ntheme = \"system\"\nbackdrop = \"mica\"\n\n[document]\ntitle = \"Mill survey\"\npage = 16\nzoom = 2.5\ntoolbar = [\"Pages\", \"Notes\"]\n\n[notes]\nselected = 8\ntext = \"Check the scale by the stamp\"\nbutton = \"Actions\"\nmenu_layer = \"window\"\n"
+    },
+    "settings-keep": {
+      "session/settings.toml": "[window]\ntheme = \"system\"\nbackdrop = \"mica\"\n\n[settings]\nnavigation = \"docked\"\ncategories = [\"通用\", \"外观\", \"快捷键\"]\ncurrent = \"外观\"\nsearch = \"\"\n"
     }
   },
   "routes": {

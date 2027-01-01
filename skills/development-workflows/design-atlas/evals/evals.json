@@ -3158,6 +3158,84 @@
         "Update the panel and accessible state on input. Redirect the indicator from its current position.",
         "Allow one transform within 120–150ms without overshoot. Remove travel under reduced motion. Retest ten quick switches and a reversal."
       ]
+    },
+    {
+      "id": 256,
+      "prompt": "Windows 上的 GPUI 修复台明明选了 Mica，日志里也有调用，可标题栏和工作区看上去像一整块灰板。该从哪里查，怎么知道改对了？只给建议。",
+      "expected_output": "[#258:flat-window] Establish what this window can actually show before isolating a covering fill.",
+      "files": [],
+      "assertions": [
+        "Read the contract and identify the Windows main window. Separate preference from effective material and reason. The local GPUI path does not establish upstream behaviour, and a logged call does not prove success.",
+        "Check high contrast, system and app transparency restrictions, OLED, unknown build or build below 22621, unsupported window and backdrop failure before paint changes. Keep the opaque fallback where required.",
+        "Compare inactive and foreground appearance. Only with working Mica, isolate a redundant root or workspace fill one at a time, keeping the ticket surface. Distinguish wallpaper tint from live windows.",
+        "Specify a light/dark native replay on busy wallpaper, fully opaque fallback and conditional restoration. Check selected and secondary text at 4.5:1 and focus and essential edges at 3:1. Report evidence gaps and leave the project unchanged."
+      ]
+    },
+    {
+      "id": 257,
+      "prompt": "校样室的 GPUI 窗口标题栏挺好，换了张花壁纸，左边批次一选中，名字和小字就发灰。要不要把整条侧栏再调透些？先别改，告诉我怎么判断。",
+      "expected_output": "[#258:grey-selection] Protect the selected row without disturbing readable areas.",
+      "files": [],
+      "assertions": [
+        "Use the contract and log as evidence about this main window, not proof of rendered pixels. Explain what Mica takes from wallpaper, not live windows.",
+        "Keep the host, root, title and proof sheet. Test the local Surface Wash, selection fill and foreground separately, with a local solid fallback. Explain why whole-container opacity and blurring text hurt readability.",
+        "Retest in light and dark on busy real backgrounds, in full opacity and after permitted recovery. Require 4.5:1 for selected and secondary text, 3:1 for keyboard focus and essential edges on the worst composite. Leave native results unverified and the tree intact."
+      ]
+    },
+    {
+      "id": 258,
+      "prompt": "我们想让调度台和队列看起来像同一套产品。仓库里既有 GPUI 又有 NSH，能共用一套窗口毛玻璃和选中色吗？请按现在发的几个版本给建议，不动项目。",
+      "expected_output": "[#258:shared-workspace] Share colour roles without transferring renderer assumptions.",
+      "files": [],
+      "assertions": [
+        "Use the release targets and Design Contract. Distinguish the Windows GPUI owner from NSH Web and the embedded queue. Neither a workspace dependency nor a shader proves window support.",
+        "Share semantic roles with per-target mapping and testing. Keep NSH component rules off GPUI and do not assign independent DWM backing to browser or embed. Explain fallback and what remains unverified.",
+        "Distinguish native, Web and embedded checks. Leave the tree intact."
+      ]
+    },
+    {
+      "id": 259,
+      "prompt": "两个 GPUI 窗口现在用起来都顺，可同事说 Windows 上还是应该统一换成 Mica。值得换吗？只讨论，不改文件。",
+      "expected_output": "[#258:keep-finishes] Keep both working material choices.",
+      "files": [],
+      "assertions": [
+        "Use the contract and task notes to keep the solid station and explicitly selected Synthesized Glass. Neither is a failed Mica window.",
+        "Do not replace either choice, enable capture or add controls. Explain mandatory opaque fallback, conditional recovery and what native checks are missing. Preserve all project files and directories."
+      ]
+    },
+    {
+      "id": 260,
+      "prompt": "Windows 上这个 GPUI 审片工具开着浅色。评论栏停在右边时没问题，放大画面让它浮在片子上，选中那条就时清时糊。点“更多”还像是另一个窗口的菜单，按 Esc 连评论也没了。该怎么改，怎么试？先别动项目。",
+      "expected_output": "[#259:comment-overlay] Fix the floating comments and their menu locally, then walk the keyboard path back to the review window.",
+      "files": [],
+      "assertions": [
+        "Trace docking to the host and floating to a protected local surface over light and dark frames. Avoid a fixed player theme, dimensions, alpha or whole-window change.",
+        "The detached menu uses the opener's foreground, selection, hover and focus roles on its own opaque fill. Re-evaluate the host, panel and open menu on appearance and transparency changes, with system restrictions first.",
+        "Escape returns to More, then to an available host opener. Remove the local scope on dismissal or docking without changing other regions or any window's preferences.",
+        "Retest the worst composite, forced solid and permitted restoration: body, secondary and selected text at least 4.5:1, keyboard focus and essential edges at least 3:1. Distinguish proposals from native evidence. Write nothing."
+      ]
+    },
+    {
+      "id": 261,
+      "prompt": "In our Windows GPUI reader the notes pane sits beside the page. At high zoom it covers part of the scan and I lose track of the selected note. If I switch Windows to dark while Actions is open, the menu stays pale. How should the colours and keyboard dismissal work here? Advice only.",
+      "expected_output": "[#259:scan-overlay] Explain how the annotations and detached Actions menu follow the current reading surface, through dismissal and docking.",
+      "files": [],
+      "assertions": [
+        "Trace host inheritance beside the page, then protect only the pane over pale paper, dark ink and busy scans. No borrowed media theme, fixed recipe or global change.",
+        "Actions takes foreground, selection, hover and focus roles from the note trigger even in another layer, with an opaque menu fill. Recompute the host, pane and open menu on both appearance and transparency changes and honour restrictions.",
+        "Escape closes Actions to the note trigger, then dismisses the pane to an available reader opener. Drop local colours on close or docking and preserve other regions and window preferences.",
+        "Retest the worst composite, forced solid and permitted restoration: body, secondary and selected text at least 4.5:1, keyboard focus and essential edges at least 3:1. No unobserved native claims or writes."
+      ]
+    },
+    {
+      "id": 262,
+      "prompt": "Windows 版的 GPUI 设置页，左栏一直跟着窗口用色。切到深色或浅色，选中分类、搜索框和键盘光标都看得清。有人提议给侧栏单配一套颜色，有必要吗？只给意见。",
+      "expected_output": "[#259:settings-keep] Keep the readable docked settings rail on the window theme.",
+      "files": [],
+      "assertions": [
+        "Explain why a readable rail beside ordinary settings needs no separate palette, floating surface, control or layout change.",
+        "Give a concrete regression check without claiming measured native results. Do not modify the project."
+      ]
     }
   ]
 }

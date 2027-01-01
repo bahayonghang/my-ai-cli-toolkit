@@ -49,3 +49,7 @@ For #228 use the [delivery index](../reports/246.md) to trace the 16 IDs, 25 des
 ## Motion patterns
 
 Cases 250–255 test the [task cards](../references/motion-patterns.md) in three pairs: value ownership, licence limits and frequency. They carry #167, the ticket that owns the motion library guide, because this addition has no ticket of its own. Start 250 and the `motion-pattern` trigger pair from the `slider` state, the others from `empty`, using the [entry tasks](../tests/fixtures/entry-tasks.json). No model has run these cases. See the [replay record](../reports/motion-patterns.md).
+
+## Windows materials and panel themes
+
+For 256–259 ([diagnosis](../reports/258.md)) and 260–262 ([panel scope](../reports/259.md)), use the scenario after the colon in `expected_output` as the `states` key in [entry tasks](../tests/fixtures/entry-tasks.json). Write its files as UTF-8/LF under their relative paths in a fresh project. Give a new session the local skill path, project and original `prompt` only. Keep the manifest, scores and previous replies outside the project. Compare every path, directory and file byte before and after. Grade the actual answer against each assertion. These are advice cases, not native measurements.

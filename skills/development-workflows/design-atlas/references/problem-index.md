@@ -22,6 +22,8 @@ Check the last valid state and focus first. Consult [motion libraries](motion-li
 
 **交互** · 悬停误切 / submenu closes across a gap → [pointer travel](craft-polish.md#pointer-safe-submenu-travel). 提示不能操作、键盘失焦 / inaccessible help or lost focus → [overlay choice and focus](craft-polish.md#choose-an-overlay-by-its-content-and-task). 末项被挡 / clipped menu, drawer or dialog → [available space and scrolling](craft-polish.md#available-space-and-scrolling). A drag changes the wrong order → [drop targets](craft-polish.md#drag-target-and-cancellation).
 
+停靠时正常，覆盖后选中项看不清、菜单用错色或按 Esc 关了两层 / panel and detached menu → [docked and overlay themes](sidebar-architecture.md#docked-and-overlay-themes).
+
 ### Worked example / 子菜单跨缝误关
 
 Consider a right-opening menu at 100% zoom. Its parent ends at x=160 and the submenu starts at x=168. In this example, a diagonal mouse path crosses x=164 and the parent closes synchronously on leave. The submenu disappears before entry. Clicking or using the keyboard already works. This distinguishes the gap from a failed command or clipped panel.
@@ -63,6 +65,10 @@ For group spacing use [spacing](spacing-gestalt.md). Competing metrics → [hier
 
 For a technique lookup or an explicit artwork request use [visual effects](effects.md). A UI review covers only the surrounding controls, embed accessibility, interaction and fallback. Keep the work itself intact.
 
-**视觉效果** · Desktop glass or an unreadable selection → [desktop material decision](desktop-materials.md#material-decision), then only the affected adapter. Windows GPUI has a [native verification protocol](gpui-windows.md). For a local Web effect use [surface layers](craft-polish.md#surface-layers-and-themes). For colour-only requests go straight to [the colour branch](../SKILL.md#colour-branch). Check readability without enhancement and with complex content before adding effects.
+**视觉效果** · Desktop glass or an unreadable selection → [desktop material decision](desktop-materials.md#material-decision), then only the affected adapter. For mixed GPUI and NSH workspaces, check each shipped target separately.
+
+- Windows GPUI 整窗像实色板，或只有导航选中行发灰 / flat window or faded selection → [Mica diagnosis](gpui-windows.md#mica-diagnosis).
+- 覆盖内容后才看不清 / contrast fails only over content → [panel scope](sidebar-architecture.md#docked-and-overlay-themes).
+- Local Web effect → [surface layers](craft-polish.md#surface-layers-and-themes). For colour-only requests go straight to [the colour branch](../SKILL.md#colour-branch). Check readability without enhancement and with complex content before adding effects.
 
 边光盖住文字、卡片只能悬停预览、内角不齐 / edge light obscures copy, hover-only previews or uneven corners → [local visual effects](craft-polish.md#local-visual-effects). Compare the feature card with an action row carrying the same content.

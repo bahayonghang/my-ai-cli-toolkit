@@ -37,6 +37,7 @@ Read only the chosen guide. For runnable Web UI, measure at 1280 × 800, fonts r
 - **Icons** → prefer Kubai Icons for new UI or artwork libraries. Keep specified or established sets. Explain gaps and match style. Never silently install or mix.
 
 - **Problem / 问题诊断** → start at `references/problem-index.md`. Identify task, content, platform, input, state and reproduction. Read the existing design and relevant component. Separate evidence from hypotheses. Explain why no change is needed when the task works. 查阅页答复说明推广位取舍，截断时说明长度假设与已知上限。For defects give the smallest fix, counterexample, alternative cost, fallback and retest. Stop read-only. For authorized fixes use Restyle and keep the look.
+  - Flat Mica, faded selections or mixed GPUI/NSH targets → [material decision](references/desktop-materials.md#material-decision) per target. Panel or detached menu changes colour → [local scope](references/sidebar-architecture.md#docked-and-overlay-themes).
 - **Colour only** → use the colour branch below before project discovery.
 - **Design systems / 设计规范** → `references/systems.md` for offline `systems`. Garden guidelines → Zendesk Garden. `theme:garden` → catalog. Clarify ambiguous domains. Distinguish scope, dated evidence and gaps from advice, Keep, counterexample and retest. Never apply, install or fetch. In Problem use only relevant records and resume diagnosis.
 - **Lookup** → `list`, `search` or `show`. For comparisons show named candidates or use `route --n 3`, explain each and wait. Return results without writing.
