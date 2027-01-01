@@ -1,0 +1,142 @@
+{
+  "schema_version": "2.0.0-qiaomu-lite",
+  "generated_at": "2026-12-30",
+  "package": {
+    "name": "interactive-essay",
+    "version": "1.0.0",
+    "owner": "bahayonghang",
+    "maturity_tier": "library",
+    "lifecycle_stage": "production",
+    "upstream_inspiration": "https://github.com/samwho/visualisations; https://github.com/gmchande/explorable-skills; https://github.com/rohitg00/ai-engineering-from-scratch; https://github.com/harshavarma02/zero-jank-scroll-agent-skill",
+    "upstream_sync": {}
+  },
+  "intent": {
+    "description": "Plan, build, and audit interactive or visual technical blog posts, explorable explanations, and embedded learning widgets in three modes: plan, build, and audit. Use for 交互式博客, 可视化文章, 交互教程, 探索式解释, embedded interactive widgets, Essay Blueprint, Widget State Contract, Rendering Medium Ladder, Zero-Shift Control Floor, or IE01-IE14 web performance, Canvas DPR/resize, touch-action, setPointerCapture, colorblind/accessibility-tree, and paint-flashing audits. Defaults to zero-heavy-library Web-native primitives (HTML/CSS, persistent inline SVG + CSS/WAAPI, on-demand HiDPI Canvas, Web Workers/OffscreenCanvas) across standalone HTML, Vite/TS SPAs, and MDX/Astro/Next.js hosts. Excludes offline review reports or BI dashboards (html-artifact), product UI design contracts and standalone artwork/3D scenes (design-atlas), programmatic video exports (code-video), Typst slides (touying), statistical plots (academic-figure), and pure prose rewriting (renhua).\n",
+    "job_to_be_done": "Plan, build, and audit interactive or visual technical blog posts, explorable explanations, and embedded learning widgets using zero-heavy-library Web-native primitives and IE01-IE14 engineering gates.",
+    "target_users": [
+      "Technical writers and educators building explorable explanations",
+      "Frontend engineers embedding interactive diagrams in blogs or tutorials",
+      "Maintainers auditing interactive learning websites for performance, touch, and accessibility"
+    ],
+    "inputs": [
+      "Essay concept or Essay Blueprint JSON",
+      "Target HTML/CSS/JS/TS/MDX/Vue/Svelte source files or directories",
+      "Optional local preview URL for Playwright dual-viewport runtime checks"
+    ],
+    "outputs": [
+      "Validated Essay Blueprint and pure Widget State Contract draft (plan mode)",
+      "Zero-heavy-library Web-native widget code passing IE01-IE13 (build mode)",
+      "JSON or Markdown audit findings plus explicit IE14 runtime_missing_evidence (audit mode)"
+    ],
+    "exclusions": [
+      "Offline single-file or split-bundle review reports and BI dashboards (html-artifact)",
+      "Product UI DESIGN.md contracts, design-system audits, and standalone artwork/shaders/3D scenes (design-atlas)",
+      "Programmatic frame-seeked animations exported as MP4 video (code-video)",
+      "Typst presentation slide decks (touying)",
+      "Static statistical plots (academic-figure)",
+      "Pure prose rewriting without interactive widgets (renhua)"
+    ],
+    "qiaomu_defaults": {}
+  },
+  "triggers": {
+    "should_trigger": [
+      "用 plan 模式帮我规划一篇讲解布隆过滤器的交互式博客和 Essay Blueprint，选定 Rendering Medium Ladder 和 Widget State Contract，暂不写代码。",
+      "Plan an explorable explanation blog post about TCP congestion control with an Essay Blueprint, pure Widget State Contract, and zero-heavy-library inline SVG widgets.",
+      "帮我用 build 模式构建一个嵌入 MDX 博客的交互教程微组件，要求持久 inline SVG + CSS/WAAPI，满足 Zero-Shift Control Floor 和移动端 touch-action。",
+      "Build an interactive visual blog widget in Vite/TypeScript using Canvas with dynamic DPR resize handling, IntersectionObserver offscreen pause, and setPointerCapture drag.",
+      "请用 audit 模式只读体检这篇可视化文章源码的 IE01-IE14 门禁，重点检查 requestAnimationFrame、innerHTML 重建、Canvas DPR 和色盲双通道。",
+      "Audit our interactive tutorial blog widgets for CLS, controls-below-visuals placement, touch-action, paint-flashing risks, colorblind redundancy, and accessibility tree issues.",
+      "我想优化一个交互式博客里的 Canvas 动画：缩放窗口不闪烁、高分屏不模糊、滚出视口自动暂停，请按零重库原生 Web 方式实现。",
+      "Validate this Essay Blueprint JSON and audit our interactive essay components for requestAnimationFrame misuse and missing accessibility labels.",
+      "帮我审查一篇探索式解释网页里的移动端手感：防止双击缩放、不劫持纵向滚动，并给图表拖拽加上 setPointerCapture。",
+      "Build a zero-heavy-library interactive blog sandbox with pure state model, accessible SVG labels, colorblind-safe shapes, and zero CLS.",
+      "请按 Zero-Shift Control Floor 重构这个可视化文章的交互教程控件顺序，把按钮移到图表下方并避免切预设丢掉完整首帧。",
+      "Audit this explorable technical essay in standalone HTML against IE01-IE14 before publishing."
+    ],
+    "should_not_trigger": [
+      "把季度架构复盘做成一份离线单页 HTML 报告和 BI 看板，不需要交互式博客文章。",
+      "Create an offline HTML architecture audit report and KPI dashboard for executive review.",
+      "帮我为这个桌面应用建立 DESIGN.md design system 契约并做一个独立 3D scene 着色器海报。",
+      "Build a deterministic seek(t) animation video export to MP4 using pure code.",
+      "用 Typst Touying 做一套带 #pause 渐显动画的 15 页组会幻灯片。",
+      "把 results.csv 用 matplotlib 和 seaborn 画成双栏论文折线图。",
+      "帮我把这篇纯文字技术博客润色去 AI 味，不加任何交互图表。",
+      "帮我把工作区改动拆分成两个规范的 git commit。"
+    ],
+    "near_neighbor": [
+      "做一份可在浏览器筛选表格的离线单页 HTML 报告 dashboard，不用写作教学微组件。",
+      "Audit our SaaS product DESIGN.md design system tokens and tune a WebGL shader poster.",
+      "用 Canvas 做一个 20 秒纯代码视频并导出 MP4，不需要文章正文交互控件。",
+      "用 plotly 画一张多子图统计实验折线图导出 PDF。",
+      "用 Typst 写带动画步骤的课程演讲幻灯片讲义。",
+      "帮我只修改这篇博客的语言流畅度和语气去 AI 味，保持原有纯 Markdown 结构。"
+    ]
+  },
+  "workflow": {
+    "router_rules": [],
+    "compact_workflow": [],
+    "gate_ladder": [],
+    "output_contract": []
+  },
+  "resources": {
+    "references": [
+      "references\\accessibility-and-devtools.md",
+      "references\\canvas-and-workers.md",
+      "references\\controls-touch-and-cls.md",
+      "references\\host-integration.md",
+      "references\\narrative-and-state-contract.md",
+      "references\\rendering-medium-ladder.md"
+    ],
+    "scripts": [
+      "scripts\\interactive_essay_cli.py"
+    ],
+    "evals": [
+      "evals\\evals.json",
+      "evals\\trigger_cases.json"
+    ],
+    "reports": [
+      "reports\\creation-handoff.md",
+      "reports\\prior-art-research.md"
+    ]
+  },
+  "portability": {
+    "canonical_format": "agent-skills",
+    "adapter_targets": [
+      "openai",
+      "claude",
+      "gemini",
+      "generic",
+      "agent-skills-compatible"
+    ],
+    "activation": {
+      "mode": "model-or-manual",
+      "paths": []
+    },
+    "execution": {
+      "context": "inline",
+      "shell": "portable-python"
+    },
+    "trust": {
+      "source_tier": "local",
+      "remote_inline_execution": "forbid",
+      "remote_metadata_policy": "allow-read-only"
+    },
+    "permissions": {
+      "local_reads": "user-supplied Essay Blueprint JSON, essay/tutorial source files, and local preview URLs during explicit audit-runtime",
+      "local_writes": "plan stays zero-write; audit stays zero-write by default; CLI writes only explicit --output report files; build edits target essay code only under explicit build intent",
+      "network": "none for validate and audit; localhost preview only for explicit audit-runtime",
+      "credentials": "forbid"
+    },
+    "degradation": {
+      "no_python_exec": "declare explicit degradation as 'manual checklist only' without faking automated audit pass: deliver a complete manual IE01-IE14 checklist and reproducible local interactive_essay_cli.py commands",
+      "no_playwright": "run static IE01-IE13 audit normally and emit structured status='missing_evidence' for IE14 live runtime checks (CLS, paint flashing, colourblind/blur/low-contrast vision emulation, accessibility tree, screen reader, offscreen pause, DevTools FPS caveat) with reproducible manual Chrome DevTools instructions"
+    }
+  },
+  "gates": {},
+  "evidence_boundary": {
+    "generated_reports_are_evidence": true,
+    "planned_work_is_evidence": false,
+    "missing_external_or_human_evidence_label": "missing evidence",
+    "public_claim_policy": "claim only what local validation, install proof, human review, or provider-backed evidence actually supports"
+  }
+}

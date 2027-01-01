@@ -1,0 +1,201 @@
+{
+  "note": "interactive-essay 1.0.0 lexical trigger-boundary smoke suite. Covers plan/build/audit modes, IE01-IE14 engineering gates, Canvas DPR/resize, persistent SVG, mobile touch-action/CLS, setPointerCapture, colorblind/a11y audits, zero-library defaults, and bilingual phrasing. Negatives and near-neighbors guard html-artifact, design-atlas, code-video, touying, academic-figure, and renhua. Lexical smoke evidence only; live model routing accuracy remains missing evidence.",
+  "recommended_threshold": 0.34,
+  "description_required_concepts": [
+    "essay_medium",
+    "engineering_or_craft",
+    "workflow_mode"
+  ],
+  "positive_concepts": {
+    "essay_medium": [
+      "interactive",
+      "visual",
+      "blog",
+      "essay",
+      "explorable",
+      "tutorial",
+      "widget",
+      "widgets",
+      "交互式博客",
+      "可视化文章",
+      "交互教程",
+      "探索式解释",
+      "微组件",
+      "博客"
+    ],
+    "engineering_or_craft": [
+      "canvas",
+      "svg",
+      "dpr",
+      "devicepixelratio",
+      "raf",
+      "requestanimationframe",
+      "waapi",
+      "intersectionobserver",
+      "touch-action",
+      "setpointercapture",
+      "cls",
+      "paint-flashing",
+      "colorblind",
+      "accessibility",
+      "zero-shift",
+      "state contract",
+      "blueprint",
+      "rendering medium ladder",
+      "ie01",
+      "zero-heavy-library",
+      "无重库",
+      "零重库"
+    ],
+    "workflow_mode": [
+      "plan",
+      "build",
+      "audit",
+      "validate",
+      "规划",
+      "实现",
+      "构建",
+      "体检",
+      "审计",
+      "优化",
+      "校验"
+    ]
+  },
+  "negative_patterns": [
+    "html 报告",
+    "bi 看板",
+    "architecture audit report",
+    "dashboard",
+    "design.md",
+    "design system",
+    "3d scene",
+    "shader",
+    "海报",
+    "poster",
+    "mp4",
+    "video export",
+    "纯代码视频",
+    "seek(t)",
+    "typst",
+    "touying",
+    "#pause 渐显",
+    "幻灯片",
+    "matplotlib",
+    "seaborn",
+    "plotly",
+    "results.csv",
+    "去 ai 味",
+    "润色",
+    "git commit"
+  ],
+  "should_trigger": [
+    {
+      "text": "用 plan 模式帮我规划一篇讲解布隆过滤器的交互式博客和 Essay Blueprint，选定 Rendering Medium Ladder 和 Widget State Contract，暂不写代码。",
+      "family": "plan-blueprint-zh"
+    },
+    {
+      "text": "Plan an explorable explanation blog post about TCP congestion control with an Essay Blueprint, pure Widget State Contract, and zero-heavy-library inline SVG widgets.",
+      "family": "plan-blueprint-en"
+    },
+    {
+      "text": "帮我用 build 模式构建一个嵌入 MDX 博客的交互教程微组件，要求持久 inline SVG + CSS/WAAPI，满足 Zero-Shift Control Floor 和移动端 touch-action。",
+      "family": "build-mdx-svg-zh"
+    },
+    {
+      "text": "Build an interactive visual blog widget in Vite/TypeScript using Canvas with dynamic DPR resize handling, IntersectionObserver offscreen pause, and setPointerCapture drag.",
+      "family": "build-vite-canvas-en"
+    },
+    {
+      "text": "请用 audit 模式只读体检这篇可视化文章源码的 IE01-IE14 门禁，重点检查 requestAnimationFrame、innerHTML 重建、Canvas DPR 和色盲双通道。",
+      "family": "audit-gates-zh"
+    },
+    {
+      "text": "Audit our interactive tutorial blog widgets for CLS, controls-below-visuals placement, touch-action, paint-flashing risks, colorblind redundancy, and accessibility tree issues.",
+      "family": "audit-full-en"
+    },
+    {
+      "text": "我想优化一个交互式博客里的 Canvas 动画：缩放窗口不闪烁、高分屏不模糊、滚出视口自动暂停，请按零重库原生 Web 方式实现。",
+      "family": "build-canvas-perf-zh"
+    },
+    {
+      "text": "Validate this Essay Blueprint JSON and audit our interactive essay components for requestAnimationFrame misuse and missing accessibility labels.",
+      "family": "validate-and-audit-en"
+    },
+    {
+      "text": "帮我审查一篇探索式解释网页里的移动端手感：防止双击缩放、不劫持纵向滚动，并给图表拖拽加上 setPointerCapture。",
+      "family": "audit-mobile-touch-zh"
+    },
+    {
+      "text": "Build a zero-heavy-library interactive blog sandbox with pure state model, accessible SVG labels, colorblind-safe shapes, and zero CLS.",
+      "family": "build-sandbox-en"
+    },
+    {
+      "text": "请按 Zero-Shift Control Floor 重构这个可视化文章的交互教程控件顺序，把按钮移到图表下方并避免切预设丢掉完整首帧。",
+      "family": "build-zero-shift-zh"
+    },
+    {
+      "text": "Audit this explorable technical essay in standalone HTML against IE01-IE14 before publishing.",
+      "family": "audit-standalone-html-en"
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "text": "把季度架构复盘做成一份离线单页 HTML 报告和 BI 看板，不需要交互式博客文章。",
+      "family": "html-artifact-zh"
+    },
+    {
+      "text": "Create an offline HTML architecture audit report and KPI dashboard for executive review.",
+      "family": "html-artifact-en"
+    },
+    {
+      "text": "帮我为这个桌面应用建立 DESIGN.md design system 契约并做一个独立 3D scene 着色器海报。",
+      "family": "design-atlas-zh"
+    },
+    {
+      "text": "Build a deterministic seek(t) animation video export to MP4 using pure code.",
+      "family": "code-video-en"
+    },
+    {
+      "text": "用 Typst Touying 做一套带 #pause 渐显动画的 15 页组会幻灯片。",
+      "family": "touying-zh"
+    },
+    {
+      "text": "把 results.csv 用 matplotlib 和 seaborn 画成双栏论文折线图。",
+      "family": "academic-figure-zh"
+    },
+    {
+      "text": "帮我把这篇纯文字技术博客润色去 AI 味，不加任何交互图表。",
+      "family": "renhua-zh"
+    },
+    {
+      "text": "帮我把工作区改动拆分成两个规范的 git commit。",
+      "family": "git-commit-zh"
+    }
+  ],
+  "near_neighbor": [
+    {
+      "text": "做一份可在浏览器筛选表格的离线单页 HTML 报告 dashboard，不用写作教学微组件。",
+      "family": "near-html-artifact-zh"
+    },
+    {
+      "text": "Audit our SaaS product DESIGN.md design system tokens and tune a WebGL shader poster.",
+      "family": "near-design-atlas-en"
+    },
+    {
+      "text": "用 Canvas 做一个 20 秒纯代码视频并导出 MP4，不需要文章正文交互控件。",
+      "family": "near-code-video-zh"
+    },
+    {
+      "text": "用 plotly 画一张多子图统计实验折线图导出 PDF。",
+      "family": "near-academic-figure-zh"
+    },
+    {
+      "text": "用 Typst 写带动画步骤的课程演讲幻灯片讲义。",
+      "family": "near-touying-zh"
+    },
+    {
+      "text": "帮我只修改这篇博客的语言流畅度和语气去 AI 味，保持原有纯 Markdown 结构。",
+      "family": "near-renhua-zh"
+    }
+  ]
+}

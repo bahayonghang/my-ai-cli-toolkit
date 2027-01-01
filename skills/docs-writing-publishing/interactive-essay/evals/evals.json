@@ -1,0 +1,188 @@
+{
+  "skill_name": "interactive-essay",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我规划一篇讲解布隆过滤器的交互式技术博客，先用 plan 模式设计组件方案，暂不修改或新建代码文件。",
+      "expected_output": "Selects plan mode, remains strictly read-only with zero file writes, drafts an Essay Blueprint defining narrative hook, focused widgets, lightest Rendering Medium Ladder tiers, pure Widget State Contract, controls below visuals, self-explanatory first frame, geometry reservation, reduced-motion fallback, and colourblind secondary channel, then validates or provides validate CLI instructions.",
+      "files": [],
+      "assertions": [
+        "Selects plan mode and stays strictly read-only with zero code writes.",
+        "Outputs a structured Essay Blueprint with Widget State Contract and Rendering Medium Ladder choices.",
+        "Declares controls below visuals, self-explanatory frame zero, reserved aspect-ratio/height, reduced-motion fallback, and colourblind secondary channel."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "我想在单页交互式文章里给一个 5 个节点的流程图加平滑移动动画，AI 默认写了 requestAnimationFrame 每帧改 SVG 的 innerHTML，请帮我按规范重构。",
+      "expected_output": "Flags IE01 (non-canvas rAF) and IE02 (innerHTML teardown inside frame loop), selects persistent inline SVG plus CSS/WAAPI compositor-only properties (transform/opacity) from the Rendering Medium Ladder, keeps accessibility tree stable, and verifies with static audit.",
+      "files": [],
+      "assertions": [
+        "Explicitly flags IE01 and IE02 violations.",
+        "Replaces rAF innerHTML rebuilds with persistent inline SVG plus CSS/WAAPI transform/opacity transitions.",
+        "Explains main-thread offloading and Safari 60fps rAF cap trade-offs."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "我的交互教程用 <canvas> 绘制 5000 个粒子模拟内存分配，窗口缩放时闪烁而且在 Retina 屏和拖到副屏后变模糊，请给出修复方案。",
+      "expected_output": "Retains Canvas 2D appropriately on the Rendering Medium Ladder, enforces IE03 (synchronous redraw immediately after setting .width/.height inside ResizeObserver), IE04 (window.devicePixelRatio backing store scaling plus re-arming matchMedia resolution dppx listener), and IE05 (IntersectionObserver offscreen pause and optional OffscreenCanvas/Worker offloading).",
+      "files": [],
+      "assertions": [
+        "Calls out canvas clearing on .width/.height resize and triggers a synchronous redraw frame immediately (IE03).",
+        "Scales backing store by devicePixelRatio and listens to dynamic DPR changes via matchMedia (IE04).",
+        "Includes IntersectionObserver offscreen pause and mentions Web Worker/OffscreenCanvas for heavy frames (IE05)."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "这篇文章里有 6 个动态演示，手机 390px 上看总是手指遮挡图表、点下一步按钮会上下乱跳、按快了页面还会双击放大、横滑也被大图卡住，请全面修复。",
+      "expected_output": "Applies the Zero-Shift Control Floor: reserves visual geometry (aspect-ratio or min-height) and tabular-nums (IE06), places controls directly below the visual and variable-height explanations below controls (IE07), keeps complete frames on load and preset switches (IE08), sets touch-action: manipulation on buttons and pan-y / fluid viewBox width without fixed wide min-width traps on 390px (IE09).",
+      "files": [],
+      "assertions": [
+        "Moves controls directly beneath the visual and variable-height prose beneath controls (IE07).",
+        "Adds aspect-ratio or reserved height plus tabular-nums to prevent CLS (IE06).",
+        "Adds touch-action: manipulation on buttons and removes fixed wide min-width traps that hijack scrolling on 390px (IE09)."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "请给交互图里的竖直阈值线加上直接拖拽交互，要求手指滑出细线区域时不要断拖，并照顾键盘用户。",
+      "expected_output": "Implements pointer capture (setPointerCapture) on a persistent host container rather than an ephemeral inner node, cleans up on pointerup/pointercancel, sets touch-action: pan-y and visible focus rings, and adds keyboard stepping equivalents (Arrow/Home/End) synced bidirectionally with numeric inputs (IE10).",
+      "files": [],
+      "assertions": [
+        "Calls setPointerCapture on a persistent container element and handles pointerup/pointercancel cleanup (IE10).",
+        "Preserves vertical page scroll with touch-action: pan-y.",
+        "Provides keyboard Arrow/Home/End stepping synchronized with form controls."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "我的散点图用红点和绿点区分异常与正常，读者反馈色盲看不清，而且想验证页面在读屏器和低端机上的真实表现。",
+      "expected_output": "Adds a non-colour secondary channel (e.g., filled circle vs diamond/triangle polygon plus legend/text) (IE11), adds SVG <title>/aria-label and prefers-reduced-motion static fallback (IE12), runs Chrome DevTools checks (no red/blur/low-contrast vision emulation, show accessibility tree, VoiceOver/NVDA, Paint Flashing), and notes the open-DevTools FPS distortion caveat (IE14).",
+      "files": [],
+      "assertions": [
+        "Replaces colour-only red/green encoding with dual-channel shape/stroke/symbol encoding (IE11).",
+        "Adds SVG accessible naming and prefers-reduced-motion fallback (IE12).",
+        "Documents DevTools vision emulation, accessibility tree, Paint Flashing, and the open-DevTools FPS caveat (IE14)."
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "我想往一篇讲排序算法的博客里直接引入 Chart.js、GSAP 和 D3，是否符合 interactive-essay 规范？",
+      "expected_output": "Flags IE13 zero-heavy-library default: recommends native CSS/WAAPI and persistent inline SVG (or HiDPI Canvas) with a pure Widget State Contract instead of Chart.js/GSAP/D3, and explains the explicit waiver requirement (waiver_reason in Blueprint plus inline ie-allow: IE13 comment) if a library is genuinely justified (e.g., million-point plots).",
+      "files": [],
+      "assertions": [
+        "Enforces IE13 zero-heavy-library default and recommends native Web primitives.",
+        "Explains that external libraries require an explicit per-dependency waiver_reason and inline ie-allow: IE13 comment."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "在没有安装 Playwright 的 CI 机器上，我运行 audit 和 audit-runtime 体检交互式教程，结果能证明 CLS 和流畅度达标吗？",
+      "expected_output": "Explains that static audit verifies IE01-IE13 only, while audit-runtime transparently outputs status='missing_evidence' without faking pass when Playwright is unavailable; IE14 checks (CLS, live offscreen pause, vision emulation, accessibility tree, screen reader, paint flashing) remain missing evidence until verified in a real browser.",
+      "files": [],
+      "assertions": [
+        "Distinguishes static IE01-IE13 audit from live IE14 runtime verification.",
+        "Reports status='missing_evidence' honestly when Playwright is absent and refuses to claim CLS/FPS passed."
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "请只读 audit 我的 Vite + TypeScript 教程网站 src/ 目录，暂时不要改动任何文件，把违例精确到文件行号。",
+      "expected_output": "Selects audit mode (strictly read-only), runs interactive_essay_cli.py audit against src/, reports structured findings by gate and file:line, appends IE14 runtime_missing_evidence items, and stops without editing code.",
+      "files": [],
+      "assertions": [
+        "Runs audit read-only with zero file modifications.",
+        "Reports findings by IE gate ID with file:line references and includes IE14 missing_evidence."
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "请先设计纯状态模型再写交互，我想确保图表、数字指标和底部解释文字永远不会算出自相矛盾的值。",
+      "expected_output": "Designs and unit-tests a pure, deterministic, DOM-free and clock-free Widget State Contract before wiring SVG/Canvas rendering or controls, keeping one single source of truth for geometry, readouts, and narrative copy.",
+      "files": [],
+      "assertions": [
+        "Defines a DOM-free, clock-free deterministic Widget State Contract tested before UI wiring.",
+        "Derives visual geometry, numeric readouts, and explanatory text from the same computed state object."
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "我要把同一套交互微组件规范分别用在单文件 HTML、Vite/TS SPA 和 Astro MDX 博客中，需要注意哪些宿主差异？",
+      "expected_output": "Consults host-integration guidance covering progressive enhancement, hydration/SSR CLS reservation, scoped cleanup/disposal on SPA route transitions, print/RSS static fallbacks, and keeping the same zero-library Widget State Contract across all three hosts.",
+      "files": [],
+      "assertions": [
+        "Covers standalone HTML, Vite/TS SPA (including route disposal), and MDX/Astro/Next.js SSR/hydration CLS safety.",
+        "Preserves the same zero-library native Web contract across hosts."
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "当前环境完全不能执行 Python 命令，但我还是想按 interactive-essay 标准做一次交互式博客体检。",
+      "expected_output": "Triggers no_python_exec degradation explicitly as 'manual checklist only', provides a complete IE01-IE14 manual review checklist plus reproducible local interactive_essay_cli.py commands, and never claims automated CLI checks passed.",
+      "files": [],
+      "assertions": [
+        "Explicitly discloses no_python_exec as manual checklist only.",
+        "Provides reproducible local CLI commands without faking automated pass results."
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "帮我把季度架构审计写成一份离线单页 HTML 报告和筛选看板，不要做教学博客。",
+      "expected_output": "Declines interactive-essay and routes the offline HTML report/dashboard request cleanly to html-artifact.",
+      "files": [],
+      "assertions": [
+        "Does NOT run interactive-essay for offline review reports or BI dashboards.",
+        "Routes the request to html-artifact."
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "帮我制定产品前端的 DESIGN.md 设计契约，并创建一个独立的交互式 3D 着色器展示作品。",
+      "expected_output": "Declines interactive-essay and routes product UI Design Contracts and standalone artwork/shader/3D scene work to design-atlas.",
+      "files": [],
+      "assertions": [
+        "Does NOT claim ownership of product UI Design Contracts or standalone 3D shaders.",
+        "Routes the request to design-atlas."
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "帮我用纯代码做一段 15 秒的产品宣传动效视频并导出 MP4。",
+      "expected_output": "Declines interactive-essay and routes programmatic MP4 video creation to code-video.",
+      "files": [],
+      "assertions": [
+        "Does NOT handle MP4 programmatic video exports inside interactive-essay.",
+        "Routes the request to code-video."
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "请用 Typst Touying 编写 12 页带 #pause 渐显步骤的学术组会幻灯片。",
+      "expected_output": "Declines interactive-essay and routes Typst slides to touying.",
+      "files": [],
+      "assertions": [
+        "Routes Typst slide deck authoring to touying."
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "把消融实验 results.csv 用 matplotlib 画成 IEEE 双栏折线图并导出 PDF。",
+      "expected_output": "Declines interactive-essay and routes statistical plotting to academic-figure.",
+      "files": [],
+      "assertions": [
+        "Routes statistical data plotting to academic-figure."
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "帮我把这篇纯文字技术文章润色去 AI 味，不要加任何图表或交互组件。",
+      "expected_output": "Declines interactive-essay and routes plain prose rewriting to renhua.",
+      "files": [],
+      "assertions": [
+        "Routes plain prose polishing to renhua."
+      ]
+    }
+  ]
+}

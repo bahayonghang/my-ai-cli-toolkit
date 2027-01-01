@@ -1,0 +1,348 @@
+{
+  "ok": true,
+  "threshold": 0.34,
+  "description_concepts": [
+    "engineering_or_craft",
+    "essay_medium",
+    "workflow_mode"
+  ],
+  "missing_description_concepts": [],
+  "summary": {
+    "total": 26,
+    "passed": 26,
+    "false_positive": 0,
+    "false_negative": 0,
+    "pass_rate": 1.0
+  },
+  "failures": [],
+  "results": {
+    "should_trigger": [
+      {
+        "prompt": "用 plan 模式帮我规划一篇讲解布隆过滤器的交互式博客和 Essay Blueprint，选定 Rendering Medium Ladder 和 Widget State Contract，暂不写代码。",
+        "family": "plan-blueprint-zh",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "engineering_or_craft",
+          "essay_medium",
+          "workflow_mode"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Plan an explorable explanation blog post about TCP congestion control with an Essay Blueprint, pure Widget State Contract, and zero-heavy-library inline SVG widgets.",
+        "family": "plan-blueprint-en",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "engineering_or_craft",
+          "essay_medium",
+          "workflow_mode"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "帮我用 build 模式构建一个嵌入 MDX 博客的交互教程微组件，要求持久 inline SVG + CSS/WAAPI，满足 Zero-Shift Control Floor 和移动端 touch-action。",
+        "family": "build-mdx-svg-zh",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "engineering_or_craft",
+          "essay_medium",
+          "workflow_mode"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Build an interactive visual blog widget in Vite/TypeScript using Canvas with dynamic DPR resize handling, IntersectionObserver offscreen pause, and setPointerCapture drag.",
+        "family": "build-vite-canvas-en",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "engineering_or_craft",
+          "essay_medium",
+          "workflow_mode"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "请用 audit 模式只读体检这篇可视化文章源码的 IE01-IE14 门禁，重点检查 requestAnimationFrame、innerHTML 重建、Canvas DPR 和色盲双通道。",
+        "family": "audit-gates-zh",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "engineering_or_craft",
+          "essay_medium",
+          "workflow_mode"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Audit our interactive tutorial blog widgets for CLS, controls-below-visuals placement, touch-action, paint-flashing risks, colorblind redundancy, and accessibility tree issues.",
+        "family": "audit-full-en",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "engineering_or_craft",
+          "essay_medium",
+          "workflow_mode"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "我想优化一个交互式博客里的 Canvas 动画：缩放窗口不闪烁、高分屏不模糊、滚出视口自动暂停，请按零重库原生 Web 方式实现。",
+        "family": "build-canvas-perf-zh",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "engineering_or_craft",
+          "essay_medium",
+          "workflow_mode"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Validate this Essay Blueprint JSON and audit our interactive essay components for requestAnimationFrame misuse and missing accessibility labels.",
+        "family": "validate-and-audit-en",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "engineering_or_craft",
+          "essay_medium",
+          "workflow_mode"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "帮我审查一篇探索式解释网页里的移动端手感：防止双击缩放、不劫持纵向滚动，并给图表拖拽加上 setPointerCapture。",
+        "family": "audit-mobile-touch-zh",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "engineering_or_craft",
+          "essay_medium"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Build a zero-heavy-library interactive blog sandbox with pure state model, accessible SVG labels, colorblind-safe shapes, and zero CLS.",
+        "family": "build-sandbox-en",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "engineering_or_craft",
+          "essay_medium",
+          "workflow_mode"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "请按 Zero-Shift Control Floor 重构这个可视化文章的交互教程控件顺序，把按钮移到图表下方并避免切预设丢掉完整首帧。",
+        "family": "build-zero-shift-zh",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 0.667,
+        "matched_concepts": [
+          "engineering_or_craft",
+          "essay_medium"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "Audit this explorable technical essay in standalone HTML against IE01-IE14 before publishing.",
+        "family": "audit-standalone-html-en",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "engineering_or_craft",
+          "essay_medium",
+          "workflow_mode"
+        ],
+        "negative_pattern": null
+      }
+    ],
+    "should_not_trigger": [
+      {
+        "prompt": "把季度架构复盘做成一份离线单页 HTML 报告和 BI 看板，不需要交互式博客文章。",
+        "family": "html-artifact-zh",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.333,
+        "matched_concepts": [
+          "essay_medium"
+        ],
+        "negative_pattern": "html 报告"
+      },
+      {
+        "prompt": "Create an offline HTML architecture audit report and KPI dashboard for executive review.",
+        "family": "html-artifact-en",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.333,
+        "matched_concepts": [
+          "workflow_mode"
+        ],
+        "negative_pattern": "architecture audit report"
+      },
+      {
+        "prompt": "帮我为这个桌面应用建立 DESIGN.md design system 契约并做一个独立 3D scene 着色器海报。",
+        "family": "design-atlas-zh",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "design.md"
+      },
+      {
+        "prompt": "Build a deterministic seek(t) animation video export to MP4 using pure code.",
+        "family": "code-video-en",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.333,
+        "matched_concepts": [
+          "workflow_mode"
+        ],
+        "negative_pattern": "mp4"
+      },
+      {
+        "prompt": "用 Typst Touying 做一套带 #pause 渐显动画的 15 页组会幻灯片。",
+        "family": "touying-zh",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "typst"
+      },
+      {
+        "prompt": "把 results.csv 用 matplotlib 和 seaborn 画成双栏论文折线图。",
+        "family": "academic-figure-zh",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "matplotlib"
+      },
+      {
+        "prompt": "帮我把这篇纯文字技术博客润色去 AI 味，不加任何交互图表。",
+        "family": "renhua-zh",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.333,
+        "matched_concepts": [
+          "essay_medium"
+        ],
+        "negative_pattern": "去 ai 味"
+      },
+      {
+        "prompt": "帮我把工作区改动拆分成两个规范的 git commit。",
+        "family": "git-commit-zh",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "git commit"
+      }
+    ],
+    "near_neighbor": [
+      {
+        "prompt": "做一份可在浏览器筛选表格的离线单页 HTML 报告 dashboard，不用写作教学微组件。",
+        "family": "near-html-artifact-zh",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.333,
+        "matched_concepts": [
+          "essay_medium"
+        ],
+        "negative_pattern": "html 报告"
+      },
+      {
+        "prompt": "Audit our SaaS product DESIGN.md design system tokens and tune a WebGL shader poster.",
+        "family": "near-design-atlas-en",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.333,
+        "matched_concepts": [
+          "workflow_mode"
+        ],
+        "negative_pattern": "design.md"
+      },
+      {
+        "prompt": "用 Canvas 做一个 20 秒纯代码视频并导出 MP4，不需要文章正文交互控件。",
+        "family": "near-code-video-zh",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.333,
+        "matched_concepts": [
+          "engineering_or_craft"
+        ],
+        "negative_pattern": "mp4"
+      },
+      {
+        "prompt": "用 plotly 画一张多子图统计实验折线图导出 PDF。",
+        "family": "near-academic-figure-zh",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "plotly"
+      },
+      {
+        "prompt": "用 Typst 写带动画步骤的课程演讲幻灯片讲义。",
+        "family": "near-touying-zh",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.0,
+        "matched_concepts": [],
+        "negative_pattern": "typst"
+      },
+      {
+        "prompt": "帮我只修改这篇博客的语言流畅度和语气去 AI 味，保持原有纯 Markdown 结构。",
+        "family": "near-renhua-zh",
+        "expected_trigger": false,
+        "predicted_trigger": false,
+        "passed": true,
+        "score": 0.333,
+        "matched_concepts": [
+          "essay_medium"
+        ],
+        "negative_pattern": "去 ai 味"
+      }
+    ]
+  }
+}

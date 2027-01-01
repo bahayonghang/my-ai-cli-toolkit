@@ -1,0 +1,58 @@
+{
+  "name": "interactive-essay",
+  "version": "1.0.0",
+  "owner": "bahayonghang",
+  "updated_at": "2026-12-30",
+  "review_cadence": "quarterly-or-on-browser-spec-change",
+  "status": "active",
+  "maturity_tier": "library",
+  "lifecycle_stage": "production",
+  "context_budget_tier": "production",
+  "category": "docs-writing-publishing",
+  "license": "MIT",
+  "upstream_inspiration": "https://github.com/samwho/visualisations; https://github.com/gmchande/explorable-skills; https://github.com/rohitg00/ai-engineering-from-scratch; https://github.com/harshavarma02/zero-jank-scroll-agent-skill",
+  "intent": {
+    "job_to_be_done": "Plan, build, and audit interactive or visual technical blog posts, explorable explanations, and embedded learning widgets using zero-heavy-library Web-native primitives and IE01-IE14 engineering gates.",
+    "target_users": [
+      "Technical writers and educators building explorable explanations",
+      "Frontend engineers embedding interactive diagrams in blogs or tutorials",
+      "Maintainers auditing interactive learning websites for performance, touch, and accessibility"
+    ],
+    "inputs": [
+      "Essay concept or Essay Blueprint JSON",
+      "Target HTML/CSS/JS/TS/MDX/Vue/Svelte source files or directories",
+      "Optional local preview URL for Playwright dual-viewport runtime checks"
+    ],
+    "outputs": [
+      "Validated Essay Blueprint and pure Widget State Contract draft (plan mode)",
+      "Zero-heavy-library Web-native widget code passing IE01-IE13 (build mode)",
+      "JSON or Markdown audit findings plus explicit IE14 runtime_missing_evidence (audit mode)"
+    ],
+    "exclusions": [
+      "Offline single-file or split-bundle review reports and BI dashboards (html-artifact)",
+      "Product UI DESIGN.md contracts, design-system audits, and standalone artwork/shaders/3D scenes (design-atlas)",
+      "Programmatic frame-seeked animations exported as MP4 video (code-video)",
+      "Typst presentation slide decks (touying)",
+      "Static statistical plots (academic-figure)",
+      "Pure prose rewriting without interactive widgets (renhua)"
+    ]
+  },
+  "target_platforms": [
+    "openai",
+    "claude",
+    "gemini",
+    "generic",
+    "agent-skills-compatible"
+  ],
+  "release_gates": [
+    "prior_art_research",
+    "root_entrypoint_isolation",
+    "validate_skill",
+    "trigger_eval",
+    "export_skill_ir",
+    "readme_product_page",
+    "unit_tests",
+    "evals_schema_check",
+    "secret_and_path_sanitization"
+  ]
+}

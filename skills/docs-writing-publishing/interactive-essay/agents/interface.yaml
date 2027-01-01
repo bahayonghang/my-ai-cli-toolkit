@@ -1,0 +1,30 @@
+interface:
+  display_name: "Interactive Essay"
+  short_description: "Host-agnostic, zero-heavy-library interactive technical essay skill with IE01-IE14 engineering gates and stdlib CLI"
+  default_prompt: "Use $interactive-essay to plan, build, or audit interactive or visual technical blog posts, explorable explanations, and embedded learning widgets. Select one mode first (plan, build, or audit): plan and default audit stay strictly read-only. Validate Essay Blueprint JSON before coding, enforce the Widget State Contract, Rendering Medium Ladder, Zero-Shift Control Floor, Dual-Channel Accessibility Audit, and IE01-IE14 engineering gates with native Web primitives, and report unrun browser checks honestly as missing evidence."
+compatibility:
+  canonical_format: "agent-skills"
+  adapter_targets:
+    - "openai"
+    - "claude"
+    - "gemini"
+    - "generic"
+    - "agent-skills-compatible"
+  activation:
+    mode: "model-or-manual"
+    paths: []
+  execution:
+    context: "inline"
+    shell: "portable-python"
+  trust:
+    source_tier: "local"
+    remote_inline_execution: "forbid"
+    remote_metadata_policy: "allow-read-only"
+  permissions:
+    local_reads: "user-supplied Essay Blueprint JSON, essay/tutorial source files, and local preview URLs during explicit audit-runtime"
+    local_writes: "plan stays zero-write; audit stays zero-write by default; CLI writes only explicit --output report files; build edits target essay code only under explicit build intent"
+    network: "none for validate and audit; localhost preview only for explicit audit-runtime"
+    credentials: "forbid"
+  degradation:
+    no_python_exec: "declare explicit degradation as 'manual checklist only' without faking automated audit pass: deliver a complete manual IE01-IE14 checklist and reproducible local interactive_essay_cli.py commands"
+    no_playwright: "run static IE01-IE13 audit normally and emit structured status='missing_evidence' for IE14 live runtime checks (CLS, paint flashing, colourblind/blur/low-contrast vision emulation, accessibility tree, screen reader, offscreen pause, DevTools FPS caveat) with reproducible manual Chrome DevTools instructions"
