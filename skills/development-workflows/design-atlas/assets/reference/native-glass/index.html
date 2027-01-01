@@ -66,6 +66,8 @@
 
   /* Behind-window wallpaper & optical lens tokens (light) */
   --wall-base: #DCE5EE;
+  --wall-test-black: #000000;
+  --wall-test-white: #FFFFFF;
   --wall-shape-a: #C6D8E8;
   --wall-shape-b: #DFD5C5;
   --wall-shape-c: #B8CECA;
@@ -509,8 +511,27 @@ select:disabled {
 }
 
 :root[data-scene="texture"] .backdrop-scene {
-  background: repeating-linear-gradient(38deg, var(--color-ink) 0 10px, var(--color-window-bg) 10px 20px,
+  --stripes: repeating-linear-gradient(38deg, var(--color-ink) 0 10px, var(--color-window-bg) 10px 20px,
     var(--swatch-rose) 20px 22px, var(--color-window-bg) 22px 60px);
+  background: var(--stripes);
+}
+
+/* Broader bands keep the stress scene visible through the fixed Mica illustration. */
+:root[data-scene="texture"]:is([data-material="mica"], [data-material="mica_alt"]) .backdrop-scene {
+  background: repeating-linear-gradient(124deg, transparent 0 108px, var(--color-ink) 108px 186px,
+    var(--swatch-emerald) 186px 236px, transparent 236px 320px), var(--stripes);
+}
+
+:root[data-scene="black"] .backdrop-canvas {
+  background-color: var(--wall-test-black);
+}
+
+:root[data-scene="white"] .backdrop-canvas {
+  background-color: var(--wall-test-white);
+}
+
+:root:is([data-scene="black"], [data-scene="white"]) .backdrop-scene {
+  display: none;
 }
 
 :root[data-surface="opaque"] .backdrop-canvas,
@@ -576,6 +597,60 @@ select:disabled {
 .simulation-options input {
   margin: 0;
   accent-color: var(--color-accent);
+}
+
+#micaControls {
+  width: 100%;
+  align-items: flex-start;
+  border-top: 1px solid var(--color-divider);
+  padding-top: var(--space-sm);
+  gap: var(--space-md) var(--space-xl);
+}
+
+.preview-controls :focus-visible {
+  scroll-margin: var(--space-sm);
+}
+
+#resetMica {
+  border-color: var(--color-control-edge);
+  align-self: center;
+  min-height: 40px;
+}
+
+.mica-axis {
+  display: grid;
+  grid-template-columns: auto minmax(80px, 1fr) 4ch;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+  flex: 1 1 320px;
+  font-size: 12px;
+}
+
+.mica-axis input {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  height: 40px;
+  background: linear-gradient(var(--color-control-edge), var(--color-control-edge)) center / 100% 2px no-repeat;
+  cursor: pointer;
+}
+
+.mica-axis output {
+  font: 12px var(--font-code);
+  text-align: right;
+}
+
+.mica-axis p {
+  grid-column: 1 / -1;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mica-axis p span {
+  display: inline-block;
+  min-width: 6ch;
+  white-space: nowrap;
 }
 
 .preview-controls {
@@ -711,6 +786,18 @@ select:disabled {
   flex: 1 1 auto;
 }
 
+:root:is([data-material="mica"], [data-material="mica_alt"]) .app-shell {
+  background-color: color-mix(in srgb, var(--color-window-bg) var(--mica-root), transparent);
+}
+
+:root:is([data-material="mica"], [data-material="mica_alt"]) .settings-rail {
+  background-color: color-mix(in srgb, var(--color-window-bg) var(--mica-nav), transparent);
+}
+
+:root:is([data-material="mica"], [data-material="mica_alt"]) .settings-detail {
+  background-color: color-mix(in srgb, var(--mica-sheet) var(--mica-body), transparent);
+}
+
 :root[data-material="hyperglass"] .app-shell {
   background-color: color-mix(in srgb, var(--color-window-bg) calc(var(--hg-surface-opacity) * 100%), transparent);
 }
@@ -772,6 +859,16 @@ select:disabled {
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1), color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Exposed title-strip labels need full ink even when the window tint is weakest. */
+:root:is([data-material="mica"], [data-material="mica_alt"]) .tab-pill {
+  color: var(--color-ink);
+}
+
+.chrome-tabs button:focus-visible {
+  outline-color: var(--color-ink);
+  outline-offset: -2px;
 }
 
 .tab-pill:hover {
@@ -976,19 +1073,25 @@ select:disabled {
 }
 
 .rail-search-wrap {
+  --search-height: 32px;
   position: relative;
   padding: 0 4px;
 }
 
 .search-input {
   width: 100%;
-  height: 32px;
+  height: var(--search-height);
   padding: 0 10px 0 30px;
   border-radius: var(--radius-control);
   border: 1px solid var(--color-control-edge);
   background-color: var(--color-card-bg);
   color: var(--color-ink);
   font-size: 13px;
+}
+
+.app-shell ::selection {
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .search-input::placeholder {
@@ -998,7 +1101,7 @@ select:disabled {
 .search-icon {
   position: absolute;
   left: 12px;
-  top: 50%;
+  top: calc(var(--search-height) / 2);
   transform: translateY(-50%);
   color: var(--color-muted);
   pointer-events: none;
@@ -1008,7 +1111,7 @@ select:disabled {
   margin-top: 6px;
   border-radius: var(--radius-control);
   border: 1px solid var(--color-border);
-  background-color: var(--color-card-bg);
+  background-color: var(--color-window-bg);
   max-height: 240px;
   overflow-y: auto;
   display: flex;
@@ -1455,6 +1558,7 @@ select:disabled {
   cursor: pointer;
 }
 
+.mica-axis input::-webkit-slider-thumb,
 .liquid-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
@@ -1471,6 +1575,7 @@ select:disabled {
   transform: scaleX(1.24) scaleY(0.92);
 }
 
+.mica-axis input::-moz-range-thumb,
 .liquid-range::-moz-range-thumb {
   width: 20px;
   height: 16px;
@@ -1771,6 +1876,18 @@ select:disabled {
 }
 
 @media (max-width: 760px) {
+  .chrome-tabs {
+    flex-wrap: wrap;
+    padding-block: var(--space-sm);
+  }
+  .tab-strip {
+    flex-basis: 100%;
+    order: 1;
+  }
+  .row-control,
+  .row-control .liquid-select {
+    max-width: 100%;
+  }
   .stage {
     padding: var(--space-sm);
   }
@@ -1826,7 +1943,7 @@ select:disabled {
     <header class="preview-controls" aria-label="离线预览控制台">
       <div class="simulation-header">
         <strong>浏览器模拟 · 不捕获屏幕</strong>
-        <div id="materialStatus" role="status" aria-atomic="true">
+        <div id="materialStatus" role="status" aria-atomic="true" tabindex="-1">
           <span>偏好 <b id="preference">系统底材</b></span>
           <span>生效 <b id="effective">Mica</b></span>
           <span id="materialReason">模拟主窗口支持系统底材。</span>
@@ -1875,6 +1992,8 @@ select:disabled {
           <select id="sceneSelect" class="liquid-select">
             <option value="normal">桌面插图</option>
             <option value="texture">明暗交错</option>
+            <option value="black">纯黑底图</option>
+            <option value="white">纯白底图</option>
             <option value="unknown">无法可靠取色</option>
           </select>
         </label>
@@ -1887,6 +2006,21 @@ select:disabled {
             <option value="mount">合成目标冲突</option>
           </select>
         </label>
+      </div>
+      <div class="control-cluster" id="micaControls" role="group" aria-label="Mica 临时调节" hidden>
+        <div class="mica-axis">
+          <label for="micaReveal"><b>底材显露度</b></label>
+          <input type="range" id="micaReveal" min="0" max="100" aria-describedby="revealHint" autocomplete="off">
+          <output for="micaReveal" id="revealValue"></output>
+          <p id="revealHint">根层遮色 <span id="rootTint"></span> · 调高减弱遮色，保护标题，不改系统模糊。</p>
+        </div>
+        <div class="mica-axis">
+          <label for="micaWash"><b>表面保护度</b></label>
+          <input type="range" id="micaWash" min="0" max="100" aria-describedby="washHint" autocomplete="off">
+          <output for="micaWash" id="washValue"></output>
+          <p id="washHint">导航 <span id="navWash"></span> 正文 <span id="bodyWash"></span> · 调高加强衬色，0 保留可读下限。</p>
+        </div>
+        <button type="button" class="cmd-btn" id="resetMica">重置 Mica 调节</button>
       </div>
     </header>
 
@@ -2758,7 +2892,65 @@ function resolvePreview({request, contract, host, settings}) {
   const systemTransparency = matchMedia('(prefers-reduced-transparency: reduce)');
   const systemContrast = matchMedia('(forced-colors: active), (prefers-contrast: more)');
 
+  const micaControls = document.getElementById('micaControls');
+  const micaReveal = document.getElementById('micaReveal');
+  const micaWash = document.getElementById('micaWash');
+  let revealOverride, washOverride;
+
+  function applyReveal() {
+    const reveal = micaReveal.valueAsNumber;
+    // Reserve a minimum tint for the title strip even at full reveal.
+    const tint = (100 - reveal * (root.dataset.theme === 'dark' ? 0.36 : 0.4)).toFixed(1) + '%';
+    root.style.setProperty('--mica-root', tint);
+    document.getElementById('revealValue').value = reveal;
+    document.getElementById('rootTint').textContent = tint;
+    micaReveal.setAttribute('aria-valuetext', `${reveal}，根层遮色 ${tint}`);
+  }
+
+  function applyWash() {
+    const wash = micaWash.valueAsNumber;
+    const dark = root.dataset.theme === 'dark';
+    const aboveFloor = floor => (floor + wash * (100 - floor) / 100).toFixed(1) + '%';
+    const nav = aboveFloor(dark ? 70 : 60);
+    const body = aboveFloor(dark ? 85 : 72);
+    root.style.setProperty('--mica-nav', nav);
+    root.style.setProperty('--mica-body', body);
+    document.getElementById('washValue').value = wash;
+    document.getElementById('navWash').textContent = nav;
+    document.getElementById('bodyWash').textContent = body;
+    micaWash.setAttribute('aria-valuetext', `${wash}，导航衬色 ${nav}，正文衬色 ${body}`);
+  }
+
+  function updateMica() {
+    const {material, theme} = root.dataset;
+    micaControls.hidden = material !== 'mica' && material !== 'mica_alt';
+    if (micaControls.hidden) return;
+
+    const alt = material === 'mica_alt';
+    const dark = theme === 'dark';
+    root.style.setProperty('--mica-sheet', dark ? 'var(--opaque-dark-content-bg)' : 'var(--opaque-content-bg)');
+    micaReveal.value = revealOverride ?? ((alt ? 70 : 50) - (dark ? 5 : 0));
+    micaWash.value = washOverride ?? ((alt ? 25 : 35) + (dark ? 10 : 0));
+    applyReveal();
+    applyWash();
+  }
+
+  micaReveal.addEventListener('input', () => {
+    revealOverride = micaReveal.valueAsNumber;
+    applyReveal();
+  });
+  micaWash.addEventListener('input', () => {
+    washOverride = micaWash.valueAsNumber;
+    applyWash();
+  });
+  document.getElementById('resetMica').addEventListener('click', () => {
+    revealOverride = washOverride = undefined;
+    updateMica();
+    announce('已按当前主题和材质重置 Mica 调节。');
+  });
+
   function syncThemeAndMaterial() {
+    const focused = document.activeElement;
     const {host, settings} = simulation;
     const result = resolvePreview({...simulation, settings: {
       ...settings, high_contrast: systemContrast.matches || settings.high_contrast,
@@ -2809,6 +3001,7 @@ function resolvePreview({request, contract, host, settings}) {
       : host.capture_permission !== true ? 'permission' : host.capture_result === 'ok' ? 'ok' : 'failed';
 
     const message = (REASONS[reason] || DESCRIPTIONS[effective] || '模拟宿主支持该系统底材。')
+      + (['mica', 'mica_alt'].includes(effective) ? '底材融合主题与壁纸，不透出背后窗口。调节仅在本页有效。' : '')
       + (locked ? '材质选择已锁定，解除限制后重新检查。' : '');
     document.getElementById('preference').textContent = MATERIAL_LABELS[preference];
     document.getElementById('effective').textContent = MATERIAL_LABELS[effective];
@@ -2821,7 +3014,11 @@ function resolvePreview({request, contract, host, settings}) {
     const reset = document.getElementById('resetHyperGlassTopBtn');
     reset.hidden = reset.disabled = hyperglassSection.hidden = !capture;
     hyperglassSection.querySelectorAll('button,input').forEach(el => { el.disabled = !capture; });
+    updateMica();
     refreshTokenReadouts();
+    if (focused.matches(':disabled') || focused.closest('[hidden]')) {
+      document.getElementById('materialStatus').focus();
+    }
   }
 
   // Offline replay inputs use the same schema as the decision table. No file requests.
