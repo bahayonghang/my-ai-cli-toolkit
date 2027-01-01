@@ -42,7 +42,7 @@ For explicit colourways pass `--palette`. Otherwise pass the original request wi
 | --- | --- | --- |
 | `style:airy-glass` | mint | Compare the generated contrast tables |
 | `style:ink-paper` | flexoki | `assets/reference/ink-paper/index.html` |
-| `style:native-glass` | fluent-blue | `assets/reference/native-glass/index.html` for Light, Dark, OLED Pure Black and opaque fallbacks |
+| `style:native-glass` | fluent-blue | `assets/reference/native-glass/index.html` for Light, Dark, OLED Pure Black and opaque fallbacks. Compare [Mica root tint and local protection](../reports/257.md) one at a time. |
 | `style:air-bloom` | glacier-mist | `assets/reference/air-bloom/index.html` for the Atmospheric Bloom Layer and Protective Sheet Floor |
 
 Open `assets/reference/scandinavian/index.html` only for a requested comparison. A browser sample cannot prove native compositing.

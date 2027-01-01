@@ -255,6 +255,17 @@ python "<skill-dir>/scripts/check_upstreams.py" --live
 - **Rust 工程门禁**：项目自有 `tests/style_guard.rs`（禁 `FontWeight::MEDIUM`、`.dropdown_menu(`、helper 外的 `Tooltip::new(`、散落的字号/字族/颜色字面量）、`{light, dark} × {Mica 参考底, opaque}` 双链对比度单测、release 构建 60 s 空闲呈现帧 `<= 1`。这些由项目 `cargo test` 运行，`slop_check.mjs` 不扫描 Rust。
 - **Cargo workspace 与 vendored/patched 探测（`signals`）**：根 `Cargo.toml` 未直接声明 GPUI 时，对 `[workspace] members`（含通配路径与 `exclude`）与第一层子目录取并集并输出精确 `--root` 提示；检出 `gpui-kit` 时提示单源主题映射；检出根清单或成员向上回溯到的祖先 workspace `Cargo.toml` 中存在针对 `gpui*` 的 `[patch.*]` 或本地 `path =` 依赖时发出警示，提醒先执行 `cargo metadata` 探测实际解析源码（不读取 `.cargo/config.toml`）。
 
+### 看不见 Mica，还是看不清文字？
+
+先核对[当前窗口能否显示 Mica](references/gpui-windows.md#mica-diagnosis)。只有覆盖内容时才看不清，或菜单用错色、按一次 Esc 关了两层，查[面板与菜单的局部主题](references/sidebar-architecture.md#docked-and-overlay-themes)。混合项目按[实际构建目标](references/desktop-materials.md#material-decision)判断。见[七组只读咨询及复测](reports/256.md)。
+
+直接打开[离线工作台](assets/reference/native-glass/index.html)，选「明暗交错」。生效材质为 Mica 或 Mica Alt 时，用 Tab 和方向键一次只调一项：
+
+- 调高「底材显露度」，看标题区的根层遮色减弱。固定它，再调高「表面保护度」，看导航和正文背后的衬色增强。观察实际值，保护度为零仍保留可读下限。
+- 同时开启应用和系统减透明，再逐个关闭。最后一项限制解除且底材可用时，原值才重新生效。「重置 Mica 调节」只恢复本组当前场景的默认值，刷新不保留调节。
+
+[截图与对比度回放](reports/257.md)只验证浏览器模拟。页面不捕获屏幕，滑杆不控制 DWM 模糊半径。
+
 ## 原生玻璃工作台与跨平台桌面三栈（0.12.0）
 
 0.12.0 新增第一方目录条目 `style:native-glass`（原生玻璃工作台 · Native Glass，使可见目录增至 205 条、含旧项 206 条）以及四份按需加载的跨平台桌面参考文档：
