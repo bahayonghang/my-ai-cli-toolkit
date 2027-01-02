@@ -46,6 +46,7 @@ docs/.vitepress/cache/
 
 .planning/
 .plannings/
+.scratch/
 
 # Local skill-creator evaluation workspaces
 ast-grep-workspace/
