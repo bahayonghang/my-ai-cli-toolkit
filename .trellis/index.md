@@ -6,3 +6,4 @@
 - .trellis/research/design-atlas-anti-slop/prior-art-research.md — 实施或验收 Spec #218 时查阅五组去模板味参考、25 项反例、基线实测和子单依赖。
 - .trellis/research/design-atlas-visual-effects/prior-art-research.md — 实施或验收 Spec #228 时查阅 16 个创作入口、Kubai Icons 选型、1+8 契约与命令、第二帖 25 条与九项实屏检查、20 对模型验收方案及 18 张子单依赖。
 - .trellis/research/design-atlas-motion-patterns/prior-art-research.md — 引用 Dinggao 或增改动效做法时查阅三档许可、23 项归类、源码实测和已确认的取舍。
+- .trellis/research/design-atlas-dashboard/prior-art-research.md — 实施或验收 Spec #260 时查阅看板用途、改版数据核对、`style:ledger-board`、渐变检查 2a 的取舍与实测反例，以及子单依赖。

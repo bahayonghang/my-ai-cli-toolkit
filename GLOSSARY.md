@@ -14,6 +14,10 @@ _Avoid_: template, preset, boilerplate
 A source-linked record of a published platform, product, brand or public-service guideline, including its scope and evidence limits. It can inform a design decision and point to a related **Design Language Entry** without granting permission to apply a design or use brand assets.
 _Avoid_: official theme, brand alias, certified implementation
 
+**Opt-in Style**:
+A **Design Language Entry** that is applied only when a request names it or the user picks it after a comparison. Automatic selection may list it as an alternative but never chooses it.
+_Avoid_: hidden entry, default style, experimental theme
+
 **Visual Effect Reference**:
 A record of a visual technique, its purpose, requirements, alternatives and failure conditions. Several references can inform a single work. Selecting a technique does not select a **Design Language Entry**.
 _Avoid_: theme, installable skill, preset
@@ -131,6 +135,14 @@ _Avoid_: big number, KPI tile, vanity metric
 **Explanation Chain**:
 A presentation pattern that decomposes a result into its starting point and contributing parts (`baseline or target → itemised drivers → result`) and ends with a one-sentence conclusion, used for gaps, forecasts, and validation outcomes.
 _Avoid_: breakdown chart, waterfall (as a chart type only), drill-down
+
+**Dashboard Purpose**:
+The one thing a dashboard's reader comes to do, which decides what the first screen leads with: watch status, review a goal, work a queue, compare peers or trace a problem.
+_Avoid_: dashboard type, layout template, KPI page
+
+**Value Inventory**:
+The list of figures, dates, statuses, identifiers, counts and actions a page shows before a restyle, each tied to the record it belongs to. Afterwards every item is accounted for as kept, rewritten in another form or removed with a reason.
+_Avoid_: keep list, snapshot, test fixture
 
 ### Workbench Sidebars & Translucent Rails
 
